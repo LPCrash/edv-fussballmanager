@@ -227,6 +227,9 @@ canvas {
   color: var(--dim);
   display: block;
 }
+.pl .breit {
+  grid-column: 2 / -1;
+}
 .pl .kann {
   grid-column: 2 / -1;
   white-space: nowrap;

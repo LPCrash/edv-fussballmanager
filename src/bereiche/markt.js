@@ -51,7 +51,7 @@ const absatz = (text, klasse = "") => (text ? `<p class="${klasse}">${text}</p>`
 function zeile(p, schluessel, betrag, zusatz, detail, posten = "scout") {
   const offen = zustand.markt.offen === schluessel,
     angaben = [`${p.age} J.`, zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
-  return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)}<small>${angaben}</small></span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag)}</i>${faehigkeitszeile(p)}</button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
+  return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)}</span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag)}</i><small class="breit">${angaben}</small>${faehigkeitszeile(p)}</button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
 }
 
 const kopf = (betrag) =>

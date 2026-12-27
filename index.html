@@ -233,6 +233,9 @@ canvas {
   color: var(--dim);
   display: block;
 }
+.pl .breit {
+  grid-column: 2 / -1;
+}
 .pl .kann {
   grid-column: 2 / -1;
   white-space: nowrap;
@@ -6164,11 +6167,23 @@ button.breit {
     ..."S".repeat(formationen_default[f][2])
   ];
   function besteElf(c) {
-    const used = /* @__PURE__ */ new Set();
-    return positionenIn(c.tac.f).map((s) => {
-      const q = c.pl.filter((p) => einsatzbereit(p) && !used.has(p.id)).sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s))[0];
-      if (q) used.add(q.id);
-      return q ? q.id : null;
+    const sl = positionenIn(c.tac.f), teile = [...new Set(sl)], platz = teile.map((s) => sl.filter((x) => x === s).length), schritt = platz.map((_, k) => platz.slice(0, k).reduce((q, n) => q * (n + 1), 1));
+    let stand = /* @__PURE__ */ new Map([[0, { wert: 0 }]]);
+    for (const p of c.pl.filter(einsatzbereit)) {
+      const e = teile.map((s) => effektiveStaerke(p, s)), neu = new Map(stand);
+      for (const [nr, elf] of stand)
+        teile.forEach((_, k) => {
+          if (Math.floor(nr / schritt[k]) % (platz[k] + 1) === platz[k]) return;
+          const wert = elf.wert + e[k], ziel = nr + schritt[k];
+          if (!(neu.get(ziel)?.wert >= wert)) neu.set(ziel, { wert, p, k, vorher: elf });
+        });
+      stand = neu;
+    }
+    const wahl = teile.map(() => []);
+    for (let x = [...stand.values()].reduce((a, b) => b.wert > a.wert ? b : a); x.p; x = x.vorher) wahl[x.k].push(x.p);
+    return teile.flatMap((s, k) => {
+      const l = wahl[k].sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s)).map((p) => p.id);
+      return Array.from({ length: platz[k] }, (_, n) => l[n] ?? null);
     });
   }
   function ergaenzeElf(c) {
@@ -9825,7 +9840,7 @@ button.breit {
   var absatz = (text, klasse = "") => text ? `<p class="${klasse}">${text}</p>` : "";
   function zeile(p, schluessel, betrag2, zusatz, detail, posten = "scout") {
     const offen = zustand.markt.offen === schluessel, angaben = [`${p.age} J.`, zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
-    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)}<small>${angaben}</small></span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i>${faehigkeitszeile(p)}</button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
+    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)}</span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i><small class="breit">${angaben}</small>${faehigkeitszeile(p)}</button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
   }
   var kopf = (betrag2) => `<div class="pl handel hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>${betrag2}</i></div>`;
   var steckbrief = (p, fremd) => {
@@ -10181,7 +10196,7 @@ button.breit {
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "2.4.0"
+    version: "2.5.0"
   };
 
   // src/version.js

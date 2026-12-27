@@ -9,15 +9,33 @@ export const positionenIn = (f) => [
   ..."S".repeat(FORMATIONEN[f][2]),
 ];
 
-/** Stellt die stärkste einsatzbereite Elf auf. */
+/** Stellt die stärkste einsatzbereite Elf auf, verglichen als Ganzes: Platz für Platz schnappten sich
+    sonst Stürmer die freien Plätze im Mittelfeld, und vorn stünde ein Verteidiger.
+    Spieler für Spieler merkt sich `stand` zu jeder Belegung (wie viele T, A, M, S) die beste Elf. */
 export function besteElf(c) {
-  const used = new Set();
-  return positionenIn(c.tac.f).map((s) => {
-    const q = c.pl
-      .filter((p) => einsatzbereit(p) && !used.has(p.id))
-      .sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s))[0];
-    if (q) used.add(q.id);
-    return q ? q.id : null;
+  const sl = positionenIn(c.tac.f),
+    teile = [...new Set(sl)],
+    platz = teile.map((s) => sl.filter((x) => x === s).length),
+    /* Schritt je Mannschaftsteil, damit jede Belegung eine eigene Nummer hat */
+    schritt = platz.map((_, k) => platz.slice(0, k).reduce((q, n) => q * (n + 1), 1));
+  let stand = new Map([[0, { wert: 0 }]]);
+  for (const p of c.pl.filter(einsatzbereit)) {
+    const e = teile.map((s) => effektiveStaerke(p, s)),
+      neu = new Map(stand);
+    for (const [nr, elf] of stand)
+      teile.forEach((_, k) => {
+        if (Math.floor(nr / schritt[k]) % (platz[k] + 1) === platz[k]) return;
+        const wert = elf.wert + e[k],
+          ziel = nr + schritt[k];
+        if (!(neu.get(ziel)?.wert >= wert)) neu.set(ziel, { wert, p, k, vorher: elf });
+      });
+    stand = neu;
+  }
+  const wahl = teile.map(() => []);
+  for (let x = [...stand.values()].reduce((a, b) => (b.wert > a.wert ? b : a)); x.p; x = x.vorher) wahl[x.k].push(x.p);
+  return teile.flatMap((s, k) => {
+    const l = wahl[k].sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s)).map((p) => p.id);
+    return Array.from({ length: platz[k] }, (_, n) => l[n] ?? null);
   });
 }
 
