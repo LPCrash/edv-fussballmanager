@@ -8,9 +8,9 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Training, Testspiele, Texte, Torszenen, Ereignisse |
+| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Bandenwerbung, Training, Testspiele, Texte, Torszenen, Ereignisse |
 | `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Geld, Tabelle, Spieltag, Saison |
-| `src/kern/` | Spielregeln ohne Oberfläche: Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
+| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
 | `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
 | `bilder/` | Bilder für die README |
 | `werkzeug/` | Baut die eine HTML-Datei |
@@ -61,6 +61,16 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Mitarbeiter** (`mitarbeiter.json`): Co-Trainer, Physio, Jugendleiter und Scout, je mit ein bis drei Sternen, Wochengehalt (in der 2. und 3. Liga weniger) und Macke. Sie gehören zum Manager und ziehen bei einer Entlassung mit um. Die Wirkung steht in `src/kern/mitarbeiter.js`.
 - **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Regeln in `src/kern/beobachtung.js`.
 - **Vorbereitung** (`testspiele.json`): Zwei Wochen vor dem 1. Spieltag, je ein Training und ein Testspiel. Karten und Tore zählen nicht, Verletzungen schon. Gehälter fallen keine an. Computervereine bereiten sich ebenfalls vor. Regeln in `src/kern/vorbereitung.js`.
+
+## Finanzen
+
+- **Trikotsponsor** (`sponsoren.json`): Jede Saison liegen jedem Manager drei Firmen mit drei verschiedenen Vertragsarten vor. `S.firmen` merkt sich, wer schon da war, deshalb sehen zwei Manager nie dieselbe Firma und Namen kehren erst nach Jahren zurück. Firmen mit `peinlich` gehören nur zur gleichnamigen Vertragsart. Der fertige Vertrag steht in `c.sp`.
+- **Bandenwerbung** (`banden.json`): eine Wahl je Halbserie, bezahlt pro Heimspiel. „Volle Hütte“ zahlt nach dem Quadrat der Auslastung, die beiden anderen fest, mit Wirkung auf die Fans.
+- **Fernsehen:** pro Spieltag Sockel plus Zuschlag je Tabellenplatz, mal `tv` aus `ligen.json`. Im Pokal je Abend `tv` aus `pokale.json`: Grundbetrag und Zuschlag je Runde.
+- **Wurst, Bier, Schals:** ein bis drei Mark je Zuschauer, je nach Stimmung der Fans.
+- **Ausgaben:** Gehälter, Mitarbeiter, Siegprämie der Mannschaft (35 % der Wochengehälter) und Stadionbetrieb (5 T je 1.000 Plätze und Heimspiel).
+- **Buchen:** Jede Änderung der Kasse geht durch `buche` in `src/kern/finanzen.js`, sonst stimmt die Saisonübersicht (`h.buch`, Vorsaison `h.vorbuch`) nicht. Ein Test prüft das.
+- **Balance:** Die neuen Ausgaben fangen die neuen Einnahmen etwa auf. Beim Ändern der Werte den Saisongewinn in allen drei Ligen simulieren.
 
 ## Spieltagstexte und Trikots
 
@@ -113,7 +123,7 @@ npm test
 - **Nachnamen** (`nachnamen.json`): Daraus entstehen die Nachwuchsspieler, die am Saisonende nachrücken.
 - **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.
 - Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.
-- Spielstände merken sich Vereine, Sponsoren und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Sponsoren und Ereignisse nur am Ende anfügen.
+- Spielstände merken sich Vereine und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Ereignisse nur am Ende anfügen. Firmen dürfen sich ändern, laufende Verträge stehen im Spielstand. Firmennamen sind erfunden, keine echten Marken.
 - Jede Liga hat genau 18 Vereine. Neue Vereine nur am Ende anfügen. Eine weitere Auslandsliga braucht einen Eintrag in `ligen.json`, 18 Vereine und Nachnamen in `namen-europa.json`. Wer Vereine ergänzt, muss `aktualisiereSpielstand` in `src/kern/liga.js` für laufende Spielstände erweitern.
 
 ## Version und Veröffentlichung

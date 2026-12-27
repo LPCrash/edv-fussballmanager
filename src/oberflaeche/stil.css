@@ -851,3 +851,35 @@ td[class^="s-"] {
   margin-top: 10px;
   color: var(--yel);
 }
+.angebot {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.angebot small {
+  display: block;
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--dim);
+}
+.posten {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.posten > :last-child {
+  white-space: nowrap;
+}
+.posten.summe,
+.buch .summe td {
+  border-top: 2px solid var(--dim);
+}
+.buch td:first-child,
+.buch th:first-child {
+  text-align: left;
+}
+.buch td:nth-child(2),
+.buch th:nth-child(2) {
+  text-align: right;
+}

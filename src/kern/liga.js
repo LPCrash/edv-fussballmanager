@@ -7,6 +7,7 @@ import { neuerSpieler } from "./spieler.js";
 import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
+import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.js";
 import { neuePokalsaison } from "./europa.js";
 import { nachwuchsbonus } from "./mitarbeiter.js";
 import { schnellePartie } from "./spielberechnung.js";
@@ -53,7 +54,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 7,
+    v: 8,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -68,14 +69,15 @@ export function neuesSpiel(hum) {
   S.vor = erfindeVorsaison(S);
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
-  hum.forEach(
-    (h) =>
-      (h.news = [
-        "Willkommen im Amt! Der Schreibtisch wackelt, der Kaffee ist kalt, der Vorstand hofft auf Platz " +
-          saisonziel(S, h.club) +
-          " oder besser.",
-      ]),
-  );
+  hum.forEach((h) => {
+    neueVertraege(S, h);
+    h.buch = neuesKassenbuch(S);
+    h.news = [
+      "Willkommen im Amt! Der Schreibtisch wackelt, der Kaffee ist kalt, der Vorstand hofft auf Platz " +
+        saisonziel(S, h.club) +
+        " oder besser.",
+    ];
+  });
   return S;
 }
 
@@ -195,6 +197,7 @@ export function neueSaison(S) {
   }
   S.clubs.forEach((c, i) => {
     c.sp = null;
+    delete c.bande;
     c.board = Math.max(50, c.board);
     const liga = ligaVon(S, i);
     if (liga && DEUTSCHE_LIGEN.includes(liga.id)) {
@@ -221,6 +224,9 @@ export function neueSaison(S) {
   S.hum.forEach((h) => {
     h.bill = null;
     h.folgen = [];
+    h.vorbuch = h.buch;
+    h.buch = neuesKassenbuch(S);
+    neueVertraege(S, h);
     zieheEreignis(S, h);
     h.news = [
       (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") +
@@ -238,9 +244,10 @@ export function neueSaison(S) {
     nächsten Saison.
     v5: ohne Amateurvereine und PUH-Pokal, der mit der nächsten Saison beginnt.
     v6: ohne Spielweisen; jeder Verein bekommt eine.
+    v7: Sponsor als Nummer, ohne Bandenwerbung und Saisonübersicht.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 7) return S;
+  if (!S || S.v >= 8) return S;
   if (S.v < 3) ergaenzeLigen(S);
   else S.clubs.push(...VEREINE.slice(S.clubs.length).map(neuerVerein));
   /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
@@ -250,8 +257,9 @@ export function aktualisiereSpielstand(S) {
     if (c.tr === "grill") c.tr = "erholung";
   }
   /* Der nächste Gegner wird neu geplant, damit auch er eine Spielweise bekommt. */
-  for (const h of S.hum) delete h.geg;
-  S.v = 7;
+  if (S.v < 7) for (const h of S.hum) delete h.geg;
+  uebernimmVertraege(S);
+  S.v = 8;
   return S;
 }
 

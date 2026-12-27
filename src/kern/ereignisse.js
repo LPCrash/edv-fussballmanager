@@ -1,6 +1,7 @@
 /* „Es klopft“: Ereignisse im Büro passend zur Lage auswählen, Antworten buchen, Spätfolgen auslösen.
    Texte, Bedingungen und Wirkungen stehen in `ereignisse.json`. */
-import { EREIGNISSE, SPONSOREN } from "../datenbank/index.js";
+import { EREIGNISSE } from "../datenbank/index.js";
+import { buche } from "./finanzen.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon, tabellenplatz } from "./liga.js";
 import { mitarbeiterAuf } from "./mitarbeiter.js";
@@ -131,7 +132,7 @@ function richteEin(S, h, i) {
       m: m?.name,
       r: r?.n,
       v: c.n,
-      sponsor: SPONSOREN[c.sp]?.name,
+      sponsor: c.sp?.name,
       platz: tabellenplatz(S, h.club),
       alter: p.age,
       tore: p.g,
@@ -226,7 +227,7 @@ function wende(S, h, w, wer) {
   if (!w) return;
   const c = S.clubs[h.club],
     f = c.tac.f;
-  c.cash += betrag(S, h, w.geld);
+  buche(S, h, "sonst", betrag(S, h, w.geld));
   for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);

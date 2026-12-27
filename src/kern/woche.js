@@ -1,24 +1,22 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
-import { POKALE, SCHLAGZEILEN, SPONSOREN } from "../datenbank/index.js";
+import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
 import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
-import { aendereStimmung, gehaelter } from "./verein.js";
+import { aendereStimmung } from "./verein.js";
+import {
+  bucheAbrechnung,
+  heimspielzeilen,
+  neueBandenrunde,
+  neueVertraege,
+  neuesKassenbuch,
+  pokalfernsehgeld,
+  rueckrundeBeginnt,
+  spieltagszeilen,
+} from "./finanzen.js";
 import { neueEreigniswoche } from "./ereignisse.js";
 import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
-
-/** Was der Sponsor einem Verein zahlt; in den unteren Ligen gibt es weniger. */
-export function sponsorenvertrag(S, club, nr) {
-  const sp = SPONSOREN[nr],
-    geld = ligadaten(ligaVon(S, club).id).geld,
-    r = (v) => Math.round((v * geld) / 5) * 5,
-    v = { name: sp.name, proWoche: r(sp.proWoche), proSieg: r(sp.proSieg), sofort: r(sp.sofort) };
-  v.text = sp.text.replace(/{(\w)}/g, (_, q) =>
-    ({ w: v.proWoche, s: v.proSieg, e: v.sofort })[q].toLocaleString("de"),
-  );
-  return v;
-}
 
 /** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, Sperren gelten für das nächste Spiel. */
 function pflegePersonal(vereine, europa) {
@@ -99,27 +97,25 @@ export function schliesseSpieltagAb(S, day) {
       const tb = tabellen[m.wb],
         h = S.hum.find((q) => q.club === x.ci),
         rk = tb.findIndex((q) => q.i === x.ci) + 1,
+        zielErreicht = rk <= saisonziel(S, x.ci),
         b = [];
       if (!i) {
         const z = zuschauer(
           c,
           (0.35 + c.fan / 140 + (19 - rk) / 60) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
         );
-        b.push([z.toLocaleString("de") + " Zuschauer", Math.round((z * c.price) / 1000)]);
+        b.push(...heimspielzeilen(S, h, z));
       }
-      const sp = sponsorenvertrag(S, x.ci, c.sp ?? 0);
-      b.push(["Sponsor " + sp.name, sp.proWoche + (d > 0 ? sp.proSieg : 0)]);
-      b.push(["Gehälter", -gehaelter(c)]);
+      b.push(...spieltagszeilen(S, h, { platz: rk, tore: m.g[i], sieg: d > 0, zielErreicht }));
       const personal = personalkosten(S, h);
-      if (personal) b.push(["Mitarbeiter", -personal]);
-      c.cash += b.reduce((q, e) => q + e[1], 0);
-      h.bill = b;
+      if (personal) b.push(["Mitarbeiter", -personal, "personal"]);
+      bucheAbrechnung(S, h, b);
       aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
       if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price);
       aendereStimmung(
         c,
         "board",
-        (d > 0 ? 4 : d < 0 ? -4 : 0) + (rk <= saisonziel(S, x.ci) ? 1 : -1) - (c.cash < 0 ? 6 : 0),
+        (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
       h.news = [schlagzeile(d, c, o, h)];
       const panne = macke(S, h);
@@ -137,8 +133,11 @@ export function schliesseSpieltagAb(S, day) {
           board: 55,
           fan: 55,
           cash: 900,
-          sp: null,
         });
+        neueVertraege(S, h);
+        h.buch = neuesKassenbuch(S);
+        h.buch.ab++;
+        delete h.vorbuch;
         h.bill = null;
         h.news = [
           "ENTLASSEN! " +
@@ -156,6 +155,11 @@ export function schliesseSpieltagAb(S, day) {
   S.phase = S.rd >= SPIELTAGE ? "end" : "result";
   if (S.phase === "end") S.auslandspokal = spieleAuslandspokale(S);
   S.ergebnis = null;
+  if (rueckrundeBeginnt(S))
+    S.hum.forEach((h) => {
+      neueBandenrunde(S, h);
+      h.news.push("Hinrunde vorbei: Die Werbebanden sind wieder frei, der Platzwart sucht den Kleister.");
+    });
   S.hum.forEach((h) => neueEreigniswoche(S, h));
   meldePokalsieger(S, pruefeEuropawoche(S));
 }
@@ -191,7 +195,7 @@ export function schliesseEuropawocheAb(S, d) {
         o = m.s[1 - i].c,
         tore = m.g[i] - m.g[1 - i],
         b = [];
-      if (m.pokal.neutral) b.push(["Anteil am Finale", 300]);
+      if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
       else if (!i || national) {
         /* Im PUH-Pokal teilen sich beide Vereine die Einnahmen */
         const heim = m.s[0].c,
@@ -199,13 +203,16 @@ export function schliesseEuropawocheAb(S, d) {
         b.push([
           z.toLocaleString("de") + (national ? " Zuschauer, die Hälfte" : " Zuschauer"),
           Math.round((z * heim.price) / (national ? 2000 : 1000)),
+          "eintritt",
         ]);
       }
-      if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0]]);
+      if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
+      const tv = pokalfernsehgeld(m.wb, nr);
+      if (tv) b.push(["Fernsehen", tv, "tv"]);
       h.news = [schlagzeile(tore, c, o, h)];
       aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
       if (w === i) {
-        b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1]]);
+        b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
         aendereStimmung(c, "board", finale ? 30 : 6);
         aendereStimmung(c, "fan", finale ? 30 : 4);
         h.news.push(
@@ -225,8 +232,7 @@ export function schliesseEuropawocheAb(S, d) {
                 : "Raus aus dem PUH-Pokal. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.",
         );
       }
-      c.cash += b.reduce((q, e) => q + e[1], 0);
-      if (b.length) h.bill = b;
+      if (b.length) bucheAbrechnung(S, h, b);
     });
   }
   S.europawoche = false;

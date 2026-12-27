@@ -19,6 +19,7 @@ const OHNE_SPRUNG = [
   "num",
   "start",
   "spon",
+  "bande",
   "ev",
   "train",
   "form",

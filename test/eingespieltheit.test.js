@@ -54,6 +54,6 @@ test("Spielstand mit Grillabend als Training bekommt Eingespieltheit", () => {
   }
   S.clubs[0].tr = "grill";
   const neu = aktualisiereSpielstand(S);
-  assert.equal(neu.v, 7);
+  assert.equal(neu.v, 8);
   assert.ok(neu.clubs.every((c) => TRAINING[c.tr] && c.eing[c.tac.f] > 60));
 });

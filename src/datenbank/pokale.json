@@ -6,7 +6,8 @@
     "teilnehmer": 64,
     "einzelspiel": true,
     "einzelfinale": true,
-    "praemien": [20, 40, 80, 150, 250, 400, 700]
+    "praemien": [20, 40, 80, 150, 250, 400, 700],
+    "tv": [0, 30]
   },
   "L": {
     "name": "OHA-Pokal",
@@ -14,7 +15,8 @@
     "untertitel": "Pokal der Landesmeister",
     "teilnehmer": 16,
     "einzelfinale": true,
-    "praemien": [150, 250, 400, 600, 1000]
+    "praemien": [150, 250, 400, 600, 1000],
+    "tv": [80, 40]
   },
   "C": {
     "name": "HUI-Pokal",
@@ -22,13 +24,15 @@
     "untertitel": "Pokal der Pokalsieger",
     "teilnehmer": 16,
     "einzelfinale": true,
-    "praemien": [120, 200, 320, 500, 800]
+    "praemien": [120, 200, 320, 500, 800],
+    "tv": [60, 30]
   },
   "U": {
     "name": "UFF-Pokal",
     "kurz": "UFF-Pokal",
     "teilnehmer": 32,
     "einzelfinale": false,
-    "praemien": [60, 100, 160, 260, 400, 600]
+    "praemien": [60, 100, 160, 260, 400, 600],
+    "tv": [40, 20]
   }
 }

@@ -857,10 +857,93 @@ td[class^="s-"] {
   margin-top: 10px;
   color: var(--yel);
 }
+.angebot {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.angebot small {
+  display: block;
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--dim);
+}
+.posten {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.posten > :last-child {
+  white-space: nowrap;
+}
+.posten.summe,
+.buch .summe td {
+  border-top: 2px solid var(--dim);
+}
+.buch td:first-child,
+.buch th:first-child {
+  text-align: left;
+}
+.buch td:nth-child(2),
+.buch th:nth-child(2) {
+  text-align: right;
+}
 </style></head><body>
 <main id="app" aria-live="off"></main>
 <script>
 (() => {
+  // src/datenbank/banden.json
+  var banden_default = {
+    arten: {
+      ort: { name: "Firmen aus dem Ort", text: "{geld} T pro Heimspiel, dazu gute Laune bei den Fans." },
+      huette: { name: "Volle Hütte", text: "Bis zu {geld} T pro Heimspiel. Leere Plätze drücken den Preis." },
+      kleister: { name: "Alles zukleben", text: "{geld} T pro Heimspiel, aber die Fans murren über den Schilderwald." }
+    },
+    firmen: [
+      "Bäckerei Krümelmeier",
+      "Fahrschule Vollgas",
+      "Metzgerei Hackepeter",
+      "Friseur Schnittlauch",
+      "Pension Durchzug",
+      "Gasthof Zum Vierten Mann",
+      "Blumen Welk",
+      "Imbiss Fettfleck",
+      "Elektro Kurzer",
+      "Schlüsseldienst Zugeklappt",
+      "Apotheke Nebenwirkung",
+      "Taxi Umweg",
+      "Reinigung Einlaufservice",
+      "Getränke Durstmann",
+      "Sonnenstudio Knusprig",
+      "Malermeister Klecksel",
+      "Kiosk Bei Uschi",
+      "Dachdecker Tropf",
+      "Minigolf Loch Neun",
+      "Kegelbahn Alle Neune",
+      "Tanzschule Linksfuß",
+      "Zoohandlung Beißt Nicht",
+      "Eisdiele Hirnfrost",
+      "Schreinerei Spanplatte",
+      "Kino Reihe Sieben",
+      "Tankstelle Letzte Hoffnung",
+      "Klempner Rohrkrepierer",
+      "Copyshop Schwarzweiß",
+      "Schrottplatz Edelmann",
+      "Pommes Paule",
+      "Hotel Hellhörig",
+      "Gärtnerei Maulwurf",
+      "Angelverein Petri Pech",
+      "Musikhaus Schiefton",
+      "Fleischerei Sehnig",
+      "Steuerberater Grauzone",
+      "Zahnarzt Dr. Bohrer",
+      "Schwimmbad Chlorauge",
+      "Sauna Schweißperle",
+      "Flohmarkt Alles Muss Weg"
+    ]
+  };
+
   // src/datenbank/eigenschaften.json
   var eigenschaften_default = {
     kil: {
@@ -3048,9 +3131,9 @@ td[class^="s-"] {
 
   // src/datenbank/ligen.json
   var ligen_default = [
-    { id: "d1", name: "1. Liga", land: "Deutschland", uffplaetze: 4, nachfrage: 1, geld: 1 },
-    { id: "d2", name: "2. Liga", land: "Deutschland", nachfrage: 0.9, geld: 0.7 },
-    { id: "d3", name: "3. Liga", land: "Deutschland", nachfrage: 0.85, geld: 0.5 },
+    { id: "d1", name: "1. Liga", land: "Deutschland", uffplaetze: 4, nachfrage: 1, geld: 1, tv: 1 },
+    { id: "d2", name: "2. Liga", land: "Deutschland", nachfrage: 0.9, geld: 0.7, tv: 0.5 },
+    { id: "d3", name: "3. Liga", land: "Deutschland", nachfrage: 0.85, geld: 0.5, tv: 0.25 },
     { id: "en", name: "Teatime League", land: "England", uffplaetze: 4 },
     { id: "es", name: "Liga Siesta", land: "Spanien", uffplaetze: 4 },
     { id: "it", name: "Serie Espresso", land: "Italien", uffplaetze: 4 },
@@ -3445,7 +3528,8 @@ td[class^="s-"] {
       teilnehmer: 64,
       einzelspiel: true,
       einzelfinale: true,
-      praemien: [20, 40, 80, 150, 250, 400, 700]
+      praemien: [20, 40, 80, 150, 250, 400, 700],
+      tv: [0, 30]
     },
     L: {
       name: "OHA-Pokal",
@@ -3453,7 +3537,8 @@ td[class^="s-"] {
       untertitel: "Pokal der Landesmeister",
       teilnehmer: 16,
       einzelfinale: true,
-      praemien: [150, 250, 400, 600, 1e3]
+      praemien: [150, 250, 400, 600, 1e3],
+      tv: [80, 40]
     },
     C: {
       name: "HUI-Pokal",
@@ -3461,14 +3546,16 @@ td[class^="s-"] {
       untertitel: "Pokal der Pokalsieger",
       teilnehmer: 16,
       einzelfinale: true,
-      praemien: [120, 200, 320, 500, 800]
+      praemien: [120, 200, 320, 500, 800],
+      tv: [60, 30]
     },
     U: {
       name: "UFF-Pokal",
       kurz: "UFF-Pokal",
       teilnehmer: 32,
       einzelfinale: false,
-      praemien: [60, 100, 160, 260, 400, 600]
+      praemien: [60, 100, 160, 260, 400, 600],
+      tv: [40, 20]
     }
   };
 
@@ -3811,29 +3898,95 @@ td[class^="s-"] {
   };
 
   // src/datenbank/sponsoren.json
-  var sponsoren_default = [
-    {
-      name: "Möbel Wackel",
-      text: "{w} pro Woche, solide wie ein Regal",
-      proWoche: 110,
-      proSieg: 0,
-      sofort: 0
+  var sponsoren_default = {
+    vertraege: {
+      fest: { name: "Festbetrag", text: "{woche} T pro Woche. Langweilig, aber pünktlich.", werte: { woche: 110 } },
+      sieg: { name: "Siegprämie", text: "{woche} T pro Woche, dazu {sieg} T je Ligasieg.", werte: { woche: 60, sieg: 135 } },
+      sofort: { name: "Geld sofort", text: "{sofort} T sofort, danach {woche} T pro Woche.", werte: { woche: 48, sofort: 1900 } },
+      ziel: { name: "Erfolgsprämie", text: "{woche} T pro Woche, dazu {ziel} T am Saisonende, wenn du das Ziel des Vorstands erreichst.", werte: { woche: 75, ziel: 2600 } },
+      tor: { name: "Torprämie", text: "{woche} T pro Woche, dazu {tor} T je Ligator.", werte: { woche: 50, tor: 42 } },
+      kurve: { name: "Kurvenbonus", text: "{woche} T pro Woche, bei bester Stimmung der Fans bis zu {kurve} T mehr.", werte: { woche: 45, kurve: 125 } },
+      peinlich: { name: "Peinlich", text: "{woche} T pro Woche. Dafür schämt sich die Kurve jeden Spieltag ein bisschen.", werte: { woche: 130, fan: -1 } }
     },
-    {
-      name: "Prösterchen Pils",
-      text: "{w} pro Woche und {s} je Sieg",
-      proWoche: 60,
-      proSieg: 130,
-      sofort: 0
-    },
-    {
-      name: "Kleingedruckt Versicherung",
-      text: "{e} sofort, danach {w} pro Woche",
-      proWoche: 45,
-      proSieg: 0,
-      sofort: 1900
-    }
-  ];
+    firmen: [
+      { name: "Möbel Wackel", spruch: "Solide wie ein Regal ohne Rückwand" },
+      { name: "Prösterchen Pils", spruch: "Der Durst spielt mit" },
+      { name: "Kleingedruckt Versicherung", spruch: "Zahlt fast immer, außer dann" },
+      { name: "Autohaus Rostlaube", spruch: "Jeder Kratzer inklusive" },
+      { name: "Sparkästchen Hintertupf", spruch: "Ihr Geld ist auch nur woanders" },
+      { name: "Reisebüro Holterdiepolter", spruch: "Hin kommen Sie auf jeden Fall" },
+      { name: "Schnauz Rasierklingen", spruch: "Glatt wie der Rasen im Januar" },
+      { name: "Nudelfabrik Al Dentist", spruch: "Mit Biss" },
+      { name: "Telefonbau Besetzt", spruch: "Bitte bleiben Sie dran" },
+      { name: "Computer Absturz & Söhne", spruch: "Haben Sie es schon mal aus- und eingeschaltet?" },
+      { name: "Baumarkt Schief & Krumm", spruch: "Passt, wackelt und hat Luft" },
+      { name: "Limonade Blubberlutsch", spruch: "Jetzt mit noch mehr Blubb" },
+      { name: "Spedition Morgen Vielleicht", spruch: "Pünktlich in derselben Woche" },
+      { name: "Matratzen Durchgelegen", spruch: "Für Abwehrreihen mit Schlafbedarf" },
+      { name: "Kaffeerösterei Herzrasen", spruch: "Hält wach, auch bei 0:0" },
+      { name: "Bausparkasse Luftschloss", spruch: "Wir bauen auf Sie" },
+      { name: "Uhren Nachspielzeit", spruch: "Geht immer ein paar Minuten vor" },
+      { name: "Schokolade Hüftgold", spruch: "Bleibt lange bei Ihnen" },
+      { name: "Fernseh Flimmerkiste", spruch: "Schnee in allen Farben" },
+      { name: "Videothek Zurückspulen", spruch: "Drei Filme, ein Bandsalat" },
+      { name: "Käsewerk Stinkmeier", spruch: "Man riecht den Erfolg" },
+      { name: "Zementwerk Betonfuß", spruch: "Offizieller Partner jeder Mauertaktik" },
+      { name: "Schuhhaus Blase", spruch: "Eine Nummer kleiner geht immer" },
+      { name: "Reifen Plattmann", spruch: "Uns geht nie die Luft aus. Fast nie" },
+      { name: "Optik Blindflug", spruch: "Lieferant der Schiedsrichter" },
+      { name: "Tiefkühl Frostbeule", spruch: "Schmeckt wie aufgetaut" },
+      { name: "Teppichland Fusselmann", spruch: "Wir liegen Ihnen zu Füßen" },
+      { name: "Butterkeks Krümelich", spruch: "Knackt vor dem Gegner" },
+      { name: "Regenschirm Klappauf", spruch: "Hält bis zur ersten Böe" },
+      { name: "Waschmittel Grauschleier", spruch: "Weiß war gestern" },
+      { name: "Heizungsbau Lauwarm", spruch: "Wir kommen zwischen acht und März" },
+      { name: "Küchen Kaltschale", spruch: "Mit Einbau, ohne Anleitung" },
+      { name: "Fahrräder Achterbahn", spruch: "Beide Räder fast rund" },
+      { name: "Kreditbank Morgenrot", spruch: "Heute kaufen, morgen weinen" },
+      { name: "Batterien Leerlauf", spruch: "Läuft und läuft und" },
+      { name: "Wurstfabrik Zipfelmann", spruch: "Zwei Enden, ein Partner" },
+      { name: "Kugelschreiber Klecks", spruch: "Unterschreibt für alle" },
+      { name: "Radio Rauschfrei", spruch: "Der Sender mit dem Knistern" },
+      { name: "Tapeten Wellenschlag", spruch: "Nie wieder kahle Wände, nie wieder gerade" },
+      { name: "Sekt Korkenknall", spruch: "Nur für Sieger, zur Not für Remis" },
+      { name: "Müsli Körnerfresser", spruch: "Kraft zum Kauen" },
+      { name: "Zahnpasta Beißfest", spruch: "Für das Zähnezeigen im Zweikampf" },
+      { name: "Taschenrechner Komma Neun", spruch: "Rechnet meistens richtig" },
+      { name: "Campingplatz Wolkenbruch", spruch: "Fließend Wasser in jedem Zelt" },
+      { name: "Fahrstuhl Aufundab", spruch: "Kennt jede Liga" },
+      { name: "Kohlen Schwarzmann", spruch: "Damit dem Verein die Kohle nicht ausgeht" },
+      { name: "Gartenzwerg GmbH Zipfel", spruch: "Klein, aber standfest" },
+      { name: "Spielwaren Kasperkiste", spruch: "Ab drei, für Trainer ab vierzig" },
+      { name: "Mineralwasser Stilles Örtchen", spruch: "Sprudelt nur innerlich" },
+      { name: "Büromaschinen Papierstau", spruch: "Fach zwei bitte prüfen" },
+      { name: "Disketten Lesefehler", spruch: "Speichert, was es will" },
+      { name: "Landmaschinen Ackergaul", spruch: "Pflügt jeden Rasen um" },
+      { name: "Senfwerk Dazugeber", spruch: "Hat immer eine Meinung" },
+      { name: "Kaugummi Dauerbrenner", spruch: "Klebt am Gegner" },
+      { name: "Brillenputztuch Schlierfrei AG", spruch: "Sieht jeder anders" },
+      { name: "Fertighaus Ruckzuck", spruch: "Steht. Noch" },
+      { name: "Hosenträger Haltefest", spruch: "Gegen jeden Abstieg" },
+      { name: "Tiernahrung Napfkönig", spruch: "Neun von zehn Dackeln wedeln" },
+      { name: "Anrufbeantworter Piepton", spruch: "Sprechen Sie nach dem Tor" },
+      { name: "Honig Klebrig & Biene", spruch: "Fleißig bis zum Abpfiff" },
+      { name: "Fußpilzsalbe Juckt-Nicht", spruch: "Jetzt auch in der Familientube", peinlich: true },
+      { name: "Toupet-Studio Windstill", spruch: "Hält bis Windstärke drei", peinlich: true },
+      { name: "Klopapier Dreilagig", spruch: "Immer für Sie da, wenn es eng wird", peinlich: true },
+      { name: "Abführtee Flotter Heinrich", spruch: "Wirkt vor dem Abpfiff", peinlich: true },
+      { name: "Inkasso Klingelputz", spruch: "Wir wissen, wo Ihre Kurve steht", peinlich: true },
+      { name: "Mottenkugeln Oma Erna", spruch: "Riecht nach Tradition", peinlich: true },
+      { name: "Läuseshampoo Kopfweg", spruch: "Krabbelt weg", peinlich: true },
+      { name: "Hühneraugenpflaster Autsch", spruch: "Drückt mit Ihnen", peinlich: true },
+      { name: "Mobiltoiletten Stehplatz", spruch: "Besetzt seit 1973", peinlich: true },
+      { name: "Wahrsagerin Madame Pfusch", spruch: "Sie wusste, dass Sie unterschreiben", peinlich: true },
+      { name: "Kaffeefahrten Heizdecke", spruch: "Rückfahrt gegen Aufpreis", peinlich: true },
+      { name: "Blähbauch-Tropfen Leiser Wind", spruch: "Man hört nur Gutes", peinlich: true },
+      { name: "Schneckenkorn Schleimfrei", spruch: "Schneller als Ihre Abwehr", peinlich: true },
+      { name: "Gebissreiniger Klapper", spruch: "Für den Biss in der dritten Halbzeit", peinlich: true },
+      { name: "Partnervermittlung Restposten", spruch: "Auch du findest jemanden", peinlich: true },
+      { name: "Bestattungen Letzte Minute", spruch: "Wir haben Zeit", peinlich: true }
+    ]
+  };
 
   // src/datenbank/szenen.json
   var szenen_default = {
@@ -5448,6 +5601,7 @@ td[class^="s-"] {
       price: 15,
       fan: 60,
       board: 60,
+      /* Vertrag mit dem Trikotsponsor */
       sp: null,
       tr: "ball",
       pen: 0,
@@ -6048,7 +6202,7 @@ td[class^="s-"] {
     }
     return { L, C, U };
   }
-  var vereineMit = (liga2) => vereine_default.flatMap((v, i) => v.liga === liga2 ? [i] : []);
+  var vereineMit = (liga3) => vereine_default.flatMap((v, i) => v.liga === liga3 ? [i] : []);
   function pokalfeld(tab) {
     const profis = ligen_default.filter((l) => l.land === "Deutschland").flatMap((l) => tab[l.id].map((z) => z.i));
     return profis.concat(mische(vereineMit("amateur")).slice(0, pokale_default.P.teilnehmer - profis.length));
@@ -6272,6 +6426,145 @@ td[class^="s-"] {
     return partien.length ? trageEuropaEin(S, spieleDurch(S, starteEuropa(S))) : [];
   }
 
+  // src/kern/finanzen.js
+  var ANGEBOTE = 3;
+  var SPANNE = 0.08;
+  var rueckrundeBeginnt = (S) => S.rd === SPIELTAGE / 2;
+  var halbserie = (S) => S.rd < SPIELTAGE / 2 ? "Hinrunde" : "Rückrunde";
+  var BANDE = { ort: { geld: 85, fan: 1 }, huette: { geld: 155, fan: 0 }, kleister: { geld: 135, fan: -2 } };
+  var TV_SOCKEL = 40;
+  var TV_PLATZ = 4;
+  var KIOSK = 1;
+  var KIOSK_LAUNE = 2;
+  var BETRIEB = 5;
+  var MANNSCHAFT = 0.35;
+  var POSTEN = {
+    eintritt: "Eintritt",
+    tv: "Fernsehen",
+    sponsor: "Trikotsponsor",
+    bande: "Banden",
+    kiosk: "Wurst, Bier, Schals",
+    pokal: "Pokalprämien",
+    gehalt: "Gehälter",
+    praemie: "Siegprämien",
+    personal: "Mitarbeiter",
+    betrieb: "Stadionbetrieb",
+    ausbau: "Stadionausbau",
+    sonst: "Sonstiges"
+  };
+  var liga = (S, club) => ligadaten(ligaVon(S, club).id);
+  var runde5 = (v) => Math.round(v / 5) * 5;
+  var neuesKassenbuch = (S) => ({ season: S.season, ab: S.rd + 1, posten: {} });
+  function buche(S, h, posten, betrag2) {
+    if (!betrag2) return;
+    S.clubs[h.club].cash += betrag2;
+    h.buch.posten[posten] = (h.buch.posten[posten] || 0) + betrag2;
+  }
+  function bucheAbrechnung(S, h, zeilen) {
+    for (const [, betrag2, posten] of zeilen) buche(S, h, posten, betrag2);
+    h.bill = zeilen;
+  }
+  function zieheFirmen(S, vorrat, n) {
+    S.firmen ??= [];
+    const alt = (f) => S.firmen.indexOf(f), wahl = mische(vorrat).sort((a, b) => alt(a) - alt(b)).slice(0, n);
+    S.firmen = [...S.firmen.filter((f) => !wahl.includes(f)), ...wahl];
+    return wahl;
+  }
+  var firmennamen = (peinlich) => sponsoren_default.firmen.filter((f) => !!f.peinlich === peinlich).map((f) => f.name);
+  function vertrag(S, club, art, name, faktor) {
+    const { geld } = liga(S, club), rest = (SPIELTAGE - S.rd) / SPIELTAGE, v = { name, art };
+    for (const [k, w] of Object.entries(sponsoren_default.vertraege[art].werte))
+      v[k] = k === "fan" ? w : Math.max(5, runde5(w * geld * faktor * (k === "sofort" || k === "ziel" ? rest : 1)));
+    return v;
+  }
+  function sponsorenangebote(S, club) {
+    return mische(Object.keys(sponsoren_default.vertraege)).slice(0, ANGEBOTE).map(
+      (art) => vertrag(
+        S,
+        club,
+        art,
+        zieheFirmen(S, firmennamen(art === "peinlich"), 1)[0],
+        1 - SPANNE + zufall() * 2 * SPANNE
+      )
+    );
+  }
+  var vertragstext = (v) => sponsoren_default.vertraege[v.art].text.replace(/{(\w+)}/g, (_, k) => v[k].toLocaleString("de"));
+  var firmenspruch = (v) => sponsoren_default.firmen.find((f) => f.name === v.name)?.spruch ?? "";
+  function waehleSponsor(S, h, nr) {
+    const c = S.clubs[h.club], v = h.angebote?.[nr];
+    if (c.sp || !v) return;
+    c.sp = v;
+    delete h.angebote;
+    buche(S, h, "sponsor", v.sofort);
+  }
+  var sponsorengeld = (sp, tore, sieg, fan) => sp.woche + (sieg ? sp.sieg || 0 : 0) + tore * (sp.tor || 0) + Math.round((sp.kurve || 0) * fan / 100);
+  var bandenangebote = (S) => {
+    const arten = Object.keys(banden_default.arten), namen = zieheFirmen(S, banden_default.firmen, 2 * arten.length);
+    return Object.fromEntries(arten.map((k, i) => [k, namen.slice(2 * i, 2 * i + 2)]));
+  };
+  var bandengeld = (S, club, art, auslastung = 1) => Math.round(runde5(BANDE[art].geld * liga(S, club).geld) * (art === "huette" ? auslastung ** 2 : 1));
+  function waehleBande(S, h, art) {
+    const c = S.clubs[h.club];
+    if (c.bande || !h.banden?.[art]) return;
+    c.bande = { art, namen: h.banden[art] };
+    delete h.banden;
+  }
+  function neueBandenrunde(S, h) {
+    delete S.clubs[h.club].bande;
+    h.banden = bandenangebote(S);
+  }
+  function neueVertraege(S, h) {
+    S.clubs[h.club].sp = null;
+    h.angebote = sponsorenangebote(S, h.club);
+    neueBandenrunde(S, h);
+  }
+  var fernsehgeld = (S, club, platz) => Math.round((TV_SOCKEL + TV_PLATZ * (ligaVon(S, club).cl.length - platz)) * liga(S, club).tv);
+  var pokalfernsehgeld = (k, runde) => pokale_default[k].tv[0] + pokale_default[k].tv[1] * runde;
+  var kioskgeld = (c, zuschauer2) => Math.round(zuschauer2 * (KIOSK + KIOSK_LAUNE * c.fan / 100) / 1e3);
+  function heimspielzeilen(S, h, zuschauer2) {
+    const c = S.clubs[h.club];
+    waehleBande(S, h, "ort");
+    const { art } = c.bande, zeilen = [
+      [zuschauer2.toLocaleString("de") + " Zuschauer", Math.round(zuschauer2 * c.price / 1e3), "eintritt"],
+      ["Bandenwerbung", bandengeld(S, h.club, art, begrenze(zuschauer2 / c.cap, 0, 1)), "bande"],
+      [POSTEN.kiosk, kioskgeld(c, zuschauer2), "kiosk"],
+      [POSTEN.betrieb, -betriebskosten(c), "betrieb"]
+    ];
+    aendereStimmung(c, "fan", BANDE[art].fan);
+    return zeilen;
+  }
+  var betriebskosten = (c) => Math.round(c.cap * BETRIEB / 1e3);
+  function spieltagszeilen(S, h, { platz, tore, sieg, zielErreicht }) {
+    const c = S.clubs[h.club], sp = c.sp || (waehleSponsor(S, h, 0), c.sp), zeilen = [
+      ["Fernsehen, Platz " + platz, fernsehgeld(S, h.club, platz), "tv"],
+      ["Sponsor " + sp.name, sponsorengeld(sp, tore, sieg, c.fan), "sponsor"]
+    ];
+    if (sp.fan) aendereStimmung(c, "fan", sp.fan);
+    if (sp.ziel && S.rd === SPIELTAGE - 1 && zielErreicht)
+      zeilen.push(["Erfolgsprämie vom Sponsor", sp.ziel, "sponsor"]);
+    zeilen.push([POSTEN.gehalt, -gehaelter(c), "gehalt"]);
+    if (sieg) zeilen.push(["Siegprämie fürs Team", -Math.round(gehaelter(c) * MANNSCHAFT), "praemie"]);
+    return zeilen;
+  }
+  function uebernimmVertraege(S) {
+    const alt = [
+      { name: "Möbel Wackel", art: "fest", woche: 110 },
+      { name: "Prösterchen Pils", art: "sieg", woche: 60, sieg: 130 },
+      { name: "Kleingedruckt Versicherung", art: "sofort", woche: 45, sofort: 1900 }
+    ];
+    for (const c of S.clubs) {
+      if (typeof c.sp !== "number") continue;
+      const i = S.clubs.indexOf(c), v = alt[c.sp] || alt[0], { geld = 1 } = ligadaten(ligaVon(S, i)?.id) || {};
+      c.sp = { ...v };
+      for (const k of ["woche", "sieg", "sofort"]) if (v[k]) c.sp[k] = runde5(v[k] * geld);
+    }
+    for (const h of S.hum) {
+      h.buch = neuesKassenbuch(S);
+      if (!S.clubs[h.club].sp) h.angebote = sponsorenangebote(S, h.club);
+      neueBandenrunde(S, h);
+    }
+  }
+
   // src/kern/ereignisse.js
   var CHANCE = 0.75;
   var VORRANG = 2.5;
@@ -6280,7 +6573,7 @@ td[class^="s-"] {
   var LEER = 250;
   var VOLL = 3500;
   var SERIE = 3;
-  var liga = (S, h) => ligadaten(ligaVon(S, h.club).id);
+  var liga2 = (S, h) => ligadaten(ligaVon(S, h.club).id);
   function letzteSpiele(S, club, n = SERIE) {
     const l = ligaVon(S, club);
     return l.res.slice(-n).map((r, k) => {
@@ -6302,7 +6595,7 @@ td[class^="s-"] {
       return w === "oben" ? k <= 3 : k >= 15;
     },
     kasse: (S, h, w) => {
-      const { cash } = S.clubs[h.club], { geld } = liga(S, h);
+      const { cash } = S.clubs[h.club], { geld } = liga2(S, h);
       return w === "leer" ? cash < LEER * geld : cash > VOLL * geld;
     },
     serie: (S, h, w) => {
@@ -6311,7 +6604,7 @@ td[class^="s-"] {
       if (w === "remis") return d.every((x) => x === 0);
       return d.length === SERIE && d.every((x) => w === "siege" ? x > 0 : x < 0);
     },
-    liga: (S, h, w) => w.includes(liga(S, h).id),
+    liga: (S, h, w) => w.includes(liga2(S, h).id),
     pokal: (S, h, w) => (w === "puh" ? ["P"] : ["L", "C", "U"]).some((k) => imPokal(S, k, h.club)),
     fan: (S, h, w) => w === "tief" ? S.clubs[h.club].fan < 30 : S.clubs[h.club].fan > 80,
     preis: (S, h, w) => S.clubs[h.club].price >= w,
@@ -6351,7 +6644,7 @@ td[class^="s-"] {
         m: m?.name,
         r: r?.n,
         v: c.n,
-        sponsor: sponsoren_default[c.sp]?.name,
+        sponsor: c.sp?.name,
         platz: tabellenplatz(S, h.club),
         alter: p.age,
         tore: p.g,
@@ -6395,7 +6688,7 @@ td[class^="s-"] {
     let x = zufall() * faelle.reduce((s, f) => s + g(f), 0);
     return faelle.find((f) => (x -= g(f)) < 0) ?? faelle.at(-1);
   }
-  var betrag = (S, h, v = 0) => v && Math.sign(v) * Math.max(5, Math.round(Math.abs(v) * liga(S, h).geld / 5) * 5);
+  var betrag = (S, h, v = 0) => v && Math.sign(v) * Math.max(5, Math.round(Math.abs(v) * liga2(S, h).geld / 5) * 5);
   var fuelle2 = (S, h, text, n, wirkung2) => text.replace(
     /{(\w+)}/g,
     (_, k) => k === "geld" ? `${Math.abs(betrag(S, h, wirkung2?.geld))} T` : n[k] ?? "?"
@@ -6423,7 +6716,7 @@ td[class^="s-"] {
   function wende(S, h, w, wer) {
     if (!w) return;
     const c = S.clubs[h.club], f = c.tac.f;
-    c.cash += betrag(S, h, w.geld);
+    buche(S, h, "sonst", betrag(S, h, w.geld));
     for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
     for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
     if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);
@@ -6454,14 +6747,6 @@ td[class^="s-"] {
   }
 
   // src/kern/woche.js
-  function sponsorenvertrag(S, club, nr) {
-    const sp = sponsoren_default[nr], geld = ligadaten(ligaVon(S, club).id).geld, r = (v2) => Math.round(v2 * geld / 5) * 5, v = { name: sp.name, proWoche: r(sp.proWoche), proSieg: r(sp.proSieg), sofort: r(sp.sofort) };
-    v.text = sp.text.replace(
-      /{(\w)}/g,
-      (_, q) => ({ w: v.proWoche, s: v.proSieg, e: v.sofort })[q].toLocaleString("de")
-    );
-    return v;
-  }
   function pflegePersonal(vereine, europa) {
     for (const c of vereine)
       for (const p of c.pl) {
@@ -6523,27 +6808,24 @@ td[class^="s-"] {
         vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
         if (chef) arbeite(chef, c);
         if (!x.hu) return;
-        const tb = tabellen[m.wb], h = S.hum.find((q) => q.club === x.ci), rk = tb.findIndex((q) => q.i === x.ci) + 1, b = [];
+        const tb = tabellen[m.wb], h = S.hum.find((q) => q.club === x.ci), rk = tb.findIndex((q) => q.i === x.ci) + 1, zielErreicht = rk <= saisonziel(S, x.ci), b = [];
         if (!i) {
           const z = zuschauer(
             c,
             (0.35 + c.fan / 140 + (19 - rk) / 60) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
           );
-          b.push([z.toLocaleString("de") + " Zuschauer", Math.round(z * c.price / 1e3)]);
+          b.push(...heimspielzeilen(S, h, z));
         }
-        const sp = sponsorenvertrag(S, x.ci, c.sp ?? 0);
-        b.push(["Sponsor " + sp.name, sp.proWoche + (d > 0 ? sp.proSieg : 0)]);
-        b.push(["Gehälter", -gehaelter(c)]);
+        b.push(...spieltagszeilen(S, h, { platz: rk, tore: m.g[i], sieg: d > 0, zielErreicht }));
         const personal2 = personalkosten(S, h);
-        if (personal2) b.push(["Mitarbeiter", -personal2]);
-        c.cash += b.reduce((q, e) => q + e[1], 0);
-        h.bill = b;
+        if (personal2) b.push(["Mitarbeiter", -personal2, "personal"]);
+        bucheAbrechnung(S, h, b);
         aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
         if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price);
         aendereStimmung(
           c,
           "board",
-          (d > 0 ? 4 : d < 0 ? -4 : 0) + (rk <= saisonziel(S, x.ci) ? 1 : -1) - (c.cash < 0 ? 6 : 0)
+          (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0)
         );
         h.news = [schlagzeile(d, c, o, h)];
         const panne = macke(S, h);
@@ -6560,9 +6842,12 @@ td[class^="s-"] {
           Object.assign(nc, {
             board: 55,
             fan: 55,
-            cash: 900,
-            sp: null
+            cash: 900
           });
+          neueVertraege(S, h);
+          h.buch = neuesKassenbuch(S);
+          h.buch.ab++;
+          delete h.vorbuch;
           h.bill = null;
           h.news = [
             "ENTLASSEN! " + c.s + " hat dein Büro geräumt. Zum Glück sucht " + nc.n + " jemanden, der nicht viele Fragen stellt." + (Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : "")
@@ -6575,6 +6860,11 @@ td[class^="s-"] {
     S.phase = S.rd >= SPIELTAGE ? "end" : "result";
     if (S.phase === "end") S.auslandspokal = spieleAuslandspokale(S);
     S.ergebnis = null;
+    if (rueckrundeBeginnt(S))
+      S.hum.forEach((h) => {
+        neueBandenrunde(S, h);
+        h.news.push("Hinrunde vorbei: Die Werbebanden sind wieder frei, der Platzwart sucht den Kleister.");
+      });
     S.hum.forEach((h) => neueEreigniswoche(S, h));
     meldePokalsieger(S, pruefeEuropawoche(S));
   }
@@ -6597,19 +6887,22 @@ td[class^="s-"] {
       m.s.forEach((x, i) => {
         if (!x.hu) return;
         const c = x.c, h = S.hum.find((q) => q.club === x.ci), o = m.s[1 - i].c, tore = m.g[i] - m.g[1 - i], b = [];
-        if (m.pokal.neutral) b.push(["Anteil am Finale", 300]);
+        if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
         else if (!i || national) {
           const heim = m.s[0].c, z = zuschauer(heim, 0.5 + heim.fan / 160 + nr * 0.05 - (heim.price - 16) * 0.03);
           b.push([
             z.toLocaleString("de") + (national ? " Zuschauer, die Hälfte" : " Zuschauer"),
-            Math.round(z * heim.price / (national ? 2e3 : 1e3))
+            Math.round(z * heim.price / (national ? 2e3 : 1e3)),
+            "eintritt"
           ]);
         }
-        if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0]]);
+        if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
+        const tv = pokalfernsehgeld(m.wb, nr);
+        if (tv) b.push(["Fernsehen", tv, "tv"]);
         h.news = [schlagzeile(tore, c, o, h)];
         aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
         if (w === i) {
-          b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1]]);
+          b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
           aendereStimmung(c, "board", finale ? 30 : 6);
           aendereStimmung(c, "fan", finale ? 30 : 4);
           h.news.push(
@@ -6621,8 +6914,7 @@ td[class^="s-"] {
             finale ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut." : !national ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch." : o.land === "Amateure" ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.` : "Raus aus dem PUH-Pokal. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man."
           );
         }
-        c.cash += b.reduce((q, e) => q + e[1], 0);
-        if (b.length) h.bill = b;
+        if (b.length) bucheAbrechnung(S, h, b);
       });
     }
     S.europawoche = false;
@@ -6698,7 +6990,7 @@ td[class^="s-"] {
     arbeite(h, c);
     if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
     if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
-    c.cash += geld;
+    buche(S, h, "sonst", geld);
     for (const p of c.pl) {
       if (p.nu) delete p.nu;
       else if (p.inj) p.inj--;
@@ -6837,7 +7129,7 @@ td[class^="s-"] {
   function neuesSpiel(hum) {
     setzeIds(1);
     const S = {
-      v: 7,
+      v: 8,
       clubs: vereine_default.map(neuerVerein),
       hum,
       ligen: ligen_default.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -6852,20 +7144,22 @@ td[class^="s-"] {
     S.vor = erfindeVorsaison(S);
     neuePokalsaison(S, S.vor);
     beginneVorbereitung(S);
-    hum.forEach(
-      (h) => h.news = [
+    hum.forEach((h) => {
+      neueVertraege(S, h);
+      h.buch = neuesKassenbuch(S);
+      h.news = [
         "Willkommen im Amt! Der Schreibtisch wackelt, der Kaffee ist kalt, der Vorstand hofft auf Platz " + saisonziel(S, h.club) + " oder besser."
-      ]
-    );
+      ];
+    });
     return S;
   }
   var nachStaerke = (S, l) => [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base);
   var saisonziel = (S, i) => Math.min(15, nachStaerke(S, ligaVon(S, i)).indexOf(i) + 2);
-  function berechneTabelle(S, liga2) {
-    const t = new Map(liga2.cl.map((i) => [i, { i, sp: 0, p: 0, gf: 0, ga: 0 }]));
-    liga2.res.forEach(
+  function berechneTabelle(S, liga3) {
+    const t = new Map(liga3.cl.map((i) => [i, { i, sp: 0, p: 0, gf: 0, ga: 0 }]));
+    liga3.res.forEach(
       (r, k) => r.forEach(([x, y], j) => {
-        const [h, a] = liga2.fx[k][j], H = t.get(h), A = t.get(a);
+        const [h, a] = liga3.fx[k][j], H = t.get(h), A = t.get(a);
         H.sp++;
         A.sp++;
         H.gf += x;
@@ -6885,10 +7179,10 @@ td[class^="s-"] {
     );
   }
   var tabellenplatz = (S, i) => berechneTabelle(S, ligaVon(S, i)).findIndex((t) => t.i === i) + 1;
-  function spieleHintergrund(S, liga2) {
-    liga2.res.push(
-      liga2.fx[liga2.res.length].map(([h, a]) => {
-        const { tore } = schnellePartie(S, liga2.id, h, a);
+  function spieleHintergrund(S, liga3) {
+    liga3.res.push(
+      liga3.fx[liga3.res.length].map(([h, a]) => {
+        const { tore } = schnellePartie(S, liga3.id, h, a);
         return [0, 1].map((i) => tore.filter((t) => t[1] === i).length);
       })
     );
@@ -6956,9 +7250,10 @@ td[class^="s-"] {
     }
     S.clubs.forEach((c, i) => {
       c.sp = null;
+      delete c.bande;
       c.board = Math.max(50, c.board);
-      const liga2 = ligaVon(S, i);
-      if (liga2 && DEUTSCHE_LIGEN.includes(liga2.id)) {
+      const liga3 = ligaVon(S, i);
+      if (liga3 && DEUTSCHE_LIGEN.includes(liga3.id)) {
         altereKader(
           c,
           S.hum.find((h) => h.club === i)
@@ -6981,6 +7276,9 @@ td[class^="s-"] {
     S.hum.forEach((h) => {
       h.bill = null;
       h.folgen = [];
+      h.vorbuch = h.buch;
+      h.buch = neuesKassenbuch(S);
+      neueVertraege(S, h);
       zieheEreignis(S, h);
       h.news = [
         (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") + "Ziel des Vorstands: Platz " + saisonziel(S, h.club) + "."
@@ -6988,7 +7286,7 @@ td[class^="s-"] {
     });
   }
   function aktualisiereSpielstand(S) {
-    if (!S || S.v >= 7) return S;
+    if (!S || S.v >= 8) return S;
     if (S.v < 3) ergaenzeLigen(S);
     else S.clubs.push(...vereine_default.slice(S.clubs.length).map(neuerVerein));
     for (const c of S.clubs) {
@@ -6996,8 +7294,9 @@ td[class^="s-"] {
       c.eing ??= neueEingespieltheit(c.tac.f, c.pl.length ? Math.round(100 - 45 * 0.96 ** S.rd) : 75);
       if (c.tr === "grill") c.tr = "erholung";
     }
-    for (const h of S.hum) delete h.geg;
-    S.v = 7;
+    if (S.v < 7) for (const h of S.hum) delete h.geg;
+    uebernimmVertraege(S);
+    S.v = 8;
     return S;
   }
   function ergaenzeLigen(S) {
@@ -7037,7 +7336,7 @@ td[class^="s-"] {
   var SCOUT_TREFFER = [0, 0.7, 0.85, 1];
   var MACKE = 0.08;
   var ABFINDUNG_WOCHEN = 2;
-  var ANGEBOTE = 3;
+  var ANGEBOTE2 = 3;
   var person = (id) => mitarbeiter_default.personen.find((p) => p.id === id);
   var mitarbeiterAuf = (h, posten) => person(h.mit?.[posten]);
   var koennen = (h, posten) => mitarbeiterAuf(h, posten)?.koennen || 0;
@@ -7049,7 +7348,7 @@ td[class^="s-"] {
   var abfindung = (S, h, p) => ABFINDUNG_WOCHEN * wochengehalt(S, h, p);
   function bewerber(S, posten) {
     const alle = mitarbeiter_default.personen.filter((p) => p.posten === posten), ab = (S.season - 1) % alle.length;
-    return [...alle.slice(ab), ...alle.slice(0, ab)].filter((p) => !S.hum.some((h) => h.mit?.[posten] === p.id)).slice(0, ANGEBOTE);
+    return [...alle.slice(ab), ...alle.slice(0, ab)].filter((p) => !S.hum.some((h) => h.mit?.[posten] === p.id)).slice(0, ANGEBOTE2);
   }
   function stelleEin(S, h, id) {
     const p = person(id);
@@ -7059,7 +7358,7 @@ td[class^="s-"] {
   function entlasse(S, h, posten) {
     const p = mitarbeiterAuf(h, posten);
     if (!p) return;
-    S.clubs[h.club].cash -= abfindung(S, h, p);
+    buche(S, h, "personal", -abfindung(S, h, p));
     delete h.mit[posten];
   }
   var trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
@@ -7079,7 +7378,7 @@ td[class^="s-"] {
     const team = Object.keys(mitarbeiter_default.posten).map((k) => mitarbeiterAuf(h, k)).filter(Boolean);
     if (zufall() >= MACKE * team.length) return null;
     const p = waehle(team), c = S.clubs[h.club], w = p.macke.wirkung;
-    if (w.geld) c.cash += Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld);
+    if (w.geld) buche(S, h, "sonst", Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld));
     for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
     for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
     return p.macke.meldung.replace("{n}", p.name);
@@ -7172,17 +7471,17 @@ td[class^="s-"] {
   var SCHWARZ = "#111111";
   var LESBAR = 4.4;
   var VERSCHIEDEN = 0.2;
-  var linear = (farbe) => [1, 3, 5].map((i) => parseInt(farbe.slice(i, i + 2), 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  var helligkeit = (farbe) => {
-    const [r, g, b] = linear(farbe);
+  var linear = (farbe2) => [1, 3, 5].map((i) => parseInt(farbe2.slice(i, i + 2), 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  var helligkeit = (farbe2) => {
+    const [r, g, b] = linear(farbe2);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   function kontrast(x, y) {
     const [hell, dunkel] = [helligkeit(x), helligkeit(y)].sort((a, b) => b - a);
     return (hell + 0.05) / (dunkel + 0.05);
   }
-  function oklab(farbe) {
-    const [r, g, b] = linear(farbe), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  function oklab(farbe2) {
+    const [r, g, b] = linear(farbe2), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
     return [
       0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
       1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
@@ -7331,7 +7630,7 @@ td[class^="s-"] {
   var RUHE2 = 200;
   var feld = (x) => x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean);
   function leerlauflagen({ m, stand, min, rd, finale }) {
-    const verl = min > VERLAENGERUNG[0], [e, g] = stand, liga2 = !m.pokal, lagen = {
+    const verl = min > VERLAENGERUNG[0], [e, g] = stand, liga3 = !m.pokal, lagen = {
       frueh: min <= 9,
       vorpause: min >= 37 && min <= 44,
       nachpause: min >= 46 && min <= 53,
@@ -7340,11 +7639,11 @@ td[class^="s-"] {
       nullnulllang: !e && !g && min >= 65 && !verl,
       remis: e === g && e > 0,
       torreich: e + g >= 5,
-      liga: liga2,
+      liga: liga3,
       liga3: m.wb === "d3",
-      saisonstart: liga2 && rd === 0,
-      saisonende: liga2 && rd >= 30,
-      pokal: !liga2,
+      saisonstart: liga3 && rd === 0,
+      saisonende: liga3 && rd >= 30,
+      pokal: !liga3,
       finale: !!finale,
       verlaengerung: verl
     }, seiten = m.s.flatMap((x, i) => {
@@ -7860,7 +8159,7 @@ td[class^="s-"] {
 
   // src/bereiche/buero.js
   function naechstesSpiel() {
-    const i = aktuellerManager().club, g = naechstePartie(zustand.spiel, i), hm = g.h === i, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga2 = ligaVon(zustand.spiel, o), fremd = liga2 !== ligaVon(zustand.spiel, i), wo = liga2 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga2.id).name}${DEUTSCHE_LIGEN.includes(liga2.id) ? "" : ` (${ligadaten(liga2.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
+    const i = aktuellerManager().club, g = naechstePartie(zustand.spiel, i), hm = g.h === i, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga3 = ligaVon(zustand.spiel, o), fremd = liga3 !== ligaVon(zustand.spiel, i), wo = liga3 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga3.id).name}${DEUTSCHE_LIGEN.includes(liga3.id) ? "" : ` (${ligadaten(liga3.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
     return `${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p>`;
   }
   function testspielwahl() {
@@ -7871,7 +8170,7 @@ td[class^="s-"] {
   }
   var sterne = (p) => `<span class="y">${"★".repeat(p.koennen)}</span>`;
   function personal() {
-    const S = zustand.spiel, h = aktuellerManager(), offen = zustand.posten, summe = personalkosten(S, h), p = offen && mitarbeiterAuf(h, offen);
+    const S = zustand.spiel, h = aktuellerManager(), offen = zustand.posten, summe2 = personalkosten(S, h), p = offen && mitarbeiterAuf(h, offen);
     let detail = "";
     if (offen) {
       detail = `<p class="dim" style="margin:10px 0 8px">${mitarbeiter_default.posten[offen].nutzen}</p>`;
@@ -7884,7 +8183,7 @@ td[class^="s-"] {
       return `<button data-a="posten" data-v="${k}" aria-expanded="${offen === k}" class="kachel ${offen === k ? "on" : ""}">${name}<small>${m ? sicher(m.name) : "unbesetzt"}</small></button>`;
     }).join(
       ""
-    )}</div>${detail}${offen ? "" : `<p class="dim" style="margin-top:8px">${summe ? `Kosten: ${alsMark(summe)} pro Woche.` : "Posten antippen, um Bewerber zu sehen. Es geht auch ohne."}</p>`}</div>`;
+    )}</div>${detail}${offen ? "" : `<p class="dim" style="margin-top:8px">${summe2 ? `Kosten: ${alsMark(summe2)} pro Woche.` : "Posten antippen, um Bewerber zu sehen. Es geht auch ohne."}</p>`}</div>`;
   }
   function ansicht() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
@@ -7894,11 +8193,9 @@ td[class^="s-"] {
       ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag2(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
     }
     return `<div class="cols"><div><div class="box" style="background:#fff;color:#000"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p><p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}</div>
- ${c.sp == null ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison, Beträge in Tausend Mark.</p>${sponsoren_default.map(
-      (_, i) => sponsorenvertrag(zustand.spiel, h.club, i)
-    ).map(
-      (s, i) => `<button data-a="spon" data-v="${i}" style="width:100%;margin-bottom:8px;text-align:left"><span class="y">${s.name}</span><br>${s.text}</button>`
-    ).join("")}</div>` : ""}${ev}</div>
+ ${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
+      (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
+    ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${ev}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
  <div class="box"><h2>Training diese Woche</h2><div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
@@ -7908,9 +8205,7 @@ td[class^="s-"] {
   }
   var aktionen2 = {
     spon(v) {
-      const c = aktuellerVerein();
-      c.sp = +v;
-      c.cash += sponsorenvertrag(zustand.spiel, aktuellerManager().club, v).sofort;
+      waehleSponsor(zustand.spiel, aktuellerManager(), +v);
     },
     ev(v) {
       beantworte(zustand.spiel, aktuellerManager(), +v);
@@ -7933,19 +8228,43 @@ td[class^="s-"] {
   };
 
   // src/bereiche/geld.js
+  var AUSBAU = 350;
+  var summe = (l) => l.reduce((s, v) => s + v, 0);
+  var farbe = (v) => v < 0 ? "r" : "g";
+  var zeile = (text, v, klasse = "") => `<div class="posten ${klasse}"><span>${sicher(text)}</span><span class="${farbe(v)}">${alsMark(v)}</span></div>`;
+  function kasse(h, c) {
+    const S = zustand.spiel, feste = gehaelter(c) + personalkosten(S, h);
+    return `<div class="box"><h2>Kasse: ${alsMark(c.cash)}</h2><p class="dim">T steht für Tausend Mark.</p>${h.bill ? `<p style="margin-top:10px" class="c">Letzte Abrechnung</p>${h.bill.map(([text, v]) => zeile(text, v)).join("")}${zeile("Unterm Strich", summe(h.bill.map((b) => b[1])), "summe")}` : `<p style="margin-top:10px">Gehälter: ${alsMark(feste)} pro Woche. Stadionbetrieb: ${alsMark(betriebskosten(c))} pro Heimspiel.</p>`}</div>`;
+  }
+  function bandentext(art) {
+    const S = zustand.spiel;
+    return banden_default.arten[art].text.replace("{geld}", bandengeld(S, aktuellerManager().club, art).toLocaleString("de"));
+  }
+  function vertraege(h, c) {
+    const S = zustand.spiel, platz = tabellenplatz(S, h.club), tv = fernsehgeld(S, h.club, platz);
+    return `<div class="box"><h2>Werbung und Fernsehen</h2><p class="c">Bandenwerbung, ${halbserie(S)}</p>${c.bande ? `<p>${sicher(c.bande.namen.join(" und "))}: ${sicher(bandentext(c.bande.art))}</p>` : `<p class="dim" style="margin-bottom:8px">Ohne Wahl hängt der Platzwart zum ersten Heimspiel die Firmen aus dem Ort auf.</p>${Object.entries(h.banden || {}).map(
+      ([k, namen]) => `<button data-a="bande" data-v="${k}" class="angebot"><span class="y">${banden_default.arten[k].name}</span><small>${sicher(namen.join(", "))}</small>${sicher(bandentext(k))}</button>`
+    ).join("")}`}<p class="c" style="margin-top:10px">Trikotsponsor</p><p>${c.sp ? `${sicher(c.sp.name)}: ${sicher(vertragstext(c.sp))}` : "Noch keiner, die Angebote liegen im Büro."}</p><p class="c" style="margin-top:10px">Fernsehen</p><p>${tv.toLocaleString("de")} T pro Spieltag auf Platz ${platz}. Weiter oben gibt es mehr, im Pokal extra.</p></div>`;
+  }
+  function uebersicht(h) {
+    const { buch, vorbuch } = h, dabei = Object.keys(POSTEN).filter((k) => buch.posten[k] || vorbuch?.posten[k]), zelle = (v) => `<td class="${v ? farbe(v) : "dim"}">${v ? Math.round(v).toLocaleString("de").replace("-", "−") : "–"}</td>`, reihe = (name, wert) => `<td>${name}</td>${zelle(wert(buch))}${vorbuch ? zelle(wert(vorbuch)) : ""}`;
+    return `<div class="box"><h2>Saisonübersicht</h2>${dabei.length ? `<table class="buch"><thead><tr><th>in T</th><th>${vorbuch ? "Jetzt" : "Saison " + buch.season}</th>${vorbuch ? "<th>Vorsaison</th>" : ""}</tr></thead><tbody>${dabei.map((k) => `<tr>${reihe(POSTEN[k], (b) => b.posten[k] || 0)}</tr>`).join("")}<tr class="summe">${reihe("Unterm Strich", (b) => summe(Object.values(b.posten)))}</tr></tbody></table>` : '<p class="dim">Noch keine Mark bewegt.</p>'}${buch.ab > 1 ? `<p class="dim" style="margin-top:8px">Gezählt ab dem ${buch.ab}. Spieltag.</p>` : ""}</div>`;
+  }
   function ansicht2() {
-    const c = aktuellerVerein(), h = aktuellerManager(), sp = sponsorenvertrag(zustand.spiel, h.club, c.sp ?? 0);
-    return `<div class="cols"><div><div class="box"><h2>Kasse: ${alsMark(c.cash)}</h2><p class="dim">T steht für Tausend Mark.</p>${h.bill ? `<p style="margin-top:10px" class="c">Letzte Abrechnung</p>${h.bill.map((b) => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${sicher(b[0])}</span><span class="${b[1] < 0 ? "r" : "g"}">${alsMark(b[1])}</span></div>`).join("")}` : `<p style="margin-top:10px">Gehälter: ${alsMark(gehaelter(c) + personalkosten(zustand.spiel, h))} pro Woche. ${c.sp == null ? "Sponsor im Büro wählen." : "Sponsor: " + sp.name + "."}</p>`}</div></div>
- <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab 19 Mark wird gemurrt.</p></div>
- <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < 350 ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (350 T)</button></div></div></div>`;
+    const c = aktuellerVerein(), h = aktuellerManager();
+    return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div>
+ <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab 19 Mark wird gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
+ <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht(h)}</div></div>`;
   }
   var aktionen3 = {
     bau() {
       const c = aktuellerVerein();
-      if (c.cash >= 350) {
-        c.cash -= 350;
-        c.cap += 1e3;
-      }
+      if (c.cash < AUSBAU) return;
+      buche(zustand.spiel, aktuellerManager(), "ausbau", -AUSBAU);
+      c.cap += 1e3;
+    },
+    bande(v) {
+      waehleBande(zustand.spiel, aktuellerManager(), v);
     }
   };
 
@@ -8044,7 +8363,7 @@ td[class^="s-"] {
       Object.entries(GRUPPEN).map(([id, { name: name2 }]) => [id, name2])
     )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${hilfeknopf()}</div>`;
   }
-  var pokalzeichen = (k, farbe) => [pokale_default[k].kurz[0], farbe, `${pokale_default[k].kurz}-Sieger`];
+  var pokalzeichen = (k, farbe2) => [pokale_default[k].kurz[0], farbe2, `${pokale_default[k].kurz}-Sieger`];
   var ERFOLGE = {
     meister: ["M", "y", "Meister"],
     pokal: ["P", "c", "Pokalsieger"],
@@ -8094,31 +8413,31 @@ td[class^="s-"] {
       ([k, p]) => `<p>${zeichen(k)} ${p.name}: <span class="y">${S.vor.sieger[k] == null ? "nicht ausgespielt" : sicher(S.clubs[S.vor.sieger[k]].n)}</span>${k === "P" && S.vor.pokal?.d1 ? ` <span class="dim">(Finale gegen ${sicher(S.clubs[S.vor.pokal.d1[1]].s)})</span>` : ""}</p>`
     ).join("")}`;
   }
-  function torjaeger(liga2) {
-    const liste = liga2.cl.map((i) => zustand.spiel.clubs[i]).flatMap((c) => c.pl.map((p) => [p, c])).filter(([p]) => p.g).sort((a, b) => b[0].g - a[0].g).slice(0, 15);
+  function torjaeger(liga3) {
+    const liste = liga3.cl.map((i) => zustand.spiel.clubs[i]).flatMap((c) => c.pl.map((p) => [p, c])).filter(([p]) => p.g).sort((a, b) => b[0].g - a[0].g).slice(0, 15);
     return liste.length ? liste.map(
       ([p, c]) => `<div style="display:flex;justify-content:space-between"><span>${sicher(p.n)} <span class="dim">${sicher(c.s)}</span></span><span class="y">${p.g}</span></div>`
     ).join("") : "<p>Noch hat niemand getroffen.</p>";
   }
-  function letzterSpieltag(liga2) {
-    const n = liga2.res.length;
-    return n ? `<h2>${n}. Spieltag</h2>${ergebnisliste(liga2.fx[n - 1].map(([h, a], i) => ({ h, a, erg: liga2.res[n - 1][i] })))}` : "<p>Noch wurde nicht gespielt.</p>";
+  function letzterSpieltag(liga3) {
+    const n = liga3.res.length;
+    return n ? `<h2>${n}. Spieltag</h2>${ergebnisliste(liga3.fx[n - 1].map(([h, a], i) => ({ h, a, erg: liga3.res[n - 1][i] })))}` : "<p>Noch wurde nicht gespielt.</p>";
   }
   function ansichtLiga(id) {
-    const S = zustand.spiel, liga2 = S.ligen.find((l) => l.id === id), teile = { tabelle: "Tabelle", vor: "Vorsaison", spieltag: "Spieltag" };
+    const S = zustand.spiel, liga3 = S.ligen.find((l) => l.id === id), teile = { tabelle: "Tabelle", vor: "Vorsaison", spieltag: "Spieltag" };
     if (istDeutsch(id)) teile.tore = "Torjäger";
-    const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle", alt = teil === "vor" && S.vor, abschluss = alt || S.phase === "end" && rueckblick(S), t = alt ? alt.tab[id] : berechneTabelle(S, liga2), farben = streifen(id, t, abschluss);
+    const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle", alt = teil === "vor" && S.vor, abschluss = alt || S.phase === "end" && rueckblick(S), t = alt ? alt.tab[id] : berechneTabelle(S, liga3), farben = streifen(id, t, abschluss);
     let inhalt;
-    if (teil === "spieltag") inhalt = letzterSpieltag(liga2);
-    else if (teil === "tore") inhalt = torjaeger(liga2);
+    if (teil === "spieltag") inhalt = letzterSpieltag(liga3);
+    else if (teil === "tore") inhalt = torjaeger(liga3);
     else if (teil === "vor")
       inhalt = alt ? `<h2>Abschlusstabelle Saison ${alt.season}</h2>${vereinstabelle(t, farben)}${pokalsieger2()}` : "<p>Die Vorsaison ist in diesem Spielstand erst ab der nächsten Saison dabei.</p>";
     else inhalt = vereinstabelle(t, farben);
     return `${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
   }
   function pokalpaarung(p, k, einzeln) {
-    const S = zustand.spiel, hu = manager(), herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(S, i).id)[k === "P" ? "name" : "land"], zeile = (i, hin, rueck, zus) => `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
-    return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
+    const S = zustand.spiel, hu = manager(), herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(S, i).id)[k === "P" ? "name" : "land"], zeile2 = (i, hin, rueck, zus) => `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+    return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile2(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile2(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
   }
   function aktuelleRunde(k) {
     const S = zustand.spiel, { runden } = S.eu[k], letzte = runden.length - 1, neu = letzte > 0 && runden[letzte].every((p) => !p.hin);
@@ -8233,8 +8552,8 @@ td[class^="s-"] {
     return `<div class="head"><span class="y">Vorbereitung, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? "Zweite Woche" : "Auf zum 1. Spieltag"}</button>`)}`;
   }
   function fazit(q, wechsel, felder) {
-    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga2 = ligadaten(ligaVon(S, q.club).id), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : wechsel.some((w) => w.ab.includes(q.club)) ? "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", pokal = Object.keys(felder).find((p) => felder[p].includes(q.club)), europa = pokal ? ` Nächste Saison: ${pokale_default[pokal].name}.` : "";
-    return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga2.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
+    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga3 = ligadaten(ligaVon(S, q.club).id), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : wechsel.some((w) => w.ab.includes(q.club)) ? "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", pokal = Object.keys(felder).find((p) => felder[p].includes(q.club)), europa = pokal ? ` Nächste Saison: ${pokale_default[pokal].name}.` : "";
+    return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga3.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
   }
   function ansichtSaisonende() {
     const S = zustand.spiel, erste = S.ligen[0], meister = (l) => S.clubs[berechneTabelle(S, l)[0].i], top = erste.cl.flatMap((i) => S.clubs[i].pl).sort((a, b) => b.g - a.g)[0], wechsel = aufUndAbstieg(S), ende = rueckblick(S), felder = europafelder(ende), namen = (l) => l.map((i) => sicher(S.clubs[i].s)).join(", ");
@@ -8454,7 +8773,7 @@ td[class^="s-"] {
       zustand.markiert = null;
       zustand.posten = null;
       zustand.hilfe = false;
-      if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
+      waehleSponsor(zustand.spiel, aktuellerManager(), 0);
       zustand.bereit = false;
       zustand.reiter = "buero";
       const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
@@ -8469,6 +8788,7 @@ td[class^="s-"] {
     "num",
     "start",
     "spon",
+    "bande",
     "ev",
     "train",
     "form",

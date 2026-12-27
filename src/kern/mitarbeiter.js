@@ -2,6 +2,7 @@
    Sie gehören zum Manager (`h.mit`: Posten → Kürzel) und ziehen bei einer Entlassung mit ihm um. */
 import { MITARBEITER } from "../datenbank/index.js";
 import { ligadaten, ligaVon } from "./liga.js";
+import { buche } from "./finanzen.js";
 import { lerne } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { aendereForm } from "./spieler.js";
@@ -61,7 +62,7 @@ export function stelleEin(S, h, id) {
 export function entlasse(S, h, posten) {
   const p = mitarbeiterAuf(h, posten);
   if (!p) return;
-  S.clubs[h.club].cash -= abfindung(S, h, p);
+  buche(S, h, "personal", -abfindung(S, h, p));
   delete h.mit[posten];
 }
 
@@ -95,7 +96,7 @@ export function macke(S, h) {
   const p = waehle(team),
     c = S.clubs[h.club],
     w = p.macke.wirkung;
-  if (w.geld) c.cash += Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld);
+  if (w.geld) buche(S, h, "sonst", Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld));
   for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   return p.macke.meldung.replace("{n}", p.name);

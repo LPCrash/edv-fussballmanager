@@ -1,5 +1,6 @@
 /* Die Datenbank: alle Stammdaten des Spiels an einer Stelle.
    Die Inhalte stehen in den JSON-Dateien daneben. */
+import BANDEN from "./banden.json" with { type: "json" };
 import EIGENSCHAFTEN from "./eigenschaften.json" with { type: "json" };
 import EREIGNISSE from "./ereignisse.json" with { type: "json" };
 import FORMATIONEN from "./formationen.json" with { type: "json" };
@@ -23,6 +24,7 @@ import TRAINING from "./training.json" with { type: "json" };
 import VEREINE from "./vereine.json" with { type: "json" };
 
 export {
+  BANDEN,
   EIGENSCHAFTEN,
   EREIGNISSE,
   FORMATIONEN,

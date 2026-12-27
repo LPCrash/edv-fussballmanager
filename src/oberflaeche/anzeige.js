@@ -11,6 +11,7 @@ import { ansichtErgebnis, ansichtSaisonende, ansichtTestspiele } from "../bereic
 import { SPIELTAGE } from "../kern/liga.js";
 import { planeGegner } from "../kern/beobachtung.js";
 import { istPuhWoche, naechsterDran } from "../kern/europa.js";
+import { waehleSponsor } from "../kern/finanzen.js";
 import { WOCHEN, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
 
@@ -77,7 +78,8 @@ export const aktionen = {
     zustand.markiert = null;
     zustand.posten = null;
     zustand.hilfe = false;
-    if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
+    /* Wer keinen Sponsor aussucht, bekommt den ersten */
+    waehleSponsor(zustand.spiel, aktuellerManager(), 0);
     zustand.bereit = false;
     zustand.reiter = "buero";
     const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);

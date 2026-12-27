@@ -58,7 +58,7 @@ test("Einstellen, bezahlen, entlassen; niemand arbeitet für zwei Manager", () =
   schliesseSpieltagAb(S, starteSpieltag(S));
   assert.deepEqual(
     a.bill.find((z) => z[0] === "Mitarbeiter"),
-    ["Mitarbeiter", -personalkosten(S, a)],
+    ["Mitarbeiter", -personalkosten(S, a), "personal"],
   );
   assert.ok(!b.bill.some((z) => z[0] === "Mitarbeiter"));
   const kasse = S.clubs[0].cash;
@@ -114,7 +114,7 @@ test("Spielstand ohne Mitarbeiter und Vorbereitung läuft weiter", () => {
   delete S.vorb;
   delete S.hum[0].test;
   const neu = aktualisiereSpielstand(JSON.parse(JSON.stringify(S)));
-  assert.equal(neu.v, 7);
+  assert.equal(neu.v, 8);
   planeGegner(neu);
   assert.ok(neu.hum[0].geg && !neu.vorb);
   assert.equal(personalkosten(neu, neu.hum[0]), 0);

@@ -7,6 +7,7 @@ import {
   trainingDesComputers,
   uebeImSpiel,
 } from "./eingespieltheit.js";
+import { buche } from "./finanzen.js";
 import { planeGegner } from "./beobachtung.js";
 import { begrenze, waehle } from "./helfer.js";
 import { DEUTSCHE_LIGEN, ligadaten, ligaVon } from "./liga.js";
@@ -119,7 +120,7 @@ function wocheEinesManagers(S, h) {
   arbeite(h, c);
   if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
   if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
-  c.cash += geld;
+  buche(S, h, "sonst", geld);
   for (const p of c.pl) {
     if (p.nu) delete p.nu;
     else if (p.inj) p.inj--;

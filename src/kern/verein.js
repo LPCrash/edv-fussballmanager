@@ -20,6 +20,7 @@ export function neuerVerein(d) {
     price: 15,
     fan: 60,
     board: 60,
+    /* Vertrag mit dem Trikotsponsor */
     sp: null,
     tr: "ball",
     pen: 0,

@@ -1,5 +1,5 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { MITARBEITER, SPONSOREN, TESTSPIELE, TRAINING } from "../datenbank/index.js";
+import { MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { alsMark, balken, scoutbericht, sicher } from "../oberflaeche/bausteine.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
@@ -17,7 +17,7 @@ import {
   wochengehalt,
 } from "../kern/mitarbeiter.js";
 import { testgegner } from "../kern/vorbereitung.js";
-import { sponsorenvertrag } from "../kern/woche.js";
+import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
 
 export function naechstesSpiel() {
   const i = aktuellerManager().club,
@@ -93,15 +93,17 @@ export function ansicht() {
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
     .join("")}</div>
  ${
-   c.sp == null
-     ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison, Beträge in Tausend Mark.</p>${SPONSOREN.map(
-         (_, i) => sponsorenvertrag(zustand.spiel, h.club, i),
-       )
+   !c.sp && h.angebote
+     ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote
          .map(
-           (s, i) =>
-             `<button data-a="spon" data-v="${i}" style="width:100%;margin-bottom:8px;text-align:left"><span class="y">${s.name}</span><br>${s.text}</button>`,
+           (v, i) =>
+             `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`,
          )
          .join("")}</div>`
+     : ""
+ }${
+   h.banden
+     ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>`
      : ""
  }${ev}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
@@ -117,9 +119,7 @@ export function ansicht() {
 
 export const aktionen = {
   spon(v) {
-    const c = aktuellerVerein();
-    c.sp = +v;
-    c.cash += sponsorenvertrag(zustand.spiel, aktuellerManager().club, v).sofort;
+    waehleSponsor(zustand.spiel, aktuellerManager(), +v);
   },
   ev(v) {
     beantworte(zustand.spiel, aktuellerManager(), +v);
