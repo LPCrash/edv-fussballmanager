@@ -238,7 +238,7 @@ export function elfmeterschiessen(m, min) {
             .slice(1)
             .map((id) => spielerVon(x.c, id))
             .filter(Boolean)
-            /* Eiskalte schießen zuerst */
+            /* Wer eiskalt ist, schießt zuerst */
             .sort(
               (a, b) =>
                 (b.t === "eis") - (a.t === "eis") || effektiveStaerke(b, "") - effektiveStaerke(a, ""),

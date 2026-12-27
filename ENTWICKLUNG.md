@@ -50,7 +50,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Großes Spiel** für die Diva: jedes Pokalspiel und in der Liga jeder Gegner, der gerade auf Platz 1 bis 3 steht.
 - **Heißsporn und Abräumer** senken die Zahl der gegnerischen Chancen, zusammen höchstens um 20 %.
 - **Vereinsurgestein** wird man erst ab 30. Jeden Sommer trifft es 6 % der älteren Spieler ohne Eigenschaft, sonst stürbe die Sorte aus. Mehrere im Kader zählen beim Lernen nicht doppelt.
-- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Eigenschaft hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Eigenschaften liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Zauberfuß, Knipser und Turbo liegen zwischen 0,05 und 0,1, der Eiskalte bei 0,03 und dafür im Elfmeterschießen vorn. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
+- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Eigenschaft hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Eigenschaften liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Zauberfuß, Knipser und Turbo liegen zwischen 0,05 und 0,1, „Eiskalt“ bei 0,03 und dafür im Elfmeterschießen vorn. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
 
 ## Übung: Fähigkeiten verändern sich
 

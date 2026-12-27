@@ -169,12 +169,12 @@
     "weg": "{n} knipst nur noch das Licht aus. Kein Knipser mehr."
   },
   "eis": {
-    "name": "Eiskalter",
+    "name": "Eiskalt",
     "positionen": "AMS",
     "training": "elf",
     "wirkung": "Schießt die Elfmeter und verwandelt fast jeden.",
-    "neu": "{n} gähnt beim Elfmeter und trifft trotzdem. Ein Eiskalter!",
-    "weg": "{n} bekommt am Elfmeterpunkt feuchte Hände. Der Eiskalte ist aufgetaut."
+    "neu": "{n} gähnt beim Elfmeter und trifft trotzdem. Eiskalt!",
+    "weg": "{n} bekommt am Elfmeterpunkt feuchte Hände. Eiskalt war gestern."
   },
   "turbo": {
     "name": "Turbo",
