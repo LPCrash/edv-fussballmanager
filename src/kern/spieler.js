@@ -9,12 +9,12 @@ export const POSITIONEN = {
   S: "ST",
 };
 
-/** Zufälliger Nachwuchsspieler, ersetzt am Saisonende die Rentner. */
-export function neuerSpieler(pos, base, age) {
+/** Zufälliger Spieler: Nachwuchs am Saisonende oder Kader eines ausländischen Vereins. */
+export function neuerSpieler(pos, base, age, namen = NACHNAMEN) {
   const ts = Object.keys(EIGENSCHAFTEN).filter((k) => EIGENSCHAFTEN[k].positionen.includes(pos));
   return {
     id: neueId(),
-    n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(NACHNAMEN),
+    n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(namen),
     pos,
     age: age || zufallszahl(18, 34),
     s: +begrenze(base + (zufall() + zufall() - 1) * 1.8, 1.5, 9.9).toFixed(1),

@@ -2,18 +2,20 @@
 import { $, app } from "./oberflaeche/bausteine.js";
 import { aktionen as anzeige, zeichne } from "./oberflaeche/anzeige.js";
 import { aktuellerVerein, speicher, zustand } from "./oberflaeche/zustand.js";
+import { aktualisiereSpielstand } from "./kern/liga.js";
 import { aktionen as buero } from "./bereiche/buero.js";
 import { aktionen as geld } from "./bereiche/geld.js";
 import { aktionen as saison } from "./bereiche/saison.js";
 import { aktionen as spieltag } from "./bereiche/spieltag.js";
 import { aktionen as start } from "./bereiche/start.js";
+import { aktionen as tabelle } from "./bereiche/tabelle.js";
 import { aktionen as team } from "./bereiche/team.js";
 
 /** Jeder Knopf trägt data-a="name" und ruft damit die gleichnamige Aktion auf. */
-const AKTIONEN = { ...anzeige, ...start, ...buero, ...team, ...geld, ...spieltag, ...saison };
+const AKTIONEN = { ...anzeige, ...start, ...buero, ...team, ...geld, ...tabelle, ...spieltag, ...saison };
 
 /** Nach diesen Aktionen bleibt die Seite an ihrer Scrollposition. */
-const OHNE_SPRUNG = ["num", "start", "spon", "ev", "train", "form", "aus", "ein", "auto", "pl", "bau"];
+const OHNE_SPRUNG = ["num", "start", "spon", "ev", "train", "form", "aus", "ein", "auto", "pl", "bau", "wb"];
 
 app.addEventListener("click", (e) => {
   const knopf = e.target.closest("[data-a]");
@@ -49,7 +51,7 @@ hot?.snapshot?.(() => ({
 const starte = (d) => {
   if (d && d.setup) {
     zustand.einrichtung = d.setup;
-    zustand.spiel = d.S || null;
+    zustand.spiel = aktualisiereSpielstand(d.S) || null;
     zustand.reiter = d.tab || "buero";
     zustand.bereit = !!d.ready;
   }

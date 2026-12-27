@@ -14,10 +14,20 @@ Das fertige Spiel steckt in `index.html` und läuft in jedem modernen Browser, a
 | --- | --- |
 | `src/datenbank/` | Vereine, Spieler, Sponsoren, Training, Texte, Ereignisse |
 | `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Geld, Tabelle, Spieltag, Saison |
-| `src/kern/` | Spielregeln ohne Oberfläche: Spielberechnung, Liga, Aufstellung, Wochenabschluss |
+| `src/kern/` | Spielregeln ohne Oberfläche: Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
 | `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
 | `werkzeug/` | Baut die eine HTML-Datei |
 | `test/` | Prüft Datenbank und Spielablauf |
+
+## Ligen und Europapokale
+
+- **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Aus der 3. Liga steigt niemand ab. Drei Punkte pro Sieg.
+- **Ausland:** Erste Ligen aus England, Spanien, Italien und Frankreich laufen im Hintergrund, nur mit Ergebnissen.
+- **Pott der Landesmeister:** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
+- **Europa-Dusel-Pokal:** 32 Teilnehmer: Plätze 2 bis 5, Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
+- Bei Gleichstand zählen Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison entscheidet die Stärke über die Teilnahme.
+
+Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
 
 ## Bauen und testen
 
@@ -30,9 +40,9 @@ npm test
 
 ## Datenbank pflegen
 
-- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`.
+- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json` oder `gast` für Pokalgäste. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
 - **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`.
 - **Nachnamen** (`nachnamen.json`): Daraus entstehen die Nachwuchsspieler, die am Saisonende nachrücken.
 - Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.
 - Spielstände merken sich Vereine, Sponsoren und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Sponsoren und Ereignisse nur am Ende anfügen.
-- Die Liga ist auf genau 18 Vereine ausgelegt.
+- Jede Liga hat genau 18 Vereine. Neue Vereine nur am Ende anfügen. Eine weitere Auslandsliga braucht einen Eintrag in `ligen.json`, 18 Vereine und Nachnamen in `namen-europa.json`. Wer Vereine ergänzt, muss `aktualisiereSpielstand` in `src/kern/liga.js` für laufende Spielstände erweitern.

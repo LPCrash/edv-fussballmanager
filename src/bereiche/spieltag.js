@@ -8,16 +8,26 @@ import {
   sicher,
   taktikwahl,
 } from "../oberflaeche/bausteine.js";
-import { SPIELTEXTE } from "../datenbank/index.js";
+import { POKALE, SPIELTEXTE } from "../datenbank/index.js";
+import {
+  RUNDEN,
+  VERLAENGERUNG,
+  elfmeterschiessen,
+  rundennummer,
+  siegerVon,
+  starteEuropa,
+  starteVerlaengerung,
+} from "../kern/europa.js";
 import { bankspieler, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
-import { schliesseSpieltagAb } from "../kern/woche.js";
+import { ligadaten } from "../kern/liga.js";
+import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { speicher, zustand } from "../oberflaeche/zustand.js";
 import { waehle, zufall, zufallszahl } from "../kern/helfer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 
 export function anpfiff() {
   speicher.set();
-  const d = starteSpieltag(zustand.spiel);
+  const d = zustand.spiel.europawoche ? starteEuropa(zustand.spiel) : starteSpieltag(zustand.spiel);
   zustand.partie = {
     d,
     min: 0,
@@ -31,6 +41,9 @@ export function anpfiff() {
     lines: [],
     half: false,
     end: false,
+    /** 0 reguläre Spielzeit, 1 Verlängerung, 2 Elfmeterschießen */
+    abschnitt: 0,
+    elf: d.map(() => null),
     nw: -1,
     tm: 0,
     note: "",
@@ -65,6 +78,7 @@ export function zeigeZeile(l) {
     zustand.partie.sc[l.g] = l.sc;
     zustand.partie.nw = l.g;
   }
+  if (l.es) zustand.partie.elf[l.g] = l.es;
   if (!l.nolog) zustand.partie.lines.push(l);
   if (l.hu) zustand.partie.show = l.g;
   if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
@@ -78,7 +92,45 @@ export function zeigeZeile(l) {
   }
 }
 
-export const spielminute = (n) => (n > 90 ? "90+" + (n - 90) : n);
+export const spielminute = (n) =>
+  n >= VERLAENGERUNG[0] ? n - VERLAENGERUNG[0] + 90 : n > 90 ? "90+" + (n - 90) : n;
+
+const menschlich = (g) => zustand.partie.hg.includes(g);
+
+/** Geht es nach dem Ende eines Abschnitts weiter? Erst Verlängerung, dann Elfmeterschießen. */
+function naechsterAbschnitt() {
+  const P = zustand.partie;
+  if (P.abschnitt === 0 && starteVerlaengerung(zustand.spiel, P.d)) {
+    P.abschnitt = 1;
+    [P.min, P.max] = VERLAENGERUNG;
+    P.idle = "Verlängerung. Die Beine werden schwer.";
+    const g = P.hg.filter((i) => !P.d[i].aus);
+    if (g.length) {
+      P.show = g[0];
+      P.pause = !P.skip;
+      P.note = "Gleichstand nach Hin- und Rückspiel? Dann eben Verlängerung: noch einmal 30 Minuten.";
+      if (P.d[g[0]].pokal.einzeln)
+        P.note = "Unentschieden. Es geht in die Verlängerung: noch einmal 30 Minuten.";
+      P.lines.push({ min: 90, k: "y", t: "Verlängerung!" });
+    }
+    return true;
+  }
+  if (P.abschnitt < 2) {
+    const offen = P.d.map((m, g) => g).filter((g) => siegerVon(P.d[g]) === -1);
+    P.abschnitt = 2;
+    for (const g of offen)
+      P.q.push(...elfmeterschiessen(P.d[g], P.max).map((l) => ({ ...l, g, hu: menschlich(g) })));
+    if (P.q.length) {
+      P.pause = !P.skip;
+      P.note = "Elfmeterschießen! Wer jetzt noch hinschaut, hat Nerven wie Abschleppseile.";
+      P.idle = "Alle Augen auf den Punkt.";
+      P.show = P.q[0].g;
+      P.lines.push({ min: P.max, k: "y", t: "Elfmeterschießen!" });
+      return true;
+    }
+  }
+  return false;
+}
 
 export function berechneMinute() {
   zustand.partie.min++;
@@ -95,15 +147,16 @@ export function berechneMinute() {
     zustand.partie.idle = "Nachspielzeit! Alle schauen auf die Uhr.";
   }
   zustand.partie.d.forEach((m, g) => {
+    if (m.aus) return;
     const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
     zustand.partie.ball[g] = m.ball;
-    const hu = zustand.partie.hg.includes(g);
+    const hu = menschlich(g);
     for (const l of ls) {
       l.g = g;
       l.hu = hu;
       if (!hu && !l.sc) continue;
       if (hu) zustand.partie.q.push(l);
-      else if (l.sc) {
+      else if (zustand.partie.hg.some((i) => zustand.partie.d[i].wb === m.wb)) {
         zustand.partie.q.push({
           ...l,
           k: "dim",
@@ -125,16 +178,16 @@ export function naechsterSchritt() {
       k: "y",
       t: "Halbzeit!",
     });
-  } else if (zustand.partie.min >= zustand.partie.max) {
+  } else if (zustand.partie.min >= zustand.partie.max && !naechsterAbschnitt()) {
     zustand.partie.end = true;
     zustand.partie.sz = null;
     zustand.partie.idle = "Abpfiff!";
     zustand.partie.lines.push({
-      min: 90,
+      min: zustand.partie.max,
       k: "y",
       t: "Abpfiff! Aus, aus, das Spiel ist aus!",
     });
-  } else {
+  } else if (!zustand.partie.pause) {
     zustand.partie.nw = -1;
     berechneMinute();
     if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
@@ -146,21 +199,36 @@ export function naechsterSchritt() {
 export function springeZumAbpfiff() {
   zustand.partie.skip = true;
   clearTimeout(zustand.partie.tm);
-  while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
-  while (zustand.partie.min < zustand.partie.max) {
-    berechneMinute();
+  do {
     while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
-  }
+    while (zustand.partie.min < zustand.partie.max) {
+      berechneMinute();
+      while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+    }
+  } while (naechsterAbschnitt());
+  zustand.partie.note = "";
   zustand.partie.end = true;
   zustand.partie.sz = null;
   zustand.partie.idle = "Abpfiff!";
   zustand.partie.pause = false;
   zustand.partie.lines.push({
-    min: 90,
+    min: zustand.partie.max,
     k: "y",
     t: "Abpfiff!",
   });
   zeichneSpieltag();
+}
+
+/** Unterzeile im Pokal: Runde, Hinspiel, Elfmeterschießen, Entscheidung. */
+function pokalzeile(m, elf) {
+  if (!m.pokal) return "";
+  const { hin, einzeln } = m.pokal,
+    w = zustand.partie.end ? siegerVon(m) : null,
+    teile = [RUNDEN[rundennummer(zustand.spiel, m.wb)] + (einzeln ? "" : hin ? ", Rückspiel" : ", Hinspiel")];
+  if (hin) teile.push(`Hinspiel ${hin[1]}:${hin[0]}`);
+  if (elf) teile.push(`<span class="y">Elfmeterschießen ${elf.join(":")}</span>`);
+  if (w === 0 || w === 1) teile.push(`<span class="g">${sicher(m.s[w].c.s)} ist weiter</span>`);
+  return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ").replace("ist weiter", RUNDEN[rundennummer(zustand.spiel, m.wb)] === "Finale" ? "holt den Pokal" : "ist weiter")}</p>`;
 }
 
 export function zeichneSpieltag() {
@@ -173,14 +241,16 @@ export function zeichneSpieltag() {
     own = l && hs.some((x) => x.ci === l.ci),
     geg = l && l.sc && !own;
   const scn =
-    !l || !l.st
+    !l || (!l.st && !l.es)
       ? `<div id="sz"><p class="t ${l ? l.k : "dim"}">${sicher(l ? l.t : zustand.partie.idle)}</p></div>`
-      : l.sc
-        ? `<div id="sz" class="${geg ? "geg" : "tor"}"><p class="big">${geg ? "Gegentor" : "TOOOR!"}</p><p class="t">${sicher(l.who)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p></div>`
-        : `<div id="sz" class="${l.end || l.calm ? "" : "s" + l.st}"><div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<i class="${!l.end && !l.calm && n <= l.st ? "f" : ""}"></i>`).join("")}</div><p class="${own ? "y" : "p"}">${l.end || l.calm ? "&nbsp;" : "Angriff " + sicher(zustand.spiel.clubs[l.ci].s)}</p><p class="t" id="ty">${sicher(l.t)}</p></div>`;
-  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(a)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(b)}${sicher(b.c.s)}</span></div><div class="field"><b style="left:${zustand.partie.ball[zustand.partie.show]}%"></b></div>${zustand.partie.bench ? "" : scn}`;
+      : l.es
+        ? `<div id="sz" class="${l.drin ? (own ? "tor" : "geg") : ""}"><p class="t">${sicher(l.t)}</p><p class="t">Elfmeterschießen ${l.es.join(":")}</p></div>`
+        : l.sc
+          ? `<div id="sz" class="${geg ? "geg" : "tor"}"><p class="big">${geg ? "Gegentor" : "TOOOR!"}</p><p class="t">${sicher(l.who)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p></div>`
+          : `<div id="sz" class="${l.end || l.calm ? "" : "s" + l.st}"><div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<i class="${!l.end && !l.calm && n <= l.st ? "f" : ""}"></i>`).join("")}</div><p class="${own ? "y" : "p"}">${l.end || l.calm ? "&nbsp;" : "Angriff " + sicher(zustand.spiel.clubs[l.ci].s)}</p><p class="t" id="ty">${sicher(l.t)}</p></div>`;
+  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(a)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(b)}${sicher(b.c.s)}</span></div><div class="field"><b style="left:${zustand.partie.ball[zustand.partie.show]}%"></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench ? "" : scn}`;
   const y = scrollY,
-    top = `<div class="head"><span class="y">${zustand.spiel.rd + 1}. Spieltag</span><span>${zustand.partie.end ? "Endstand" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
+    top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
   let h;
   if (zustand.partie.bench) {
     const x = zustand.partie.bench;
@@ -199,9 +269,17 @@ export function zeichneSpieltag() {
      (l) =>
        `<p class="${l.k}"><span class="${l.k === "tor" ? "" : "dim"}">${spielminute(l.min)}.</span> ${zustand.partie.hg.length > 1 && l.hu ? `[${sicher(zustand.partie.d[l.g].s[0].c.s)}] ` : ""}${sicher(l.t)}${l.sc && l.hu ? " " + l.sc.join(":") : ""}</p>`,
    )
-   .join(
-     "",
-   )}</div><div class="box"><h2>Konferenz</h2>${ergebnisliste(zustand.spiel.fx[zustand.spiel.rd], zustand.partie.sc, zustand.partie.nw)}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : `<button class="go" data-a="pause">${zustand.partie.pause ? (zustand.partie.min === 45 ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+   .join("")}</div><div class="box"><h2>Konferenz</h2>${ergebnisliste(
+   zustand.partie.d
+     .map((q, g) => ({
+       wb: q.wb,
+       h: q.s[0].ci,
+       a: q.s[1].ci,
+       erg: zustand.partie.sc[g],
+       neu: zustand.partie.nw === g,
+     }))
+     .filter((z) => z.wb === m.wb),
+ )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : `<button class="go" data-a="pause">${zustand.partie.pause ? (zustand.partie.min === 45 ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const fa = document.activeElement?.dataset?.a;
   app.innerHTML = h;
   scrollTo(0, y);
@@ -284,7 +362,9 @@ export const aktionen = {
     clearTimeout(zustand.partie.tm);
     const d = zustand.partie.d;
     zustand.partie = null;
-    schliesseSpieltagAb(zustand.spiel, d);
+    zustand.wettbewerb = null;
+    if (zustand.spiel.europawoche) schliesseEuropawocheAb(zustand.spiel, d);
+    else schliesseSpieltagAb(zustand.spiel, d);
     speicher.set();
   },
 };

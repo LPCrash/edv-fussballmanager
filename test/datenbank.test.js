@@ -4,18 +4,34 @@ import assert from "node:assert/strict";
 import * as db from "../src/datenbank/index.js";
 import { EREIGNISSE } from "../src/datenbank/ereignisse.js";
 
-test("18 Vereine mit eindeutiger id und vollständigen Angaben", () => {
-  assert.equal(db.VEREINE.length, 18);
-  assert.equal(new Set(db.VEREINE.map((v) => v.id)).size, 18);
+const deutsch = (v) => ["d1", "d2", "d3"].includes(v.liga);
+
+test("Sieben Ligen mit je 18 Vereinen, dazu genug Pokalgäste", () => {
+  for (const l of db.LIGEN) assert.equal(db.VEREINE.filter((v) => v.liga === l.id).length, 18, l.id);
+  const gaeste = db.VEREINE.filter((v) => v.liga === "gast");
+  const plaetze = Object.values(db.POKALE).reduce((s, p) => s + p.teilnehmer, 0);
+  const europaligen = db.LIGEN.filter((l) => l.europa).length;
+  assert.ok(gaeste.length >= plaetze - europaligen * 5);
+  assert.ok(gaeste.every((v) => v.land));
+});
+
+test("Vereine haben eindeutige id und Namen und vollständige Angaben", () => {
+  for (const feld of ["id", "name", "kurz"])
+    assert.equal(new Set(db.VEREINE.map((v) => v[feld])).size, db.VEREINE.length, feld);
   for (const v of db.VEREINE) {
     assert.ok(v.name && v.kurz, v.id);
     assert.match(v.farbe1 + v.farbe2, /^(#[0-9a-f]{6}){2}$/, v.id);
-    assert.ok(v.staerke > 0 && v.staerke < 10 && v.stadion > 0, v.id);
+    assert.ok(v.staerke > 0 && v.staerke < 10 && (v.stadion > 0 || !deutsch(v)), v.id);
   }
 });
 
-test("Jeder Verein hat einen spielfähigen Kader", () => {
-  assert.deepEqual(Object.keys(db.KADER).sort(), db.VEREINE.map((v) => v.id).sort());
+test("Jeder deutsche Verein hat einen spielfähigen Kader", () => {
+  assert.deepEqual(
+    Object.keys(db.KADER).sort(),
+    db.VEREINE.filter(deutsch)
+      .map((v) => v.id)
+      .sort(),
+  );
   for (const [verein, kader] of Object.entries(db.KADER)) {
     const anzahl = (pos) => kader.filter((p) => p.pos === pos).length;
     assert.ok(anzahl("T") >= 2 && anzahl("A") >= 5 && anzahl("M") >= 5 && anzahl("S") >= 3, verein);

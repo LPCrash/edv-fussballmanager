@@ -8,6 +8,8 @@ import { ansicht as start } from "../bereiche/start.js";
 import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
 import { ansichtErgebnis, ansichtSaisonende } from "../bereiche/saison.js";
+import { SPIELTAGE } from "../kern/liga.js";
+import { naechsterDran } from "../kern/europa.js";
 import { maleTitelbild } from "./titelbild.js";
 
 /** Die Reiter der Woche. Ein neuer Bereich braucht nur eine Datei und eine Zeile hier. */
@@ -21,7 +23,7 @@ export const BEREICHE = {
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · Tag ${zustand.spiel.rd + 1}/34 · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.europawoche ? "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>
@@ -43,12 +45,12 @@ export function zeichne(keep) {
   else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
   else if (zustand.spiel.hum.length > 1 && !zustand.bereit) h = ansichtUebergabe();
   else {
-    const last = zustand.spiel.turn === zustand.spiel.hum.length - 1;
+    const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
     h =
       kopfzeile() +
       BEREICHE[zustand.reiter].ansicht() +
       fussleiste(
-        `<button class="go" data-a="done">${last ? "Zum Spieltag" : "Fertig, weiter an " + sicher(zustand.spiel.hum[zustand.spiel.turn + 1].n)}</button>`,
+        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.europawoche ? "Zum Europapokal" : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
       );
   }
   app.innerHTML = h;
@@ -59,6 +61,7 @@ export function zeichne(keep) {
 export const aktionen = {
   tab(v) {
     zustand.reiter = v;
+    zustand.wettbewerb = null;
     zustand.markiert = null;
   },
   ready() {
@@ -70,7 +73,8 @@ export const aktionen = {
     if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
     zustand.bereit = false;
     zustand.reiter = "buero";
-    if (zustand.spiel.turn < zustand.spiel.hum.length - 1) zustand.spiel.turn++;
-    else return anpfiff();
+    const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
+    if (danach < 0) return anpfiff();
+    zustand.spiel.turn = danach;
   },
 };

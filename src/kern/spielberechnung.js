@@ -1,12 +1,14 @@
 /* Spielberechnung: alle Partien laufen Minute für Minute parallel */
-import { SPIELTEXTE } from "../datenbank/index.js";
+import { LIGEN, SPIELTEXTE } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
+import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
 export function mannschaftAmSpieltag(S, ci) {
   const c = S.clubs[ci],
     hu = S.hum.some((h) => h.club === ci);
+  sorgeFuerKader(c);
   if (hu) ergaenzeElf(c);
   else {
     c.tac.f = waehle(["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"]);
@@ -34,14 +36,43 @@ export function mannschaftAmSpieltag(S, ci) {
   };
 }
 
-export function starteSpieltag(S) {
-  return S.fx[S.rd].map(([h, a]) => ({
-    s: [mannschaftAmSpieltag(S, h), mannschaftAmSpieltag(S, a)],
-    g: [0, 0],
-    ball: 50,
-    sc: [],
-  }));
+/** Eine Partie mit echten Spielern. `wb` ist die Liga oder der Pokal. */
+export const neuePartie = (S, wb, h, a) => ({
+  wb,
+  s: [mannschaftAmSpieltag(S, h), mannschaftAmSpieltag(S, a)],
+  g: [0, 0],
+  ball: 50,
+  sc: [],
+});
+
+/** Eine Partie im Hintergrund: Die Tore stehen mit Minute vorher fest. */
+export const schnellePartie = (S, wb, h, a, neutral) => ({
+  wb,
+  neutral,
+  schnell: true,
+  s: [h, a].map((ci) => ({ ci, c: S.clubs[ci], hu: false })),
+  g: [0, 0],
+  ball: 50,
+  sc: [],
+  tore: schnelleTore(S, h, a, neutral, 1, 90),
+});
+
+/** Tore als [Minute, Seite], ohne einzelne Spieler. */
+export function schnelleTore(S, h, a, neutral, von, bis) {
+  const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2,
+    tore = [];
+  for (let min = von; min <= bis; min++)
+    [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
+      if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
+    });
+  return tore;
 }
+
+/** Alle deutschen Partien des Spieltags. */
+export const starteSpieltag = (S) =>
+  S.ligen
+    .filter((l) => LIGEN.find((d) => d.id === l.id).land === "Deutschland")
+    .flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
 
 /** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen. */
 export function mannschaftswerte(x) {
@@ -69,6 +100,13 @@ export function mannschaftswerte(x) {
 
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. */
 export function spieleMinute(S, m, min) {
+  if (m.schnell)
+    return m.tore
+      .filter((t) => t[0] === min)
+      .map(([, i]) => {
+        m.g[i]++;
+        return { min, sc: [...m.g] };
+      });
   const out = [],
     r = m.s.map(mannschaftswerte),
     say = (k, o, cls, sc, ex) =>
@@ -93,7 +131,7 @@ export function spieleMinute(S, m, min) {
       (r[i].M / r[1 - i].M) ** 0.7 *
       [0.78, 1, 1.25][x.tac.aus + 1] *
       [0.82, 1, 1.2][y.tac.aus + 1] *
-      (i ? 1 : 1.18);
+      (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
       x.shots++;
       m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
@@ -180,7 +218,7 @@ export function spieleMinute(S, m, min) {
         );
       if (zufall() < begrenze(pg, 0.04, 0.92)) {
         m.g[i]++;
-        a.g++;
+        if (!m.pokal) a.g++;
         m.sc.push([min, i, a.n]);
         const df = m.g[i] - m.g[1 - i];
         say(

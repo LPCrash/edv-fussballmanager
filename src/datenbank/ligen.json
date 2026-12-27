@@ -1,0 +1,9 @@
+[
+  { "id": "d1", "name": "1. Liga", "land": "Deutschland", "europa": true, "nachfrage": 1, "geld": 1 },
+  { "id": "d2", "name": "2. Liga", "land": "Deutschland", "nachfrage": 0.9, "geld": 0.7 },
+  { "id": "d3", "name": "3. Liga", "land": "Deutschland", "nachfrage": 0.85, "geld": 0.5 },
+  { "id": "en", "name": "Teatime League", "land": "England", "europa": true },
+  { "id": "es", "name": "Liga Siesta", "land": "Spanien", "europa": true },
+  { "id": "it", "name": "Serie Espresso", "land": "Italien", "europa": true },
+  { "id": "fr", "name": "Ligue Baguette", "land": "Frankreich", "europa": true }
+]

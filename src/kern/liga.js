@@ -1,13 +1,26 @@
-/* Liga: Spielplan, Tabelle, neues Spiel, neue Saison */
-import { VEREINE } from "../datenbank/index.js";
-import { begrenze, setzeIds, zufall, zufallszahl } from "./helfer.js";
+/* Ligen: Spielplan, Tabelle, neues Spiel, neue Saison mit Auf- und Abstieg */
+import { LIGEN, VEREINE } from "../datenbank/index.js";
+import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { besteElf } from "./aufstellung.js";
 import { neuerSpieler } from "./spieler.js";
-import { neuerVerein } from "./verein.js";
+import { neuerVerein, vereinsstaerke } from "./verein.js";
+import { neueEuropasaison } from "./europa.js";
+import { schnellePartie } from "./spielberechnung.js";
 
-/** Hin- und Rückrunde für n Vereine. */
-export function erstelleSpielplan(n) {
-  const t = [...Array(n).keys()].sort(() => zufall() - 0.5),
+export const SPIELTAGE = 34;
+/** So viele Vereine steigen je Liga auf und ab. */
+export const AUFSTEIGER = 3;
+const PUNKTE_SIEG = 3;
+
+export const ligadaten = (id) => LIGEN.find((l) => l.id === id);
+
+/** Die deutschen Ligen von oben nach unten. */
+export const DEUTSCHE_LIGEN = LIGEN.filter((l) => l.land === "Deutschland").map((l) => l.id);
+
+/** Hin- und Rückrunde; die Einträge sind Vereinsnummern. */
+export function erstelleSpielplan(vereine) {
+  const n = vereine.length,
+    t = mische(vereine),
     fx = [];
   for (let r = 0; r < n - 1; r++) {
     const g = [];
@@ -23,14 +36,21 @@ export function erstelleSpielplan(n) {
   return fx.concat(fx.map((g) => g.map(([a, b]) => [b, a])));
 }
 
+export const neueLiga = (id, cl) => ({ id, cl, fx: erstelleSpielplan(cl), res: [] });
+
+/** Vereinsnummern einer Liga laut Datenbank. */
+export const vereineAusDatenbank = (id) => VEREINE.flatMap((v, i) => (v.liga === id ? [i] : []));
+
+/** Liga eines Vereins; Pokalgäste ohne eigene Liga liefern undefined. */
+export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
+
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 1,
+    v: 2,
     clubs: VEREINE.map(neuerVerein),
     hum,
-    fx: erstelleSpielplan(18),
-    res: [],
+    ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
     rd: 0,
     turn: 0,
     season: 1,
@@ -38,7 +58,8 @@ export function neuesSpiel(hum) {
     ev: null,
     log: [],
   };
-  S.clubs.forEach((c) => (c.xi = besteElf(c)));
+  S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
+  neueEuropasaison(S);
   hum.forEach(
     (h) =>
       (h.news = [
@@ -50,80 +71,164 @@ export function neuesSpiel(hum) {
   return S;
 }
 
-/** Platz, den der Vorstand erwartet. */
-export const saisonziel = (S, i) =>
-  Math.min(16, [...S.clubs].sort((a, b) => b.base - a.base).indexOf(S.clubs[i]) + 2);
+const nachStaerke = (S, l) => [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base);
 
-export function berechneTabelle(S) {
-  const t = S.clubs.map((c, i) => ({
-    i,
-    sp: 0,
-    p: 0,
-    gf: 0,
-    ga: 0,
-  }));
-  S.res.forEach((r, k) =>
+/** Platz, den der Vorstand erwartet: höchstens der letzte Nichtabstiegsplatz. */
+export const saisonziel = (S, i) => Math.min(15, nachStaerke(S, ligaVon(S, i)).indexOf(i) + 2);
+
+/** Tabelle einer Liga. Vor dem ersten Spieltag zählt die Stärke. */
+export function berechneTabelle(S, liga) {
+  const t = new Map(liga.cl.map((i) => [i, { i, sp: 0, p: 0, gf: 0, ga: 0 }]));
+  liga.res.forEach((r, k) =>
     r.forEach(([x, y], j) => {
-      const [h, a] = S.fx[k][j],
-        H = t[h],
-        A = t[a];
+      const [h, a] = liga.fx[k][j],
+        H = t.get(h),
+        A = t.get(a);
       H.sp++;
       A.sp++;
       H.gf += x;
       H.ga += y;
       A.gf += y;
       A.ga += x;
-      if (x > y) H.p += 2;
-      else if (y > x) A.p += 2;
+      if (x > y) H.p += PUNKTE_SIEG;
+      else if (y > x) A.p += PUNKTE_SIEG;
       else {
         H.p++;
         A.p++;
       }
     }),
   );
-  return t.sort(
+  return [...t.values()].sort(
     (a, b) =>
       b.p - a.p || b.gf - b.ga - (a.gf - a.ga) || b.gf - a.gf || S.clubs[b.i].base - S.clubs[a.i].base,
   );
 }
 
-export const tabellenplatz = (S, i) => berechneTabelle(S).findIndex((t) => t.i === i) + 1;
+export const tabellenplatz = (S, i) => berechneTabelle(S, ligaVon(S, i)).findIndex((t) => t.i === i) + 1;
+
+/** Spielt den nächsten Spieltag einer Liga im Hintergrund. */
+export function spieleHintergrund(S, liga) {
+  liga.res.push(
+    liga.fx[liga.res.length].map(([h, a]) => {
+      const { tore } = schnellePartie(S, liga.id, h, a);
+      return [0, 1].map((i) => tore.filter((t) => t[1] === i).length);
+    }),
+  );
+}
+
+/** Auf- und Absteiger: je Grenze zwischen zwei deutschen Ligen, wer rauf und wer runter geht. */
+export function aufUndAbstieg(S) {
+  const t = DEUTSCHE_LIGEN.map((id) =>
+    berechneTabelle(
+      S,
+      S.ligen.find((l) => l.id === id),
+    ).map((z) => z.i),
+  );
+  return t.slice(1).map((unten, k) => ({
+    oben: DEUTSCHE_LIGEN[k],
+    unten: DEUTSCHE_LIGEN[k + 1],
+    ab: t[k].slice(-AUFSTEIGER),
+    auf: unten.slice(0, AUFSTEIGER),
+  }));
+}
+
+/** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
+    damit die Ligen über viele Jahre ihr Niveau behalten. */
+function altereKader(c, mensch) {
+  c.pl = c.pl.map((p) => {
+    p.age++;
+    if (p.age > 35) return neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20));
+    p.s = +begrenze(
+      p.s + (p.age < 24 ? zufall() * 0.3 : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
+      1.5,
+      9.9,
+    ).toFixed(1);
+    Object.assign(p, {
+      form: zufallszahl(-1, 1),
+      fit: zufallszahl(88, 100),
+      inj: 0,
+      sus: 0,
+      yel: 0,
+      g: 0,
+    });
+    return p;
+  });
+  if (mensch) return;
+  const abstand = (c.base + 0.4 - vereinsstaerke(c)) * 0.5;
+  for (const p of c.pl) p.s = +begrenze(p.s + abstand, 1.5, 9.9).toFixed(1);
+}
 
 export function neueSaison(S) {
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
-  for (const c of S.clubs) {
-    c.pl = c.pl.map((p) => {
-      p.age++;
-      if (p.age > 35) return neuerSpieler(p.pos, c.base - 0.6, zufallszahl(18, 20));
-      p.s = +begrenze(
-        p.s + (p.age < 24 ? zufall() * 0.8 : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
-        1.5,
-        9.9,
-      ).toFixed(1);
-      Object.assign(p, {
-        form: zufallszahl(-1, 1),
-        fit: zufallszahl(88, 100),
-        inj: 0,
-        sus: 0,
-        yel: 0,
-        g: 0,
-      });
-      return p;
-    });
+  const endstand = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l).map((t) => t.i)])),
+    wechsel = aufUndAbstieg(S),
+    neu = new Map();
+  for (const w of wechsel) {
+    const oben = S.ligen.find((l) => l.id === w.oben),
+      unten = S.ligen.find((l) => l.id === w.unten);
+    oben.cl = oben.cl.filter((i) => !w.ab.includes(i)).concat(w.auf);
+    unten.cl = unten.cl.filter((i) => !w.auf.includes(i)).concat(w.ab);
+    for (const i of w.auf) {
+      S.clubs[i].base = +(S.clubs[i].base + 0.3).toFixed(1);
+      neu.set(i, "Aufgestiegen! Der Zeugwart hat vor Freude die Trikots gebügelt. ");
+    }
+    for (const i of w.ab) {
+      S.clubs[i].base = +(S.clubs[i].base - 0.3).toFixed(1);
+      neu.set(i, "Abgestiegen. Die Auswärtsfahrten werden kürzer, die Gesichter länger. ");
+    }
+  }
+  S.clubs.forEach((c, i) => {
     c.sp = null;
     c.board = Math.max(50, c.board);
-    c.xi = besteElf(c);
-  }
+    const liga = ligaVon(S, i);
+    if (liga && DEUTSCHE_LIGEN.includes(liga.id)) {
+      altereKader(
+        c,
+        S.hum.some((h) => h.club === i),
+      );
+      c.xi = besteElf(c);
+    } else {
+      /* Ausländische Vereine: neue Kader bei Bedarf, Stärke pendelt um den Wert der Datenbank */
+      c.pl = [];
+      c.xi = [];
+      c.base = +(c.base + (VEREINE[i].staerke - c.base) * 0.3 + (zufall() - 0.5) * 0.7).toFixed(1);
+    }
+  });
   S.season++;
   S.rd = 0;
-  S.res = [];
-  S.fx = erstelleSpielplan(18);
+  S.ligen = S.ligen.map((l) => neueLiga(l.id, l.cl));
   S.phase = "office";
   S.turn = 0;
+  neueEuropasaison(S, endstand);
   S.hum.forEach((h) => {
-    h.bill = h.last = null;
+    h.bill = null;
     h.news = [
-      "Neue Saison, neues Glück, alter Kaffee. Ziel des Vorstands: Platz " + saisonziel(S, h.club) + ".",
+      (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") +
+        "Ziel des Vorstands: Platz " +
+        saisonziel(S, h.club) +
+        ".",
     ];
   });
+}
+
+/** Bringt Spielstände aus der Zeit mit nur einer Liga auf den heutigen Aufbau. */
+export function aktualisiereSpielstand(S) {
+  if (!S || S.v !== 1) return S;
+  setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
+  for (const v of VEREINE.slice(S.clubs.length)) {
+    const c = neuerVerein(v);
+    if (c.pl.length) c.xi = besteElf(c);
+    S.clubs.push(c);
+  }
+  S.ligen = LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id)));
+  Object.assign(S.ligen[0], { fx: S.fx, res: S.res });
+  for (const l of S.ligen.slice(1)) while (l.res.length < S.rd) spieleHintergrund(S, l);
+  /* Mitten in der Saison ist es für den Europapokal zu spät, er beginnt mit der nächsten. */
+  if (S.rd < 2) neueEuropasaison(S);
+  else S.eu = null;
+  delete S.fx;
+  delete S.res;
+  delete S.sco;
+  S.v = 2;
+  return S;
 }

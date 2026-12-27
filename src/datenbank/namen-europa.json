@@ -1,0 +1,7 @@
+{
+  "England": ["Smith", "Baker", "Thistlewood", "Hodge", "Pemberton", "Clegg", "Barnaby", "Wigglesworth", "Cooper", "Higgins", "Mudd", "Fletcher", "Ramsbottom", "Turner", "Potts", "Harding", "Sprocket", "Kerr", "Bellamy", "Crouchley", "Dobbs", "Nettle"],
+  "Spanien": ["García", "Moreno", "Ibarra", "Castaño", "Ruiz", "Delgado", "Serrano", "Pimentero", "Ortega", "Vidal", "Campos", "Navarro", "Quintana", "Molina", "Sorolla", "Peña", "Cordero", "Lozano", "Bravo", "Zapata", "Fuentes", "Marín"],
+  "Italien": ["Bianchi", "Ferraro", "Colombo", "Esposito", "Ricotti", "Marchetti", "Gallo", "Conti", "Barbieri", "Fontanella", "Moretti", "Lombardo", "Pellegrini", "Sartori", "Vitale", "Caruso", "Grandi", "Fabbri", "Testa", "Bruno", "Rinaldi", "Neri"],
+  "Frankreich": ["Dubois", "Moreau", "Lefèvre", "Girard", "Fournier", "Mercier", "Blanchard", "Chevalier", "Renard", "Marchand", "Boulanger", "Perrin", "Gauthier", "Lambert", "Rousseau", "Leclerc", "Picard", "Bonnet", "Colin", "Dumont", "Traoré", "Barbier"],
+  "": ["Jankovic", "van Dijkman", "Silva", "Papadakis", "Horvath", "Lindqvist", "Kowalczyk", "Andersen", "Peeters", "Ionescu", "Volkov", "Yıldız", "MacAllan", "Gruber", "Dvorak", "Virtanen", "Todorov", "Hansen", "Costa", "Shevchuk", "Wägli", "Jónsson", "de Boerne", "Szabo"]
+}

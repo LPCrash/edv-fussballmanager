@@ -1,9 +1,10 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
 import { EREIGNISSE } from "../datenbank/ereignisse.js";
-import { SCHLAGZEILEN, SPONSOREN } from "../datenbank/index.js";
+import { POKALE, SCHLAGZEILEN, SPONSOREN } from "../datenbank/index.js";
 import { aendereStimmung, gehaelter } from "./verein.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
-import { berechneTabelle, saisonziel } from "./liga.js";
+import { RUNDEN, pruefeEuropawoche, siegerVon, trageEuropaEin } from "./europa.js";
+import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
 
 export function zieheEreignis(S, h) {
   h.ev =
@@ -16,14 +17,24 @@ export function zieheEreignis(S, h) {
       : null;
 }
 
-/** Bucht nach dem Abpfiff Ergebnisse, Geld, Training und Stimmung. */
-export function schliesseSpieltagAb(S, day) {
-  S.res.push(day.map((m) => [...m.g]));
-  S.sco = day.map((m) => m.sc);
-  for (const c of S.clubs)
+/** Was der Sponsor einem Verein zahlt; in den unteren Ligen gibt es weniger. */
+export function sponsorenvertrag(S, club, nr) {
+  const sp = SPONSOREN[nr],
+    geld = ligadaten(ligaVon(S, club).id).geld,
+    r = (v) => Math.round((v * geld) / 5) * 5,
+    v = { name: sp.name, proWoche: r(sp.proWoche), proSieg: r(sp.proSieg), sofort: r(sp.sofort) };
+  v.text = sp.text.replace(/{(\w)}/g, (_, q) =>
+    ({ w: v.proWoche, s: v.proSieg, e: v.sofort })[q].toLocaleString("de"),
+  );
+  return v;
+}
+
+/** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, Sperren gelten für das nächste Spiel. */
+function pflegePersonal(vereine, europa) {
+  for (const c of vereine)
     for (const p of c.pl) {
       if (p.nu) delete p.nu;
-      else if (p.inj) p.inj--;
+      else if (p.inj && !europa) p.inj--;
       if (p.sus) p.sus--;
       if (p.red) {
         p.sus = 2;
@@ -34,7 +45,27 @@ export function schliesseSpieltagAb(S, day) {
         p.sus = 1;
       }
     }
-  const tb = berechneTabelle(S);
+}
+
+const zuschauer = (c, andrang) => Math.round((c.cap * begrenze(andrang, 0.06, 1)) / 100) * 100;
+
+const schlagzeile = (d, c, o, h) =>
+  waehle(
+    SCHLAGZEILEN[d > 2 ? "hoherSieg" : d > 0 ? "sieg" : !d ? "remis" : d < -2 ? "debakel" : "niederlage"],
+  )
+    .replace("{c}", c.s)
+    .replace("{o}", o.s)
+    .replace("{m}", h.n);
+
+/** Bucht nach dem Abpfiff Ergebnisse, Geld, Training und Stimmung. */
+export function schliesseSpieltagAb(S, day) {
+  for (const l of S.ligen) {
+    const partien = day.filter((m) => m.wb === l.id);
+    if (partien.length) l.res.push(partien.map((m) => [...m.g]));
+    else spieleHintergrund(S, l);
+  }
+  pflegePersonal(S.clubs);
+  const tabellen = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)]));
   day.forEach((m) =>
     m.s.forEach((x, i) => {
       const c = x.c,
@@ -49,7 +80,7 @@ export function schliesseSpieltagAb(S, day) {
         p.fit = begrenze(p.fit + 13, 30, 100);
         if (t === "ball") {
           f += 0.3;
-          if (p.age < 24 && zufall() < 0.14) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
+          if (p.age < 24 && zufall() < 0.07) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
         }
         if (t === "lauf") {
           p.fit = begrenze(p.fit + 9, 30, 100);
@@ -66,15 +97,18 @@ export function schliesseSpieltagAb(S, day) {
         p.form = begrenze(f, -3, 3);
       }
       if (!x.hu) return;
-      const h = S.hum.find((q) => q.club === x.ci),
+      const tb = tabellen[m.wb],
+        h = S.hum.find((q) => q.club === x.ci),
         rk = tb.findIndex((q) => q.i === x.ci) + 1,
         b = [];
       if (!i) {
-        const dem = begrenze(0.35 + c.fan / 140 + (19 - rk) / 60 - (c.price - 14) * 0.036, 0.06, 1),
-          z = Math.round((c.cap * dem) / 100) * 100;
+        const z = zuschauer(
+          c,
+          (0.35 + c.fan / 140 + (19 - rk) / 60) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
+        );
         b.push([z.toLocaleString("de") + " Zuschauer", Math.round((z * c.price) / 1000)]);
       }
-      const sp = SPONSOREN[c.sp ?? 0];
+      const sp = sponsorenvertrag(S, x.ci, c.sp ?? 0);
       b.push(["Sponsor " + sp.name, sp.proWoche + (d > 0 ? sp.proSieg : 0)]);
       b.push(["Gehälter", -gehaelter(c)]);
       c.cash += b.reduce((q, e) => q + e[1], 0);
@@ -86,22 +120,12 @@ export function schliesseSpieltagAb(S, day) {
         "board",
         (d > 0 ? 4 : d < 0 ? -4 : 0) + (rk <= saisonziel(S, x.ci) ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
-      h.last = [S.rd, day.indexOf(m)];
-      h.news = [
-        waehle(
-          SCHLAGZEILEN[
-            d > 2 ? "hoherSieg" : d > 0 ? "sieg" : !d ? "remis" : d < -2 ? "debakel" : "niederlage"
-          ],
-        )
-          .replace("{c}", c.s)
-          .replace("{o}", o.s)
-          .replace("{m}", h.n),
-      ];
+      h.news = [schlagzeile(d, c, o, h)];
       if (c.cash < 0)
         h.news.push(
           "Die Bank ruft an. Dauernd. Minus auf dem Konto kostet dich das Vertrauen des Vorstands.",
         );
-      if (c.board <= 0 && S.rd < 33) {
+      if (c.board <= 0 && S.rd < SPIELTAGE - 1) {
         const alt = [...tb].reverse().find((q) => !S.hum.some((z) => z.club === q.i));
         const nc = S.clubs[alt.i];
         h.club = alt.i;
@@ -111,7 +135,7 @@ export function schliesseSpieltagAb(S, day) {
           cash: 900,
           sp: null,
         });
-        h.bill = h.last = null;
+        h.bill = null;
         h.news = [
           "ENTLASSEN! " +
             c.s +
@@ -124,6 +148,71 @@ export function schliesseSpieltagAb(S, day) {
   );
   S.rd++;
   S.turn = 0;
-  S.phase = S.rd >= 34 ? "end" : "result";
+  S.phase = S.rd >= SPIELTAGE ? "end" : "result";
+  S.ergebnis = null;
   S.hum.forEach((h) => zieheEreignis(S, h));
+  meldePokalsieger(S, pruefeEuropawoche(S));
+}
+
+function meldePokalsieger(S, sieger) {
+  for (const [k, i] of sieger)
+    S.hum.forEach(
+      (h) => h.club !== i && h.news.push(`${S.clubs[i].n} gewinnt den Wettbewerb „${POKALE[k].name}“.`),
+    );
+}
+
+/** Bucht einen Europapokal-Abend: Einnahmen, Prämien, Stimmung, müde Beine. */
+export function schliesseEuropawocheAb(S, d) {
+  const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
+    beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
+    sieger = trageEuropaEin(S, d);
+  pflegePersonal(beteiligt, true);
+  for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
+  for (const m of d) {
+    const w = siegerVon(m),
+      pokal = POKALE[m.wb],
+      nr = runden[m.wb],
+      finale = pokal.ersteRunde + nr === RUNDEN.length - 1;
+    m.s.forEach((x, i) => {
+      if (!x.hu) return;
+      const c = x.c,
+        h = S.hum.find((q) => q.club === x.ci),
+        o = m.s[1 - i].c,
+        tore = m.g[i] - m.g[1 - i],
+        b = [];
+      c.pen = 0;
+      if (m.pokal.einzeln) b.push(["Anteil am Finale", 300]);
+      else if (!i) {
+        const z = zuschauer(c, 0.5 + c.fan / 160 + nr * 0.05 - (c.price - 16) * 0.03);
+        b.push([z.toLocaleString("de") + " Zuschauer", Math.round((z * c.price) / 1000)]);
+      }
+      if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0]]);
+      h.news = [schlagzeile(tore, c, o, h)];
+      aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
+      if (w === i) {
+        b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1]]);
+        aendereStimmung(c, "board", finale ? 30 : 6);
+        aendereStimmung(c, "fan", finale ? 30 : 4);
+        h.news.push(
+          finale
+            ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.`
+            : `Weiter! Nächste Station: ${RUNDEN[pokal.ersteRunde + nr + 1]}. Der Busfahrer übt schon Vokabeln.`,
+        );
+      } else if (w != null) {
+        aendereStimmung(c, "board", -2);
+        h.news.push(
+          finale
+            ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut."
+            : "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch.",
+        );
+      }
+      c.cash += b.reduce((q, e) => q + e[1], 0);
+      if (b.length) h.bill = b;
+    });
+  }
+  S.europawoche = false;
+  S.turn = 0;
+  S.phase = "result";
+  S.ergebnis = d.find((m) => m.s.some((x) => x.hu)).wb;
+  meldePokalsieger(S, sieger);
 }

@@ -1,17 +1,18 @@
 /* Ein Verein: anlegen, Stimmung, Gehälter */
-import { KADER } from "../datenbank/index.js";
+import { KADER, NAMEN_EUROPA } from "../datenbank/index.js";
 import { begrenze } from "./helfer.js";
-import { spielerAusDatenbank } from "./spieler.js";
+import { neuerSpieler, spielerAusDatenbank } from "./spieler.js";
 
 export function neuerVerein(d) {
-  const pl = KADER[d.id].map(spielerAusDatenbank);
+  const pl = (KADER[d.id] || []).map(spielerAusDatenbank);
   return {
     n: d.name,
     s: d.kurz,
     c1: d.farbe1,
     c2: d.farbe2,
     base: d.staerke,
-    cap: d.stadion,
+    land: d.land,
+    cap: d.stadion || 30000,
     cash: 1500,
     price: 15,
     fan: 60,
@@ -28,6 +29,21 @@ export function neuerVerein(d) {
     pl,
     last: null,
   };
+}
+
+/** Ausländische Vereine bekommen erst dann Spieler, wenn sie gegen einen Manager antreten. */
+export function sorgeFuerKader(c) {
+  if (c.pl.length) return;
+  c.pl = [..."TTAAAAAAMMMMMMSSSS"].map((pos) =>
+    neuerSpieler(pos, c.base, 0, NAMEN_EUROPA[c.land] || NAMEN_EUROPA[""]),
+  );
+}
+
+/** Stärke für Spiele, die nur im Hintergrund laufen: Schnitt der besten elf Spieler. */
+export function vereinsstaerke(c) {
+  if (!c.pl.length) return c.base + 0.4;
+  const s = c.pl.map((p) => p.s).sort((a, b) => b - a);
+  return s.slice(0, 11).reduce((q, v) => q + v, 0) / 11;
 }
 
 export const aendereAlle = (c, k, v) =>

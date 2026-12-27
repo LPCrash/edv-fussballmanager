@@ -61,11 +61,12 @@ export const taktikwahl = (t) =>
     [1, "Eisenhart"],
   ])}`;
 
-export const ergebnisliste = (fx, rs, nw) =>
-  fx
+/** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. */
+export const ergebnisliste = (zeilen) =>
+  zeilen
     .map(
-      ([h, a], i) =>
-        `<div class="gm ${nw === i ? "new" : ""}"><span>${sicher(zustand.spiel.clubs[h].s)}</span><b>${rs[i].join(":")}</b><span>${sicher(zustand.spiel.clubs[a].s)}</span></div>`,
+      ({ h, a, erg, neu }) =>
+        `<div class="gm ${neu ? "new" : ""}"><span>${sicher(zustand.spiel.clubs[h].s)}</span><b>${erg.join(":")}</b><span>${sicher(zustand.spiel.clubs[a].s)}</span></div>`,
     )
     .join("");
 

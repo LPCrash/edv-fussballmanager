@@ -1,21 +1,21 @@
 [
   {
     "name": "Möbel Wackel",
-    "text": "110 pro Woche, solide wie ein Regal",
+    "text": "{w} pro Woche, solide wie ein Regal",
     "proWoche": 110,
     "proSieg": 0,
     "sofort": 0
   },
   {
     "name": "Prösterchen Pils",
-    "text": "60 pro Woche und 130 je Sieg",
+    "text": "{w} pro Woche und {s} je Sieg",
     "proWoche": 60,
     "proSieg": 130,
     "sofort": 0
   },
   {
     "name": "Kleingedruckt Versicherung",
-    "text": "1.900 sofort, danach 45 pro Woche",
+    "text": "{e} sofort, danach {w} pro Woche",
     "proWoche": 45,
     "proSieg": 0,
     "sofort": 1900
