@@ -461,7 +461,9 @@ tr.me td {
   height: 300px;
   overflow-y: auto;
   background: #000;
-  padding: 10px 6px;
+  padding: 6px 0;
+  font-size: 18px;
+  line-height: 1.2;
 }
 .ticker {
   margin-top: 14px;
@@ -474,42 +476,68 @@ tr.me td {
   background: var(--blue);
 }
 #tick p {
-  width: fit-content;
-  max-width: 86%;
-  margin: 0 auto 6px;
+  padding: 2px 6px;
 }
 #tick .mitte {
   text-align: center;
-  max-width: 94%;
+  text-wrap: balance;
+}
+/* Tore von anderen Plätzen, klein genug für zwei lange Vereinsnamen in einer Zeile */
+#tick .mitte.dim {
+  font-size: 16px;
 }
 #tick .partie {
-  max-width: none;
+  margin-top: 4px;
+  text-align: center;
   color: var(--dim);
-  font-size: 17px;
-  border-bottom: 1px solid #2a3190;
+  font-size: 16px;
+  border-top: 1px solid #2a3190;
 }
+/* Minutenspalte breit genug für „90+2.“, damit der Text immer an derselben Stelle beginnt */
 #tick .heim,
 #tick .gast {
-  padding: 1px 13px;
+  display: grid;
+  gap: 6px;
+  align-items: baseline;
 }
 #tick .heim {
-  margin-left: 0;
+  grid-template-columns: 36px minmax(0, 1fr);
+  padding-left: 10px;
   box-shadow:
     inset 5px 0 var(--fl),
     inset 6px 0 var(--sc);
 }
 #tick .gast {
-  margin-right: 0;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  padding-right: 10px;
+  text-align: right;
   box-shadow:
     inset -5px 0 var(--fl),
     inset -6px 0 var(--sc);
 }
+#tick .min {
+  color: var(--dim);
+  font-size: 18px;
+  text-align: right;
+}
+#tick .gast .min {
+  grid-area: 1 / 2;
+  text-align: left;
+}
+#tick .gast .was {
+  grid-area: 1 / 1;
+}
+#tick .schild {
+  border-left-color: var(--st);
+}
 #tick .tor {
   background: var(--yel);
   color: #000;
-  font-size: 26px;
-  line-height: 1.15;
-  padding: 4px 12px;
+  font-size: 20px;
+  padding-block: 4px;
+}
+#tick .tor .min {
+  color: #000;
 }
 #tick .tor.geg {
   background: #e8e8f4;
@@ -2549,6 +2577,42 @@ td[class^="s-"] {
       { name: "E. Moosbach", pos: "S", alter: 28, staerke: 1.6, eigenschaft: "" },
       { name: "D. Vollmer", pos: "S", alter: 29, staerke: 2.6, eigenschaft: "" }
     ]
+  };
+
+  // src/datenbank/kurztexte.json
+  var kurztexte_default = {
+    szenen: {
+      kombi: "Chance",
+      fern: "Fernschuss",
+      solo: "Solo",
+      gewuehl: "Chance",
+      patzer: "Chance",
+      volley: "Volley",
+      lang: "Chance",
+      flanke: "Kopfball",
+      ecke: "Kopfball",
+      halbfeld: "Kopfball",
+      einwurf: "Kopfball",
+      konter: "Konter",
+      allein: "Konter",
+      frei: "Freistoß",
+      elfer: "Elfmeter"
+    },
+    wendungen: { abseits: "Abseitstor {a}", eigentor: "Fast Eigentor {d}" },
+    torarten: ["Konter", "Freistoß", "Elfmeter"],
+    ereignisse: {
+      gelb: "Gelb {a}",
+      rot: "ROT {a}",
+      verl: "Verletzt: {a}",
+      umkurz: "Stellt um: Kurzpass",
+      umflug: "Stellt um: Flügelspiel",
+      umkonter: "Stellt um: Konter",
+      umlang: "Stellt um: lange Bälle",
+      umvor: "Wirft alle nach vorn",
+      ummauer: "Mauert jetzt",
+      elfdrin: "{a} trifft",
+      elfnix: "{a} vergibt"
+    }
   };
 
   // src/datenbank/ligen.json
@@ -4876,6 +4940,36 @@ td[class^="s-"] {
   var spieltext = (sorte, namen, seite, sichtbar) => fuelle(waehleFrisch(spieltexte_default[sorte], sichtbar), namen, seite);
   var reinerText = (teile) => teile.map((x) => x.n ?? x).join("");
 
+  // src/kern/kurztexte.js
+  var AUSGAENGE = [
+    ["Abseits", /^Abseits|^Fahne oben/],
+    ["geklärt", /Umfang drüber|{d} (blockt|kratzt|grätscht|ist noch dazwischen|drischt den Ball aus|räumt|holt|bügelt|ist mit dem Kopf)/],
+    ["Mauer", /^In die Mauer/],
+    ["Latte", /^(Nur die |An die )?Latte/],
+    ["drüber", /drüber|über die Latte|Wolken|aufs Tornetz|Flutlicht|Parkplatz|war hoch/i],
+    ["Pfosten", /^(Nur der )?Pfosten/],
+    ["vorbei", /vorbei|daneben|Außennetz|Bandenwerbung/i],
+    [
+      "gehalten",
+      /gehalten|{k} (fischt|hält|lenkt|pariert|hat ihn!|wirft sich|faustet|begräbt|rettet und|fängt|boxt|pflückt|macht das Tor|gewinnt|hat die Ecke|krallt|packt|dreht sich|nimmt|gähnt|sagt danke|ist einen Schritt)|schießt {k} an|kullert zu {k}/i
+    ]
+  ];
+  var ausgang = (vorlage) => AUSGAENGE.find(([, muster]) => muster.test(vorlage))?.[0] || "vergeben";
+  function kurzeChance(szene2, wendung, vorlage, namen, seite) {
+    const sonderfall = kurztexte_default.wendungen[wendung];
+    return fuelle(sonderfall || `${kurztexte_default.szenen[szene2]} {a}, ${ausgang(vorlage)}`, namen, seite);
+  }
+  var kurzeAbwehr = (szene2, namen, seite) => fuelle(`${kurztexte_default.szenen[szene2]} {a}, abgewehrt`, namen, seite);
+  function kurzesTor(szene2, eigentor, namen, seite) {
+    const art = kurztexte_default.szenen[szene2];
+    return fuelle(
+      eigentor ? "EIGENTOR {d}" : "TOR {a}" + (kurztexte_default.torarten.includes(art) ? ", " + art : ""),
+      namen,
+      seite
+    );
+  }
+  var kurzesEreignis = (sorte, namen, seite) => kurztexte_default.ereignisse[sorte] && fuelle(kurztexte_default.ereignisse[sorte], namen, seite);
+
   // src/kern/spielweise.js
   var WERTE = {
     kurz: { chancen: 0.92, treffer: 1.23, muede: 1, kopf: 0.2, konter: 0.12 },
@@ -5009,7 +5103,7 @@ td[class^="s-"] {
       x.rufe = 0;
       x.tribuene = true;
       x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
-      return { ...antwort(m, x, "ruftribuene"), gut: false };
+      return { ...antwort(m, x, "ruftribuene"), kurz: "Trainer auf der Tribüne", gut: false };
     }
     const mal = x.gerufen[k] = (x.gerufen[k] || 0) + 1, w = RUFE[k](vorsprung(m, x), m.s.indexOf(x), m.neutral), rest = ABNUTZUNG ** (mal - 1);
     x.ruf = {
@@ -5021,7 +5115,11 @@ td[class^="s-"] {
       danach: w.danach
     };
     const staerke = (w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
-    return { ...antwort(m, x, "ruf" + k + ton), gut: ton !== "nix" };
+    return {
+      ...antwort(m, x, "ruf" + k + ton),
+      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft etwas", nix: "verpufft" }[ton]}`,
+      gut: ton !== "nix"
+    };
   }
   function halteAnsprache(m, x, k) {
     if (x.rede) return null;
@@ -5029,7 +5127,11 @@ td[class^="s-"] {
     x.rede = { k, kraft: w.kraft };
     kostet(x, w);
     const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
-    return { ...antwort(m, x, "rede" + k + ton), gut: ton !== "schlecht" };
+    return {
+      ...antwort(m, x, "rede" + k + ton),
+      kurz: `${rufe_default.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
+      gut: ton !== "schlecht"
+    };
   }
   function beendeRuf(x) {
     if (x.ruf?.danach) kostet(x, x.ruf.danach);
@@ -5245,7 +5347,7 @@ td[class^="s-"] {
       });
     const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), sichtbar = m.s.some((x) => x.hu);
     for (const i of [0, 1]) {
-      const x = m.s[i], y = m.s[1 - i], melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, ex);
+      const x = m.s[i], y = m.s[1 - i], melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
       const schuesse = () => m.s.map((q) => q.shots);
       const scheinangriff = (o) => {
         const pool = angreifer(y), a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
@@ -5260,7 +5362,7 @@ td[class^="s-"] {
           0,
           { ci: y.ci, ...ex }
         );
-        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42, nolog: 1 });
+        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42 });
         if (mitChance) {
           y.shots++;
           zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
@@ -5269,7 +5371,14 @@ td[class^="s-"] {
           fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
           "",
           0,
-          { st: 1, w: 2100, ball: 50, konter: true }
+          {
+            st: 1,
+            w: 2100,
+            ball: 50,
+            konter: true,
+            /* Die vergebene Chance davor gehört dem Gegner */
+            kurz: mitChance && { ci: y.ci, ...kurzeAbwehr(szene2, { a: a.n }, 1 - i) }
+          }
         );
         return true;
       };
@@ -5318,9 +5427,7 @@ td[class^="s-"] {
             text("auf"),
             "",
             0,
-            z1(1, 1700, {
-              nolog: 1
-            })
+            z1(1, 1700, {})
           );
         x.shots++;
         zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
@@ -5329,18 +5436,16 @@ td[class^="s-"] {
           "",
           0,
           z1(3, el ? 2600 : 1700, {
-            nolog: 1,
             konter: gekippt
           })
         );
-        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, ausgang = (schritt) => wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt);
+        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, ausgang2 = (schritt) => wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt);
         if (wendung)
           zeige(
             wendungstext(wendung, "text", sichtbar),
             "",
             0,
             z1(4, 1900, {
-              nolog: 1,
               konter: gekippt
             })
           );
@@ -5351,12 +5456,13 @@ td[class^="s-"] {
           m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
           const df = m.g[i] - m.g[1 - i];
           zeige(
-            ausgang("tor"),
+            ausgang2("tor"),
             "tor",
             [...m.g],
             z1(4, 3600, {
               who: wer,
               eigentor,
+              kurz: kurzesTor(szene2, eigentor, o, i),
               lab: (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") + (!df ? "Der Ausgleich" : df === 1 ? "Die Führung" : df === -1 ? "Der Anschluss" : df < 0 ? "Ergebniskosmetik" : df === 2 ? "Zwei Tore Vorsprung" : "Jetzt wird es ein Torfestival")
             })
           );
@@ -5366,20 +5472,22 @@ td[class^="s-"] {
             "",
             0,
             z1(4, 2100, {
-              nolog: 1,
               calm: 1
             })
           );
-        } else
+        } else {
+          const vorlage = ausgang2("nix");
           zeige(
-            ausgang("nix"),
+            vorlage,
             "",
             0,
             z1(4, 2100, {
               end: 1,
+              kurz: kurzeChance(szene2, wendung, vorlage, o, i),
               konter: gekippt
             })
           );
+        }
       } else if (x.hu || y.hu) {
         if (zufall() < 0.03 * r[i].M / r[1 - i].M) {
           const f = x.xi.slice(1).map((d) => spielerVon(x.c, d)).filter(Boolean), k = spielerVon(y.c, y.xi[0]);
@@ -5395,14 +5503,12 @@ td[class^="s-"] {
             zeige("auf", {
               st: 1,
               w: 1700,
-              ball: i ? 40 : 60,
-              nolog: 1
+              ball: i ? 40 : 60
             });
             zeige("aus", {
               st: 1,
               w: 1500,
               ball: i ? 28 : 72,
-              nolog: 1,
               end: 1
             });
           }
@@ -5653,7 +5759,7 @@ td[class^="s-"] {
         fertig = entschieden(n, i);
         if (m.schnell) continue;
         zeilen.push(
-          { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, nolog: 1, ...spieltext("momelf", o, i, sichtbar) },
+          { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, ...spieltext("momelf", o, i, sichtbar) },
           {
             min,
             ci: x.ci,
@@ -5661,6 +5767,7 @@ td[class^="s-"] {
             w: 2e3,
             ball: i ? 5 : 95,
             ...spieltext(drin ? "elfdrin" : "elfnix", o, i, sichtbar),
+            kurz: kurzesEreignis(drin ? "elfdrin" : "elfnix", o, i),
             es: [...stand],
             drin
           }
@@ -5958,13 +6065,13 @@ td[class^="s-"] {
   var schlagzeile = (d, c, o, h) => waehle(
     schlagzeilen_default[d > 2 ? "hoherSieg" : d > 0 ? "sieg" : !d ? "remis" : d < -2 ? "debakel" : "niederlage"]
   ).replace("{c}", c.s).replace("{o}", o.s).replace("{m}", h.n);
-  function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang = 0) {
+  function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang2 = 0) {
     c.pen = t === "elf" ? 1 : 0;
     c.schuss = t === "schuss" ? 1 : 0;
     if (t === "taktik") uebeAnDerTafel(c, system);
     for (const p of c.pl) {
       let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3);
-      if (gespielt) f += gespielt.has(p.id) ? ausgang * 0.35 : -0.1;
+      if (gespielt) f += gespielt.has(p.id) ? ausgang2 * 0.35 : -0.1;
       p.fit = begrenze(p.fit + 13, 30, 100);
       if (t === "ball") {
         f += 0.3;
@@ -6669,16 +6776,15 @@ td[class^="s-"] {
     const a = oklab(x), b = oklab(y);
     return Math.hypot(...a.map((v, i) => v - b[i]));
   }
-  var trikot = (flaeche, zweit) => ({
-    flaeche,
-    zweit,
-    schrift: kontrast(flaeche, zweit) >= LESBAR ? zweit : kontrast(flaeche, WEISS) >= kontrast(flaeche, "#000000") ? WEISS : "#000000"
-  });
+  function trikot(flaeche, zweit) {
+    const schrift = kontrast(flaeche, zweit) >= LESBAR ? zweit : kontrast(flaeche, WEISS) >= kontrast(flaeche, "#000000") ? WEISS : "#000000", unsichtbar = [schrift, zweit].every((f) => kontrast(f, "#000000") < 2);
+    return { flaeche, zweit, schrift, streifen: unsichtbar ? flaeche : zweit };
+  }
   function trikots(heim, gast) {
     const passt2 = (f) => farbabstand(heim.c1, f) >= VERSCHIEDEN, flaeche = [gast.c1, gast.c2].find(passt2) || [WEISS, SCHWARZ].sort((x, y) => farbabstand(heim.c1, y) - farbabstand(heim.c1, x))[0];
     return [trikot(heim.c1, heim.c2), trikot(flaeche, flaeche === gast.c1 ? gast.c2 : gast.c1)];
   }
-  var trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--sc:${t.schrift}`;
+  var trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--st:${t.streifen};--sc:${t.schrift}`;
 
   // src/oberflaeche/bausteine.js
   var $ = (q) => document.querySelector(q);
@@ -6774,13 +6880,9 @@ td[class^="s-"] {
           wechsle(x, k, neu);
           zustand.partie.lines.push(
             mannschaftszeile(x, "g", [
-              "Wechsel bei ",
-              { n: x.c.s },
-              ": ",
+              "Wechsel: ",
               { n: spielerVon(x.c, neu).n },
-              " kommt",
-              ...o ? [" für ", { n: o.n }] : [],
-              "."
+              ...o ? [" für ", { n: o.n }] : []
             ])
           );
         }
@@ -6827,23 +6929,17 @@ td[class^="s-"] {
     zustand.partie.lines.push({
       min: 0,
       k: "y",
-      t: "Anpfiff auf allen Plätzen. Der Schiri hat seine Pfeife gefunden."
+      t: "Anpfiff auf allen Plätzen!"
     });
     for (const x of d.flatMap((m) => m.s)) if (x.hu) meldePlan(x);
     zeichne();
     taktgeber();
   }
   function meldePlan(x) {
-    const h = zustand.spiel.hum.find((q) => q.club === x.ci), b = bericht(zustand.spiel, h), scout = b && mitarbeiterAuf(h, "scout").name;
+    const h = zustand.spiel.hum.find((q) => q.club === x.ci), b = bericht(zustand.spiel, h);
     if (!b || !trifft(x.tac, b.kennung)) return;
     zustand.partie.lines.push(
-      b.kennung === x.ziel ? mannschaftszeile(x, "g", [
-        { n: x.c.s },
-        `: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`
-      ]) : mannschaftszeile(x, "r", [
-        { n: x.c.s },
-        `: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`
-      ])
+      b.kennung === x.ziel ? mannschaftszeile(x, "g", ["Scout lag richtig, Plan geht auf"]) : mannschaftszeile(x, "r", ["Scout lag daneben"])
     );
   }
   function taktgeber() {
@@ -6861,7 +6957,10 @@ td[class^="s-"] {
     }
     if (l.schuesse) zustand.partie.schuesse[l.g] = l.schuesse;
     if (l.es) zustand.partie.elf[l.g] = l.es;
-    if (!l.nolog) zustand.partie.lines.push(l);
+    if (l.kurz) {
+      const { min, g, hu, ci, k } = l;
+      zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
+    }
     if (l.hu) zustand.partie.show = l.g;
     if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
     zustand.partie.wait = l.w || (l.hu ? 1600 : 500);
@@ -6952,8 +7051,7 @@ td[class^="s-"] {
           zustand.partie.q.push({
             ...l,
             k: "dim",
-            teile: null,
-            t: `Tor in ${m.s[0].c.s}: ${m.s[0].c.s} – ${m.s[1].c.s} ${l.sc.join(":")}`
+            kurz: { t: `${m.s[0].c.s} – ${m.s[1].c.s} ${l.sc.join(":")}`, teile: null }
           });
         }
       }
@@ -6977,7 +7075,7 @@ td[class^="s-"] {
       zustand.partie.lines.push({
         min: zustand.partie.max,
         k: "y",
-        t: "Abpfiff! Aus, aus, das Spiel ist aus!"
+        t: "Abpfiff!"
       });
     } else if (!zustand.partie.pause) {
       zustand.partie.nw = -1;
@@ -7055,14 +7153,12 @@ td[class^="s-"] {
     let davor = -1;
     const zeilen = P.lines.slice(-60).reverse().map((l) => {
       const s = seiteVon(l);
-      if (s < 0) {
-        davor = -1;
+      if (s < 0)
         return `<p class="mitte ${l.k}">${l.min ? `<span class="dim">${spielminute(l.min)}.</span> ` : ""}${zeilentext(l)}</p>`;
-      }
       const kopf3 = mehrere && l.g !== davor ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>` : "";
       davor = l.g;
       const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
-      return `${kopf3}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="${l.k === "tor" ? "" : "dim"}">${spielminute(l.min)}.</span> ${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</p>`;
+      return `${kopf3}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</span></p>`;
     }).join("");
     const kopf2 = [0, 1].map(
       (s) => mehrere ? `<span>${s ? "Gast" : "Heim"}</span>` : namensschild(name(P.show, s), P.trikots[P.show][s])
@@ -7091,8 +7187,7 @@ td[class^="s-"] {
       ci: x.ci,
       hu: true,
       k: a.gut ? "g" : "r",
-      t: a.t,
-      teile: a.teile
+      t: a.kurz
     });
   }
   function rufwahl(x) {

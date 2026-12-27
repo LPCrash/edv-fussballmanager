@@ -1,0 +1,34 @@
+{
+  "szenen": {
+    "kombi": "Chance",
+    "fern": "Fernschuss",
+    "solo": "Solo",
+    "gewuehl": "Chance",
+    "patzer": "Chance",
+    "volley": "Volley",
+    "lang": "Chance",
+    "flanke": "Kopfball",
+    "ecke": "Kopfball",
+    "halbfeld": "Kopfball",
+    "einwurf": "Kopfball",
+    "konter": "Konter",
+    "allein": "Konter",
+    "frei": "Freistoß",
+    "elfer": "Elfmeter"
+  },
+  "wendungen": { "abseits": "Abseitstor {a}", "eigentor": "Fast Eigentor {d}" },
+  "torarten": ["Konter", "Freistoß", "Elfmeter"],
+  "ereignisse": {
+    "gelb": "Gelb {a}",
+    "rot": "ROT {a}",
+    "verl": "Verletzt: {a}",
+    "umkurz": "Stellt um: Kurzpass",
+    "umflug": "Stellt um: Flügelspiel",
+    "umkonter": "Stellt um: Konter",
+    "umlang": "Stellt um: lange Bälle",
+    "umvor": "Wirft alle nach vorn",
+    "ummauer": "Mauert jetzt",
+    "elfdrin": "{a} trifft",
+    "elfnix": "{a} vergibt"
+  }
+}

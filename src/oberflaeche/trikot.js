@@ -41,16 +41,17 @@ export function farbabstand(x, y) {
 }
 
 /** Schrift in der Zweitfarbe, wenn man sie lesen kann, sonst schwarz oder weiß. */
-const trikot = (flaeche, zweit) => ({
-  flaeche,
-  zweit,
-  schrift:
-    kontrast(flaeche, zweit) >= LESBAR
-      ? zweit
-      : kontrast(flaeche, WEISS) >= kontrast(flaeche, "#000000")
-        ? WEISS
-        : "#000000",
-});
+function trikot(flaeche, zweit) {
+  const schrift =
+      kontrast(flaeche, zweit) >= LESBAR
+        ? zweit
+        : kontrast(flaeche, WEISS) >= kontrast(flaeche, "#000000")
+          ? WEISS
+          : "#000000",
+    /* Dunkler Streifen mit dunklem Rand verschwindet im schwarzen Ticker, das Schild wirkte dann eingerückt */
+    unsichtbar = [schrift, zweit].every((f) => kontrast(f, "#000000") < 2);
+  return { flaeche, zweit, schrift, streifen: unsichtbar ? flaeche : zweit };
+}
 
 /** Trikots für Heim und Gast. Sind die Farben zu ähnlich, tritt der Gast auswärts an:
     erst in der Zweitfarbe, notfalls in Weiß oder Schwarz. */
@@ -63,4 +64,4 @@ export function trikots(heim, gast) {
 }
 
 /** Farben eines Trikots als CSS-Variablen für ein style-Attribut. */
-export const trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--sc:${t.schrift}`;
+export const trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--st:${t.streifen};--sc:${t.schrift}`;
