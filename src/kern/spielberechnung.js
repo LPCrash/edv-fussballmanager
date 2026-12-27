@@ -1,9 +1,10 @@
 /* Spielberechnung: alle Partien laufen Minute für Minute parallel */
-import { LIGEN, SPIELTEXTE } from "../datenbank/index.js";
+import { LIGEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { eingespieltheit, systemDesComputers, wirkung } from "./eingespieltheit.js";
 import { planwirkung } from "./beobachtung.js";
+import { spieltext } from "./spieltexte.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
@@ -116,6 +117,13 @@ export function mannschaftswerte(x) {
   };
 }
 
+/** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler. */
+function verteidiger(x) {
+  const feld = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n),
+    abwehr = feld.filter((p) => p.pos === "A");
+  return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
+}
+
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. */
 export function spieleMinute(S, m, min) {
   if (m.schnell)
@@ -126,18 +134,12 @@ export function spieleMinute(S, m, min) {
         return { min, sc: [...m.g] };
       });
   const out = [],
-    r = m.s.map(mannschaftswerte),
-    say = (k, o, cls, sc, ex) =>
-      out.push({
-        min,
-        k: cls || "",
-        sc,
-        ...ex,
-        t: waehle(SPIELTEXTE[k]).replace(/{(\w)}/g, (_, q) => o[q] || "?"),
-      });
+    r = m.s.map(mannschaftswerte);
   for (const i of [0, 1]) {
     const x = m.s[i],
-      y = m.s[1 - i];
+      y = m.s[1 - i],
+      say = (k, o, cls, sc, ex) =>
+        out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...spieltext(k, { v: x.c.s, g: y.c.s, ...o }, i) });
     if (x.boost > 0) x.boost--;
     if (!x.hu && min === 70) {
       const d = m.g[i] - m.g[1 - i];
@@ -192,14 +194,9 @@ export function spieleMinute(S, m, min) {
         a: a.n,
         b: b.n,
         k: k ? k.n : "der Aushilfstorwart",
+        d: verteidiger(y),
       };
-      Object.assign(o, {
-        v: x.c.s,
-        g: y.c.s,
-      });
-      const cs = i ? "p" : "c",
-        z1 = (st, w, e) => ({
-          ci: x.ci,
+      const z1 = (st, w, e) => ({
           st,
           w,
           ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
@@ -209,17 +206,17 @@ export function spieleMinute(S, m, min) {
       say(
         ty === "schuss" ? "auf" : "auf" + (el ? "elf" : ty),
         o,
-        cs,
+        "",
         0,
         z1(1, 1700, {
           nolog: 1,
         }),
       );
-      say(ty, o, cs, 0, z1(2, el ? 2300 : 1900));
+      say(ty, o, "", 0, z1(2, el ? 2300 : 1900));
       say(
         el ? "momelf" : "mom",
         o,
-        cs,
+        "",
         0,
         z1(3, el ? 2600 : 1700, {
           nolog: 1,
@@ -229,7 +226,7 @@ export function spieleMinute(S, m, min) {
         say(
           "twist",
           o,
-          cs,
+          "",
           0,
           z1(4, 1900, {
             nolog: 1,
@@ -292,18 +289,16 @@ export function spieleMinute(S, m, min) {
         if (f.length) {
           const o = {
             b: waehle(f).n,
-            v: x.c.s,
+            d: verteidiger(y),
             k: k ? k.n : "Der Aushilfstorwart",
           };
-          say("auf", o, i ? "p" : "c", 0, {
-            ci: x.ci,
+          say("auf", o, "", 0, {
             st: 1,
             w: 1700,
             ball: i ? 40 : 60,
             nolog: 1,
           });
           say("aus", o, "", 0, {
-            ci: x.ci,
             st: 1,
             w: 1500,
             ball: i ? 28 : 72,

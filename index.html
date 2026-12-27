@@ -298,9 +298,25 @@ tr.me td {
   height: 22px;
   margin: 0 auto 6px;
   border: 2px solid #fff;
+  background: linear-gradient(90deg, var(--fl) 50%, var(--zw) 50%);
+}
+/* Name im Trikot: Fläche, lesbare Schrift, Streifen in der Zweitfarbe */
+.schild {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 0.22em;
+  line-height: 1;
+  background: var(--fl);
+  color: var(--sc);
+  border-left: 0.2em solid var(--zw);
+  outline: 1px solid var(--sc);
+}
+.fest {
+  white-space: nowrap;
 }
 #sz {
-  height: 176px;
+  position: relative;
+  height: 196px;
   padding: 10px 14px;
   background: var(--deep);
   display: flex;
@@ -308,6 +324,33 @@ tr.me td {
   justify-content: center;
   text-align: center;
   overflow: hidden;
+}
+/* Farbbalken am Rand, auf der Seite der handelnden Mannschaft */
+#sz.heim::before,
+#sz.gast::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  background: linear-gradient(90deg, var(--fl) 8px, var(--zw) 8px);
+  border-right: 1px solid var(--sc);
+}
+#sz.gast::before {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+#sz .wer {
+  font-size: 24px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+#sz.tor .wer,
+#sz.geg .wer {
+  color: #000;
+  margin-bottom: 4px;
 }
 #sz .t {
   font-size: clamp(25px, 6.6vw, 34px);
@@ -346,7 +389,7 @@ tr.me td {
   color: #000;
 }
 #sz .big {
-  font-size: clamp(58px, 19vw, 104px);
+  font-size: clamp(58px, 19vw, 92px);
   line-height: 0.85;
 }
 @keyframes fl {
@@ -360,7 +403,8 @@ tr.me td {
 }
 .field {
   height: 20px;
-  background: var(--grn);
+  background: var(--gast);
+  overflow: hidden;
   position: relative;
   margin-top: 0;
   border: 2px solid #fff;
@@ -373,14 +417,24 @@ tr.me td {
   top: 0;
   bottom: 0;
   border-left: 2px solid #fff;
+  outline: 1px solid #000;
+}
+.field i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ball);
+  background: var(--heim);
+  transition: width 0.6s;
 }
 .field b {
   position: absolute;
-  top: 2px;
-  width: 12px;
-  height: 12px;
+  top: 1px;
+  width: 16px;
+  height: 16px;
   background: #fff;
   border-radius: 50%;
+  border: 2px solid #000;
+  left: var(--ball);
   transform: translateX(-50%);
   transition: left 0.6s;
 }
@@ -388,17 +442,58 @@ tr.me td {
   height: 300px;
   overflow-y: auto;
   background: #000;
-  padding: 10px;
+  padding: 10px 6px;
+}
+.ticker {
   margin-top: 14px;
 }
+.seiten {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px;
+  background: var(--blue);
+}
 #tick p {
-  margin-bottom: 5px;
+  width: fit-content;
+  max-width: 86%;
+  margin: 0 auto 6px;
+}
+#tick .mitte {
+  text-align: center;
+  max-width: 94%;
+}
+#tick .partie {
+  max-width: none;
+  color: var(--dim);
+  font-size: 17px;
+  border-bottom: 1px solid #2a3190;
+}
+#tick .heim,
+#tick .gast {
+  padding: 1px 13px;
+}
+#tick .heim {
+  margin-left: 0;
+  box-shadow:
+    inset 5px 0 var(--fl),
+    inset 6px 0 var(--sc);
+}
+#tick .gast {
+  margin-right: 0;
+  box-shadow:
+    inset -5px 0 var(--fl),
+    inset -6px 0 var(--sc);
 }
 #tick .tor {
   background: var(--yel);
   color: #000;
   font-size: 26px;
-  padding: 4px 8px;
+  line-height: 1.15;
+  padding: 4px 12px;
+}
+#tick .tor.geg {
+  background: #e8e8f4;
 }
 .gm {
   display: grid;
@@ -2262,24 +2357,24 @@ td[class^="s-"] {
   var spieltexte_default = {
     auf: [
       "{v} erobert den Ball im Mittelfeld …",
-      "{b} treibt den Ball nach vorn …",
+      "{b} treibt den Ball für {v} nach vorn …",
       "{v} kombiniert sich Richtung Strafraum …",
-      "Plötzlich ist Platz! {b} schaut hoch …",
-      "Langer Ball von {b} in die Spitze …",
-      "{b} lässt seinen Gegenspieler stehen …"
+      "Plötzlich hat {v} Platz! {b} schaut hoch …",
+      "Langer Ball von {b}, {v} rückt nach …",
+      "{v} macht Tempo, {b} lässt {d} stehen …"
     ],
     aufkopf: [
-      "{b} geht außen durch …",
+      "{v} kommt über außen, {b} geht durch …",
       "Eckball für {v}. Alles drängelt im Strafraum …"
     ],
     aufelf: [
-      "{a} geht im Strafraum zu Boden. Alle schauen zum Schiri …"
+      "{a} geht im Strafraum zu Boden. {v} will Elfmeter …"
     ],
     auffrei: [
-      "{a} wird kurz vor dem Strafraum gelegt …"
+      "Foul von {d} an {a}! Freistoß für {v} …"
     ],
     aufkonter: [
-      "{g} ist weit aufgerückt. Sehr weit …"
+      "{g} ist weit aufgerückt. {v} wittert den Konter …"
     ],
     mom: [
       "{k} kommt raus …",
@@ -2287,7 +2382,7 @@ td[class^="s-"] {
       "{k} streckt sich …",
       "Der Ball ist unterwegs …",
       "Alle springen auf …",
-      "Er zieht durch …"
+      "{a} zieht durch …"
     ],
     momelf: [
       "{a} läuft an. {k} tänzelt auf der Linie …",
@@ -2301,13 +2396,13 @@ td[class^="s-"] {
     ],
     aus: [
       "Abseits! Die Fahne ist oben.",
-      "Der Pass landet beim Eisverkäufer.",
+      "Der Pass von {b} landet beim Eisverkäufer.",
       "{k} pflückt den Ball herunter. Keine Gefahr.",
-      "Im letzten Moment geklärt!",
-      "Über den eigenen Fuß gestolpert. Weiter geht es."
+      "{d} klärt im letzten Moment!",
+      "{b} stolpert über den eigenen Fuß. Weiter geht es."
     ],
     jubel: [
-      "Die Kurve bebt, irgendwo fliegt ein Bier.",
+      "Die Kurve von {v} bebt, irgendwo fliegt ein Bier.",
       "{a} rutscht auf den Knien zur Eckfahne. Und darüber hinaus.",
       "{a} verschwindet unter einer Spielertraube.",
       "Der Stadionsprecher überschlägt sich.",
@@ -2335,10 +2430,10 @@ td[class^="s-"] {
       "Pfiff! ELFMETER! {a} schnappt sich den Ball …"
     ],
     tor: [
-      "TOR! {a} trifft!",
-      "TOOOR! {a} lässt {k} keine Chance!",
-      "TOR! {a} – der Ball zappelt im Netz!",
-      "TOR! {a} staubt ab wie eine Putzkolonne!"
+      "TOR für {v}! {a} trifft!",
+      "TOOOR für {v}! {a} lässt {k} keine Chance!",
+      "TOR für {v}! {a} trifft, der Ball zappelt im Netz!",
+      "TOR für {v}! {a} staubt ab wie eine Putzkolonne!"
     ],
     nix: [
       "{k} fischt das Ding aus dem Winkel!",
@@ -2346,8 +2441,8 @@ td[class^="s-"] {
       "Drüber. Ein Zuschauer in Reihe 28 hat jetzt einen Ball.",
       "{k} hält. Und schaut, als wäre das nichts.",
       "Vorbei! {a} beschwert sich beim Rasen.",
-      "Abgeblockt! Mit dem Gesicht. Respekt.",
-      "Auf der Linie gekratzt! Unfassbar.",
+      "{d} blockt ab! Mit dem Gesicht. Respekt.",
+      "{d} kratzt den Ball von der Linie! Unfassbar.",
       "{a} trifft den Ball nicht richtig. Eigentlich gar nicht."
     ],
     elfnix: [
@@ -2877,6 +2972,17 @@ td[class^="s-"] {
     }, 0) / 11).toFixed(1).replace(".", ",");
   };
 
+  // src/kern/spieltexte.js
+  var BEIM_GEGNER = ["k", "d", "g"];
+  function spieltext(sorte, namen, seite) {
+    const teile = waehle(spieltexte_default[sorte]).split(/({\w})/).filter(Boolean).map((stueck) => {
+      const q = stueck.match(/^{(\w)}$/)?.[1];
+      return q ? { n: namen[q] || "?", s: BEIM_GEGNER.includes(q) ? 1 - seite : seite } : stueck;
+    });
+    return { t: reinerText(teile), teile };
+  }
+  var reinerText = (teile) => teile.map((x) => x.n ?? x).join("");
+
   // src/kern/verein.js
   function neuerVerein(d) {
     const pl = (spieler_default[d.id] || []).map(spielerAusDatenbank), f = stammsystem();
@@ -3008,21 +3114,19 @@ td[class^="s-"] {
       A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k
     };
   }
+  function verteidiger(x) {
+    const feld = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n), abwehr = feld.filter((p) => p.pos === "A");
+    return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
+  }
   function spieleMinute(S, m, min) {
     if (m.schnell)
       return m.tore.filter((t) => t[0] === min).map(([, i]) => {
         m.g[i]++;
         return { min, sc: [...m.g] };
       });
-    const out = [], r = m.s.map(mannschaftswerte), say = (k, o, cls, sc, ex) => out.push({
-      min,
-      k: cls || "",
-      sc,
-      ...ex,
-      t: waehle(spieltexte_default[k]).replace(/{(\w)}/g, (_, q) => o[q] || "?")
-    });
+    const out = [], r = m.s.map(mannschaftswerte);
     for (const i of [0, 1]) {
-      const x = m.s[i], y = m.s[1 - i];
+      const x = m.s[i], y = m.s[1 - i], say = (k, o, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...spieltext(k, { v: x.c.s, g: y.c.s, ...o }, i) });
       if (x.boost > 0) x.boost--;
       if (!x.hu && min === 70) {
         const d = m.g[i] - m.g[1 - i];
@@ -3061,14 +3165,10 @@ td[class^="s-"] {
         const o = {
           a: a.n,
           b: b.n,
-          k: k ? k.n : "der Aushilfstorwart"
+          k: k ? k.n : "der Aushilfstorwart",
+          d: verteidiger(y)
         };
-        Object.assign(o, {
-          v: x.c.s,
-          g: y.c.s
-        });
-        const cs = i ? "p" : "c", z1 = (st, w, e) => ({
-          ci: x.ci,
+        const z1 = (st, w, e) => ({
           st,
           w,
           ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
@@ -3077,17 +3177,17 @@ td[class^="s-"] {
         say(
           ty === "schuss" ? "auf" : "auf" + (el ? "elf" : ty),
           o,
-          cs,
+          "",
           0,
           z1(1, 1700, {
             nolog: 1
           })
         );
-        say(ty, o, cs, 0, z1(2, el ? 2300 : 1900));
+        say(ty, o, "", 0, z1(2, el ? 2300 : 1900));
         say(
           el ? "momelf" : "mom",
           o,
-          cs,
+          "",
           0,
           z1(3, el ? 2600 : 1700, {
             nolog: 1
@@ -3097,7 +3197,7 @@ td[class^="s-"] {
           say(
             "twist",
             o,
-            cs,
+            "",
             0,
             z1(4, 1900, {
               nolog: 1
@@ -3144,18 +3244,16 @@ td[class^="s-"] {
           if (f.length) {
             const o = {
               b: waehle(f).n,
-              v: x.c.s,
+              d: verteidiger(y),
               k: k ? k.n : "Der Aushilfstorwart"
             };
-            say("auf", o, i ? "p" : "c", 0, {
-              ci: x.ci,
+            say("auf", o, "", 0, {
               st: 1,
               w: 1700,
               ball: i ? 40 : 60,
               nolog: 1
             });
             say("aus", o, "", 0, {
-              ci: x.ci,
               st: 1,
               w: 1500,
               ball: i ? 28 : 72,
@@ -3404,22 +3502,21 @@ td[class^="s-"] {
         if (!m.schnell) {
           const a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null, k = spielerVon(y.c, y.xi[0]);
           quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 : 0) - (a?.t === "tod" ? 0.15 : 0);
-          o = { a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
+          o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
         }
         const drin = zufall() < quote;
         if (drin) stand[i]++;
         fertig = entschieden(n, i);
         if (m.schnell) continue;
-        const text = (k) => waehle(spieltexte_default[k]).replace(/{(\w)}/g, (_, q) => o[q]);
         zeilen.push(
-          { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, t: text("momelf"), nolog: 1 },
+          { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, nolog: 1, ...spieltext("momelf", o, i) },
           {
             min,
             ci: x.ci,
             k: drin ? "y" : "",
             w: 2e3,
             ball: i ? 5 : 95,
-            t: text(drin ? "elfdrin" : "elfnix"),
+            ...spieltext(drin ? "elfdrin" : "elfnix", o, i),
             es: [...stand],
             drin
           }
@@ -4441,10 +4538,53 @@ td[class^="s-"] {
   var aktuellerManager = () => zustand.spiel.hum[zustand.spiel.turn];
   var aktuellerVerein = () => zustand.spiel.clubs[aktuellerManager().club];
 
+  // src/oberflaeche/trikot.js
+  var WEISS = "#ffffff";
+  var SCHWARZ = "#111111";
+  var LESBAR = 4.4;
+  var VERSCHIEDEN = 0.2;
+  var linear = (farbe) => [1, 3, 5].map((i) => parseInt(farbe.slice(i, i + 2), 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  var helligkeit = (farbe) => {
+    const [r, g, b] = linear(farbe);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  function kontrast(x, y) {
+    const [hell, dunkel] = [helligkeit(x), helligkeit(y)].sort((a, b) => b - a);
+    return (hell + 0.05) / (dunkel + 0.05);
+  }
+  function oklab(farbe) {
+    const [r, g, b] = linear(farbe), l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+    ];
+  }
+  function farbabstand(x, y) {
+    const a = oklab(x), b = oklab(y);
+    return Math.hypot(...a.map((v, i) => v - b[i]));
+  }
+  var trikot = (flaeche, zweit) => ({
+    flaeche,
+    zweit,
+    schrift: kontrast(flaeche, zweit) >= LESBAR ? zweit : kontrast(flaeche, WEISS) >= kontrast(flaeche, "#000000") ? WEISS : "#000000"
+  });
+  function trikots(heim, gast) {
+    const passt = (f) => farbabstand(heim.c1, f) >= VERSCHIEDEN, flaeche = [gast.c1, gast.c2].find(passt) || [WEISS, SCHWARZ].sort((x, y) => farbabstand(heim.c1, y) - farbabstand(heim.c1, x))[0];
+    return [trikot(heim.c1, heim.c2), trikot(flaeche, flaeche === gast.c1 ? gast.c2 : gast.c1)];
+  }
+  var trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--sc:${t.schrift}`;
+
   // src/oberflaeche/bausteine.js
   var $ = (q) => document.querySelector(q);
   var app = $("#app");
   var sicher = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
+  var namensschild = (name, trikot2) => `<span class="schild" style="${trikotfarben(trikot2)}">${sicher(name)}</span>`;
+  var zeilentext = (l) => l.teile ? l.teile.map((x) => x.n == null ? sicher(x) : namensschild(x.n, zustand.partie.trikots[l.g][x.s])).join("").replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>') : sicher(l.t);
+  function mannschaftszeile(x, k, stuecke) {
+    const { d, min } = zustand.partie, g = d.findIndex((m) => m.s.includes(x)), s = d[g].s.indexOf(x), teile = stuecke.map((q) => q.n == null ? q : { ...q, s });
+    return { min, k, g, ci: x.ci, hu: true, t: reinerText(teile), teile };
+  }
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
@@ -4501,11 +4641,17 @@ td[class^="s-"] {
         if (x.subs) {
           const o = spielerVon(x.c, xi[k]);
           wechsle(x, k, neu);
-          zustand.partie.lines.push({
-            min: zustand.partie.min,
-            k: "g",
-            t: `Wechsel bei ${x.c.s}: ${spielerVon(x.c, neu).n} kommt für ${o.n}.`
-          });
+          zustand.partie.lines.push(
+            mannschaftszeile(x, "g", [
+              "Wechsel bei ",
+              { n: x.c.s },
+              ": ",
+              { n: spielerVon(x.c, neu).n },
+              " kommt",
+              ...o ? [" für ", { n: o.n }] : [],
+              "."
+            ])
+          );
         }
       } else xi[k] = neu;
     }
@@ -4520,6 +4666,7 @@ td[class^="s-"] {
     const d = zustand.spiel.europawoche ? starteEuropa(zustand.spiel) : starteSpieltag(zustand.spiel);
     zustand.partie = {
       d,
+      trikots: d.map((m) => trikots(m.s[0].c, m.s[1].c)),
       min: 0,
       q: [],
       sc: d.map(() => [0, 0]),
@@ -4557,15 +4704,13 @@ td[class^="s-"] {
     const h = zustand.spiel.hum.find((q) => q.club === x.ci), b = bericht(zustand.spiel, h), scout = b && mitarbeiterAuf(h, "scout").name;
     if (!b || !trifft(x.tac, b.kennung)) return;
     zustand.partie.lines.push(
-      b.kennung === x.ziel ? {
-        min: 0,
-        k: "g",
-        t: `${x.c.s}: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`
-      } : {
-        min: 0,
-        k: "r",
-        t: `${x.c.s}: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`
-      }
+      b.kennung === x.ziel ? mannschaftszeile(x, "g", [
+        { n: x.c.s },
+        `: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`
+      ]) : mannschaftszeile(x, "r", [
+        { n: x.c.s },
+        `: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`
+      ])
     );
   }
   function taktgeber() {
@@ -4673,6 +4818,7 @@ td[class^="s-"] {
           zustand.partie.q.push({
             ...l,
             k: "dim",
+            teile: null,
             t: `Tor in ${m.s[0].c.s}: ${m.s[0].c.s} – ${m.s[1].c.s} ${l.sc.join(":")}`
           });
         }
@@ -4737,11 +4883,67 @@ td[class^="s-"] {
     if (w === 0 || w === 1) teile.push(`<span class="g">${sicher(m.s[w].c.s)} ist weiter</span>`);
     return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ").replace("ist weiter", runde === "Finale" ? "holt den Pokal" : "ist weiter")}</p>`;
   }
+  var seiteVon = (l) => l.hu && l.ci != null ? zustand.partie.d[l.g].s.findIndex((x) => x.ci === l.ci) : -1;
+  var eigene = (l) => zustand.partie.d[l.g].s.some((x) => x.hu && x.ci === l.ci);
+  function szene(l) {
+    const P = zustand.partie;
+    if (!l) return `<div id="sz"><p class="t dim">${sicher(P.idle)}</p></div>`;
+    const s = seiteVon(l), trikot2 = P.trikots[l.g][s], schild = namensschild(P.d[l.g].s[s].c.s, trikot2), own = eigene(l), feld = (klasse, absender, inhalt) => `<div id="sz" class="${klasse} ${s ? "gast" : "heim"}" style="${trikotfarben(trikot2)}"><p class="wer ${own ? "y" : "p"}">${absender}</p>${inhalt}</div>`, text = `<p class="t ${l.k}" id="ty">${zeilentext(l)}</p>`;
+    if (l.es)
+      return feld(
+        l.drin ? own ? "tor" : "geg" : "",
+        schild,
+        `<p class="t">${zeilentext(l)}</p><p class="t">Elfmeterschießen ${l.es.join(":")}</p>`
+      );
+    if (!l.st) return feld("", schild, `<p class="t ${l.k}">${zeilentext(l)}</p>`);
+    if (l.sc)
+      return feld(
+        own ? "tor" : "geg",
+        `Tor für ${schild}`,
+        `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, trikot2)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`
+      );
+    const ruhig = l.end || l.calm, balken2 = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
+    return feld(
+      ruhig ? "" : "s" + l.st,
+      `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : "greift an"}`,
+      `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken2}</div>${text}`
+    );
+  }
+  function ticker() {
+    const P = zustand.partie, mehrere = P.hg.length > 1, name = (g, s) => P.d[g].s[s].c.s;
+    let davor = -1;
+    const zeilen = P.lines.slice(-60).reverse().map((l) => {
+      const s = seiteVon(l);
+      if (s < 0) {
+        davor = -1;
+        return `<p class="mitte ${l.k}">${l.min ? `<span class="dim">${spielminute(l.min)}.</span> ` : ""}${zeilentext(l)}</p>`;
+      }
+      const kopf3 = mehrere && l.g !== davor ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>` : "";
+      davor = l.g;
+      const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
+      return `${kopf3}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="${l.k === "tor" ? "" : "dim"}">${spielminute(l.min)}.</span> ${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</p>`;
+    }).join("");
+    const kopf2 = [0, 1].map(
+      (s) => mehrere ? `<span>${s ? "Gast" : "Heim"}</span>` : namensschild(name(P.show, s), P.trikots[P.show][s])
+    );
+    return `<div class="ticker"><div class="seiten">${kopf2.join("")}</div><div id="tick" role="log">${zeilen}</div></div>`;
+  }
+  function bewegeBall(vorher) {
+    const f = $(".field");
+    if (!f || !vorher || vorher.show !== zustand.partie.show) return;
+    const ziel = f.style.getPropertyValue("--ball");
+    f.style.setProperty("--ball", vorher.ball + "%");
+    f.querySelector("b").getBoundingClientRect();
+    f.style.setProperty("--ball", ziel);
+  }
+  function ballstelle() {
+    const f = $(".field"), b = f?.querySelector("b");
+    if (!b || !f.clientWidth) return null;
+    return { show: +f.dataset.partie, ball: parseFloat(getComputedStyle(b).left) / f.clientWidth * 100 };
+  }
   function zeichneSpieltag() {
-    const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, sh = (x) => `<i class="shirt" style="background:linear-gradient(90deg,${x.c.c1} 50%,${x.c.c2} 50%)"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n);
-    const l = zustand.partie.sz, own = l && hs.some((x) => x.ci === l.ci), geg = l && l.sc && !own;
-    const scn = !l || !l.st && !l.es ? `<div id="sz"><p class="t ${l ? l.k : "dim"}">${sicher(l ? l.t : zustand.partie.idle)}</p></div>` : l.es ? `<div id="sz" class="${l.drin ? own ? "tor" : "geg" : ""}"><p class="t">${sicher(l.t)}</p><p class="t">Elfmeterschießen ${l.es.join(":")}</p></div>` : l.sc ? `<div id="sz" class="${geg ? "geg" : "tor"}"><p class="big">${geg ? "Gegentor" : "TOOOR!"}</p><p class="t">${sicher(l.who)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p></div>` : `<div id="sz" class="${l.end || l.calm ? "" : "s" + l.st}"><div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<i class="${!l.end && !l.calm && n <= l.st ? "f" : ""}"></i>`).join("")}</div><p class="${own ? "y" : "p"}">${l.end || l.calm ? "&nbsp;" : "Angriff " + sicher(zustand.spiel.clubs[l.ci].s)}</p><p class="t" id="ty">${sicher(l.t)}</p></div>`;
-    const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(a)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(b)}${sicher(b.c.s)}</span></div><div class="field"><b style="left:${zustand.partie.ball[zustand.partie.show]}%"></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench ? "" : scn}`;
+    const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, show = zustand.partie.show, [ta, tb] = zustand.partie.trikots[show], sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n), l = zustand.partie.sz;
+    const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench ? "" : szene(l)}`;
     const y = scrollY, top = `<div class="head"><span class="y">${m.pokal ? pokale_default[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
     let h;
     if (zustand.partie.bench) {
@@ -4749,9 +4951,7 @@ td[class^="s-"] {
       h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${taktikwahl(x.tac)}<button data-a="cheer" ${x.cheer ? "" : "disabled"} style="width:100%">Reinbrüllen (noch ${x.cheer}×)</button><p class="g" style="margin-top:8px">${sicher(zustand.partie.note)}</p><p class="y">Noch ${x.subs} Wechsel. ${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + `<div class="row" style="margin-top:14px">${zustand.partie.end ? "" : hs.map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
- <div class="cols"><div id="tick" role="log">${zustand.partie.lines.slice(-60).reverse().map(
-        (l2) => `<p class="${l2.k}"><span class="${l2.k === "tor" ? "" : "dim"}">${spielminute(l2.min)}.</span> ${zustand.partie.hg.length > 1 && l2.hu ? `[${sicher(zustand.partie.d[l2.g].s[0].c.s)}] ` : ""}${sicher(l2.t)}${l2.sc && l2.hu ? " " + l2.sc.join(":") : ""}</p>`
-      ).join("")}</div><div class="box"><h2>Konferenz</h2>${ergebnisliste(
+ <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
         zustand.partie.d.map((q, g) => ({
           wb: q.wb,
           h: q.s[0].ci,
@@ -4761,7 +4961,9 @@ td[class^="s-"] {
         })).filter((z) => z.wb === m.wb)
       )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : `<button class="go" data-a="pause">${zustand.partie.pause ? zustand.partie.min === 45 ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
     const fa = document.activeElement?.dataset?.a;
+    const ball = ballstelle();
     app.innerHTML = h;
+    bewegeBall(ball);
     scrollTo(0, y);
     if (zustand.partie.fresh) tippeText();
     zustand.partie.fresh = false;
@@ -4775,16 +4977,24 @@ td[class^="s-"] {
     clearInterval(schreibtakt);
     const e = $("#ty");
     if (!e || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    const t = e.textContent;
+    let laenge = 0;
+    const stuecke = [...e.childNodes].map((k) => {
+      const t = k.textContent, ab = laenge;
+      laenge += t.length;
+      if (k.nodeType !== Node.TEXT_NODE) return (n2) => k.style.opacity = n2 > ab ? 1 : 0;
+      const a = document.createElement("span"), b = document.createElement("span");
+      b.style.opacity = 0;
+      k.replaceWith(a, b);
+      return (n2) => {
+        a.textContent = t.slice(0, Math.max(0, n2 - ab));
+        b.textContent = t.slice(Math.max(0, n2 - ab));
+      };
+    });
     let n = 0;
-    const a = document.createElement("span"), b = document.createElement("span");
-    b.style.opacity = 0;
-    e.replaceChildren(a, b);
     const f = () => {
       n += zustand.partie && zustand.partie.fast ? 4 : 2;
-      a.textContent = t.slice(0, n);
-      b.textContent = t.slice(n);
-      if (n >= t.length) clearInterval(schreibtakt);
+      for (const zeige of stuecke) zeige(n);
+      if (n >= laenge) clearInterval(schreibtakt);
     };
     f();
     schreibtakt = setInterval(f, 42);
@@ -5102,13 +5312,13 @@ td[class^="s-"] {
   function ansichtPokal(k) {
     const S = zustand.spiel, p = pokale_default[k], e = S.eu?.[k], hu = manager(), hilfe = zustand.hilfe ? `<div class="hilfe"><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>` : "";
     if (!e) return `${hilfe}<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>`;
-    const aktuell = aktuelleRunde(k), einzeln = (i) => p.einzelspiel || p.einzelfinale && rundenname(k, i) === "Finale", eigene = (q) => hu.has(q.a) || hu.has(q.b), paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""), meine = e.runden[aktuell].filter(eigene), raus = e.runden.slice(0, aktuell).flatMap(
+    const aktuell = aktuelleRunde(k), einzeln = (i) => p.einzelspiel || p.einzelfinale && rundenname(k, i) === "Finale", eigene2 = (q) => hu.has(q.a) || hu.has(q.b), paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""), meine = e.runden[aktuell].filter(eigene2), raus = e.runden.slice(0, aktuell).flatMap(
       (r, i) => r.filter((q) => q.w != null).map((q) => q.w === q.a ? q.b : q.a).filter((c) => hu.has(c)).map(
         (c) => `<p class="dim">${sicher(S.clubs[c].s)} ist raus, letzte Station: ${rundenname(k, i)}.</p>`
       )
     );
     return `${hilfe}${e.sieger != null ? `<p>Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span></p>` : S.vor?.sieger[k] != null ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[S.vor.sieger[k]].n)}</span></p>` : ""}${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden.map((r, i) => {
-      const offen = zustand.runden[i] ?? i === aktuell, liste = i === aktuell ? r.filter((q) => !eigene(q)) : r;
+      const offen = zustand.runden[i] ?? i === aktuell, liste = i === aktuell ? r.filter((q) => !eigene2(q)) : r;
       return liste.length ? `<button class="runde" data-a="runde" data-v="${i}" aria-expanded="${offen}"><span>${rundenname(k, i)}</span><span>${offen ? "−" : "+"}</span></button>${offen ? paarungen(i, liste) : ""}` : "";
     }).reverse().join("")}`;
   }

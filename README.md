@@ -51,6 +51,12 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Regeln in `src/kern/beobachtung.js`.
 - **Vorbereitung** (`testspiele.json`): Zwei Wochen vor dem 1. Spieltag, je ein Training und ein Testspiel. Karten und Tore zählen nicht, Verletzungen schon. Gehälter fallen keine an. Computervereine bereiten sich ebenfalls vor. Regeln in `src/kern/vorbereitung.js`.
 
+## Spieltagstexte und Trikots
+
+- **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf…`) und alle Tore nennen `{v}`.
+- **Trikots** (`src/oberflaeche/trikot.js`): Namensschilder zeigen die Hauptfarbe als Fläche und die Zweitfarbe als Schrift. Wäre das schlecht lesbar, wird die Schrift schwarz oder weiß und die Zweitfarbe bleibt als Streifen. Bei ähnlichen Farben spielt der Gast in der Zweitfarbe, notfalls in Weiß oder Schwarz.
+- **Ticker:** Heim links, Gast rechts, Allgemeines in der Mitte.
+
 ## Bauen und testen
 
 Einmalig `npm install`, danach:

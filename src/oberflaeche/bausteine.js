@@ -4,6 +4,8 @@ import { bericht } from "../kern/beobachtung.js";
 import { POSITIONEN, einsatzbereit, spielerVon } from "../kern/spieler.js";
 import { aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
+import { reinerText } from "../kern/spieltexte.js";
+import { trikotfarben } from "./trikot.js";
 
 export const $ = (q) => document.querySelector(q);
 
@@ -11,6 +13,29 @@ export const app = $("#app");
 
 /** Macht Text sicher für die Ausgabe als HTML. */
 export const sicher = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
+
+/** Name auf einem kleinen Schild in den Farben des Trikots. */
+export const namensschild = (name, trikot) =>
+  `<span class="schild" style="${trikotfarben(trikot)}">${sicher(name)}</span>`;
+
+/** Spieltagszeile als HTML, alle Namen als Schild ihrer Mannschaft. */
+export const zeilentext = (l) =>
+  l.teile
+    ? l.teile
+        .map((x) => (x.n == null ? sicher(x) : namensschild(x.n, zustand.partie.trikots[l.g][x.s])))
+        .join("")
+        /* Satzzeichen bleiben am Schild, sonst rutschen sie allein in die nächste Zeile */
+        .replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>')
+    : sicher(l.t);
+
+/** Zeile zu einer Mannschaft außerhalb der Spielberechnung, etwa ein Wechsel. */
+export function mannschaftszeile(x, k, stuecke) {
+  const { d, min } = zustand.partie,
+    g = d.findIndex((m) => m.s.includes(x)),
+    s = d[g].s.indexOf(x),
+    teile = stuecke.map((q) => (q.n == null ? q : { ...q, s }));
+  return { min, k, g, ci: x.ci, hu: true, t: reinerText(teile), teile };
+}
 
 export const alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
 
@@ -108,11 +133,17 @@ export function tippeSpielerAn(id) {
       if (x.subs) {
         const o = spielerVon(x.c, xi[k]);
         wechsle(x, k, neu);
-        zustand.partie.lines.push({
-          min: zustand.partie.min,
-          k: "g",
-          t: `Wechsel bei ${x.c.s}: ${spielerVon(x.c, neu).n} kommt für ${o.n}.`,
-        });
+        zustand.partie.lines.push(
+          mannschaftszeile(x, "g", [
+            "Wechsel bei ",
+            { n: x.c.s },
+            ": ",
+            { n: spielerVon(x.c, neu).n },
+            " kommt",
+            ...(o ? [" für ", { n: o.n }] : []),
+            ".",
+          ]),
+        );
       }
     } else xi[k] = neu;
   }

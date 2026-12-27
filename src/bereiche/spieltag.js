@@ -5,9 +5,12 @@ import {
   aufstellungsliste,
   ergebnisliste,
   fussleiste,
+  mannschaftszeile,
+  namensschild,
   scoutbericht,
   sicher,
   taktikwahl,
+  zeilentext,
 } from "../oberflaeche/bausteine.js";
 import { POKALE, SPIELTEXTE } from "../datenbank/index.js";
 import {
@@ -27,6 +30,7 @@ import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
 import { waehle, zufall, zufallszahl } from "../kern/helfer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
+import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
 /** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des PUH-Pokals. */
 const VIELE_PARTIEN = 30;
@@ -37,6 +41,7 @@ export function anpfiff() {
   const d = zustand.spiel.europawoche ? starteEuropa(zustand.spiel) : starteSpieltag(zustand.spiel);
   zustand.partie = {
     d,
+    trikots: d.map((m) => trikots(m.s[0].c, m.s[1].c)),
     min: 0,
     q: [],
     sc: d.map(() => [0, 0]),
@@ -79,16 +84,14 @@ function meldePlan(x) {
   if (!b || !trifft(x.tac, b.kennung)) return;
   zustand.partie.lines.push(
     b.kennung === x.ziel
-      ? {
-          min: 0,
-          k: "g",
-          t: `${x.c.s}: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`,
-        }
-      : {
-          min: 0,
-          k: "r",
-          t: `${x.c.s}: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`,
-        },
+      ? mannschaftszeile(x, "g", [
+          { n: x.c.s },
+          `: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`,
+        ])
+      : mannschaftszeile(x, "r", [
+          { n: x.c.s },
+          `: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`,
+        ]),
   );
 }
 
@@ -209,6 +212,7 @@ export function berechneMinute() {
         zustand.partie.q.push({
           ...l,
           k: "dim",
+          teile: null,
           t: `Tor in ${m.s[0].c.s}: ${m.s[0].c.s} – ${m.s[1].c.s} ${l.sc.join(":")}`,
         });
       }
@@ -281,24 +285,104 @@ function pokalzeile(m, elf) {
   return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ").replace("ist weiter", runde === "Finale" ? "holt den Pokal" : "ist weiter")}</p>`;
 }
 
+/** Seite der Mannschaft, um die es in der Zeile geht: 0 Heim, 1 Gast, -1 für Allgemeines. */
+const seiteVon = (l) => (l.hu && l.ci != null ? zustand.partie.d[l.g].s.findIndex((x) => x.ci === l.ci) : -1);
+
+/** Gehört die Zeile zur Mannschaft eines Managers? */
+const eigene = (l) => zustand.partie.d[l.g].s.some((x) => x.hu && x.ci === l.ci);
+
+/** Das große Feld: oben der Absender, darunter der Text der Szene. */
+function szene(l) {
+  const P = zustand.partie;
+  if (!l) return `<div id="sz"><p class="t dim">${sicher(P.idle)}</p></div>`;
+  const s = seiteVon(l),
+    trikot = P.trikots[l.g][s],
+    schild = namensschild(P.d[l.g].s[s].c.s, trikot),
+    own = eigene(l),
+    feld = (klasse, absender, inhalt) =>
+      `<div id="sz" class="${klasse} ${s ? "gast" : "heim"}" style="${trikotfarben(trikot)}"><p class="wer ${own ? "y" : "p"}">${absender}</p>${inhalt}</div>`,
+    text = `<p class="t ${l.k}" id="ty">${zeilentext(l)}</p>`;
+  if (l.es)
+    return feld(
+      l.drin ? (own ? "tor" : "geg") : "",
+      schild,
+      `<p class="t">${zeilentext(l)}</p><p class="t">Elfmeterschießen ${l.es.join(":")}</p>`,
+    );
+  if (!l.st) return feld("", schild, `<p class="t ${l.k}">${zeilentext(l)}</p>`);
+  if (l.sc)
+    return feld(
+      own ? "tor" : "geg",
+      `Tor für ${schild}`,
+      `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, trikot)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`,
+    );
+  const ruhig = l.end || l.calm,
+    balken = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
+  return feld(
+    ruhig ? "" : "s" + l.st,
+    `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : "greift an"}`,
+    `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken}</div>${text}`,
+  );
+}
+
+/** Der Ticker wie ein Chat: Heim links, Gast rechts, Allgemeines in der Mitte. */
+function ticker() {
+  const P = zustand.partie,
+    mehrere = P.hg.length > 1,
+    name = (g, s) => P.d[g].s[s].c.s;
+  let davor = -1;
+  const zeilen = P.lines
+    .slice(-60)
+    .reverse()
+    .map((l) => {
+      const s = seiteVon(l);
+      if (s < 0) {
+        davor = -1;
+        return `<p class="mitte ${l.k}">${l.min ? `<span class="dim">${spielminute(l.min)}.</span> ` : ""}${zeilentext(l)}</p>`;
+      }
+      /* Bei mehreren Partien steht über jedem Block, welche gemeint ist */
+      const kopf =
+        mehrere && l.g !== davor
+          ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>`
+          : "";
+      davor = l.g;
+      const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
+      return `${kopf}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="${l.k === "tor" ? "" : "dim"}">${spielminute(l.min)}.</span> ${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</p>`;
+    })
+    .join("");
+  const kopf = [0, 1].map((s) =>
+    mehrere ? `<span>${s ? "Gast" : "Heim"}</span>` : namensschild(name(P.show, s), P.trikots[P.show][s]),
+  );
+  return `<div class="ticker"><div class="seiten">${kopf.join("")}</div><div id="tick" role="log">${zeilen}</div></div>`;
+}
+
+/** Lässt den Ballbalken von der alten zur neuen Stelle gleiten, obwohl die Seite neu gezeichnet wird. */
+function bewegeBall(vorher) {
+  const f = $(".field");
+  if (!f || !vorher || vorher.show !== zustand.partie.show) return;
+  const ziel = f.style.getPropertyValue("--ball");
+  f.style.setProperty("--ball", vorher.ball + "%");
+  f.querySelector("b").getBoundingClientRect();
+  f.style.setProperty("--ball", ziel);
+}
+
+/** Wo der Ball gerade zu sehen ist, auch mitten in der Bewegung. */
+function ballstelle() {
+  const f = $(".field"),
+    b = f?.querySelector("b");
+  if (!b || !f.clientWidth) return null;
+  return { show: +f.dataset.partie, ball: (parseFloat(getComputedStyle(b).left) / f.clientWidth) * 100 };
+}
+
 export function zeichneSpieltag() {
   const m = zustand.partie.d[zustand.partie.show],
     [a, b] = m.s,
-    sh = (x) => `<i class="shirt" style="background:linear-gradient(90deg,${x.c.c1} 50%,${x.c.c2} 50%)"></i>`,
+    show = zustand.partie.show,
+    [ta, tb] = zustand.partie.trikots[show],
+    sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`,
     hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)),
-    nm = (x) => sicher(zustand.spiel.hum.find((h) => h.club === x.ci).n);
-  const l = zustand.partie.sz,
-    own = l && hs.some((x) => x.ci === l.ci),
-    geg = l && l.sc && !own;
-  const scn =
-    !l || (!l.st && !l.es)
-      ? `<div id="sz"><p class="t ${l ? l.k : "dim"}">${sicher(l ? l.t : zustand.partie.idle)}</p></div>`
-      : l.es
-        ? `<div id="sz" class="${l.drin ? (own ? "tor" : "geg") : ""}"><p class="t">${sicher(l.t)}</p><p class="t">Elfmeterschießen ${l.es.join(":")}</p></div>`
-        : l.sc
-          ? `<div id="sz" class="${geg ? "geg" : "tor"}"><p class="big">${geg ? "Gegentor" : "TOOOR!"}</p><p class="t">${sicher(l.who)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p></div>`
-          : `<div id="sz" class="${l.end || l.calm ? "" : "s" + l.st}"><div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${[1, 2, 3, 4].map((n) => `<i class="${!l.end && !l.calm && n <= l.st ? "f" : ""}"></i>`).join("")}</div><p class="${own ? "y" : "p"}">${l.end || l.calm ? "&nbsp;" : "Angriff " + sicher(zustand.spiel.clubs[l.ci].s)}</p><p class="t" id="ty">${sicher(l.t)}</p></div>`;
-  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(a)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(b)}${sicher(b.c.s)}</span></div><div class="field"><b style="left:${zustand.partie.ball[zustand.partie.show]}%"></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench ? "" : scn}`;
+    nm = (x) => sicher(zustand.spiel.hum.find((h) => h.club === x.ci).n),
+    l = zustand.partie.sz;
+  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench ? "" : szene(l)}`;
   const y = scrollY,
     top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
   let h;
@@ -312,14 +396,7 @@ export function zeichneSpieltag() {
       top +
       (zustand.partie.note ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") +
       `<div class="row" style="margin-top:14px">${zustand.partie.end ? "" : hs.map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
- <div class="cols"><div id="tick" role="log">${zustand.partie.lines
-   .slice(-60)
-   .reverse()
-   .map(
-     (l) =>
-       `<p class="${l.k}"><span class="${l.k === "tor" ? "" : "dim"}">${spielminute(l.min)}.</span> ${zustand.partie.hg.length > 1 && l.hu ? `[${sicher(zustand.partie.d[l.g].s[0].c.s)}] ` : ""}${sicher(l.t)}${l.sc && l.hu ? " " + l.sc.join(":") : ""}</p>`,
-   )
-   .join("")}</div><div class="box"><h2>Konferenz</h2>${ergebnisliste(
+ <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
    zustand.partie.d
      .map((q, g) => ({
        wb: q.wb,
@@ -331,7 +408,9 @@ export function zeichneSpieltag() {
      .filter((z) => z.wb === m.wb),
  )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : `<button class="go" data-a="pause">${zustand.partie.pause ? (zustand.partie.min === 45 ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const fa = document.activeElement?.dataset?.a;
+  const ball = ballstelle();
   app.innerHTML = h;
+  bewegeBall(ball);
   scrollTo(0, y);
   if (zustand.partie.fresh) tippeText();
   zustand.partie.fresh = false;
@@ -343,22 +422,31 @@ export function zeichneSpieltag() {
 
 let schreibtakt = 0;
 
-/** Schreibt den Text der Torszene Buchstabe für Buchstabe. */
+/** Schreibt den Text der Torszene Buchstabe für Buchstabe. Namensschilder erscheinen am Stück. */
 export function tippeText() {
   clearInterval(schreibtakt);
   const e = $("#ty");
   if (!e || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const t = e.textContent;
+  let laenge = 0;
+  const stuecke = [...e.childNodes].map((k) => {
+    const t = k.textContent,
+      ab = laenge;
+    laenge += t.length;
+    if (k.nodeType !== Node.TEXT_NODE) return (n) => (k.style.opacity = n > ab ? 1 : 0);
+    const a = document.createElement("span"),
+      b = document.createElement("span");
+    b.style.opacity = 0;
+    k.replaceWith(a, b);
+    return (n) => {
+      a.textContent = t.slice(0, Math.max(0, n - ab));
+      b.textContent = t.slice(Math.max(0, n - ab));
+    };
+  });
   let n = 0;
-  const a = document.createElement("span"),
-    b = document.createElement("span");
-  b.style.opacity = 0;
-  e.replaceChildren(a, b);
   const f = () => {
     n += zustand.partie && zustand.partie.fast ? 4 : 2;
-    a.textContent = t.slice(0, n);
-    b.textContent = t.slice(n);
-    if (n >= t.length) clearInterval(schreibtakt);
+    for (const zeige of stuecke) zeige(n);
+    if (n >= laenge) clearInterval(schreibtakt);
   };
   f();
   schreibtakt = setInterval(f, 42);

@@ -292,9 +292,25 @@ tr.me td {
   height: 22px;
   margin: 0 auto 6px;
   border: 2px solid #fff;
+  background: linear-gradient(90deg, var(--fl) 50%, var(--zw) 50%);
+}
+/* Name im Trikot: Fläche, lesbare Schrift, Streifen in der Zweitfarbe */
+.schild {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 0.22em;
+  line-height: 1;
+  background: var(--fl);
+  color: var(--sc);
+  border-left: 0.2em solid var(--zw);
+  outline: 1px solid var(--sc);
+}
+.fest {
+  white-space: nowrap;
 }
 #sz {
-  height: 176px;
+  position: relative;
+  height: 196px;
   padding: 10px 14px;
   background: var(--deep);
   display: flex;
@@ -302,6 +318,33 @@ tr.me td {
   justify-content: center;
   text-align: center;
   overflow: hidden;
+}
+/* Farbbalken am Rand, auf der Seite der handelnden Mannschaft */
+#sz.heim::before,
+#sz.gast::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  background: linear-gradient(90deg, var(--fl) 8px, var(--zw) 8px);
+  border-right: 1px solid var(--sc);
+}
+#sz.gast::before {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+#sz .wer {
+  font-size: 24px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+#sz.tor .wer,
+#sz.geg .wer {
+  color: #000;
+  margin-bottom: 4px;
 }
 #sz .t {
   font-size: clamp(25px, 6.6vw, 34px);
@@ -340,7 +383,7 @@ tr.me td {
   color: #000;
 }
 #sz .big {
-  font-size: clamp(58px, 19vw, 104px);
+  font-size: clamp(58px, 19vw, 92px);
   line-height: 0.85;
 }
 @keyframes fl {
@@ -354,7 +397,8 @@ tr.me td {
 }
 .field {
   height: 20px;
-  background: var(--grn);
+  background: var(--gast);
+  overflow: hidden;
   position: relative;
   margin-top: 0;
   border: 2px solid #fff;
@@ -367,14 +411,24 @@ tr.me td {
   top: 0;
   bottom: 0;
   border-left: 2px solid #fff;
+  outline: 1px solid #000;
+}
+.field i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ball);
+  background: var(--heim);
+  transition: width 0.6s;
 }
 .field b {
   position: absolute;
-  top: 2px;
-  width: 12px;
-  height: 12px;
+  top: 1px;
+  width: 16px;
+  height: 16px;
   background: #fff;
   border-radius: 50%;
+  border: 2px solid #000;
+  left: var(--ball);
   transform: translateX(-50%);
   transition: left 0.6s;
 }
@@ -382,17 +436,58 @@ tr.me td {
   height: 300px;
   overflow-y: auto;
   background: #000;
-  padding: 10px;
+  padding: 10px 6px;
+}
+.ticker {
   margin-top: 14px;
 }
+.seiten {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px;
+  background: var(--blue);
+}
 #tick p {
-  margin-bottom: 5px;
+  width: fit-content;
+  max-width: 86%;
+  margin: 0 auto 6px;
+}
+#tick .mitte {
+  text-align: center;
+  max-width: 94%;
+}
+#tick .partie {
+  max-width: none;
+  color: var(--dim);
+  font-size: 17px;
+  border-bottom: 1px solid #2a3190;
+}
+#tick .heim,
+#tick .gast {
+  padding: 1px 13px;
+}
+#tick .heim {
+  margin-left: 0;
+  box-shadow:
+    inset 5px 0 var(--fl),
+    inset 6px 0 var(--sc);
+}
+#tick .gast {
+  margin-right: 0;
+  box-shadow:
+    inset -5px 0 var(--fl),
+    inset -6px 0 var(--sc);
 }
 #tick .tor {
   background: var(--yel);
   color: #000;
   font-size: 26px;
-  padding: 4px 8px;
+  line-height: 1.15;
+  padding: 4px 12px;
+}
+#tick .tor.geg {
+  background: #e8e8f4;
 }
 .gm {
   display: grid;

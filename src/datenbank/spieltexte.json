@@ -1,24 +1,24 @@
 {
   "auf": [
     "{v} erobert den Ball im Mittelfeld …",
-    "{b} treibt den Ball nach vorn …",
+    "{b} treibt den Ball für {v} nach vorn …",
     "{v} kombiniert sich Richtung Strafraum …",
-    "Plötzlich ist Platz! {b} schaut hoch …",
-    "Langer Ball von {b} in die Spitze …",
-    "{b} lässt seinen Gegenspieler stehen …"
+    "Plötzlich hat {v} Platz! {b} schaut hoch …",
+    "Langer Ball von {b}, {v} rückt nach …",
+    "{v} macht Tempo, {b} lässt {d} stehen …"
   ],
   "aufkopf": [
-    "{b} geht außen durch …",
+    "{v} kommt über außen, {b} geht durch …",
     "Eckball für {v}. Alles drängelt im Strafraum …"
   ],
   "aufelf": [
-    "{a} geht im Strafraum zu Boden. Alle schauen zum Schiri …"
+    "{a} geht im Strafraum zu Boden. {v} will Elfmeter …"
   ],
   "auffrei": [
-    "{a} wird kurz vor dem Strafraum gelegt …"
+    "Foul von {d} an {a}! Freistoß für {v} …"
   ],
   "aufkonter": [
-    "{g} ist weit aufgerückt. Sehr weit …"
+    "{g} ist weit aufgerückt. {v} wittert den Konter …"
   ],
   "mom": [
     "{k} kommt raus …",
@@ -26,7 +26,7 @@
     "{k} streckt sich …",
     "Der Ball ist unterwegs …",
     "Alle springen auf …",
-    "Er zieht durch …"
+    "{a} zieht durch …"
   ],
   "momelf": [
     "{a} läuft an. {k} tänzelt auf der Linie …",
@@ -40,13 +40,13 @@
   ],
   "aus": [
     "Abseits! Die Fahne ist oben.",
-    "Der Pass landet beim Eisverkäufer.",
+    "Der Pass von {b} landet beim Eisverkäufer.",
     "{k} pflückt den Ball herunter. Keine Gefahr.",
-    "Im letzten Moment geklärt!",
-    "Über den eigenen Fuß gestolpert. Weiter geht es."
+    "{d} klärt im letzten Moment!",
+    "{b} stolpert über den eigenen Fuß. Weiter geht es."
   ],
   "jubel": [
-    "Die Kurve bebt, irgendwo fliegt ein Bier.",
+    "Die Kurve von {v} bebt, irgendwo fliegt ein Bier.",
     "{a} rutscht auf den Knien zur Eckfahne. Und darüber hinaus.",
     "{a} verschwindet unter einer Spielertraube.",
     "Der Stadionsprecher überschlägt sich.",
@@ -74,10 +74,10 @@
     "Pfiff! ELFMETER! {a} schnappt sich den Ball …"
   ],
   "tor": [
-    "TOR! {a} trifft!",
-    "TOOOR! {a} lässt {k} keine Chance!",
-    "TOR! {a} – der Ball zappelt im Netz!",
-    "TOR! {a} staubt ab wie eine Putzkolonne!"
+    "TOR für {v}! {a} trifft!",
+    "TOOOR für {v}! {a} lässt {k} keine Chance!",
+    "TOR für {v}! {a} trifft, der Ball zappelt im Netz!",
+    "TOR für {v}! {a} staubt ab wie eine Putzkolonne!"
   ],
   "nix": [
     "{k} fischt das Ding aus dem Winkel!",
@@ -85,8 +85,8 @@
     "Drüber. Ein Zuschauer in Reihe 28 hat jetzt einen Ball.",
     "{k} hält. Und schaut, als wäre das nichts.",
     "Vorbei! {a} beschwert sich beim Rasen.",
-    "Abgeblockt! Mit dem Gesicht. Respekt.",
-    "Auf der Linie gekratzt! Unfassbar.",
+    "{d} blockt ab! Mit dem Gesicht. Respekt.",
+    "{d} kratzt den Ball von der Linie! Unfassbar.",
     "{a} trifft den Ball nicht richtig. Eigentlich gar nicht."
   ],
   "elfnix": [

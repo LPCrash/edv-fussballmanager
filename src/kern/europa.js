@@ -1,11 +1,12 @@
 /* Pokale: PUH-Pokal und die drei Europapokale. Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung,
    Elfmeterschießen */
-import { LIGEN, POKALE, SPIELTEXTE, VEREINE } from "../datenbank/index.js";
+import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, spielerVon } from "./spieler.js";
-import { mische, waehle, zufall } from "./helfer.js";
+import { mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { sorgeFuerKader } from "./verein.js";
+import { spieltext } from "./spieltexte.js";
 
 const EUROPA = [
   [2, 4],
@@ -254,22 +255,21 @@ export function elfmeterschiessen(m, min) {
         const a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null,
           k = spielerVon(y.c, y.xi[0]);
         quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 : 0) - (a?.t === "tod" ? 0.15 : 0);
-        o = { a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
+        o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
       }
       const drin = zufall() < quote;
       if (drin) stand[i]++;
       fertig = entschieden(n, i);
       if (m.schnell) continue;
-      const text = (k) => waehle(SPIELTEXTE[k]).replace(/{(\w)}/g, (_, q) => o[q]);
       zeilen.push(
-        { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, t: text("momelf"), nolog: 1 },
+        { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, nolog: 1, ...spieltext("momelf", o, i) },
         {
           min,
           ci: x.ci,
           k: drin ? "y" : "",
           w: 2000,
           ball: i ? 5 : 95,
-          t: text(drin ? "elfdrin" : "elfnix"),
+          ...spieltext(drin ? "elfdrin" : "elfnix", o, i),
           es: [...stand],
           drin,
         },
