@@ -15,7 +15,7 @@ import { alsMark, fussleiste, sicher } from "../oberflaeche/bausteine.js";
 import { planeGegner } from "../kern/beobachtung.js";
 import { rueckblick } from "../kern/vorsaison.js";
 import { WOCHEN, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
-import { zustand } from "../oberflaeche/zustand.js";
+import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
 
 export function ansichtErgebnis() {
   const S = zustand.spiel,
@@ -92,8 +92,7 @@ export function ansichtSaisonende() {
 function insBuero() {
   zustand.bereit = false;
   zustand.reiter = "buero";
-  zustand.wettbewerb = null;
-  zustand.vorsaison = false;
+  ordneTabellenseite();
 }
 
 export const aktionen = {

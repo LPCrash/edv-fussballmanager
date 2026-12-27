@@ -1,5 +1,5 @@
 /* Entscheidet, welche Seite zu sehen ist */
-import { aktuellerManager, aktuellerVerein, zustand } from "./zustand.js";
+import { aktuellerManager, aktuellerVerein, ordneTabellenseite, zustand } from "./zustand.js";
 import { alsMark, app, fussleiste, sicher } from "./bausteine.js";
 import { anpfiff, zeichneSpieltag } from "../bereiche/spieltag.js";
 import { ansicht as buero } from "../bereiche/buero.js";
@@ -66,8 +66,7 @@ export function zeichne(keep) {
 export const aktionen = {
   tab(v) {
     zustand.reiter = v;
-    zustand.wettbewerb = null;
-    zustand.vorsaison = false;
+    ordneTabellenseite();
     zustand.markiert = null;
   },
   ready() {

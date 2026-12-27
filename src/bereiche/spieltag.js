@@ -24,7 +24,7 @@ import { bericht, planeGegner, trifft } from "../kern/beobachtung.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { ligadaten } from "../kern/liga.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
-import { speicher, zustand } from "../oberflaeche/zustand.js";
+import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
 import { waehle, zufall, zufallszahl } from "../kern/helfer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 
@@ -412,7 +412,7 @@ export const aktionen = {
     clearTimeout(zustand.partie.tm);
     const d = zustand.partie.d;
     zustand.partie = null;
-    zustand.wettbewerb = null;
+    ordneTabellenseite();
     if (zustand.spiel.europawoche) schliesseEuropawocheAb(zustand.spiel, d);
     else schliesseSpieltagAb(zustand.spiel, d);
     speicher.set();

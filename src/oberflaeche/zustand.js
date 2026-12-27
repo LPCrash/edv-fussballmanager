@@ -9,8 +9,12 @@ export const zustand = {
   reiter: "buero",
   /** Gewählte Tabelle: Liga oder Pokal, null für die eigene Liga */
   wettbewerb: null,
-  /** Tabelle der Vorsaison statt der laufenden Saison */
-  vorsaison: false,
+  /** Reiter einer Liga: "tabelle", "vor", "spieltag" oder "tore" */
+  tabellenteil: "tabelle",
+  /** Erklärung zur Tabelle sichtbar */
+  hilfe: false,
+  /** Von Hand auf- und zugeklappte Pokalrunden */
+  runden: {},
   markiert: null,
   /** Aufgeklappter Mitarbeiterposten im Büro */
   posten: null,
@@ -19,6 +23,11 @@ export const zustand = {
   hinweis: "",
   gespeichert: null,
 };
+
+/** Die Tabellenseite beginnt wieder bei der eigenen Liga. */
+export function ordneTabellenseite() {
+  Object.assign(zustand, { wettbewerb: null, tabellenteil: "tabelle", hilfe: false, runden: {} });
+}
 
 /** Nicht ändern, sonst findet das Spiel alte Spielstände nicht mehr. */
 export const SPEICHERNAME = "anstoss1530";
