@@ -3,8 +3,10 @@ import {
   $,
   app,
   aufstellungsliste,
+  beschreibeTaktik,
   ergebnisliste,
   fussleiste,
+  kachelleiste,
   mannschaftszeile,
   namensschild,
   scoutbericht,
@@ -12,7 +14,7 @@ import {
   taktikwahl,
   zeilentext,
 } from "../oberflaeche/bausteine.js";
-import { POKALE, SPIELTEXTE } from "../datenbank/index.js";
+import { POKALE, RUFE, SPIELTEXTE } from "../datenbank/index.js";
 import {
   VERLAENGERUNG,
   elfmeterschiessen,
@@ -28,9 +30,13 @@ import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { ligadaten } from "../kern/liga.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
-import { waehle, zufall, zufallszahl } from "../kern/helfer.js";
+import { halteAnsprache, rufe } from "../kern/rufe.js";
+import { waehle, zufallszahl } from "../kern/helfer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
+
+/** Ab dieser Minute erkennt man von der Bank aus, was der Gegner vorhat. */
+const DURCHSCHAUT = 15;
 
 /** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des PUH-Pokals. */
 const VIELE_PARTIEN = 30;
@@ -225,7 +231,7 @@ export function naechsterSchritt() {
   else if (zustand.partie.min === 45 && !zustand.partie.half) {
     zustand.partie.half = true;
     zustand.partie.pause = true;
-    zustand.partie.note = "Halbzeit. Zeit für Tee und eine Ansprache.";
+    zustand.partie.note = "Halbzeit. Der Tee ist ausgetrunken.";
     zustand.partie.lines.push({
       min: 45,
       k: "y",
@@ -387,6 +393,75 @@ function ballstelle() {
   return { show: +f.dataset.partie, ball: (parseFloat(getComputedStyle(b).left) / f.clientWidth) * 100 };
 }
 
+const partieMit = (x) => zustand.partie.d.find((m) => m.s.includes(x));
+
+/** Antwort der Mannschaft auf Ruf oder Ansprache: in den Ticker und zurück an den Trainer. */
+function hoereAntwort(x, a) {
+  const P = zustand.partie;
+  P.lines.push({
+    min: P.min,
+    g: P.d.indexOf(partieMit(x)),
+    ci: x.ci,
+    hu: true,
+    k: a.gut ? "g" : "r",
+    t: a.t,
+    teile: a.teile,
+  });
+}
+
+/** Die fünf Rufe, solange der Schiri den Trainer auf der Bank duldet. */
+function rufwahl(x) {
+  if (x.tribuene)
+    return '<h2>Rufe</h2><p class="r">Du sitzt auf der Tribüne. Von hier hört dich nur der Wurstverkäufer. Taktik und Wechsel gehen noch per Handzeichen.</p>';
+  return `<h2>Rufe <small>noch ${x.rufe}</small></h2>${kachelleiste(
+    "ruf",
+    x.ruf && x.zuletzt,
+    Object.entries(RUFE.rufe).map(([k, r]) => [
+      k,
+      r.name,
+      r.wirkung + (x.gerufen[k] ? '. <span class="gerufen">Zieht nicht mehr so</span>' : ""),
+      !x.rufe,
+    ]),
+    "rufe",
+  )}<p class="dim erklaerung">Ein Ruf wirkt zwölf Minuten, ein neuer ersetzt ihn.</p>`;
+}
+
+/** Was man dem Gegner nach einer Weile ansieht. */
+function gegnerblick(x) {
+  const y = partieMit(x).s.find((q) => q !== x);
+  return zustand.partie.min < DURCHSCHAUT
+    ? bericht(
+        zustand.spiel,
+        zustand.spiel.hum.find((h) => h.club === x.ci),
+      )?.sw
+      ? ""
+      : `<p class="dim">Was ${sicher(y.c.s)} vorhat, siehst du nach einer Viertelstunde.</p>`
+    : `<p class="c">${sicher(y.c.s)} spielt ${beschreibeTaktik(y.tac)}.</p>`;
+}
+
+const inDerKabine = () => {
+  const P = zustand.partie;
+  return P.half && P.min === 45 && P.pause && !P.q.length;
+};
+
+/** Halbzeitansprache, für jeden Manager eine eigene. */
+const ansprachen = (hs, nm) =>
+  hs
+    .map(
+      (x) =>
+        `<div class="box"><h2>${hs.length > 1 ? nm(x) + ": " : ""}Halbzeitansprache</h2>${
+          x.rede
+            ? `<p class="${x.redeantwort.gut ? "g" : "r"}">${sicher(x.redeantwort.t)}</p>`
+            : kachelleiste(
+                "rede",
+                null,
+                Object.entries(RUFE.ansprachen).map(([k, r]) => [`${x.ci}/${k}`, r.name, r.wirkung]),
+                "drei",
+              )
+        }</div>`,
+    )
+    .join("");
+
 export function zeichneSpieltag() {
   const m = zustand.partie.d[zustand.partie.show],
     [a, b] = m.s,
@@ -396,7 +471,7 @@ export function zeichneSpieltag() {
     hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)),
     nm = (x) => sicher(zustand.spiel.hum.find((h) => h.club === x.ci).n),
     l = zustand.partie.sz;
-  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench ? "" : szene(l)}`;
+  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
     top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
   let h;
@@ -404,11 +479,14 @@ export function zeichneSpieltag() {
     const x = zustand.partie.bench;
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${taktikwahl(x.tac)}<button data-a="cheer" ${x.cheer ? "" : "disabled"} style="width:100%">Reinbrüllen (noch ${x.cheer}×)</button><p class="g" style="margin-top:8px">${sicher(zustand.partie.note)}</p><p class="y">Noch ${x.subs} Wechsel. ${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +
-      (zustand.partie.note ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") +
+      (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede))
+        ? `<p class="box y">${sicher(zustand.partie.note)}</p>`
+        : "") +
+      (inDerKabine() ? ansprachen(hs, nm) : "") +
       `<div class="row" style="margin-top:14px">${zustand.partie.end ? "" : hs.map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
    zustand.partie.d
@@ -481,22 +559,22 @@ export const aktionen = {
     if (zustand.partie.min !== 45 || zustand.partie.q.length) zustand.partie.pause = false;
     taktgeber();
   },
-  cheer() {
-    const x = zustand.partie.bench;
-    if (!x.cheer) return;
-    x.cheer--;
-    if (zufall() < 0.2) {
-      if (x.warn) {
-        x.cheer = 0;
-        zustand.partie.note = "Der Schiri schickt dich auf die Tribüne. Dort gibt es wenigstens Wurst.";
-      } else {
-        x.warn = 1;
-        zustand.partie.note = "Der Schiri ermahnt dich. Beim nächsten Mal wird es die Tribüne.";
-      }
-    } else {
-      x.boost = 12;
-      zustand.partie.note = "Das hat gesessen! Die Mannschaft rennt wie auf der Flucht.";
-    }
+  ruf(k) {
+    const x = zustand.partie.bench,
+      a = rufe(partieMit(x), x, k);
+    if (!a) return;
+    x.zuletzt = x.tribuene ? null : k;
+    x.echo = a.gut;
+    zustand.partie.note = a.t;
+    hoereAntwort(x, a);
+  },
+  rede(v) {
+    const [ci, k] = v.split("/"),
+      x = zustand.partie.d.flatMap((m) => m.s).find((q) => q.ci === +ci),
+      a = halteAnsprache(partieMit(x), x, k);
+    if (!a) return;
+    x.redeantwort = a;
+    hoereAntwort(x, a);
   },
   pause() {
     zustand.partie.pause = !zustand.partie.pause;

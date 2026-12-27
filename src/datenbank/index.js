@@ -8,9 +8,11 @@ import MITARBEITER from "./mitarbeiter.json" with { type: "json" };
 import NACHNAMEN from "./nachnamen.json" with { type: "json" };
 import NAMEN_EUROPA from "./namen-europa.json" with { type: "json" };
 import POKALE from "./pokale.json" with { type: "json" };
+import RUFE from "./rufe.json" with { type: "json" };
 import SCHLAGZEILEN from "./schlagzeilen.json" with { type: "json" };
 import SCHWACHSTELLEN from "./schwachstellen.json" with { type: "json" };
 import SPIELTEXTE from "./spieltexte.json" with { type: "json" };
+import SPIELWEISEN from "./spielweisen.json" with { type: "json" };
 import SPONSOREN from "./sponsoren.json" with { type: "json" };
 import TESTSPIELE from "./testspiele.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
@@ -25,9 +27,11 @@ export {
   NACHNAMEN,
   NAMEN_EUROPA,
   POKALE,
+  RUFE,
   SCHLAGZEILEN,
   SCHWACHSTELLEN,
   SPIELTEXTE,
+  SPIELWEISEN,
   SPONSOREN,
   TESTSPIELE,
   TRAINING,

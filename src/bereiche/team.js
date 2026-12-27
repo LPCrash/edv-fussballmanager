@@ -27,7 +27,7 @@ export function ansicht() {
     "form",
     c.tac.f,
     Object.keys(FORMATIONEN).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`]),
-  )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac)}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+  )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
    c.xi,
    sl,
@@ -53,6 +53,9 @@ export const aktionen = {
   },
   ein(v) {
     (zustand.partie ? zustand.partie.bench : aktuellerVerein()).tac.ein = +v;
+  },
+  sw(v) {
+    (zustand.partie ? zustand.partie.bench : aktuellerVerein()).tac.sw = v;
   },
   pl(v) {
     tippeSpielerAn(+v);

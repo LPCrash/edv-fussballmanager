@@ -2,6 +2,7 @@
 import { KADER, NACHNAMEN, NAMEN_EUROPA } from "../datenbank/index.js";
 import { neueEingespieltheit, stammsystem } from "./eingespieltheit.js";
 import { begrenze, zufallszahl } from "./helfer.js";
+import { stammspielweise } from "./spielweise.js";
 import { neuerSpieler, spielerAusDatenbank } from "./spieler.js";
 
 export function neuerVerein(d) {
@@ -27,6 +28,7 @@ export function neuerVerein(d) {
       f,
       aus: 0,
       ein: 0,
+      sw: stammspielweise(),
     },
     /* Ausländische Vereine üben nicht mit, deshalb sind sie von Anfang an eingespielt. */
     eing: neueEingespieltheit(f, pl.length ? zufallszahl(50, 60) : zufallszahl(70, 85)),

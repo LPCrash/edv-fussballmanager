@@ -133,5 +133,106 @@
     "DRIN! {k} fliegt in die falsche Ecke. Elegant, aber falsch.",
     "DRIN! {a} trifft, der Zeugwart fällt in Ohnmacht.",
     "DRIN! Unter die Latte. Das war bestimmt Absicht."
+  ],
+  "rufaufgut": [
+    "{v} hört dich bis zur Eckfahne. {b} krempelt die Ärmel hoch.",
+    "{b} klatscht in die Hände: „Ihr habt den Trainer gehört!“"
+  ],
+  "rufaufmatt": [
+    "{b} nickt. Etwas mehr Schwung ist da.",
+    "{v} legt einen Gang zu. Es war der zweite."
+  ],
+  "rufaufnix": [
+    "{b} zeigt fragend auf die Anzeigetafel. Ihr führt doch.",
+    "„Auf geht’s? Wohin denn noch?“, fragt {b}."
+  ],
+  "rufruhiggut": [
+    "{b} nimmt das Tempo raus. {v} spielt wie beim Kaffeekränzchen, nur besser.",
+    "{v} atmet durch. Der Ball läuft, der Gegner auch."
+  ],
+  "rufruhigmatt": [
+    "{b} hebt den Daumen. Es wird etwas geordneter.",
+    "{v} sortiert sich. Sogar die Stutzen sitzen."
+  ],
+  "rufruhignix": [
+    "Ruhig? Ihr liegt hinten! {b} schüttelt den Kopf.",
+    "{v} wird so ruhig, dass {b} gähnt."
+  ],
+  "rufschiesstgut": [
+    "{b} zieht jetzt aus allen Lagen ab. Der Ballholer lässt grüßen.",
+    "{v} schießt ab sofort auf alles, was wie ein Tor aussieht."
+  ],
+  "rufschiesstmatt": [
+    "{b} schießt. Aber die Zielscheibe hat er im Bus gelassen.",
+    "{v} schießt noch mal öfter. Die Frage ist, wohin."
+  ],
+  "rufschiesstnix": [
+    "{b} schießt sich einen Schuh vom Fuß. Mehr war nicht drin."
+  ],
+  "ruflauftgut": [
+    "{v} rennt wie auf der Flucht. {b} flucht auch.",
+    "{b} sprintet los und murmelt etwas über deine Mutter."
+  ],
+  "ruflauftmatt": [
+    "{b} rennt, aber nur noch aus Trotz.",
+    "{v} läuft. Die Zungen laufen mit."
+  ],
+  "ruflauftnix": [
+    "{b} hört nur noch das eigene Herz. Da rennt keiner mehr."
+  ],
+  "rufschirigut": [
+    "Die Kurve pfeift mit! {v} wächst einen halben Kopf.",
+    "Das ganze Stadion sucht jetzt die Brille vom Schiri. {v} bekommt Flügel."
+  ],
+  "rufschirimatt": [
+    "Ein paar Fans von {v} pfeifen mit. Einer mit der Trillerpfeife.",
+    "Die mitgereisten Fans von {v} schimpfen mit. Der Schiri zuckt die Schultern."
+  ],
+  "rufschirinix": [
+    "Den Witz kennt die Kurve schon. {b} auch."
+  ],
+  "ruftribuene": [
+    "Der Schiri hat sehr gute Ohren. Der Trainer von {v} muss auf die Tribüne. Dort gibt es wenigstens Wurst."
+  ],
+  "redelobengut": [
+    "Lob in der Kabine. {b} wächst beim Zuhören.",
+    "„Genau so weiter!“ {v} kommt mit breiter Brust zurück."
+  ],
+  "redelobenmatt": [
+    "Lob in der Kabine. {b} freut sich, die anderen essen Bananen."
+  ],
+  "redelobenschlecht": [
+    "Lob? Dafür? {b} schaut sich um, wer gemeint ist.",
+    "{v} ist jetzt sehr zufrieden mit sich. Zu sehr."
+  ],
+  "redeteegut": [
+    "Kamillentee für alle. {b} hat wieder Farbe im Gesicht.",
+    "{v} trinkt Tee und legt die Beine hoch. Tut gut."
+  ],
+  "redeeimergut": [
+    "Der Eimer fliegt durch die Kabine. {v} ist wach.",
+    "Der Eimer hat jetzt eine Beule und {b} ein Ziel."
+  ],
+  "redeeimerschlecht": [
+    "Der Eimer fliegt, {b} ist beleidigt. Dabei lief es doch.",
+    "{v} schleicht aus der Kabine. Der Eimer hatte recht wenig getan."
+  ],
+  "umkurz": [
+    "{v} stellt um und spielt jetzt mit Kurzpässen."
+  ],
+  "umflug": [
+    "{v} stellt um: Ab jetzt geht es über die Flügel."
+  ],
+  "umkonter": [
+    "{v} stellt um und lauert jetzt auf Konter."
+  ],
+  "umlang": [
+    "{v} stellt um: Ab jetzt lang und weit. Köpfe einziehen!"
+  ],
+  "umvor": [
+    "{v} wirft alles nach vorn. Hinten ist jetzt Platz für Konter."
+  ],
+  "ummauer": [
+    "{v} mauert jetzt. Der Maurermeister auf der Tribüne nickt."
   ]
 }

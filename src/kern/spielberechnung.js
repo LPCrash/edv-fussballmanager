@@ -2,21 +2,25 @@
 import { LIGEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
-import { eingespieltheit, systemDesComputers, wirkung } from "./eingespieltheit.js";
+import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { planwirkung } from "./beobachtung.js";
+import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
+import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirkung } from "./spielweise.js";
 import { spieltext } from "./spieltexte.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
-/** `system` und `ziel` stammen aus der Gegnerplanung: Was der Computer spielt und welche
+/** `geplant` und `ziel` stammen aus der Gegnerplanung: Was der Computer spielt und welche
     Schwachstelle der Gegner dieser Mannschaft hat. */
-export function mannschaftAmSpieltag(S, ci, system, ziel) {
+export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
   const c = S.clubs[ci],
     hu = S.hum.some((h) => h.club === ci);
+  let plan = null;
   sorgeFuerKader(c);
   if (hu) ergaenzeElf(c);
   else {
-    c.tac.f = system || systemDesComputers(c);
+    plan = geplant || planDesComputers(S, ci, gegner);
+    c.tac.f = plan.f;
     c.tac.aus = 0;
     c.xi = besteElf(c);
   }
@@ -28,15 +32,20 @@ export function mannschaftAmSpieltag(S, ci, system, ziel) {
     sl: positionenIn(c.tac.f),
     tac: {
       ...c.tac,
+      ...(plan && { aus: plan.aus, sw: plan.sw }),
     },
+    /** Ausrichtung, zu der ein Computerverein bei Gleichstand zurückkehrt */
+    plan: plan ? plan.aus : 0,
     eing: eingespieltheit(c),
     ziel,
     subs: 3,
     off: [],
     on: [],
-    boost: 0,
-    cheer: 3,
-    warn: 0,
+    /** Übrige Rufe, wie oft schon welcher, der gerade wirkende Ruf und die Ansprache */
+    rufe: RUFE_PRO_SPIEL,
+    gerufen: {},
+    ruf: null,
+    rede: null,
     shots: 0,
     yel: [],
     played: new Set(c.xi),
@@ -53,7 +62,7 @@ export function neuePartie(S, wb, h, a) {
     pa = plan(a, h);
   return {
     wb,
-    s: [mannschaftAmSpieltag(S, h, pa?.f, ph?.s), mannschaftAmSpieltag(S, a, ph?.f, pa?.s)],
+    s: [mannschaftAmSpieltag(S, h, a, pa, ph?.s), mannschaftAmSpieltag(S, a, h, ph, pa?.s)],
     g: [0, 0],
     ball: 50,
     sc: [],
@@ -89,8 +98,8 @@ export const starteSpieltag = (S) =>
     .filter((l) => LIGEN.find((d) => d.id === l.id).land === "Deutschland")
     .flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
 
-/** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen. */
-export function mannschaftswerte(x) {
+/** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen; `y` ist der Gegner. */
+export function mannschaftswerte(x, y) {
   const v = {
     T: 0,
     A: 0,
@@ -105,7 +114,9 @@ export function mannschaftswerte(x) {
     if (p.t === "chef") chef = 1;
   });
   const k =
-    (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) *
+    (1 + chef * 0.02) *
+    stimmwirkung(x) *
+    spielweisenwirkung(x, y) *
     (1 + x.tac.ein * 0.03) *
     wirkung(x.eing) *
     planwirkung(x.tac, x.ziel);
@@ -134,23 +145,32 @@ export function spieleMinute(S, m, min) {
         return { min, sc: [...m.g] };
       });
   const out = [],
-    r = m.s.map(mannschaftswerte);
+    r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i]));
   for (const i of [0, 1]) {
     const x = m.s[i],
       y = m.s[1 - i],
       say = (k, o, cls, sc, ex) =>
-        out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...spieltext(k, { v: x.c.s, g: y.c.s, ...o }, i) });
-    if (x.boost > 0) x.boost--;
+        out.push({
+          min,
+          ci: x.ci,
+          k: cls || "",
+          sc,
+          ...ex,
+          ...spieltext(k, { v: x.c.s, g: y.c.s, ...o }, i),
+        });
+    const weise = spielweise(x.tac),
+      ruf = x.ruf;
+    verhalle(x, min);
     if (!x.hu && min === 70) {
-      const d = m.g[i] - m.g[1 - i];
-      x.tac.aus = d < 0 ? 1 : d > 0 ? -1 : 0;
+      const neu = reagiere(x, y, m.g[i] - m.g[1 - i]);
+      if (y.hu) for (const k of neu) say(k, {});
       wechsleAutomatisch(x);
     }
     const pc =
       0.057 *
       (r[i].M / r[1 - i].M) ** 0.7 *
-      [0.78, 1, 1.25][x.tac.aus + 1] *
-      [0.82, 1, 1.2][y.tac.aus + 1] *
+      chancenfaktor(x, y) *
+      (ruf?.chancen || 1) *
       (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
       x.shots++;
@@ -174,14 +194,27 @@ export function spieleMinute(S, m, min) {
       let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a,
         k = spielerVon(y.c, y.xi[0]),
-        z = zufall(),
-        ty = z < 0.05 ? "elfer" : z < 0.14 ? "frei" : z < 0.34 ? "kopf" : z < 0.46 ? "konter" : "schuss";
+        z = zufall() - 0.14,
+        ty =
+          z < -0.09
+            ? "elfer"
+            : z < 0
+              ? "frei"
+              : z < weise.kopf
+                ? "kopf"
+                : z < weise.kopf + weise.konter
+                  ? "konter"
+                  : "schuss";
       if (ty === "frei") {
         const q = x.xi.map((d) => spielerVon(x.c, d)).find((p) => p && p.t === "frei");
         if (q) a = q;
       }
+      if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
+        a = pool.find((p) => p !== b && p.t === "kopf") || a;
       let pg =
-        0.235 *
+        0.223 *
+        weise.treffer *
+        (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
         (0.6 + (0.4 * effektiveStaerke(a, "")) / Math.max(3, x.c.base));
       if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k && k.t === "kil" ? 0.3 : 0);
@@ -308,7 +341,7 @@ export function spieleMinute(S, m, min) {
         }
       }
     }
-    if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1]) {
+    if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),
         h = pool.find((p) => p.t === "heiss"),
         a = h && zufall() < 0.35 ? h : waehle(pool);
@@ -361,7 +394,12 @@ export function spieleMinute(S, m, min) {
       if (p)
         p.fit = Math.max(
           30,
-          p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * (p.t === "lunge" ? 0.55 : 1) * (p.pos === "T" ? 0.3 : 1),
+          p.fit -
+            0.17 *
+              (1 + 0.25 * x.tac.ein) *
+              weise.muede *
+              (p.t === "lunge" ? 0.55 : 1) *
+              (p.pos === "T" ? 0.3 : 1),
         );
     }
   }

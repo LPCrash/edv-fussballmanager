@@ -24,6 +24,7 @@ const OHNE_SPRUNG = [
   "form",
   "aus",
   "ein",
+  "sw",
   "auto",
   "pl",
   "bau",

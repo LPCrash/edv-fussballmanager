@@ -103,7 +103,16 @@ test("Alter Spielstand mit einer Liga läuft weiter", async () => {
     kader = JSON.stringify(alt.clubs),
     ergebnisse = JSON.stringify(alt.res);
   const spiel = aktualisiereSpielstand(alt);
-  const ohneNeues = spiel.clubs.slice(0, 18).map(({ eing, ...c }) => c);
+  const ohneNeues = spiel.clubs
+    .slice(0, 18)
+    .map(({ eing, tac: { sw, ...tac }, ...c }) => ({ ...c, tac }))
+    .map((c, i) =>
+      Object.fromEntries(
+        Object.keys(alt.clubs[i])
+          .filter((k) => k in c)
+          .map((k) => [k, c[k]]),
+      ),
+    );
   assert.equal(JSON.stringify(ohneNeues), kader);
   assert.equal(JSON.stringify(spiel.ligen[0].res), ergebnisse);
   assert.equal(new Set(spiel.clubs.map((c) => c.s)).size, spiel.clubs.length, "Kein Verein doppelt");

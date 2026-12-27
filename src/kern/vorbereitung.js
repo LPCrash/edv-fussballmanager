@@ -74,8 +74,9 @@ function gegnerkopie(S, h, art) {
     n: h.test.dorf,
     s: h.test.dorf,
     base: DORFSTAERKE,
-    tac: { f, aus: 0, ein: 0 },
+    tac: { f, aus: 0, ein: 0, sw: "lang" },
     eing: neueEingespieltheit(f, 50),
+    xi: [],
     pl: [..."TTAAAAAAMMMMMMSSSS"].map((pos) => neuerSpieler(pos, DORFSTAERKE)),
   };
 }

@@ -1,0 +1,26 @@
+{
+  "kurz": {
+    "name": "Kurzpass",
+    "text": "mit Kurzpässen",
+    "schlaegt": "lang",
+    "wirkung": "Weniger, aber bessere Chancen. Sitzt das System unter 50 %, geht viel daneben."
+  },
+  "flug": {
+    "name": "Flügel",
+    "text": "über die Flügel",
+    "schlaegt": "kurz",
+    "wirkung": "Mehr Chancen und viele Kopfbälle. Kopfballungeheuer lieben das."
+  },
+  "konter": {
+    "name": "Konter",
+    "text": "auf Konter",
+    "schlaegt": "flug",
+    "wirkung": "Stark, wenn der Gegner „Alle vor“ spielt. Gegen „Mauern“ gibt es nichts zu kontern."
+  },
+  "lang": {
+    "name": "Lang und weit",
+    "text": "lang und weit",
+    "schlaegt": "konter",
+    "wirkung": "Schont die Beine, trifft aber schlechter. Der Ball sieht mehr vom Himmel als vom Rasen."
+  }
+}

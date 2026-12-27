@@ -45,6 +45,15 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.
 - Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/woche.js`, ihre Namen in `training.json`.
 
+## Spielweisen, Rufe, Halbzeitansprache
+
+- **Spielweise** (`spielweisen.json`, Werte in `src/kern/spielweise.js`): Kurzpass, Flügel, Konter, Lang und weit. Jede schlägt genau eine andere (`schlaegt`) und bringt dann 5 % Stärke. Dazu hat jede eigene Vor- und Nachteile bei Zahl und Güte der Chancen, Fitness und Art der Szenen.
+- **Ausrichtung:** „Alle vor“ bringt dem Gegner anteilig fast so viel wie einem selbst. Es lohnt sich bei Rückstand oder gegen Schwächere, „Mauern“ bei Führung oder gegen Stärkere.
+- **Computervereine** haben eine Stammspielweise (`tac.sw`), planen Ausrichtung und Spielweise vor dem Spiel (`planDesComputers`) und reagieren in Minute 70. Auf Manager stellen sie sich häufiger ein, wenn die immer dasselbe spielen. Der Scout meldet den Plan, ohne ihn sieht man ihn auf der Bank ab Minute 15.
+- **Rufe** (`rufe.json`, Werte in `src/kern/rufe.js`): drei pro Spiel, je zwölf Minuten. Derselbe Ruf wirkt jedes weitere Mal halb so stark. „Schiri, Brille!“ führt mit 30 % auf die Tribüne, dann sind alle Rufe weg.
+- **Halbzeitansprache:** einmal pro Spiel und Manager, wirkt bis Minute 90. Antworten der Mannschaft stehen als `ruf…` und `rede…` in `spieltexte.json`.
+- Beim Ändern der Werte die Balance in Simulationen prüfen: Keine Spielweise und kein Ruf soll immer die beste Wahl sein.
+
 ## Mitarbeiter, Gegnerbeobachtung, Vorbereitung
 
 - **Mitarbeiter** (`mitarbeiter.json`): Co-Trainer, Physio, Jugendleiter und Scout, je mit ein bis drei Sternen, Wochengehalt (in der 2. und 3. Liga weniger) und Macke. Sie gehören zum Manager und ziehen bei einer Entlassung mit um. Die Wirkung steht in `src/kern/mitarbeiter.js`.

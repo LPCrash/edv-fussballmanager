@@ -1,5 +1,5 @@
 /* Wiederverwendbare Teile der Oberfläche */
-import { EIGENSCHAFTEN } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, SPIELWEISEN } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { POSITIONEN, einsatzbereit, spielerVon } from "../kern/spieler.js";
 import { aktuellerVerein, zustand } from "./zustand.js";
@@ -76,22 +76,51 @@ export function aufstellungsliste(xi, sl, c, bn, dis) {
 export const knopfleiste = (a, cur, o) =>
   `<div class="row" style="margin-bottom:10px">${o.map(([v, n]) => `<button data-a="${a}" data-v="${v}" class="${cur == v ? "on" : ""}">${n}</button>`).join("")}</div>`;
 
-export const taktikwahl = (t) =>
-  `<p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
+/** Kacheln mit Name und kurzer Erklärung; jeder Eintrag ist [Wert, Name, Erklärung]. */
+export const kachelleiste = (a, cur, o, klasse = "") =>
+  `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
+
+const AUSRICHTUNG = {
+  "-1": "Weniger Tore auf beiden Seiten. Gut bei Führung und gegen Stärkere.",
+  0: "Von allem etwas, von nichts zu viel.",
+  1: "Mehr Chancen für dich, aber auch für den Gegner. Gut bei Rückstand und gegen Schwächere.",
+};
+const EINSATZ = {
+  "-1": "Etwas schwächer, dafür weniger Karten und frischere Beine.",
+  0: "Hart, aber herzlich.",
+  1: "Etwas stärker, dafür mehr Karten und müde Beine.",
+};
+const erklaerung = (t) => `<p class="dim erklaerung">${t}</p>`;
+
+/** Spielweise, Ausrichtung und Einsatz. `eing` ist die Eingespieltheit des Systems `t.f`. */
+export const taktikwahl = (t, eing) =>
+  `<p>Spielweise</p>${kachelleiste(
+    "sw",
+    t.sw,
+    Object.entries(SPIELWEISEN).map(([k, w]) => [k, w.name, `schlägt ${SPIELWEISEN[w.schlaegt].name}`]),
+  )}${erklaerung(SPIELWEISEN[t.sw].wirkung)}${
+    t.sw === "kurz" && eing < 50
+      ? `<p class="r erklaerung">Das ${t.f} sitzt erst zu ${Math.round(eing)} %. Das wird holprig.</p>`
+      : ""
+  }<p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
     [-1, "Mauern"],
     [0, "Normal"],
     [1, "Alle vor"],
-  ])}<p>Einsatz</p>${knopfleiste("ein", t.ein, [
+  ])}${erklaerung(AUSRICHTUNG[t.aus])}<p>Einsatz</p>${knopfleiste("ein", t.ein, [
     [-1, "Brav"],
     [0, "Normal"],
     [1, "Eisenhart"],
-  ])}`;
+  ])}${erklaerung(EINSATZ[t.ein])}`;
+
+/** Spielweise und Ausrichtung in Worten, zum Beispiel „auf Konter und mauert“. */
+export const beschreibeTaktik = ({ sw, aus }) =>
+  SPIELWEISEN[sw].text + (aus > 0 ? " und stürmt mit allen Mann" : aus < 0 ? " und mauert" : "");
 
 /** Was der Scout über den nächsten Gegner weiß; leer ohne Scout. */
 export function scoutbericht(h) {
   const b = bericht(zustand.spiel, h);
   return b
-    ? `<p class="c">Scout: Gegner spielt ${b.sicher ? "" : "meist "}<span style="white-space:nowrap">${b.system}</span>.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>`
+    ? `<p class="c">Scout: Gegner spielt ${b.sicher ? "" : "meist "}<span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>`
     : "";
 }
 

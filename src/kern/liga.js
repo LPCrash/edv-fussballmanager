@@ -4,6 +4,7 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neuerSpieler } from "./spieler.js";
+import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { neuePokalsaison } from "./europa.js";
 import { nachwuchsbonus } from "./mitarbeiter.js";
@@ -51,7 +52,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 6,
+    v: 7,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -228,17 +229,21 @@ export function neueSaison(S) {
     v4: ohne Mitarbeiter und Vorbereitung; beides fehlt in S einfach, Vorbereitung gibt es ab der
     nächsten Saison.
     v5: ohne Amateurvereine und PUH-Pokal, der mit der nächsten Saison beginnt.
+    v6: ohne Spielweisen; jeder Verein bekommt eine.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 6) return S;
+  if (!S || S.v >= 7) return S;
   if (S.v < 3) ergaenzeLigen(S);
   else S.clubs.push(...VEREINE.slice(S.clubs.length).map(neuerVerein));
   /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
   for (const c of S.clubs) {
+    c.tac.sw ??= stammspielweise();
     c.eing ??= neueEingespieltheit(c.tac.f, c.pl.length ? Math.round(100 - 45 * 0.96 ** S.rd) : 75);
     if (c.tr === "grill") c.tr = "erholung";
   }
-  S.v = 6;
+  /* Der nächste Gegner wird neu geplant, damit auch er eine Spielweise bekommt. */
+  for (const h of S.hum) delete h.geg;
+  S.v = 7;
   return S;
 }
 

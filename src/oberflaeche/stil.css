@@ -586,6 +586,51 @@ input[type="range"] {
 .kachel small {
   color: var(--dim);
 }
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.kacheln .kachel {
+  padding-inline: 6px;
+}
+/* Beim fünften Ruf bleibt keine Lücke */
+.kacheln.rufe .kachel:last-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 700px) {
+  .kacheln {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kacheln.rufe {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .kacheln.rufe .kachel:last-child {
+    grid-column: auto;
+  }
+  .kacheln.drei {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .kacheln.drei {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.gerufen {
+  color: var(--yel);
+}
+.on .gerufen {
+  color: inherit;
+}
+.erklaerung {
+  margin-bottom: 10px;
+}
+h2 small {
+  color: var(--dim);
+  font-size: 20px;
+}
 .kachel.on small {
   color: #000;
 }

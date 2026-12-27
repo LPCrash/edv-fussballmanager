@@ -1,0 +1,14 @@
+{
+  "rufe": {
+    "auf": { "name": "Auf geht’s!", "wirkung": "Hilft bei Rückstand" },
+    "ruhig": { "name": "Ruhig, Männer!", "wirkung": "Hilft bei knapper Führung, weniger Karten" },
+    "schiesst": { "name": "Schießt doch mal!", "wirkung": "Mehr, aber schlechtere Schüsse" },
+    "lauft": { "name": "Lauft, ihr Graupen!", "wirkung": "Am stärksten, kostet Fitness und Form" },
+    "schiri": { "name": "Schiri, Brille!", "wirkung": "Weckt die Kurve, vor allem daheim. Tribünengefahr!" }
+  },
+  "ansprachen": {
+    "loben": { "name": "Loben", "wirkung": "Für knappe Führungen und tapfere Außenseiter" },
+    "tee": { "name": "Tee trinken", "wirkung": "Frische Beine, nie verkehrt" },
+    "eimer": { "name": "Eimer treten", "wirkung": "Für Rückstände und müde Favoriten" }
+  }
+}
