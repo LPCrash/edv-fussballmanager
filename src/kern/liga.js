@@ -216,8 +216,13 @@ export function neueSaison(S) {
 export function aktualisiereSpielstand(S) {
   if (!S || S.v >= 3) return S;
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
+  /* Vereine können seither die Liga gewechselt haben. Wer im Spielstand schon mitspielt, kommt nicht
+     doppelt hinzu: An seine Stelle tritt ein Erstligist, der im Spielstand fehlt, in passender Stärke. */
+  const dabei = new Set(S.clubs.map((c) => c.s)),
+    fehlen = VEREINE.slice(0, S.clubs.length).filter((v) => !dabei.has(v.kurz));
   for (const v of VEREINE.slice(S.clubs.length)) {
-    const c = neuerVerein(v);
+    const d = dabei.has(v.kurz) ? { ...fehlen.pop(), id: v.id, staerke: v.staerke, stadion: v.stadion } : v;
+    const c = neuerVerein(d);
     if (c.pl.length) c.xi = besteElf(c);
     S.clubs.push(c);
   }
