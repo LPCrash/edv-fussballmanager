@@ -1,6 +1,7 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
 import { EREIGNISSE } from "../datenbank/ereignisse.js";
 import { POKALE, SCHLAGZEILEN, SPONSOREN } from "../datenbank/index.js";
+import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
 import { aendereStimmung, gehaelter } from "./verein.js";
 import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
@@ -58,6 +59,32 @@ const schlagzeile = (d, c, o, h) =>
     .replace("{o}", o.s)
     .replace("{m}", h.n);
 
+/** Eine Trainingswoche. `gespielt` und `ausgang` (1, 0, -1) beschreiben das Pflichtspiel davor. */
+export function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang = 0) {
+  c.pen = t === "elf" ? 1 : 0;
+  c.schuss = t === "schuss" ? 1 : 0;
+  if (t === "taktik") uebeAnDerTafel(c, system);
+  for (const p of c.pl) {
+    let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3);
+    if (gespielt) f += gespielt.has(p.id) ? ausgang * 0.35 : -0.1;
+    p.fit = begrenze(p.fit + 13, 30, 100);
+    if (t === "ball") {
+      f += 0.3;
+      if (p.age < 24 && zufall() < 0.07) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
+    }
+    if (t === "lauf") {
+      p.fit = begrenze(p.fit + 9, 30, 100);
+      f -= 0.2;
+    }
+    if (t === "elf" || t === "schuss" || t === "taktik") f += 0.12;
+    if (t === "erholung") {
+      p.fit = begrenze(p.fit + 5, 30, 100);
+      if (p.inj) p.inj--;
+    }
+    p.form = begrenze(f, -3, 3);
+  }
+}
+
 /** Bucht nach dem Abpfiff Ergebnisse, Geld, Training und Stimmung. */
 export function schliesseSpieltagAb(S, day) {
   for (const l of S.ligen) {
@@ -74,31 +101,11 @@ export function schliesseSpieltagAb(S, day) {
         o = m.s[1 - i].c,
         f = x.tac.f,
         t = x.hu ? c.tr : trainingDesComputers(c, f);
-      c.pen = t === "elf" ? 1 : 0;
-      c.schuss = t === "schuss" ? 1 : 0;
       uebeImSpiel(c, f);
-      if (t === "taktik") uebeAnDerTafel(c, f);
-      vergissAndere(c, f);
-      for (const p of c.pl) {
-        const pl = x.played.has(p.id);
-        let f =
-          p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3) + (pl ? Math.sign(d) * 0.35 : -0.1);
-        p.fit = begrenze(p.fit + 13, 30, 100);
-        if (t === "ball") {
-          f += 0.3;
-          if (p.age < 24 && zufall() < 0.07) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
-        }
-        if (t === "lauf") {
-          p.fit = begrenze(p.fit + 9, 30, 100);
-          f -= 0.2;
-        }
-        if (t === "elf" || t === "schuss" || t === "taktik") f += 0.12;
-        if (t === "erholung") {
-          p.fit = begrenze(p.fit + 5, 30, 100);
-          if (p.inj) p.inj--;
-        }
-        p.form = begrenze(f, -3, 3);
-      }
+      trainiere(c, t, f, x.played, Math.sign(d));
+      const chef = x.hu && S.hum.find((q) => q.club === x.ci);
+      vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
+      if (chef) arbeite(chef, c);
       if (!x.hu) return;
       const tb = tabellen[m.wb],
         h = S.hum.find((q) => q.club === x.ci),
@@ -114,6 +121,8 @@ export function schliesseSpieltagAb(S, day) {
       const sp = sponsorenvertrag(S, x.ci, c.sp ?? 0);
       b.push(["Sponsor " + sp.name, sp.proWoche + (d > 0 ? sp.proSieg : 0)]);
       b.push(["Gehälter", -gehaelter(c)]);
+      const personal = personalkosten(S, h);
+      if (personal) b.push(["Mitarbeiter", -personal]);
       c.cash += b.reduce((q, e) => q + e[1], 0);
       h.bill = b;
       aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
@@ -124,6 +133,8 @@ export function schliesseSpieltagAb(S, day) {
         (d > 0 ? 4 : d < 0 ? -4 : 0) + (rk <= saisonziel(S, x.ci) ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
       h.news = [schlagzeile(d, c, o, h)];
+      const panne = macke(S, h);
+      if (panne) h.news.push(panne);
       if (c.cash < 0)
         h.news.push(
           "Die Bank ruft an. Dauernd. Minus auf dem Konto kostet dich das Vertrauen des Vorstands.",
@@ -144,7 +155,8 @@ export function schliesseSpieltagAb(S, day) {
             c.s +
             " hat dein Büro geräumt. Zum Glück sucht " +
             nc.n +
-            " jemanden, der nicht viele Fragen stellt.",
+            " jemanden, der nicht viele Fragen stellt." +
+            (Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : ""),
         ];
       }
     }),

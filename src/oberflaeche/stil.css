@@ -471,3 +471,30 @@ tr.auf td {
   flex-basis: 30%;
   padding-inline: 2px;
 }
+.row > .kachel {
+  flex: 1 1 130px;
+  padding-inline: 4px;
+}
+.kachel small,
+.bewerber small {
+  display: block;
+  font-size: 17px;
+  line-height: 1;
+}
+.kachel small {
+  color: var(--dim);
+}
+.kachel.on small {
+  color: #000;
+}
+.bewerber {
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.bewerber > span:last-of-type {
+  float: right;
+}
+.bewerber small {
+  color: var(--dim);
+}

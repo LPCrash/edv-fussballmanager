@@ -1,5 +1,6 @@
 /* Wiederverwendbare Teile der Oberfläche */
 import { EIGENSCHAFTEN } from "../datenbank/index.js";
+import { bericht } from "../kern/beobachtung.js";
 import { POSITIONEN, einsatzbereit, spielerVon } from "../kern/spieler.js";
 import { aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
@@ -60,6 +61,14 @@ export const taktikwahl = (t) =>
     [0, "Normal"],
     [1, "Eisenhart"],
   ])}`;
+
+/** Was der Scout über den nächsten Gegner weiß; leer ohne Scout. */
+export function scoutbericht(h) {
+  const b = bericht(zustand.spiel, h);
+  return b
+    ? `<p class="c">Scout: Gegner spielt ${b.sicher ? "" : "meist "}<span style="white-space:nowrap">${b.system}</span>.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>`
+    : "";
+}
 
 /** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. */
 export const ergebnisliste = (zeilen) =>

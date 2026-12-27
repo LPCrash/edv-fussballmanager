@@ -7,9 +7,11 @@ import { ansicht as geld } from "../bereiche/geld.js";
 import { ansicht as start } from "../bereiche/start.js";
 import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
-import { ansichtErgebnis, ansichtSaisonende } from "../bereiche/saison.js";
+import { ansichtErgebnis, ansichtSaisonende, ansichtTestspiele } from "../bereiche/saison.js";
 import { SPIELTAGE } from "../kern/liga.js";
+import { planeGegner } from "../kern/beobachtung.js";
 import { naechsterDran } from "../kern/europa.js";
+import { WOCHEN, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
 
 /** Die Reiter der Woche. Ein neuer Bereich braucht nur eine Datei und eine Zeile hier. */
@@ -23,7 +25,7 @@ export const BEREICHE = {
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.europawoche ? "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>
@@ -42,15 +44,18 @@ export function zeichne(keep) {
   if (!zustand.spiel) h = start();
   else if (zustand.partie) return zeichneSpieltag();
   else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
+  else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
   else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
   else if (zustand.spiel.hum.length > 1 && !zustand.bereit) h = ansichtUebergabe();
   else {
+    /* Spielstände von früher kennen ihren nächsten Gegner noch nicht */
+    planeGegner(zustand.spiel);
     const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
     h =
       kopfzeile() +
       BEREICHE[zustand.reiter].ansicht() +
       fussleiste(
-        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.europawoche ? "Zum Europapokal" : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
+        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? "Zum Europapokal" : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
       );
   }
   app.innerHTML = h;
@@ -70,11 +75,12 @@ export const aktionen = {
   },
   done() {
     zustand.markiert = null;
+    zustand.posten = null;
     if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
     zustand.bereit = false;
     zustand.reiter = "buero";
     const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
-    if (danach < 0) return anpfiff();
+    if (danach < 0) return zustand.spiel.vorb ? spieleVorbereitungswoche(zustand.spiel) : anpfiff();
     zustand.spiel.turn = danach;
   },
 };

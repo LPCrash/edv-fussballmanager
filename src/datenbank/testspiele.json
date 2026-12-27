@@ -1,0 +1,52 @@
+{
+  "arten": {
+    "dorf": {
+      "name": "Dorfverein",
+      "wirkung": "Meist ein Schützenfest: Form und Fans steigen, gelernt wird wenig. Verlieren wäre peinlich",
+      "lernen": 1,
+      "fan": 3,
+      "geld": 5,
+      "sieg": 0.4,
+      "niederlage": -0.8
+    },
+    "gleich": {
+      "name": "Auf Augenhöhe",
+      "wirkung": "Der beste Test: Euer Spielsystem wird deutlich eingespielter",
+      "lernen": 4,
+      "fan": 0,
+      "geld": 10,
+      "sieg": 0.2,
+      "niederlage": -0.2
+    },
+    "gross": {
+      "name": "Großer Name",
+      "wirkung": "Volles Haus und Geld in die Kasse, auf dem Platz gibt es eher Lehrgeld",
+      "lernen": 2,
+      "fan": 2,
+      "geld": 80,
+      "sieg": 0.6,
+      "niederlage": -0.2
+    },
+    "frei": {
+      "name": "Kein Testspiel",
+      "wirkung": "Alle ruhen sich aus, niemand verletzt sich, niemand lernt etwas",
+      "lernen": 0,
+      "fan": 0,
+      "geld": 0,
+      "sieg": 0,
+      "niederlage": 0
+    }
+  },
+  "doerfer": [
+    "SV Kuhweide",
+    "TuS Güllehausen",
+    "FC Dreschflegel",
+    "SpVgg Maibaum",
+    "SV Feuerwehrfest",
+    "TSV Hinterm Deich",
+    "DJK Kirchturm",
+    "FC Schützenzelt",
+    "SG Rübenacker",
+    "SV Letzte Haltestelle"
+  ]
+}

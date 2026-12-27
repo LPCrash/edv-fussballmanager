@@ -6,7 +6,9 @@ import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neuerSpieler } from "./spieler.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { neueEuropasaison } from "./europa.js";
+import { nachwuchsbonus } from "./mitarbeiter.js";
 import { schnellePartie } from "./spielberechnung.js";
+import { beginneVorbereitung } from "./vorbereitung.js";
 
 export const SPIELTAGE = 34;
 /** So viele Vereine steigen je Liga auf und ab. */
@@ -48,7 +50,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 4,
+    v: 5,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -61,6 +63,7 @@ export function neuesSpiel(hum) {
   };
   S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
   neueEuropasaison(S);
+  beginneVorbereitung(S);
   hum.forEach(
     (h) =>
       (h.news = [
@@ -135,10 +138,11 @@ export function aufUndAbstieg(S) {
 
 /** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
     damit die Ligen über viele Jahre ihr Niveau behalten. */
-function altereKader(c, mensch) {
+function altereKader(c, manager) {
+  const nachwuchs = manager ? nachwuchsbonus(manager) : 0;
   c.pl = c.pl.map((p) => {
     p.age++;
-    if (p.age > 35) return neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20));
+    if (p.age > 35) return neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20));
     p.s = +begrenze(
       p.s + (p.age < 24 ? zufall() * 0.3 : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
       1.5,
@@ -154,7 +158,7 @@ function altereKader(c, mensch) {
     });
     return p;
   });
-  if (mensch) return;
+  if (manager) return;
   const abstand = (c.base + 0.4 - vereinsstaerke(c)) * 0.5;
   for (const p of c.pl) p.s = +begrenze(p.s + abstand, 1.5, 9.9).toFixed(1);
 }
@@ -185,7 +189,7 @@ export function neueSaison(S) {
     if (liga && DEUTSCHE_LIGEN.includes(liga.id)) {
       altereKader(
         c,
-        S.hum.some((h) => h.club === i),
+        S.hum.find((h) => h.club === i),
       );
       sommerpause(c);
       c.xi = besteElf(c);
@@ -202,6 +206,7 @@ export function neueSaison(S) {
   S.phase = "office";
   S.turn = 0;
   neueEuropasaison(S, endstand);
+  beginneVorbereitung(S);
   S.hum.forEach((h) => {
     h.bill = null;
     h.news = [
@@ -215,16 +220,18 @@ export function neueSaison(S) {
 
 /** Bringt ältere Spielstände auf den heutigen Aufbau.
     v1: nur die 1. Liga. v2: ohne Niederlande, Portugal, Belgien, Türkei und Schottland.
-    v3: ohne Eingespieltheit, mit Grillabend als Training. */
+    v3: ohne Eingespieltheit, mit Grillabend als Training.
+    v4: ohne Mitarbeiter und Vorbereitung; beides fehlt in S einfach, Vorbereitung gibt es ab der
+    nächsten Saison. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 4) return S;
+  if (!S || S.v >= 5) return S;
   if (S.v < 3) ergaenzeLigen(S);
   /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
   for (const c of S.clubs) {
     c.eing ??= neueEingespieltheit(c.tac.f, c.pl.length ? Math.round(100 - 45 * 0.96 ** S.rd) : 75);
     if (c.tr === "grill") c.tr = "erholung";
   }
-  S.v = 4;
+  S.v = 5;
   return S;
 }
 

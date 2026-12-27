@@ -5,6 +5,7 @@ import {
   aufstellungsliste,
   ergebnisliste,
   fussleiste,
+  scoutbericht,
   sicher,
   taktikwahl,
 } from "../oberflaeche/bausteine.js";
@@ -19,6 +20,8 @@ import {
   starteVerlaengerung,
 } from "../kern/europa.js";
 import { bankspieler, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
+import { bericht, planeGegner, trifft } from "../kern/beobachtung.js";
+import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { ligadaten } from "../kern/liga.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { speicher, zustand } from "../oberflaeche/zustand.js";
@@ -27,6 +30,7 @@ import { zeichne } from "../oberflaeche/anzeige.js";
 
 export function anpfiff() {
   speicher.set();
+  planeGegner(zustand.spiel);
   const d = zustand.spiel.europawoche ? starteEuropa(zustand.spiel) : starteSpieltag(zustand.spiel);
   zustand.partie = {
     d,
@@ -59,8 +63,30 @@ export function anpfiff() {
     k: "y",
     t: "Anpfiff auf allen Plätzen. Der Schiri hat seine Pfeife gefunden.",
   });
+  for (const x of d.flatMap((m) => m.s)) if (x.hu) meldePlan(x);
   zeichne();
   taktgeber();
+}
+
+/** Sagt nach dem Anpfiff, ob der Rat des Scouts aufgeht. */
+function meldePlan(x) {
+  const h = zustand.spiel.hum.find((q) => q.club === x.ci),
+    b = bericht(zustand.spiel, h),
+    scout = b && mitarbeiterAuf(h, "scout").name;
+  if (!b || !trifft(x.tac, b.kennung)) return;
+  zustand.partie.lines.push(
+    b.kennung === x.ziel
+      ? {
+          min: 0,
+          k: "g",
+          t: `${x.c.s}: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`,
+        }
+      : {
+          min: 0,
+          k: "r",
+          t: `${x.c.s}: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`,
+        },
+  );
 }
 
 /** Plant den nächsten Schritt, solange nicht pausiert ist. */
@@ -256,7 +282,7 @@ export function zeichneSpieltag() {
     const x = zustand.partie.bench;
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${taktikwahl(x.tac)}<button data-a="cheer" ${x.cheer ? "" : "disabled"} style="width:100%">Reinbrüllen (noch ${x.cheer}×)</button><p class="g" style="margin-top:8px">${sicher(zustand.partie.note)}</p><p class="y">Noch ${x.subs} Wechsel. ${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${taktikwahl(x.tac)}<button data-a="cheer" ${x.cheer ? "" : "disabled"} style="width:100%">Reinbrüllen (noch ${x.cheer}×)</button><p class="g" style="margin-top:8px">${sicher(zustand.partie.note)}</p><p class="y">Noch ${x.subs} Wechsel. ${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +

@@ -26,7 +26,7 @@ export const eingespieltheit = (c, f = c.tac.f) => c.eing[f];
 /** Faktor auf alle Mannschaftsteile. */
 export const wirkung = (wert) => 1 + (wert - 50) * WIRKUNG;
 
-const lerne = (c, f, anteil) => (c.eing[f] = +(c.eing[f] + (100 - c.eing[f]) * anteil).toFixed(1));
+export const lerne = (c, f, anteil) => (c.eing[f] = +(c.eing[f] + (100 - c.eing[f]) * anteil).toFixed(1));
 
 const verlerne = (c, f, v) =>
   (c.eing[f] = +begrenze(c.eing[f] - v, Math.min(UNTERGRENZE, c.eing[f]), 100).toFixed(1));
@@ -35,8 +35,9 @@ export const uebeImSpiel = (c, f) => lerne(c, f, LERNEN_SPIEL);
 
 export const uebeAnDerTafel = (c, f) => lerne(c, f, LERNEN_TAFEL);
 
-export function vergissAndere(c, gespielt) {
-  for (const f in c.eing) if (f !== gespielt) verlerne(c, f, VERLERNEN);
+/** `faktor` unter 1: Ein Co-Trainer hält die anderen Systeme frisch. */
+export function vergissAndere(c, gespielt, faktor = 1) {
+  for (const f in c.eing) if (f !== gespielt) verlerne(c, f, VERLERNEN * faktor);
 }
 
 export function sommerpause(c) {

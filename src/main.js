@@ -15,7 +15,24 @@ import { aktionen as team } from "./bereiche/team.js";
 const AKTIONEN = { ...anzeige, ...start, ...buero, ...team, ...geld, ...tabelle, ...spieltag, ...saison };
 
 /** Nach diesen Aktionen bleibt die Seite an ihrer Scrollposition. */
-const OHNE_SPRUNG = ["num", "start", "spon", "ev", "train", "form", "aus", "ein", "auto", "pl", "bau", "wb"];
+const OHNE_SPRUNG = [
+  "num",
+  "start",
+  "spon",
+  "ev",
+  "train",
+  "form",
+  "aus",
+  "ein",
+  "auto",
+  "pl",
+  "bau",
+  "wb",
+  "posten",
+  "einstellen",
+  "entlassen",
+  "test",
+];
 
 app.addEventListener("click", (e) => {
   const knopf = e.target.closest("[data-a]");

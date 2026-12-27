@@ -11,13 +11,32 @@ import {
   saisonziel,
   tabellenplatz,
 } from "../kern/liga.js";
-import { fussleiste, sicher } from "../oberflaeche/bausteine.js";
+import { alsMark, fussleiste, sicher } from "../oberflaeche/bausteine.js";
+import { planeGegner } from "../kern/beobachtung.js";
+import { WOCHEN, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
 import { zustand } from "../oberflaeche/zustand.js";
 
 export function ansichtErgebnis() {
   const S = zustand.spiel,
     titel = S.ergebnis ? "Europapokal, Endstand" : `${S.rd}. Spieltag, Endstand`;
   return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
+}
+
+function testbericht(h) {
+  const e = h.testergebnis,
+    schuetzen = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "),
+    wert = (name, [vor, nach]) =>
+      `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
+  return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${
+    e.g
+      ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen ? `<p>Tore: ${schuetzen}</p>` : ""}`
+      : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"
+  }<div style="margin-top:10px">${wert(`Eingespielt im ${e.f}`, e.eing)}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
+}
+
+export function ansichtTestspiele() {
+  const S = zustand.spiel;
+  return `<div class="head"><span class="y">Vorbereitung, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? "Zweite Woche" : "Auf zum 1. Spieltag"}</button>`)}`;
 }
 
 function fazit(q, wechsel) {
@@ -79,6 +98,11 @@ export const aktionen = {
   week() {
     zustand.spiel.phase = "office";
     zustand.spiel.turn = naechsterDran(zustand.spiel, 0);
+    planeGegner(zustand.spiel);
+    insBuero();
+  },
+  vorb() {
+    naechsteVorbereitungswoche(zustand.spiel);
     insBuero();
   },
   season() {

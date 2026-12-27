@@ -10,6 +10,8 @@ export const zustand = {
   /** Gewählte Tabelle: Liga oder Pokal, null für die eigene Liga */
   wettbewerb: null,
   markiert: null,
+  /** Aufgeklappter Mitarbeiterposten im Büro */
+  posten: null,
   bereit: false,
   einrichtung: { n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15] },
   hinweis: "",

@@ -3,16 +3,19 @@ import { LIGEN, SPIELTEXTE } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { eingespieltheit, systemDesComputers, wirkung } from "./eingespieltheit.js";
+import { planwirkung } from "./beobachtung.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
-export function mannschaftAmSpieltag(S, ci) {
+/** `system` und `ziel` stammen aus der Gegnerplanung: Was der Computer spielt und welche
+    Schwachstelle der Gegner dieser Mannschaft hat. */
+export function mannschaftAmSpieltag(S, ci, system, ziel) {
   const c = S.clubs[ci],
     hu = S.hum.some((h) => h.club === ci);
   sorgeFuerKader(c);
   if (hu) ergaenzeElf(c);
   else {
-    c.tac.f = systemDesComputers(c);
+    c.tac.f = system || systemDesComputers(c);
     c.tac.aus = 0;
     c.xi = besteElf(c);
   }
@@ -26,6 +29,7 @@ export function mannschaftAmSpieltag(S, ci) {
       ...c.tac,
     },
     eing: eingespieltheit(c),
+    ziel,
     subs: 3,
     off: [],
     on: [],
@@ -39,13 +43,21 @@ export function mannschaftAmSpieltag(S, ci) {
 }
 
 /** Eine Partie mit echten Spielern. `wb` ist die Liga oder der Pokal. */
-export const neuePartie = (S, wb, h, a) => ({
-  wb,
-  s: [mannschaftAmSpieltag(S, h), mannschaftAmSpieltag(S, a)],
-  g: [0, 0],
-  ball: 50,
-  sc: [],
-});
+export function neuePartie(S, wb, h, a) {
+  const plan = (club, gegner) => {
+      const g = S.hum.find((q) => q.club === club)?.geg;
+      return g?.ci === gegner ? g : undefined;
+    },
+    ph = plan(h, a),
+    pa = plan(a, h);
+  return {
+    wb,
+    s: [mannschaftAmSpieltag(S, h, pa?.f, ph?.s), mannschaftAmSpieltag(S, a, ph?.f, pa?.s)],
+    g: [0, 0],
+    ball: 50,
+    sc: [],
+  };
+}
 
 /** Eine Partie im Hintergrund: Die Tore stehen mit Minute vorher fest. */
 export const schnellePartie = (S, wb, h, a, neutral) => ({
@@ -91,7 +103,11 @@ export function mannschaftswerte(x) {
     v[x.sl[i]] += effektiveStaerke(p, x.sl[i]) + (p.t === "joker" && x.on.includes(id) ? 1.8 : 0);
     if (p.t === "chef") chef = 1;
   });
-  const k = (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) * (1 + x.tac.ein * 0.03) * wirkung(x.eing);
+  const k =
+    (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) *
+    (1 + x.tac.ein * 0.03) *
+    wirkung(x.eing) *
+    planwirkung(x.tac, x.ziel);
   return {
     T: Math.max(0.6, v.T) * k,
     D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4) * k,

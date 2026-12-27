@@ -1,0 +1,248 @@
+{
+  "posten": {
+    "co": {
+      "name": "Co-Trainer",
+      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein."
+    },
+    "physio": {
+      "name": "Physio",
+      "nutzen": "Verletzte werden oft eine Woche früher gesund, und alle erholen sich etwas besser."
+    },
+    "jugend": {
+      "name": "Jugendleiter",
+      "nutzen": "Spieler unter 24 werden öfter stärker, und am Saisonende rückt besserer Nachwuchs nach."
+    },
+    "scout": {
+      "name": "Scout",
+      "nutzen": "Verrät vor jedem Spiel System und Schwachstelle des Gegners. Je mehr Sterne, desto seltener falsch."
+    }
+  },
+  "personen": [
+    {
+      "id": "klemmbrett",
+      "posten": "co",
+      "name": "R. Klemmbrett",
+      "koennen": 2,
+      "gehalt": 16,
+      "macke": {
+        "kurz": "erklärt alles dreimal",
+        "wirkung": {
+          "form": -0.2
+        },
+        "meldung": "{n} hat die Raumdeckung dreimal erklärt. Die Mannschaft gähnt in Formation."
+      }
+    },
+    {
+      "id": "huetchen",
+      "posten": "co",
+      "name": "S. Hütchen",
+      "koennen": 1,
+      "gehalt": 7,
+      "macke": {
+        "kurz": "verliert ständig Material",
+        "wirkung": {
+          "geld": -10
+        },
+        "meldung": "{n} hat 40 Hütchen im Wald vergessen. Neue sind bestellt."
+      }
+    },
+    {
+      "id": "trillerpfeif",
+      "posten": "co",
+      "name": "B. Trillerpfeif",
+      "koennen": 3,
+      "gehalt": 28,
+      "macke": {
+        "kurz": "pfeift auch nachts",
+        "wirkung": {
+          "fit": -2
+        },
+        "meldung": "{n} hat um 5 Uhr zum Frühsport gepfiffen. Im Mannschaftshotel."
+      }
+    },
+    {
+      "id": "magnettafel",
+      "posten": "co",
+      "name": "H. Magnettafel",
+      "koennen": 2,
+      "gehalt": 14,
+      "macke": {
+        "kurz": "weiß es besser, auch öffentlich",
+        "wirkung": {
+          "board": -3
+        },
+        "meldung": "{n} erklärt dem Vorstand, was du falsch machst. Mit Magneten."
+      }
+    },
+    {
+      "id": "eisspray",
+      "posten": "physio",
+      "name": "D. Eisspray",
+      "koennen": 2,
+      "gehalt": 16,
+      "macke": {
+        "kurz": "sprüht auf alles",
+        "wirkung": {
+          "geld": -15
+        },
+        "meldung": "{n} hat den Jahresvorrat Eisspray verbraucht. Der Rasen ist jetzt schmerzfrei."
+      }
+    },
+    {
+      "id": "franzbrannt",
+      "posten": "physio",
+      "name": "W. Franzbranntwein",
+      "koennen": 1,
+      "gehalt": 7,
+      "macke": {
+        "kurz": "riecht intensiv",
+        "wirkung": {
+          "form": -0.15
+        },
+        "meldung": "{n} hat die Kabine eingerieben. Gelüftet wird bis Donnerstag."
+      }
+    },
+    {
+      "id": "knetmeister",
+      "posten": "physio",
+      "name": "O. Knetmeister",
+      "koennen": 3,
+      "gehalt": 28,
+      "macke": {
+        "kurz": "knetet zu gründlich",
+        "wirkung": {
+          "fit": -2
+        },
+        "meldung": "{n} hat durchgeknetet. Einige suchen noch ihre Schulterblätter."
+      }
+    },
+    {
+      "id": "wadenwickel",
+      "posten": "physio",
+      "name": "G. Wadenwickel",
+      "koennen": 2,
+      "gehalt": 14,
+      "macke": {
+        "kurz": "tratscht mit der Presse",
+        "wirkung": {
+          "fan": -3
+        },
+        "meldung": "{n} plaudert im Abstauber über eure Hühneraugen."
+      }
+    },
+    {
+      "id": "bolzplatz",
+      "posten": "jugend",
+      "name": "F. Bolzplatz",
+      "koennen": 2,
+      "gehalt": 14,
+      "macke": {
+        "kurz": "bringt alle Kinder mit",
+        "wirkung": {
+          "fan": 3,
+          "geld": -10
+        },
+        "meldung": "{n} hat 60 Kinder ins Stadion eingeladen. Süß, aber die Limo zahlst du."
+      }
+    },
+    {
+      "id": "pausenbrot",
+      "posten": "jugend",
+      "name": "E. Pausenbrot",
+      "koennen": 1,
+      "gehalt": 6,
+      "macke": {
+        "kurz": "schmiert Stullen für alle",
+        "wirkung": {
+          "form": 0.15,
+          "fit": -1
+        },
+        "meldung": "{n} hat Stullen geschmiert. Mit guter Butter. Sehr viel guter Butter."
+      }
+    },
+    {
+      "id": "wunderkind",
+      "posten": "jugend",
+      "name": "V. Wunderkind",
+      "koennen": 3,
+      "gehalt": 24,
+      "macke": {
+        "kurz": "hält jeden für einen Weltstar",
+        "wirkung": {
+          "board": -3
+        },
+        "meldung": "{n} verspricht dem Vorstand schon wieder den neuen Weltstar. Er ist neun."
+      }
+    },
+    {
+      "id": "nachsitzen",
+      "posten": "jugend",
+      "name": "K. Nachsitzen",
+      "koennen": 2,
+      "gehalt": 12,
+      "macke": {
+        "kurz": "kontrolliert Hausaufgaben",
+        "wirkung": {
+          "form": -0.2
+        },
+        "meldung": "{n} hat Vokabeln abgefragt. Auch bei den Profis. Das Ergebnis bleibt geheim."
+      }
+    },
+    {
+      "id": "fernrohr",
+      "posten": "scout",
+      "name": "L. Fernrohr",
+      "koennen": 2,
+      "gehalt": 16,
+      "macke": {
+        "kurz": "übernachtet nur mit Meerblick",
+        "wirkung": {
+          "geld": -15
+        },
+        "meldung": "{n} rechnet drei Nächte Seeblick ab. Der Gegner kam aus dem Nachbarort."
+      }
+    },
+    {
+      "id": "schlapphut",
+      "posten": "scout",
+      "name": "Q. Schlapphut",
+      "koennen": 1,
+      "gehalt": 7,
+      "macke": {
+        "kurz": "tarnt sich zu auffällig",
+        "wirkung": {
+          "fan": -3
+        },
+        "meldung": "{n} saß als Busch verkleidet im falschen Fanblock. Es gibt Fotos."
+      }
+    },
+    {
+      "id": "lupe",
+      "posten": "scout",
+      "name": "T. Lupe",
+      "koennen": 3,
+      "gehalt": 28,
+      "macke": {
+        "kurz": "findet auch eigene Fehler",
+        "wirkung": {
+          "board": -3
+        },
+        "meldung": "{n} hat auch dich beobachtet. 14 Seiten, der Vorstand liest noch."
+      }
+    },
+    {
+      "id": "videothek",
+      "posten": "scout",
+      "name": "M. Videothek",
+      "koennen": 2,
+      "gehalt": 14,
+      "macke": {
+        "kurz": "spult nie zurück",
+        "wirkung": {
+          "form": -0.15
+        },
+        "meldung": "{n} zeigt der Mannschaft das falsche Band. Drei Stunden Tanzturnier."
+      }
+    }
+  ]
+}
