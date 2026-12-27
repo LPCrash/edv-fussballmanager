@@ -10,6 +10,7 @@ import {
 import { planeGegner } from "./beobachtung.js";
 import { begrenze, waehle } from "./helfer.js";
 import { DEUTSCHE_LIGEN, ligadaten, ligaVon } from "./liga.js";
+import { zieheEreignis } from "./ereignisse.js";
 import { arbeite } from "./mitarbeiter.js";
 import { zufallskader } from "./spieler.js";
 import { neuePartie, spieleMinute } from "./spielberechnung.js";
@@ -172,6 +173,7 @@ export function naechsteVorbereitungswoche(S) {
   if (S.vorb < WOCHEN) {
     S.vorb++;
     verabredeTestspiele(S);
+    S.hum.forEach((h) => zieheEreignis(S, h));
     return;
   }
   S.vorb = 0;

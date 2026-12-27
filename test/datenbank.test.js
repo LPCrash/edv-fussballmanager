@@ -2,7 +2,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as db from "../src/datenbank/index.js";
-import { EREIGNISSE } from "../src/datenbank/ereignisse.js";
 import { neueSaison, neuesSpiel } from "../src/kern/liga.js";
 import { nachname, zufallskader } from "../src/kern/spieler.js";
 
@@ -84,7 +83,6 @@ test("Auch Zufallskader und Nachwuchs haben eindeutige Nachnamen", () => {
   }
 });
 
-test("Formationen ergeben zehn Feldspieler, Ereignisse haben zwei Antworten", () => {
+test("Formationen ergeben zehn Feldspieler", () => {
   for (const [name, f] of Object.entries(db.FORMATIONEN)) assert.equal(f[0] + f[1] + f[2], 10, name);
-  for (const e of EREIGNISSE) assert.equal(e.antworten.length, 2, e.text);
 });

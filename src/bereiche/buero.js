@@ -1,5 +1,4 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { EREIGNISSE } from "../datenbank/ereignisse.js";
 import { MITARBEITER, SPONSOREN, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { alsMark, balken, scoutbericht, sicher } from "../oberflaeche/bausteine.js";
@@ -7,7 +6,7 @@ import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
 import { naechstePartie } from "../kern/europa.js";
-import { spielerVon } from "../kern/spieler.js";
+import { beantworte, ereignistexte } from "../kern/ereignisse.js";
 import {
   abfindung,
   bewerber,
@@ -85,10 +84,9 @@ export function ansicht() {
     e = h.ev;
   let ev = "";
   if (e) {
-    const d = EREIGNISSE[e.i],
-      p = spielerVon(c, e.p) || c.pl[0],
-      f = (t) => sicher(t.replaceAll("{p}", p.n));
-    ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${f(d.text)}</p>${e.done == null ? `<div class="row">${[1, 2].map((k) => `<button data-a="ev" data-v="${k}">${f(d.antworten[k - 1].knopf)}</button>`).join("")}</div>` : `<p class="g">${f(d.antworten[e.done - 1].ergebnis)}</p>`}</div>`;
+    const t = ereignistexte(zustand.spiel, h),
+      betrag = (v) => (v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "");
+    ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
   }
   return `<div class="cols"><div><div class="box" style="background:#fff;color:#000"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p><p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
     .slice(1)
@@ -124,10 +122,7 @@ export const aktionen = {
     c.cash += sponsorenvertrag(zustand.spiel, aktuellerManager().club, v).sofort;
   },
   ev(v) {
-    const h = aktuellerManager(),
-      c = aktuellerVerein();
-    EREIGNISSE[h.ev.i].antworten[v - 1].folge(c, spielerVon(c, h.ev.p) || c.pl[0]);
-    h.ev.done = +v;
+    beantworte(zustand.spiel, aktuellerManager(), +v);
   },
   test(v) {
     aktuellerManager().test.wahl = v;

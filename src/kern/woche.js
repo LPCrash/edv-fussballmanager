@@ -1,23 +1,12 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
-import { EREIGNISSE } from "../datenbank/ereignisse.js";
 import { POKALE, SCHLAGZEILEN, SPONSOREN } from "../datenbank/index.js";
 import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
 import { aendereStimmung, gehaelter } from "./verein.js";
+import { neueEreigniswoche } from "./ereignisse.js";
 import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
-import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
+import { begrenze, waehle, zufall } from "./helfer.js";
 import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
-
-export function zieheEreignis(S, h) {
-  h.ev =
-    zufall() < 0.75
-      ? {
-          i: zufallszahl(0, EREIGNISSE.length - 1),
-          p: waehle(S.clubs[h.club].pl).id,
-          done: null,
-        }
-      : null;
-}
 
 /** Was der Sponsor einem Verein zahlt; in den unteren Ligen gibt es weniger. */
 export function sponsorenvertrag(S, club, nr) {
@@ -143,6 +132,7 @@ export function schliesseSpieltagAb(S, day) {
         const alt = [...tb].reverse().find((q) => !S.hum.some((z) => z.club === q.i));
         const nc = S.clubs[alt.i];
         h.club = alt.i;
+        h.folgen = [];
         Object.assign(nc, {
           board: 55,
           fan: 55,
@@ -166,7 +156,7 @@ export function schliesseSpieltagAb(S, day) {
   S.phase = S.rd >= SPIELTAGE ? "end" : "result";
   if (S.phase === "end") S.auslandspokal = spieleAuslandspokale(S);
   S.ergebnis = null;
-  S.hum.forEach((h) => zieheEreignis(S, h));
+  S.hum.forEach((h) => neueEreigniswoche(S, h));
   meldePokalsieger(S, pruefeEuropawoche(S));
 }
 

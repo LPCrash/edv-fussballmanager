@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.1.1**
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.2**
 
 | Start | Büro | Spieltag | Tabelle |
 | --- | --- | --- | --- |
@@ -43,10 +43,13 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 
 ## Versionen
 
-### 2.1.1 (27. Dezember 2026)
+### 2.2 (27. Dezember 2026)
 
-- Keine Verwechslungen mehr: In jeder Mannschaft kommt jeder Nachname nur einmal vor, auch beim Nachwuchs
-- Drei Vereine heißen neu: 1. FC Teufelsbraten, SC Kellerkind und RW Ackerfurt. Laufende Spiele behalten die alten Namen
+- Im Büro klopft es viel abwechslungsreicher: 156 Ereignisse statt 12
+- Viele passen zur Lage: Tabellenplatz, Serie, Kasse, Liga, Pokal, Jahreszeit, Vorbereitung, Eigenschaften der Spieler und Macken der Mitarbeiter
+- Manche Antworten haben Folgen, die erst Wochen später in der Zeitung stehen
+- Kaum Wiederholungen, auch wenn mehrere Manager an einem Gerät spielen
+- Beträge richten sich nach der Liga und stehen auf dem Knopf
 
 ### 2.1 (27. Dezember 2026)
 
