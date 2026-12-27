@@ -8,7 +8,7 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Training, Testspiele, Texte, Ereignisse |
+| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Training, Testspiele, Texte, Torszenen, Ereignisse |
 | `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Geld, Tabelle, Spieltag, Saison |
 | `src/kern/` | Spielregeln ohne Oberfläche: Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
 | `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
@@ -59,10 +59,21 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Spieltagstexte und Trikots
 
-- **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf…`) und alle Tore nennen `{v}`.
+- **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf`) und alle Tore nennen `{v}`.
 - **Trikots** (`src/oberflaeche/trikot.js`): Namensschilder zeigen die Hauptfarbe als Fläche und die Zweitfarbe als Schrift. Wäre das schlecht lesbar, wird die Schrift schwarz oder weiß und die Zweitfarbe bleibt als Streifen. Bei ähnlichen Farben spielt der Gast in der Zweitfarbe, notfalls in Weiß oder Schwarz.
 - **Jubel:** Nach einem Heimtor freut sich das Stadion (`jubelheim`), nach einem Auswärtstor nur der Gästeblock (`jubelgast`), auf neutralem Platz die eine Hälfte (`jubelneutral`).
 - **Ticker:** Heim links, Gast rechts, Allgemeines in der Mitte.
+
+## Torszenen
+
+- **Ablauf:** Aufbau (`auf`), Chance (`chance`), Moment (`mom`), manchmal eine Wendung, dann Tor (`tor`) oder nicht (`nix`). Angriffe, die im Sande verlaufen, haben nur `auf` und `aus`. Alle Texte stehen in `szenen.json`, die Auswahl in `src/kern/szenen.js`.
+- **Ausgang:** Tore entscheidet allein `spielberechnung.js` nach Chancenart (Schuss, Kopfball, Konter, Freistoß, Elfmeter). Szene und Wendung ändern daran nichts, und kein Text vor dem Ausgang darf ihn verraten. Fehlalarme nutzen denselben Aufbau wie echte Chancen.
+- **`szenen`:** 15 Szenenarten. Wie oft welche vorkommt, hängt von der Spielweise ab (`HAEUFIGKEIT`). `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
+- **`wendungen`:** `text`, dann der passende Ausgang. `gewicht` steuert die Häufigkeit. Beim Eigentor zählt der Treffer für keinen Spieler.
+- **`lagen`:** Texte zu Minute, Spielstand, Spielweise, Pokal oder Eigenschaft des Schützen. Die Bedingungen stehen in `lagenVon`.
+- **`alle`:** Texte, die zu jeder Szene außer dem Elfmeter passen.
+- **Abwechslung:** `waehleFrisch` nimmt einen Text, der lange nicht zu sehen war. Das Gedächtnis gilt bis zum Neuladen und steht nicht im Spielstand.
+- **Neue Texte:** Vereinsnamen ohne Artikel und ohne Genitiv verwenden, Längen prüft `test/szenen.test.js`.
 
 ## Bauen und testen
 

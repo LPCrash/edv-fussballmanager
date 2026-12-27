@@ -16,7 +16,6 @@ import {
 } from "../oberflaeche/bausteine.js";
 import { POKALE, RUFE, SPIELTEXTE } from "../datenbank/index.js";
 import {
-  VERLAENGERUNG,
   elfmeterschiessen,
   rundenname,
   rundennummer,
@@ -29,9 +28,11 @@ import { bericht, planeGegner, trifft } from "../kern/beobachtung.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { ligadaten } from "../kern/liga.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
+import { VERLAENGERUNG } from "../kern/spielzeit.js";
+import { waehleFrisch } from "../kern/spieltexte.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
 import { halteAnsprache, rufe } from "../kern/rufe.js";
-import { waehle, zufallszahl } from "../kern/helfer.js";
+import { zufallszahl } from "../kern/helfer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
@@ -190,7 +191,7 @@ export function berechneMinute() {
   zustand.partie.min++;
   zustand.partie.wait = 280;
   zustand.partie.sz = null;
-  if (zustand.partie.min % 6 === 0) zustand.partie.idle = waehle(SPIELTEXTE.leerlauf);
+  if (zustand.partie.min % 6 === 0) zustand.partie.idle = waehleFrisch(SPIELTEXTE.leerlauf);
   if (zustand.partie.min === 91) {
     const n = zustand.partie.max - 90;
     zustand.partie.lines.push({
@@ -331,7 +332,7 @@ function szene(l) {
     return feld(
       own ? "tor" : "geg",
       `Tor für ${schild}`,
-      `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, trikot)}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`,
+      `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`,
     );
   const ruhig = l.end || l.calm,
     balken = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");

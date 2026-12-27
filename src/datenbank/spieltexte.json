@@ -1,56 +1,28 @@
 {
-  "auf": [
-    "{v} erobert den Ball im Mittelfeld …",
-    "{b} treibt den Ball für {v} nach vorn …",
-    "{v} kombiniert sich Richtung Strafraum …",
-    "Plötzlich hat {v} Platz! {b} schaut hoch …",
-    "Langer Ball von {b}, {v} rückt nach …",
-    "{v} macht Tempo, {b} lässt {d} stehen …"
-  ],
-  "aufkopf": [
-    "{v} kommt über außen, {b} geht durch …",
-    "Eckball für {v}. Alles drängelt im Strafraum …"
-  ],
-  "aufelf": [
-    "{a} geht im Strafraum zu Boden. {v} will Elfmeter …"
-  ],
-  "auffrei": [
-    "Foul von {d} an {a}! Freistoß für {v} …"
-  ],
-  "aufkonter": [
-    "{g} ist weit aufgerückt. {v} wittert den Konter …"
-  ],
-  "mom": [
-    "{k} kommt raus …",
-    "Das Stadion hält den Atem an …",
-    "{k} streckt sich …",
-    "Der Ball ist unterwegs …",
-    "Alle springen auf …",
-    "{a} zieht durch …"
-  ],
   "momelf": [
     "{a} läuft an. {k} tänzelt auf der Linie …",
-    "Anlauf {a} … verzögert …"
-  ],
-  "twist": [
-    "Abgefälscht! Der Ball eiert Richtung Tor …",
-    "Innenpfosten! Und dann …",
-    "{k} ist noch dran, aber der Ball rollt weiter …",
-    "Der Ball tanzt auf der Linie …"
-  ],
-  "aus": [
-    "Abseits! Die Fahne ist oben.",
-    "Der Pass von {b} landet beim Eisverkäufer.",
-    "{k} pflückt den Ball herunter. Keine Gefahr.",
-    "{d} klärt im letzten Moment!",
-    "{b} stolpert über den eigenen Fuß. Weiter geht es."
+    "Anlauf {a} … verzögert …",
+    "{a} legt den Ball noch mal neu hin …",
+    "{k} zeigt in eine Ecke. {a} grinst …",
+    "{a} atmet tief durch. {k} auch …",
+    "{a} schaut nach links. Trick oder Versehen? …",
+    "Zehn Schritte Anlauf. {a} nimmt es genau …",
+    "{k} redet auf {a} ein. Worüber, bleibt geheim …",
+    "Der Schiri gibt frei. {a} läuft los …",
+    "{k} hüpft, {a} schwitzt, der Ball liegt ganz still …"
   ],
   "jubelheim": [
     "Das Stadion bebt, irgendwo fliegt ein Bier.",
     "{a} rutscht auf den Knien zur Eckfahne. Das Stadion tobt.",
     "Der Stadionsprecher überschlägt sich. Der Gästeblock schweigt.",
     "Alles hüpft, nur der Gästeblock sucht schon den Bus.",
-    "{k} schimpft mit dem Pfosten, die Heimfans singen."
+    "{k} schimpft mit dem Pfosten, die Heimfans singen.",
+    "Wildfremde Menschen liegen sich in den Armen.",
+    "{a} verschwindet unter einem Berg von Mitspielern.",
+    "Die Nachbarn vom Stadion wissen jetzt auch Bescheid.",
+    "Die Heimfans singen, der Gästeblock zählt seine Schals.",
+    "Das Maskottchen macht einen Salto. Fast.",
+    "{a} jubelt mit dem Balljungen. Der Rest tanzt auf den Bänken."
   ],
   "jubelgast": [
     "Nur der Gästeblock hüpft. Ringsum lange Gesichter.",
@@ -58,66 +30,61 @@
     "{a} jubelt vor dem Gästeblock. Sonst ist es still.",
     "Stille im Stadion. Nur aus dem Gästeblock fliegt ein Bier.",
     "Der Stadionsprecher nuschelt den Torschützen: {a}.",
-    "{k} schimpft mit dem Pfosten. Die Heimfans gleich mit."
+    "{k} schimpft mit dem Pfosten. Die Heimfans gleich mit.",
+    "Im Gästeblock wackelt der Zaun. Sonst wackelt nichts.",
+    "{a} legt den Finger auf die Lippen. War nicht nötig.",
+    "Die Heimfans studieren plötzlich das Stadionheft.",
+    "Zwei Busladungen drehen durch, der Rest dreht sich um.",
+    "Man hört den Gästeblock. Und eine sehr leise Wurstbude.",
+    "{a} hüpft allein mit dem Gästeblock."
   ],
   "jubelneutral": [
     "Die Kurve von {v} bebt, gegenüber ist es still.",
     "{a} rutscht zur Eckfahne. Das halbe Stadion tobt.",
     "Die eine Hälfte singt, die andere starrt in die Bratwurst.",
-    "Bei {v} fliegt Bier, bei {g} fließen Tränen."
-  ],
-  "schuss": [
-    "{b} steckt durch auf {a} …",
-    "{a} zieht aus 20 Metern ab …",
-    "{b} legt quer, {a} nimmt Maß …",
-    "{a} tanzt zwei Gegner aus …",
-    "Gewühl im Strafraum, {a} kommt zum Schuss …"
-  ],
-  "kopf": [
-    "Flanke {b}, {a} steigt hoch …",
-    "Ecke {b}, {a} schraubt sich in den Nachthimmel …"
-  ],
-  "konter": [
-    "Konter! {b} schickt {a} auf die Reise …",
-    "Ballverlust, {a} läuft allein auf {k} zu …"
-  ],
-  "frei": [
-    "Freistoß aus 22 Metern. {a} legt sich den Ball zurecht …"
-  ],
-  "elfer": [
-    "Pfiff! ELFMETER! {a} schnappt sich den Ball …"
-  ],
-  "tor": [
-    "TOR für {v}! {a} trifft!",
-    "TOOOR für {v}! {a} lässt {k} keine Chance!",
-    "TOR für {v}! {a} trifft, der Ball zappelt im Netz!",
-    "TOR für {v}! {a} staubt ab wie eine Putzkolonne!"
-  ],
-  "nix": [
-    "{k} fischt das Ding aus dem Winkel!",
-    "Ans Außennetz! Die Fans von {v} haben schon gejubelt.",
-    "Drüber. Ein Zuschauer in Reihe 28 hat jetzt einen Ball.",
-    "{k} hält. Und schaut, als wäre das nichts.",
-    "Vorbei! {a} beschwert sich beim Rasen.",
-    "{d} blockt ab! Mit dem Gesicht. Respekt.",
-    "{d} kratzt den Ball von der Linie! Unfassbar.",
-    "{a} trifft den Ball nicht richtig. Eigentlich gar nicht."
+    "Bei {v} fliegt Bier, bei {g} fließen Tränen.",
+    "Die Fans von {v} tanzen, die von {g} suchen den Schuldigen.",
+    "{a} läuft in die eine Kurve. In der anderen wird es still.",
+    "Halbes Stadion, ganzer Lärm: {v} feiert.",
+    "Die Fans von {v} umarmen aus Versehen auch ein paar von {g}."
   ],
   "elfnix": [
     "GEHALTEN! {k} ist der Held des Augenblicks!",
-    "In die Wolken! {a} möchte im Boden versinken."
+    "In die Wolken! {a} möchte im Boden versinken.",
+    "{k} hat die Ecke geahnt! Gehalten!",
+    "Pfosten! {a} bleibt einfach stehen und schaut.",
+    "An die Latte! {a} fragt, ob das zählt. Nein.",
+    "Vorbei! Der Elfmeterpunkt war schuld, sagt {a}.",
+    "Zu lässig, {a}! {k} nimmt den Ball einfach auf.",
+    "{k} hält mit dem Fuß! {a} hält sich die Hände vors Gesicht.",
+    "Drüber! Der Ball von {a} wird morgen im Nachbarort gefunden.",
+    "{a} rutscht weg! Der Ball kullert zu {k}."
   ],
   "gelb": [
     "Gelb für {a}. Er habe „nur den Ball gespielt“. Der Ball war woanders.",
-    "{a} sieht Gelb. Der Schiri verstand das Kompliment nicht."
+    "{a} sieht Gelb. Der Schiri verstand das Kompliment nicht.",
+    "Gelb für {a}. Das Trikot des Gegners hat jetzt einen Ärmel weniger.",
+    "{a} diskutiert mit dem Schiri. Der Schiri hat das letzte Gelb.",
+    "Gelb für {a}. Die Unschuldsmiene war gut, aber nicht gut genug.",
+    "Gelb für {a} wegen Meckerns. Es war ein sehr langer Satz.",
+    "{a} kommt mit Anlauf und bekommt Gelb. Bremsweg unterschätzt.",
+    "Gelb für {a}. Der Ball war da schon in der anderen Hälfte."
   ],
   "rot": [
     "ROT für {a}! Die Grätsche begann in der eigenen Hälfte.",
-    "ROT! {a} darf früher duschen."
+    "ROT! {a} darf früher duschen.",
+    "ROT für {a}! Das war mehr Ringen als Fußball.",
+    "ROT! {a} geht. Der Wasserkasten geht auch, und zwar kaputt.",
+    "ROT für {a}! Der Schiri musste nicht lange suchen.",
+    "Platzverweis! {a} hat jetzt Zeit für die erste Bratwurst."
   ],
   "verl": [
     "{a} humpelt und kann eigentlich nicht mehr weiter.",
-    "{a} liegt am Boden. Der Eisspray-Mann rennt."
+    "{a} liegt am Boden. Der Eisspray-Mann rennt.",
+    "{a} fasst sich an den Oberschenkel. Das sieht nicht gut aus.",
+    "{a} sitzt auf dem Rasen und schüttelt den Kopf.",
+    "{a} ist umgeknickt. Der Physio packt den großen Koffer aus.",
+    "{a} kann nicht mehr auftreten. Die Trage ist unterwegs."
   ],
   "leerlauf": [
     "Ballgeschiebe im Mittelfeld.",
@@ -126,13 +93,39 @@
     "Einwurf. Noch ein Einwurf.",
     "Viel Kampf, wenig Kunst.",
     "Der Ball will gerade zu niemandem.",
-    "Die Fans singen, der Ball schläft."
+    "Die Fans singen, der Ball schläft.",
+    "Einer bindet sich die Schuhe. Es dauert.",
+    "Der Schiri schaut auf die Uhr. Sie geht noch.",
+    "Hoch, weit, Kopfball, Einwurf.",
+    "Auf der Bank wird Kaugummi getauscht.",
+    "Der Platzwart zählt die Löcher im Rasen.",
+    "Rückpass. Pfiffe. Rückpass.",
+    "Die Wurstbude meldet Rekordumsatz.",
+    "Zweikampf im Mittelfeld. Der Rasen verliert.",
+    "Eine Taube landet am Elfmeterpunkt. Sie hat ihre Ruhe.",
+    "Der Ball ist im Aus. Der Balljunge träumt.",
+    "Alle warten auf den ersten, der eine Idee hat.",
+    "Beide Torhüter winken sich zu.",
+    "Mittelkreis, Mittelkreis, Mittelkreis.",
+    "Ein Zuschauer erklärt dem Nachbarn das Abseits. Falsch.",
+    "Abstoß. Kopfball. Abstoß.",
+    "Im Mittelfeld wird umgegraben.",
+    "Der Linienrichter läuft sich warm.",
+    "Es riecht nach Rasen und Senf."
   ],
   "elfdrin": [
     "DRIN! {a} bleibt eiskalt.",
     "DRIN! {k} fliegt in die falsche Ecke. Elegant, aber falsch.",
     "DRIN! {a} trifft, der Zeugwart fällt in Ohnmacht.",
-    "DRIN! Unter die Latte. Das war bestimmt Absicht."
+    "DRIN! Unter die Latte. Das war bestimmt Absicht.",
+    "DRIN! {a} jubelt, {k} klopft den Rasen fest.",
+    "DRIN! {k} ist noch dran, aber {a} hat genug Wucht.",
+    "DRIN! Ganz flach ins Eck. {a} pustet durch.",
+    "DRIN! {a} schießt mittig, {k} liegt schon unten.",
+    "DRIN! Innenpfosten! {a} wird heute nicht mehr nüchtern.",
+    "DRIN! {a} trifft und tut, als wäre das normal.",
+    "DRIN! {k} war richtig unterwegs, nur zu spät.",
+    "DRIN! {a} mit verbundenen Nerven."
   ],
   "rufaufgut": [
     "{v} hört dich bis zur Eckfahne. {b} krempelt die Ärmel hoch.",
@@ -234,5 +227,19 @@
   ],
   "ummauer": [
     "{v} mauert jetzt. Der Maurermeister auf der Tribüne nickt."
+  ],
+  "jubelheimeigen": [
+    "Geschenke nimmt man an. Das Stadion tobt.",
+    "Die Heimfans singen: „Einer von uns!“ Der Gästeblock findet das nicht lustig.",
+    "{d} schaut zum Gästeblock. Der Gästeblock schaut weg."
+  ],
+  "jubelgasteigen": [
+    "Der Gästeblock bedankt sich mit Sprechchören bei {d}.",
+    "Nur der Gästeblock jubelt. {d} möchte ausgewechselt werden.",
+    "Stille im Stadion. Nur der Gästeblock ruft: „Zugabe!“"
+  ],
+  "jubelneutraleigen": [
+    "Die Fans von {v} singen den Namen {d}. So war das nicht gedacht.",
+    "Halb jubelt, halb grummelt. {d} zupft am Rasen."
   ]
 }

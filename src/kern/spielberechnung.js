@@ -6,7 +6,16 @@ import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { planwirkung } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
 import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirkung } from "./spielweise.js";
-import { spieltext } from "./spieltexte.js";
+import { fuelle, spieltext } from "./spieltexte.js";
+import {
+  istEigentor,
+  lagenVon,
+  szenentext,
+  waehleFehlalarm,
+  waehleSzene,
+  waehleWendung,
+  wendungstext,
+} from "./szenen.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
@@ -145,19 +154,14 @@ export function spieleMinute(S, m, min) {
         return { min, sc: [...m.g] };
       });
   const out = [],
-    r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i]));
+    r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])),
+    sichtbar = m.s.some((x) => x.hu);
   for (const i of [0, 1]) {
     const x = m.s[i],
       y = m.s[1 - i],
-      say = (k, o, cls, sc, ex) =>
-        out.push({
-          min,
-          ci: x.ci,
-          k: cls || "",
-          sc,
-          ...ex,
-          ...spieltext(k, { v: x.c.s, g: y.c.s, ...o }, i),
-        });
+      melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }),
+      namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }),
+      say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, ex);
     const weise = spielweise(x.tac),
       ruf = x.ruf;
     verhalle(x, min);
@@ -207,6 +211,7 @@ export function spieleMinute(S, m, min) {
                   : "schuss";
       if (ty === "frei") {
         const q = x.xi.map((d) => spielerVon(x.c, d)).find((p) => p && p.t === "frei");
+        if (q === b) b = a;
         if (q) a = q;
       }
       if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
@@ -235,30 +240,33 @@ export function spieleMinute(S, m, min) {
           ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
           ...e,
         }),
-        el = ty === "elfer";
-      say(
-        ty === "schuss" ? "auf" : "auf" + (el ? "elf" : ty),
-        o,
+        el = ty === "elfer",
+        szene = waehleSzene(ty, x.tac.sw),
+        lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene }),
+        zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex),
+        text = (schritt) => szenentext(szene, schritt, lagen, sichtbar);
+      zeige(
+        text("auf"),
         "",
         0,
         z1(1, 1700, {
           nolog: 1,
         }),
       );
-      say(ty, o, "", 0, z1(2, el ? 2300 : 1900));
-      say(
-        el ? "momelf" : "mom",
-        o,
+      zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900));
+      zeige(
+        text("mom"),
         "",
         0,
         z1(3, el ? 2600 : 1700, {
           nolog: 1,
         }),
       );
-      if (!el && zufall() < 0.24)
-        say(
-          "twist",
-          o,
+      const wendung = !el && zufall() < 0.24 ? waehleWendung(szene) : null,
+        ausgang = (schritt) => (wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt));
+      if (wendung)
+        zeige(
+          wendungstext(wendung, "text", sichtbar),
           "",
           0,
           z1(4, 1900, {
@@ -267,16 +275,18 @@ export function spieleMinute(S, m, min) {
         );
       if (zufall() < begrenze(pg, 0.04, 0.92)) {
         m.g[i]++;
-        if (!m.pokal) a.g++;
-        m.sc.push([min, i, a.n]);
+        const eigentor = istEigentor(wendung),
+          wer = eigentor ? o.d : a.n;
+        if (!m.pokal && !eigentor) a.g++;
+        m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
         const df = m.g[i] - m.g[1 - i];
-        say(
-          "tor",
-          o,
+        zeige(
+          ausgang("tor"),
           "tor",
           [...m.g],
           z1(4, 3600, {
-            who: a.n,
+            who: wer,
+            eigentor,
             lab:
               (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") +
               (!df
@@ -293,7 +303,7 @@ export function spieleMinute(S, m, min) {
           }),
         );
         say(
-          m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim",
+          (m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim") + (eigentor ? "eigen" : ""),
           o,
           "",
           0,
@@ -303,9 +313,8 @@ export function spieleMinute(S, m, min) {
           }),
         );
       } else
-        say(
-          el ? "elfnix" : "nix",
-          o,
+        zeige(
+          ausgang("nix"),
           "",
           0,
           z1(4, 2100, {
@@ -319,19 +328,26 @@ export function spieleMinute(S, m, min) {
             .map((d) => spielerVon(x.c, d))
             .filter(Boolean),
           k = spielerVon(y.c, y.xi[0]);
-        if (f.length) {
+        if (f.length > 1) {
+          const b = waehle(f),
+            a = waehle(f.filter((p) => p !== b));
           const o = {
-            b: waehle(f).n,
+            a: a.n,
+            b: b.n,
             d: verteidiger(y),
             k: k ? k.n : "Der Aushilfstorwart",
           };
-          say("auf", o, "", 0, {
+          const szene = waehleFehlalarm(x.tac),
+            lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene }),
+            zeige = (schritt, ex) =>
+              melde(fuelle(szenentext(szene, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
+          zeige("auf", {
             st: 1,
             w: 1700,
             ball: i ? 40 : 60,
             nolog: 1,
           });
-          say("aus", o, "", 0, {
+          zeige("aus", {
             st: 1,
             w: 1500,
             ball: i ? 28 : 72,

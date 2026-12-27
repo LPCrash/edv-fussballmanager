@@ -1,0 +1,94 @@
+/* Prüft die Torszenen: Texte, Zuordnung, Abwechslung */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SPIELWEISEN, SZENEN } from "../src/datenbank/index.js";
+import { neuesSpiel } from "../src/kern/liga.js";
+import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
+import { waehleFrisch } from "../src/kern/spieltexte.js";
+import { waehleSzene, waehleWendung } from "../src/kern/szenen.js";
+
+const listen = ["szenen", "wendungen", "lagen"].flatMap((art) =>
+  Object.entries(SZENEN[art]).flatMap(([name, s]) =>
+    Object.entries(s)
+      .filter(([k, l]) => Array.isArray(l) && k !== "ohne")
+      .map(([schritt, texte]) => ({ wo: `${art}.${name}.${schritt}`, schritt, texte })),
+  ),
+);
+listen.push(...Object.entries(SZENEN.alle).map(([schritt, texte]) => ({ wo: "alle." + schritt, schritt, texte })));
+
+/** Längster Text je Schritt, damit er in der Anzeigezeit zu lesen ist und am Handy nicht springt. */
+const LAENGE = { auf: 72, chance: 74, mom: 72, text: 72, tor: 85, nix: 85, aus: 85 };
+
+test("Szenentexte haben gültige Platzhalter, passende Länge und keine Doppelten", () => {
+  const alle = listen.flatMap((l) => l.texte);
+  for (const { wo, schritt, texte } of listen)
+    for (const t of texte) {
+      assert.doesNotMatch(t.replace(/{[abvkdg]}/g, ""), /[{}]/, `${wo}: ${t}`);
+      assert.ok(t.length <= LAENGE[schritt], `${wo} ist zu lang (${t.length}): ${t}`);
+      assert.doesNotMatch(t, /{\w}s\b/, `Genitiv geht nicht mit jedem Namen: ${t}`);
+      if (["auf", "chance", "mom", "text"].includes(schritt)) assert.match(t, /…$/, `${wo}: ${t}`);
+    }
+  const stellen = {};
+  for (const t of alle) stellen[t] = (stellen[t] || 0) + 1;
+  /* Kurze Zwischentexte dürfen in mehreren Szenen stehen */
+  for (const l of listen.filter((q) => q.schritt !== "mom"))
+    for (const t of l.texte) assert.equal(stellen[t], 1, t);
+});
+
+test("Jeder Aufbau und jedes Tor nennt den Verein, jedes Tor den Schützen", () => {
+  for (const { wo, schritt, texte } of listen)
+    for (const t of texte) {
+      if (schritt === "auf" || schritt === "tor") assert.match(t, /{v}/, `${wo}: ${t}`);
+      if (schritt === "tor") assert.match(t, SZENEN.wendungen[wo.split(".")[1]]?.eigentor ? /{d}/ : /{a}/, t);
+    }
+});
+
+test("Jede Szene und jede Wendung kommt vor und ist vollständig", () => {
+  const szenen = new Set(),
+    wendungen = new Set();
+  for (let n = 0; n < 4000; n++)
+    for (const sw of Object.keys(SPIELWEISEN))
+      for (const art of ["schuss", "kopf", "konter", "frei", "elfer"]) {
+        const s = waehleSzene(art, sw),
+          w = waehleWendung(s);
+        szenen.add(s);
+        wendungen.add(w);
+        assert.ok(!SZENEN.szenen[s].ohne?.includes(w));
+      }
+  assert.deepEqual([...szenen].sort(), Object.keys(SZENEN.szenen).sort());
+  assert.deepEqual([...wendungen].sort(), Object.keys(SZENEN.wendungen).sort());
+  for (const [k, s] of Object.entries(SZENEN.szenen)) assert.ok(s.auf && s.chance && s.tor, k);
+});
+
+test("Ein Text kommt erst wieder, wenn die meisten anderen dran waren", () => {
+  const texte = Array.from({ length: 10 }, (_, i) => "Probe " + i),
+    folge = Array.from({ length: 200 }, () => waehleFrisch(texte));
+  for (let i = 0; i < folge.length; i++)
+    assert.ok(!folge.slice(Math.max(0, i - 6), i).includes(folge[i]), `${i}: ${folge[i]}`);
+});
+
+test("Eigentore zählen für den Gegner, aber nicht für den Schützen", () => {
+  const spiel = neuesSpiel([{ n: "Anna", club: 0 }]),
+    eigen = [];
+  let tore = 0;
+  for (let runde = 0; runde < 60; runde++) {
+    for (const c of spiel.clubs) for (const p of c.pl) Object.assign(p, { inj: 0, sus: 0, red: 0, fit: 100, g: 0 });
+    const partien = starteSpieltag(spiel);
+    for (const m of partien) {
+      const zeilen = [];
+      for (let min = 1; min <= 90; min++) zeilen.push(...spieleMinute(spiel, m, min));
+      const t = zeilen.filter((l) => l.sc),
+        e = t.filter((l) => l.eigentor);
+      tore += t.length;
+      eigen.push(...e);
+      assert.equal(t.length, m.g[0] + m.g[1]);
+      for (const l of e) {
+        const y = m.s.find((x) => x.ci !== l.ci);
+        assert.ok(y.c.pl.some((p) => p.n === l.who), l.who);
+      }
+      const schuetzen = m.s.flatMap((x) => x.c.pl).reduce((s, p) => s + p.g, 0);
+      assert.equal(schuetzen, t.length - e.length);
+    }
+  }
+  assert.ok(eigen.length > tore * 0.01 && eigen.length < tore * 0.06, `${eigen.length} von ${tore}`);
+});

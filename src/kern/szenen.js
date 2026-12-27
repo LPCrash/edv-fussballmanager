@@ -1,0 +1,122 @@
+/* Torszenen: welche Szene gespielt wird und welche Texte dazu passen.
+   Ob ein Tor fällt, entscheidet allein die Spielberechnung. */
+import { SPIELTEXTE, SZENEN } from "../datenbank/index.js";
+import { waehle, zufall } from "./helfer.js";
+import { neulich, waehleFrisch } from "./spieltexte.js";
+import { VERLAENGERUNG } from "./spielzeit.js";
+
+/** Welche Szenen zu einer Chancenart gehören und wie oft, je nach Spielweise. */
+const HAEUFIGKEIT = {
+  schuss: {
+    kurz: { kombi: 7, fern: 2, solo: 3, gewuehl: 2, patzer: 2, volley: 2, lang: 0 },
+    flug: { kombi: 3, fern: 2, solo: 4, gewuehl: 3, patzer: 2, volley: 4, lang: 1 },
+    konter: { kombi: 3, fern: 3, solo: 4, gewuehl: 2, patzer: 4, volley: 2, lang: 2 },
+    lang: { kombi: 1, fern: 4, solo: 1, gewuehl: 4, patzer: 2, volley: 2, lang: 6 },
+  },
+  kopf: {
+    kurz: { flanke: 4, ecke: 4, halbfeld: 2, einwurf: 0 },
+    flug: { flanke: 7, ecke: 3, halbfeld: 1, einwurf: 1 },
+    konter: { flanke: 3, ecke: 4, halbfeld: 3, einwurf: 1 },
+    lang: { flanke: 3, ecke: 3, halbfeld: 3, einwurf: 3 },
+  },
+  konter: { alle: { konter: 3, allein: 2 } },
+  frei: { alle: { frei: 1 } },
+  elfer: { alle: { elfer: 1 } },
+};
+
+/** Wie oft Szene und Ausgang eigene Texte bekommen statt der allgemeinen. */
+const EIGENE = 0.6;
+/** Wie oft Spielstand, Minute oder Spieler den Text bestimmen, wenn sie etwas hergeben. */
+const LAGE = 0.3;
+/** So viele Texte lang ruht ein Text zur Lage, das sind etwa zwei Spiele. */
+const RUHE = 150;
+
+/** Szenen aus dem Spiel heraus, die mit jedem allgemeinen Aufbau beginnen können. */
+const OFFEN = new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
+
+/** Zieht einen Schlüssel aus { schluessel: gewicht }. */
+function ziehe(gewichte) {
+  let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
+  return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
+}
+
+/** Wählt zur Chancenart (`schuss`, `kopf`, `konter`, `frei`, `elfer`) eine Szene. */
+export const waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
+
+/** Wählt eine überraschende Wendung, die zur Szene passt. Über den Ausgang sagt sie nichts. */
+export const waehleWendung = (szene) =>
+  ziehe(
+    Object.fromEntries(
+      Object.entries(SZENEN.wendungen)
+        .filter(([k]) => !SZENEN.szenen[szene].ohne?.includes(k))
+        .map(([k, w]) => [k, w.gewicht]),
+    ),
+  );
+
+/** Alle Lagen, die gerade zutreffen, als Schlüssel aus `lagen` in szenen.json. `stand` sind die Tore
+    vor der Szene aus Sicht von `x`, `a` ist der Schütze. */
+export function lagenVon({ x, y, stand: [e, g], min, pokal, a, szene }) {
+  const d = e - g,
+    verl = min > VERLAENGERUNG[0],
+    leute = (q) => q.xi.filter((id) => id != null).length;
+  return Object.entries({
+    frueh: min <= 6,
+    spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
+    nachspiel: min > 90 && !verl,
+    verlaengerung: verl,
+    nullnull: min >= 60 && !e && !g,
+    zurueck: d < 0 && d > -3,
+    klatsche: d <= -3,
+    deutlich: d >= 3,
+    unterzahl: leute(x) < leute(y),
+    ueberzahl: leute(x) > leute(y),
+    pokal: !!pokal,
+    kurz: x.tac.sw === "kurz",
+    flug: x.tac.sw === "flug",
+    langeweise: x.tac.sw === "lang",
+    vor: x.tac.aus > 0,
+    mauer: x.tac.aus < 0,
+    tod: a?.t === "tod",
+    diva: a?.t === "diva",
+    joker: !!a && x.on.includes(a.id),
+    heiss: a?.t === "heiss",
+    lunge: a?.t === "lunge" && !SZENEN.szenen[szene].standard,
+    chef: a?.t === "chef",
+    kopfstark: a?.t === "kopf" && ["flanke", "ecke", "halbfeld", "einwurf"].includes(szene),
+    freistossgott: a?.t === "frei" && szene === "frei",
+    platt: a?.fit < 50 && !SZENEN.szenen[szene].standard,
+  })
+    .filter(([, gilt]) => gilt)
+    .map(([k]) => k);
+}
+
+/** Beim Elfmeter gelten dieselben Texte wie im Elfmeterschießen. */
+const ELFMETER = { mom: "momelf", nix: "elfnix" };
+
+/** Vorlage für einen Schritt der Szene: `auf`, `chance`, `mom`, `tor`, `nix` oder `aus` (Fehlalarm). */
+export function szenentext(szene, schritt, lagen, sichtbar) {
+  const s = SZENEN.szenen[szene],
+    eigene = s[schritt] || (szene === "elfer" && SPIELTEXTE[ELFMETER[schritt]]) || [],
+    /* Eigene Fehlalarme gelten allein: Nach einem Eckball stolpert niemand mehr im Mittelfeld */
+    allgemeine = szene === "elfer" || (s.aus && schritt === "aus") ? [] : SZENEN.alle[schritt] || [];
+  const lageErlaubt = schritt === "auf" ? OFFEN.has(szene) : szene !== "elfer";
+  if (lageErlaubt && zufall() < LAGE) {
+    const passend = lagen
+      .flatMap((k) => SZENEN.lagen[k][schritt] || [])
+      .filter((t) => !sichtbar || !neulich(t, RUHE));
+    if (passend.length) return waehleFrisch(passend, sichtbar);
+  }
+  const liste = eigene.length && (!allgemeine.length || zufall() < EIGENE) ? eigene : allgemeine;
+  return waehleFrisch(liste, sichtbar);
+}
+
+/** Vorlage für eine Wendung (`text`) oder ihren Ausgang (`tor`, `nix`). */
+export const wendungstext = (wendung, schritt, sichtbar) =>
+  waehleFrisch(SZENEN.wendungen[wendung][schritt], sichtbar);
+
+export const istEigentor = (wendung) => !!SZENEN.wendungen[wendung]?.eigentor;
+
+/** Szene für einen Angriff, der im Sande verläuft. Weil dieselben Szenen vorkommen wie bei echten
+    Chancen, verrät der Aufbau nicht, ob es gefährlich wird. */
+export const waehleFehlalarm = (tac) =>
+  waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);

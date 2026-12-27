@@ -18,11 +18,6 @@ test("Jede denkbare Paarung hat lesbare Schilder und unterscheidbare Trikots", (
     }
 });
 
-test("Jede Szene und jedes Tor nennt den Verein", () => {
-  for (const k of ["auf", "aufkopf", "aufelf", "auffrei", "aufkonter", "tor"])
-    for (const t of SPIELTEXTE[k]) assert.match(t, /{v}/, t);
-});
-
 test("Jeder Name in den Texten steht bei der richtigen Mannschaft", () => {
   const spiel = neuesSpiel([{ n: "Anna", club: 0 }]);
   let namen = 0;
@@ -33,7 +28,7 @@ test("Jeder Name in den Texten steht bei der richtigen Mannschaft", () => {
         for (const l of spieleMinute(spiel, m, min)) {
           assert.equal(l.t, reinerText(l.teile));
           assert.ok(m.s.some((x) => x.ci === l.ci));
-          assert.doesNotMatch(l.t, /[{}?]/);
+          assert.doesNotMatch(l.t, /[{}]/);
           for (const x of l.teile.filter((q) => q.n)) {
             const c = m.s[x.s].c;
             assert.ok(x.n === c.s || /ushilfstorwart|Zeugwart/.test(x.n) || c.pl.some((p) => p.n === x.n), l.t);
@@ -55,7 +50,7 @@ test("Nach einem Tor jubelt die richtige Seite des Stadions", () => {
       for (let min = 1; min <= 90; min++)
         for (const l of spieleMinute(spiel, m, min).filter((q) => q.calm)) {
           const sorte = neutral ? "jubelneutral" : l.ci === m.s[1].ci ? "jubelgast" : "jubelheim",
-            muster = SPIELTEXTE[sorte].map((t) => t.split(/{\w}/).filter(Boolean));
+            muster = [...SPIELTEXTE[sorte], ...SPIELTEXTE[sorte + "eigen"]].map((t) => t.split(/{\w}/).filter(Boolean));
           assert.ok(muster.some((teile) => teile.every((t) => l.t.includes(t))), `${sorte}: ${l.t}`);
           gesehen.add(sorte);
         }

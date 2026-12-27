@@ -7,6 +7,7 @@ import { mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { sorgeFuerKader } from "./verein.js";
 import { spieltext } from "./spieltexte.js";
+import { VERLAENGERUNG } from "./spielzeit.js";
 
 const EUROPA = [
   [2, 4],
@@ -28,9 +29,6 @@ const TERMINE = {
 /** Name der Runde `nr` (ab 0) eines Pokals. */
 export const rundenname = (k, nr) =>
   ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
-
-/** Verlängerungsminuten laufen intern von 201 bis 230, damit sie nicht mit der Nachspielzeit kollidieren. */
-export const VERLAENGERUNG = [200, 230];
 
 const elfmeterschiessenMaximum = 5;
 
@@ -240,6 +238,7 @@ export function elfmeterschiessen(m, min) {
             .filter(Boolean)
             .sort((a, b) => effektiveStaerke(b, "") - effektiveStaerke(a, "")),
     ),
+    sichtbar = m.s.some((x) => x.hu),
     entschieden = (n, i) => {
       if (n >= elfmeterschiessenMaximum) return i === 1 && stand[0] !== stand[1];
       const rest = [elfmeterschiessenMaximum - n - 1, elfmeterschiessenMaximum - n - (i ? 1 : 0)];
@@ -262,14 +261,14 @@ export function elfmeterschiessen(m, min) {
       fertig = entschieden(n, i);
       if (m.schnell) continue;
       zeilen.push(
-        { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, nolog: 1, ...spieltext("momelf", o, i) },
+        { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, nolog: 1, ...spieltext("momelf", o, i, sichtbar) },
         {
           min,
           ci: x.ci,
           k: drin ? "y" : "",
           w: 2000,
           ball: i ? 5 : 95,
-          ...spieltext(drin ? "elfdrin" : "elfnix", o, i),
+          ...spieltext(drin ? "elfdrin" : "elfnix", o, i, sichtbar),
           es: [...stand],
           drin,
         },
