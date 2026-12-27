@@ -1,0 +1,151 @@
+{
+  "gruende": [
+    "Hat Streit mit dem Zeugwart. Es ging um Stutzen.",
+    "Möchte näher bei seiner Schwiegermutter wohnen. Sagt sie.",
+    "Sucht eine neue Herausforderung und einen größeren Parkplatz.",
+    "Der Trainer nennt ihn seit Monaten „Dings“.",
+    "Sein Vermieter hat Eigenbedarf angemeldet.",
+    "Will zu einem Verein mit besserer Kantine.",
+    "Hat den Mannschaftsbus rückwärts eingeparkt. In den Teich.",
+    "Der Verein braucht Geld für ein neues Dach.",
+    "Hat laut gesagt, dass er den Präsidenten doof findet.",
+    "Seine Dauerwelle verträgt das Klima nicht.",
+    "Sein Vertrag passt auf einen Bierdeckel. Der ist jetzt nass.",
+    "Fühlt sich unverstanden, vor allem beim Abseits.",
+    "Der Verein sortiert aus, sagt der Hausmeister.",
+    "Hat das Maskottchen verärgert. Es war eine Ziege.",
+    "Träumt vom Tapetenwechsel. Die Kabine wird nie gestrichen.",
+    "Sein Hund mag die Stadt nicht."
+  ],
+  "berater": [
+    {
+      "name": "Siggi Prozent",
+      "macke": "fängt hoch an, knickt schnell ein",
+      "faktor": 1.4,
+      "weich": 0.75,
+      "platzt": 0.05,
+      "auf": "Mein Junge kostet. Ich koste auch.",
+      "ja": "Na gut. Aber das Essen zahlen Sie.",
+      "nein": "Da lache ich. Hören Sie? Ha.",
+      "aus": "Siggi hat ein besseres Angebot. Oder tut so."
+    },
+    {
+      "name": "Dr. Ölig",
+      "macke": "schnell beleidigt",
+      "faktor": 0.9,
+      "weich": 0.35,
+      "platzt": 0.45,
+      "auf": "Unter Ehrenleuten nenne ich nur eine Zahl.",
+      "ja": "Weil Sie es sind. Und weil es regnet.",
+      "nein": "Ich überhöre das. Einmal.",
+      "aus": "Dr. Ölig nimmt Hut, Mantel und Spieler."
+    },
+    {
+      "name": "Mutti",
+      "macke": "bescheiden, aber stur",
+      "faktor": 0.65,
+      "weich": 0.15,
+      "platzt": 0.1,
+      "auf": "Der Bub braucht nur ein warmes Zimmer und was auf die Hand.",
+      "ja": "Aber dann kriegt er jeden Tag Mittagessen!",
+      "nein": "Nix da. Der Bub wächst noch.",
+      "aus": "„Wir gehen, Schatz. Zieh die Jacke an.“"
+    },
+    {
+      "name": "Rolex-Rudi",
+      "macke": "teuer und ungeduldig",
+      "faktor": 1.25,
+      "weich": 0.5,
+      "platzt": 0.3,
+      "auf": "Zeit ist Geld, und ich trage beides am Arm.",
+      "ja": "Deal. Drei Uhren sagen, ich muss los.",
+      "nein": "Tick, tack, Meister.",
+      "aus": "Rudi schaut auf alle drei Uhren und geht."
+    },
+    {
+      "name": "Onkel Heinz",
+      "macke": "eigentlich Klempner",
+      "faktor": 0.8,
+      "weich": 0.6,
+      "platzt": 0.05,
+      "auf": "Ich mach das zum ersten Mal. Ist das viel?",
+      "ja": "Och, das geht auch. Tropft bei Ihnen was?",
+      "nein": "Meine Frau sagt, ich soll hart bleiben.",
+      "aus": "Heinz muss weg, Rohrbruch in der Goethestraße."
+    },
+    {
+      "name": "Fax-Freddy",
+      "macke": "verhandelt nur per Fax",
+      "faktor": 1.1,
+      "weich": 0.5,
+      "platzt": 0.2,
+      "auf": "Seite 1 von 14: Es grüßt Freddy.",
+      "ja": "Seite 9: Einverstanden. Seite 10 ist leer.",
+      "nein": "Seite 6: Nein. Bitte bestätigen Sie den Empfang.",
+      "aus": "Papierstau. Die Verhandlung ist beendet."
+    },
+    {
+      "name": "Schampus-Schorsch",
+      "macke": "großzügig nach dem dritten Glas",
+      "faktor": 1.2,
+      "weich": 0.65,
+      "platzt": 0.15,
+      "auf": "Erst anstoßen, dann abkassieren!",
+      "ja": "Ach, Geld! Noch ein Gläschen?",
+      "nein": "Ich bin erst beim ersten Glas.",
+      "aus": "Schorsch ist eingeschlafen, der Spieler abgereist."
+    },
+    {
+      "name": "Kanzlei Haken & Öse",
+      "macke": "kennt jeden Paragrafen",
+      "faktor": 1.0,
+      "weich": 0.3,
+      "platzt": 0.15,
+      "auf": "Vorbehaltlich Anlage 7b fordern wir wie folgt.",
+      "ja": "Dem Antrag wird teilweise stattgegeben.",
+      "nein": "Abgelehnt. Siehe Fußnote 12.",
+      "aus": "Die Kanzlei erklärt das Gespräch für nichtig."
+    }
+  ],
+  "verkaeufer": {
+    "auf": [
+      "Unter Freunden, billiger wird er nicht.",
+      "Eigentlich ist er unverkäuflich. Eigentlich.",
+      "Dafür bekommen Sie ihn frisch geduscht.",
+      "Der Präsident hat die Zahl gewürfelt, also gilt sie."
+    ],
+    "runter": [
+      "Hm. Der Präsident kramt im Taschenrechner.",
+      "Na schön, ein bisschen geht noch.",
+      "Der Kassenwart hustet. Das heißt vielleicht."
+    ],
+    "frech": [
+      "Dafür bekommen Sie den Zeugwart. Leihweise.",
+      "Man hört nur ein Lachen und eine Tür.",
+      "War das die Ablöse oder die Hausnummer?"
+    ],
+    "aus": [
+      "Aufgelegt. Diese Woche geht dort keiner mehr ans Telefon.",
+      "Der Präsident lässt ausrichten, er sei nicht da.",
+      "Verhandlung beendet, der Spieler bleibt."
+    ]
+  },
+  "kaeufer": {
+    "auf": [
+      "Wir hätten da Interesse und einen Koffer.",
+      "Unser Trainer hat ihn im Fernsehen gesehen.",
+      "Letztes Angebot. Das erste war es auch.",
+      "Wir zahlen bar, fragen Sie nicht."
+    ],
+    "mehr": [
+      "Gut, wir verkaufen dafür den Rasenmäher.",
+      "Einverstanden. Der Schatzmeister weint leise.",
+      "Na gut, die Weihnachtsfeier fällt aus."
+    ],
+    "fest": [
+      "Mehr ist nicht drin. Letztes Wort.",
+      "Die Kasse ist leer, wir haben nachgesehen."
+    ],
+    "aus": "Der Koffer ist wieder zu, das Angebot vom Tisch."
+  }
+}

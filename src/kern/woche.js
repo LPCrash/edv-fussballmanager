@@ -15,6 +15,7 @@ import {
 import { neueEreigniswoche } from "./ereignisse.js";
 import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
+import { neueMarktwoche, raeumeMarkt } from "./transfers.js";
 import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
 
@@ -126,8 +127,10 @@ export function schliesseSpieltagAb(S, day) {
         );
       if (c.board <= 0 && S.rd < SPIELTAGE - 1) {
         const alt = [...tb].reverse().find((q) => !S.hum.some((z) => z.club === q.i));
-        const nc = S.clubs[alt.i];
+        const nc = S.clubs[alt.i],
+          vorher = h.club;
         h.club = alt.i;
+        raeumeMarkt(S, h, vorher);
         h.folgen = [];
         Object.assign(nc, {
           board: 55,
@@ -161,6 +164,7 @@ export function schliesseSpieltagAb(S, day) {
       h.news.push("Hinrunde vorbei: Die Werbebanden sind wieder frei, der Platzwart sucht den Kleister.");
     });
   S.hum.forEach((h) => neueEreigniswoche(S, h));
+  neueMarktwoche(S);
   meldePokalsieger(S, pruefeEuropawoche(S));
 }
 

@@ -33,6 +33,8 @@ export const POSTEN = {
   bande: "Banden",
   kiosk: "Wurst, Bier, Schals",
   pokal: "Pokalprämien",
+  verkauf: "Spielerverkäufe",
+  kauf: "Spielerkäufe",
   gehalt: "Gehälter",
   praemie: "Siegprämien",
   personal: "Mitarbeiter",

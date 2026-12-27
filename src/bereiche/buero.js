@@ -16,6 +16,7 @@ import {
   stelleEin,
   wochengehalt,
 } from "../kern/mitarbeiter.js";
+import { hinweis as markthinweis } from "./markt.js";
 import { testgegner } from "../kern/vorbereitung.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
 
@@ -105,7 +106,7 @@ export function ansicht() {
    h.banden
      ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>`
      : ""
- }${ev}</div>
+ }${ev}${markthinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
  <div class="box"><h2>Training diese Woche</h2><div class="row">${Object.entries(TRAINING)
    .map(

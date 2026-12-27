@@ -114,7 +114,7 @@ test("Spielstand ohne Mitarbeiter und Vorbereitung läuft weiter", () => {
   delete S.vorb;
   delete S.hum[0].test;
   const neu = aktualisiereSpielstand(JSON.parse(JSON.stringify(S)));
-  assert.equal(neu.v, 8);
+  assert.equal(neu.v, 9);
   planeGegner(neu);
   assert.ok(neu.hum[0].geg && !neu.vorb);
   assert.equal(personalkosten(neu, neu.hum[0]), 0);

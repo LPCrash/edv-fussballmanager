@@ -176,6 +176,13 @@ export function neueEreigniswoche(S, h) {
   if (!h.ev) zieheEreignis(S, h);
 }
 
+/** Ein Spieler verlässt den Verein: Folgen, in denen er vorkommt, verfallen. */
+export function vergissSpieler(h, id) {
+  const handeltVon = (f, k) =>
+    f[k] === id && JSON.stringify(EREIGNISSE[f.i].antworten[f.a - 1].spaeter).includes(`{${k}}`);
+  h.folgen = (h.folgen || []).filter((f) => !handeltVon(f, "p") && !handeltVon(f, "q"));
+}
+
 /* ---------- Texte und Wirkung ---------- */
 
 function waehleFall(faelle) {

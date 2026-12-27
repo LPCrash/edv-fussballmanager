@@ -11,6 +11,7 @@ import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.j
 import { neuePokalsaison } from "./europa.js";
 import { nachwuchsbonus } from "./mitarbeiter.js";
 import { schnellePartie } from "./spielberechnung.js";
+import { neueMarktwoche } from "./transfers.js";
 import { beginneVorbereitung } from "./vorbereitung.js";
 import { erfindeVorsaison, rueckblick } from "./vorsaison.js";
 
@@ -54,7 +55,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 8,
+    v: 9,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -78,6 +79,7 @@ export function neuesSpiel(hum) {
         " oder besser.",
     ];
   });
+  neueMarktwoche(S);
   return S;
 }
 
@@ -235,6 +237,7 @@ export function neueSaison(S) {
         ".",
     ];
   });
+  neueMarktwoche(S);
 }
 
 /** Bringt ältere Spielstände auf den heutigen Aufbau.
@@ -245,9 +248,10 @@ export function neueSaison(S) {
     v5: ohne Amateurvereine und PUH-Pokal, der mit der nächsten Saison beginnt.
     v6: ohne Spielweisen; jeder Verein bekommt eine.
     v7: Sponsor als Nummer, ohne Bandenwerbung und Saisonübersicht.
+    v8: ohne Transfermarkt; er öffnet sofort, wenn gerade ein Fenster ist.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 8) return S;
+  if (!S || S.v >= 9) return S;
   if (S.v < 3) ergaenzeLigen(S);
   else S.clubs.push(...VEREINE.slice(S.clubs.length).map(neuerVerein));
   /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
@@ -258,8 +262,9 @@ export function aktualisiereSpielstand(S) {
   }
   /* Der nächste Gegner wird neu geplant, damit auch er eine Spielweise bekommt. */
   if (S.v < 7) for (const h of S.hum) delete h.geg;
-  uebernimmVertraege(S);
-  S.v = 8;
+  if (S.v < 8) uebernimmVertraege(S);
+  neueMarktwoche(S, true);
+  S.v = 9;
   return S;
 }
 

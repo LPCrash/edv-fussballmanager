@@ -158,7 +158,7 @@ canvas {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0 -16px;
 }
 .tabs button {
@@ -171,10 +171,14 @@ canvas {
   background: var(--grn);
 }
 .tabs button:nth-child(3) {
-  background: var(--yel);
+  background: var(--pink);
   color: #000;
 }
 .tabs button:nth-child(4) {
+  background: var(--yel);
+  color: #000;
+}
+.tabs button:nth-child(5) {
   background: var(--cyan);
   color: #000;
 }
@@ -766,6 +770,7 @@ h2 small {
   margin-bottom: 10px;
 }
 .reiter button {
+  font-size: inherit;
   flex: 1 1 auto;
   padding-inline: 0;
 }
@@ -888,6 +893,77 @@ td[class^="s-"] {
 .buch td:nth-child(2),
 .buch th:nth-child(2) {
   text-align: right;
+}
+/* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
+.pl.handel {
+  grid-template-columns: 28px minmax(0, 1fr) 32px 74px;
+}
+.pl.handel i {
+  white-space: nowrap;
+}
+.akte {
+  background: #000;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.akte > * + * {
+  margin-top: 6px;
+}
+.akte .kacheln {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 0;
+}
+.akte .kachel {
+  padding-inline: 2px;
+  line-height: 1.05;
+}
+.spruch {
+  padding-left: 8px;
+  border-left: 4px solid var(--blue);
+}
+.wahl {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  text-align: center;
+  font-size: 26px;
+}
+.zahl {
+  padding: 0 6px;
+  background: var(--red);
+  color: #fff;
+}
+.meldung {
+  padding: 5px 0;
+  border-bottom: 1px solid #2a3190;
+}
+.pl.handel .fest {
+  white-space: normal;
+}
+@media (max-width: 350px) {
+  .pl.handel {
+    grid-template-columns: 28px minmax(0, 1fr) 27px 64px;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+}
+.reiter.markt {
+  margin: 10px 0 0;
+}
+@media (max-width: 430px) {
+  .reiter.markt {
+    font-size: 18px;
+  }
+  .reiter.markt .zahl {
+    padding: 0 3px;
+  }
+}
+@media (max-width: 375px) {
+  .reiter.markt {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 </style></head><body>
 <main id="app" aria-live="off"></main>
@@ -5086,6 +5162,159 @@ td[class^="s-"] {
     }
   };
 
+  // src/datenbank/transfers.json
+  var transfers_default = {
+    gruende: [
+      "Hat Streit mit dem Zeugwart. Es ging um Stutzen.",
+      "Möchte näher bei seiner Schwiegermutter wohnen. Sagt sie.",
+      "Sucht eine neue Herausforderung und einen größeren Parkplatz.",
+      "Der Trainer nennt ihn seit Monaten „Dings“.",
+      "Sein Vermieter hat Eigenbedarf angemeldet.",
+      "Will zu einem Verein mit besserer Kantine.",
+      "Hat den Mannschaftsbus rückwärts eingeparkt. In den Teich.",
+      "Der Verein braucht Geld für ein neues Dach.",
+      "Hat laut gesagt, dass er den Präsidenten doof findet.",
+      "Seine Dauerwelle verträgt das Klima nicht.",
+      "Sein Vertrag passt auf einen Bierdeckel. Der ist jetzt nass.",
+      "Fühlt sich unverstanden, vor allem beim Abseits.",
+      "Der Verein sortiert aus, sagt der Hausmeister.",
+      "Hat das Maskottchen verärgert. Es war eine Ziege.",
+      "Träumt vom Tapetenwechsel. Die Kabine wird nie gestrichen.",
+      "Sein Hund mag die Stadt nicht."
+    ],
+    berater: [
+      {
+        name: "Siggi Prozent",
+        macke: "fängt hoch an, knickt schnell ein",
+        faktor: 1.4,
+        weich: 0.75,
+        platzt: 0.05,
+        auf: "Mein Junge kostet. Ich koste auch.",
+        ja: "Na gut. Aber das Essen zahlen Sie.",
+        nein: "Da lache ich. Hören Sie? Ha.",
+        aus: "Siggi hat ein besseres Angebot. Oder tut so."
+      },
+      {
+        name: "Dr. Ölig",
+        macke: "schnell beleidigt",
+        faktor: 0.9,
+        weich: 0.35,
+        platzt: 0.45,
+        auf: "Unter Ehrenleuten nenne ich nur eine Zahl.",
+        ja: "Weil Sie es sind. Und weil es regnet.",
+        nein: "Ich überhöre das. Einmal.",
+        aus: "Dr. Ölig nimmt Hut, Mantel und Spieler."
+      },
+      {
+        name: "Mutti",
+        macke: "bescheiden, aber stur",
+        faktor: 0.65,
+        weich: 0.15,
+        platzt: 0.1,
+        auf: "Der Bub braucht nur ein warmes Zimmer und was auf die Hand.",
+        ja: "Aber dann kriegt er jeden Tag Mittagessen!",
+        nein: "Nix da. Der Bub wächst noch.",
+        aus: "„Wir gehen, Schatz. Zieh die Jacke an.“"
+      },
+      {
+        name: "Rolex-Rudi",
+        macke: "teuer und ungeduldig",
+        faktor: 1.25,
+        weich: 0.5,
+        platzt: 0.3,
+        auf: "Zeit ist Geld, und ich trage beides am Arm.",
+        ja: "Deal. Drei Uhren sagen, ich muss los.",
+        nein: "Tick, tack, Meister.",
+        aus: "Rudi schaut auf alle drei Uhren und geht."
+      },
+      {
+        name: "Onkel Heinz",
+        macke: "eigentlich Klempner",
+        faktor: 0.8,
+        weich: 0.6,
+        platzt: 0.05,
+        auf: "Ich mach das zum ersten Mal. Ist das viel?",
+        ja: "Och, das geht auch. Tropft bei Ihnen was?",
+        nein: "Meine Frau sagt, ich soll hart bleiben.",
+        aus: "Heinz muss weg, Rohrbruch in der Goethestraße."
+      },
+      {
+        name: "Fax-Freddy",
+        macke: "verhandelt nur per Fax",
+        faktor: 1.1,
+        weich: 0.5,
+        platzt: 0.2,
+        auf: "Seite 1 von 14: Es grüßt Freddy.",
+        ja: "Seite 9: Einverstanden. Seite 10 ist leer.",
+        nein: "Seite 6: Nein. Bitte bestätigen Sie den Empfang.",
+        aus: "Papierstau. Die Verhandlung ist beendet."
+      },
+      {
+        name: "Schampus-Schorsch",
+        macke: "großzügig nach dem dritten Glas",
+        faktor: 1.2,
+        weich: 0.65,
+        platzt: 0.15,
+        auf: "Erst anstoßen, dann abkassieren!",
+        ja: "Ach, Geld! Noch ein Gläschen?",
+        nein: "Ich bin erst beim ersten Glas.",
+        aus: "Schorsch ist eingeschlafen, der Spieler abgereist."
+      },
+      {
+        name: "Kanzlei Haken & Öse",
+        macke: "kennt jeden Paragrafen",
+        faktor: 1,
+        weich: 0.3,
+        platzt: 0.15,
+        auf: "Vorbehaltlich Anlage 7b fordern wir wie folgt.",
+        ja: "Dem Antrag wird teilweise stattgegeben.",
+        nein: "Abgelehnt. Siehe Fußnote 12.",
+        aus: "Die Kanzlei erklärt das Gespräch für nichtig."
+      }
+    ],
+    verkaeufer: {
+      auf: [
+        "Unter Freunden, billiger wird er nicht.",
+        "Eigentlich ist er unverkäuflich. Eigentlich.",
+        "Dafür bekommen Sie ihn frisch geduscht.",
+        "Der Präsident hat die Zahl gewürfelt, also gilt sie."
+      ],
+      runter: [
+        "Hm. Der Präsident kramt im Taschenrechner.",
+        "Na schön, ein bisschen geht noch.",
+        "Der Kassenwart hustet. Das heißt vielleicht."
+      ],
+      frech: [
+        "Dafür bekommen Sie den Zeugwart. Leihweise.",
+        "Man hört nur ein Lachen und eine Tür.",
+        "War das die Ablöse oder die Hausnummer?"
+      ],
+      aus: [
+        "Aufgelegt. Diese Woche geht dort keiner mehr ans Telefon.",
+        "Der Präsident lässt ausrichten, er sei nicht da.",
+        "Verhandlung beendet, der Spieler bleibt."
+      ]
+    },
+    kaeufer: {
+      auf: [
+        "Wir hätten da Interesse und einen Koffer.",
+        "Unser Trainer hat ihn im Fernsehen gesehen.",
+        "Letztes Angebot. Das erste war es auch.",
+        "Wir zahlen bar, fragen Sie nicht."
+      ],
+      mehr: [
+        "Gut, wir verkaufen dafür den Rasenmäher.",
+        "Einverstanden. Der Schatzmeister weint leise.",
+        "Na gut, die Weihnachtsfeier fällt aus."
+      ],
+      fest: [
+        "Mehr ist nicht drin. Letztes Wort.",
+        "Die Kasse ist leer, wir haben nachgesehen."
+      ],
+      aus: "Der Koffer ist wieder zu, das Angebot vom Tisch."
+    }
+  };
+
   // src/datenbank/vereine.json
   var vereine_default = [
     { id: "weissbierhausen", name: "FC Weißbierhausen", kurz: "Weißbierhausen", liga: "d1", farbe1: "#d8232a", farbe2: "#ffffff", staerke: 7.9, stadion: 63e3 },
@@ -5470,6 +5699,8 @@ td[class^="s-"] {
   var VERLERNEN = 1.5;
   var UNTERGRENZE = 20;
   var SOMMERPAUSE = 15;
+  var VERLUST_ZUGANG = 4;
+  var VERLUST_STAMM = 3;
   var WIRKUNG = 2e-3;
   var UEBLICH = ["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"];
   var stammsystem = () => waehle(UEBLICH);
@@ -5485,6 +5716,9 @@ td[class^="s-"] {
   }
   function sommerpause(c) {
     for (const f in c.eing) verlerne(c, f, SOMMERPAUSE);
+  }
+  function mischeKader(c, verlust) {
+    for (const f in c.eing) verlerne(c, f, verlust);
   }
   var systemDesComputers = (c) => zufall() < 0.1 ? stammsystem() : Object.keys(c.eing).reduce((a, b) => c.eing[b] > c.eing[a] ? b : a);
   var trainingDesComputers = (c, f) => c.eing[f] < 65 && zufall() < 0.5 ? "taktik" : "ball";
@@ -5685,7 +5919,7 @@ td[class^="s-"] {
       karten: w.karten,
       danach: w.danach
     };
-    const staerke = (w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
+    const staerke2 = (w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
     return {
       ...antwort(m, x, "ruf" + k + ton),
       kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
@@ -5918,12 +6152,12 @@ td[class^="s-"] {
       });
     const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), sichtbar = m.s.some((x) => x.hu);
     for (const i of [0, 1]) {
-      const x = m.s[i], y = m.s[1 - i], melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
+      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
       const schuesse = () => m.s.map((q) => q.shots);
       const scheinangriff = (o) => {
         const pool = angreifer(y), a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
         if (!b) return false;
-        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac), h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (schritt, ex) => melde(
+        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac), h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (schritt, ex) => melde2(
           fuelle(
             szenentext(szene2, schritt, lagen, sichtbar),
             { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
@@ -5938,7 +6172,7 @@ td[class^="s-"] {
           y.shots++;
           zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
         }
-        melde(
+        melde2(
           fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
           "",
           0,
@@ -5991,7 +6225,7 @@ td[class^="s-"] {
           w,
           ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
           ...e
-        }), el = ty === "elfer", szene2 = waehleSzene(ty, x.tac.sw), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
+        }), el = ty === "elfer", szene2 = waehleSzene(ty, x.tac.sw), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
         const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
         if (!gekippt)
           zeige(
@@ -6070,7 +6304,7 @@ td[class^="s-"] {
               d: verteidiger(y),
               k: k ? k.n : "Der Aushilfstorwart"
             };
-            const szene2 = waehleFehlalarm(x.tac), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene: szene2 }), zeige = (schritt, ex) => melde(fuelle(szenentext(szene2, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
+            const szene2 = waehleFehlalarm(x.tac), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene: szene2 }), zeige = (schritt, ex) => melde2(fuelle(szenentext(szene2, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
             zeige("auf", {
               st: 1,
               w: 1700,
@@ -6445,6 +6679,8 @@ td[class^="s-"] {
     bande: "Banden",
     kiosk: "Wurst, Bier, Schals",
     pokal: "Pokalprämien",
+    verkauf: "Spielerverkäufe",
+    kauf: "Spielerkäufe",
     gehalt: "Gehälter",
     praemie: "Siegprämien",
     personal: "Mitarbeiter",
@@ -6683,6 +6919,10 @@ td[class^="s-"] {
     }
     if (!h.ev) zieheEreignis(S, h);
   }
+  function vergissSpieler(h, id) {
+    const handeltVon = (f, k) => f[k] === id && JSON.stringify(ereignisse_default[f.i].antworten[f.a - 1].spaeter).includes(`{${k}}`);
+    h.folgen = (h.folgen || []).filter((f) => !handeltVon(f, "p") && !handeltVon(f, "q"));
+  }
   function waehleFall(faelle) {
     const g = (f) => f.gewicht ?? 1;
     let x = zufall() * faelle.reduce((s, f) => s + g(f), 0);
@@ -6744,6 +6984,446 @@ td[class^="s-"] {
         rd: S.rd + zufallszahl(...spaeter.wochen)
       });
     ev.done = nr;
+  }
+
+  // src/kern/kader.js
+  var KADER_MIN = 16;
+  var KADER_MAX = 24;
+  var JE_POSITION = { T: [2, 3], A: [5, 9], M: [5, 9], S: [3, 7] };
+  var COMPUTERKADER = { T: 2, A: 6, M: 6, S: 4 };
+  var WERT = 350;
+  var WERT_JE_PUNKT = 0.86;
+  var ALTER = { 18: 1.5, 21: 1.35, 24: 1.1, 27: 1, 29: 0.85, 31: 0.6, 33: 0.32, 35: 0.12 };
+  var EIGENSCHAFT = { glas: 0.85, tod: 0.85, diva: 0.95, chef: 1.1, frei: 1.1, kil: 1.05, joker: 1.05, kopf: 1.05 };
+  function altersfaktor(age) {
+    const stufen = Object.keys(ALTER).map(Number);
+    if (age <= stufen[0]) return ALTER[stufen[0]];
+    const k = stufen.findIndex((x) => x >= age);
+    if (k < 0) return ALTER[stufen.at(-1)];
+    const [a, b] = [stufen[k - 1], stufen[k]];
+    return ALTER[a] + (ALTER[b] - ALTER[a]) * (age - a) / (b - a);
+  }
+  function rundeBetrag(v) {
+    const stufe = v < 200 ? 5 : v < 1e3 ? 10 : 50;
+    return Math.max(5, Math.round(v / stufe) * stufe);
+  }
+  var marktwert = (p) => rundeBetrag(
+    WERT * Math.exp(WERT_JE_PUNKT * (p.s - 5)) * altersfaktor(p.age) * (EIGENSCHAFT[p.t] || 1) * (p.inj > 2 ? 0.7 : 1)
+  );
+  var anzahl = (c, pos) => c.pl.filter((p) => p.pos === pos).length;
+  var kenntNamen = (c, p, ausser) => c.pl.some((q) => q !== ausser && q !== p && nachname(q) === nachname(p));
+  function abgangVerboten(c, p) {
+    if (c.pl.length <= KADER_MIN) return `Unter ${KADER_MIN} Spieler darf der Kader nicht schrumpfen.`;
+    if (anzahl(c, p.pos) <= JE_POSITION[p.pos][0])
+      return `Mindestens ${JE_POSITION[p.pos][0]} Spieler brauchst du auf dieser Position.`;
+    return "";
+  }
+  function zugangVerboten(c, p) {
+    if (c.pl.length >= KADER_MAX) return `Der Kader ist voll. Mehr als ${KADER_MAX} Spinde gibt es nicht.`;
+    if (anzahl(c, p.pos) >= JE_POSITION[p.pos][1])
+      return `Mehr als ${JE_POSITION[p.pos][1]} Spieler auf dieser Position treten sich auf die Füße.`;
+    if (kenntNamen(c, p)) return "Zwei mit demselben Nachnamen? Der Trikotdrucker streikt.";
+    return "";
+  }
+  var frischeIds = (S) => setzeIds(S.clubs.reduce((m, c) => c.pl.reduce((x, p) => Math.max(x, p.id), m), 0) + 1);
+  function entferne(c, p) {
+    c.pl = c.pl.filter((q) => q !== p);
+    c.xi = c.xi.map((id) => id === p.id ? null : id);
+  }
+  function nimmAuf(c, p) {
+    delete p.vk;
+    delete p.nu;
+    p.id = neueId();
+    c.pl.push(p);
+  }
+  function besorgeErsatz(c, p) {
+    const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), void 0, c.pl);
+    neu.s = +begrenze(p.s - 0.2 - zufall() * 0.7, 1.5, 9.9).toFixed(1);
+    c.pl.push(neu);
+    c.xi = besteElf(c);
+  }
+  var schwaechster = (c, pos) => c.pl.filter((p) => p.pos === pos).reduce((a, b) => b.s < a.s ? b : a);
+  function ordneKader(c) {
+    for (const [pos, n] of Object.entries(COMPUTERKADER)) {
+      while (anzahl(c, pos) > n) entferne(c, schwaechster(c, pos));
+      while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl));
+    }
+    for (const p of c.pl) {
+      delete p.vk;
+      delete p.seit;
+    }
+    c.xi = besteElf(c);
+  }
+
+  // src/kern/transfers.js
+  var WINTERWOCHEN = 2;
+  var winterwoche = (S) => S.rd - SPIELTAGE / 2 + 1;
+  var ZUGAENGE_MAX = 4;
+  var LISTE = { T: 2, A: 4, M: 4, S: 4 };
+  var SCHWAECHER = 1;
+  var STAERKER = 1.4;
+  var AUSLAND = 0.35;
+  var WECHSEL = 0.5;
+  var FORDERUNG = [1.05, 1.35];
+  var GRENZE = [0.88, 0.98];
+  var GEDULD = 3;
+  var GEBOTE = { voll: 1, fair: 0.92, frech: 0.75 };
+  var HANDGELD = 0.1;
+  var DRUECKEN_MAX = 2;
+  var NACHLASS = 0.7;
+  var ANGEBOT_LISTE = [0.72, 1];
+  var ANGEBOT_ANRUF = [1, 1.2];
+  var SPIELRAUM = 0.15;
+  var ANRUF = 0.3;
+  var ABFINDUNG_WOCHEN = 4;
+  var COMPUTERWECHSEL = 4;
+  var MELDUNGEN = 14;
+  var zwischen = ([a, b]) => a + zufall() * (b - a);
+  var marktOffen = (S) => !!S.vorb || winterwoche(S) >= 1 && winterwoche(S) <= WINTERWOCHEN;
+  var marktwoche = (S) => S.vorb || winterwoche(S);
+  var fenster = (S) => S.season + (S.rd < SPIELTAGE / 2 ? "s" : "w");
+  var zugaenge = (S, h) => h.zug?.f === fenster(S) ? h.zug.n : 0;
+  var istFrisch = (S, p) => p.seit === fenster(S);
+  var managerVon = (S, club) => S.hum.find((h) => h.club === club);
+  var verein = (S, h) => S.clubs[h.club];
+  var computervereine = (S) => S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).flatMap((l) => l.cl).filter((i) => !managerVon(S, i));
+  var auslandsvereine = (S) => S.ligen.filter((l) => !DEUTSCHE_LIGEN.includes(l.id)).flatMap((l) => l.cl);
+  function melde(S, text) {
+    S.markt.meldungen = [text, ...S.markt.meldungen].slice(0, MELDUNGEN);
+  }
+  var mark = (v) => v.toLocaleString("de") + " T";
+  function spielerAufListe(S, e) {
+    if (e.p) return e.p;
+    return managerVon(S, e.club) ? void 0 : spielerVon(S.clubs[e.club], e.id);
+  }
+  var passtZum = (c, p) => {
+    const s = p.s - vereinsstaerke(c);
+    return s >= -SCHWAECHER && s <= STAERKER && !kenntNamen(c, p);
+  };
+  var angebotFuer = (S, h) => S.markt.liste.map((e) => ({ e, p: spielerAufListe(S, e) })).filter(({ e, p }) => p && (passtZum(verein(S, h), p) || h.verh?.[e.nr]));
+  function setzeAufListe(S, c, pos) {
+    const ziel = begrenze(vereinsstaerke(c) - 0.7 + zufall() * 1.9, 1.5, 9.8), schon = new Set(S.markt.liste.map((e2) => e2.id).filter(Boolean));
+    let e = null;
+    if (zufall() >= AUSLAND) {
+      const wahl = computervereine(S).flatMap(
+        (club) => S.clubs[club].pl.filter(
+          (p2) => p2.pos === pos && Math.abs(p2.s - ziel) < 0.3 && !p2.inj && p2.age < 35 && !istFrisch(S, p2) && !schon.has(p2.id) && passtZum(c, p2)
+        ).map((p2) => ({ club, id: p2.id }))
+      );
+      if (wahl.length) e = waehle(wahl);
+    }
+    if (!e) {
+      const nah = (i) => Math.abs(S.clubs[i].base - ziel), club = waehle(
+        mische(auslandsvereine(S)).sort((a, b) => nah(a) - nah(b)).slice(0, 25)
+      ), p2 = neuerSpieler(pos, 5, zufallszahl(19, 32), namen_europa_default[ligadaten(ligaVon(S, club).id).land], [
+        ...c.pl,
+        ...S.markt.liste.map((x) => x.p).filter(Boolean)
+      ]);
+      p2.s = +ziel.toFixed(1);
+      e = { club, id: p2.id, p: p2 };
+    }
+    const p = spielerAufListe(S, e), forderung = rundeBetrag(marktwert(p) * zwischen(FORDERUNG));
+    S.markt.liste.push({
+      ...e,
+      nr: S.markt.nr++,
+      forderung,
+      grenze: rundeBetrag(forderung * zwischen(GRENZE)),
+      grund: zufallszahl(0, transfers_default.gruende.length - 1),
+      berater: zufallszahl(0, transfers_default.berater.length - 1)
+    });
+  }
+  function fuelleListe(S) {
+    for (const h of S.hum)
+      for (const [pos, n] of Object.entries(LISTE)) {
+        const da = angebotFuer(S, h).filter(({ p }) => p.pos === pos).length;
+        for (let i = da; i < n; i++) setzeAufListe(S, verein(S, h), pos);
+      }
+  }
+  var beraterVon = (e) => transfers_default.berater[e.berater];
+  var verhandlung = (h, e) => h.verh?.[e.nr] || {
+    stufe: 1,
+    forderung: e.forderung,
+    geduld: GEDULD,
+    spruch: transfers_default.verkaeufer.auf[e.nr % transfers_default.verkaeufer.auf.length]
+  };
+  var eintrag = (S, nr) => S.markt.liste.find((e) => e.nr === nr);
+  function kaufhindernis(S, h, p) {
+    if (!marktOffen(S)) return "Das Transferfenster ist zu.";
+    if (zugaenge(S, h) >= ZUGAENGE_MAX) return `Mehr als ${ZUGAENGE_MAX} Neue je Transferfenster erlaubt der Verband nicht.`;
+    return zugangVerboten(verein(S, h), p);
+  }
+  var gebotshoehe = (v, art) => rundeBetrag(v.forderung * GEBOTE[art]);
+  function biete(S, h, nr, art) {
+    const e = eintrag(S, nr), p = e && spielerAufListe(S, e);
+    if (!p || kaufhindernis(S, h, p)) return;
+    const v = verhandlung(h, e), gebot = gebotshoehe(v, art), t = transfers_default.verkaeufer;
+    if (v.stufe !== 1 || v.aus || gebot > verein(S, h).cash) return;
+    h.verh = { ...h.verh, [nr]: v };
+    if (gebot >= e.grenze || art === "voll") {
+      const b = beraterVon(e);
+      Object.assign(v, {
+        stufe: 2,
+        abloese: gebot,
+        hand: rundeBetrag(marktwert(p) * HANDGELD * b.faktor * (0.85 + zufall() * 0.3)),
+        gedrueckt: 0,
+        spruch: b.auf
+      });
+      return;
+    }
+    v.geduld -= art === "frech" ? zufallszahl(1, GEDULD) : 1;
+    if (v.geduld <= 0) Object.assign(v, { aus: true, spruch: waehle(t.aus) });
+    else {
+      v.forderung = Math.max(e.grenze, rundeBetrag(v.forderung - (v.forderung - e.grenze) * (0.3 + zufall() * 0.4)));
+      v.spruch = waehle(art === "frech" ? t.frech : t.runter);
+    }
+  }
+  function drueckeHandgeld(S, h, nr) {
+    const e = eintrag(S, nr), v = h.verh?.[nr];
+    if (!e || !v || v.stufe !== 2 || v.aus || v.gedrueckt >= DRUECKEN_MAX) return;
+    const b = beraterVon(e), w = zufall();
+    v.gedrueckt++;
+    if (w < b.platzt) Object.assign(v, { aus: true, spruch: b.aus });
+    else if (w < b.platzt + (1 - b.platzt) * b.weich)
+      Object.assign(v, { hand: rundeBetrag(v.hand * NACHLASS), spruch: b.ja });
+    else v.spruch = b.nein;
+  }
+  var drueckbar = (v) => v.gedrueckt < DRUECKEN_MAX;
+  var istStar = (c, p) => c.pl.filter((q) => q !== p && q.s >= p.s).length < 3;
+  function begruesse(S, h, p) {
+    const c = verein(S, h);
+    if (istStar(c, p)) aendereStimmung(c, "fan", 3);
+    frischeIds(S);
+    nimmAuf(c, p);
+    p.seit = fenster(S);
+    mischeKader(c, VERLUST_ZUGANG);
+    h.zug = { f: fenster(S), n: zugaenge(S, h) + 1 };
+    ergaenzeElf(c);
+  }
+  function verabschiede(S, h, p) {
+    const c = verein(S, h);
+    if (istStar(c, p)) aendereStimmung(c, "fan", -4);
+    if (c.xi.includes(p.id)) mischeKader(c, VERLUST_STAMM);
+    vergissSpieler(h, p.id);
+    h.kauf = (h.kauf || []).filter((a) => a.id !== p.id);
+    S.markt.gebote = S.markt.gebote.filter((g) => g.id !== p.id || g.club !== h.club);
+    entferne(c, p);
+    ergaenzeElf(c);
+  }
+  function unterschreibe(S, h, nr) {
+    const e = eintrag(S, nr), v = h.verh?.[nr], p = e && spielerAufListe(S, e);
+    if (!p || !v || v.stufe !== 2 || v.aus || kaufhindernis(S, h, p)) return false;
+    const c = verein(S, h), preis = v.abloese + v.hand, alt = S.clubs[e.club];
+    if (c.cash < preis) return false;
+    buche(S, h, "kauf", -preis);
+    S.markt.liste = S.markt.liste.filter((x) => x !== e);
+    for (const q of S.hum) if (q.verh) delete q.verh[nr];
+    if (!e.p) {
+      entferne(alt, p);
+      frischeIds(S);
+      besorgeErsatz(alt, p);
+    }
+    begruesse(S, h, p);
+    const text = `${p.n} (${p.age}) wechselt für ${mark(v.abloese)} von ${alt.s} zu ${c.s}.`;
+    melde(S, text);
+    for (const q of S.hum) if (q !== h) q.news.push(text);
+    return true;
+  }
+  function interessent(S, p) {
+    const daheim = computervereine(S).filter((i) => {
+      const c = S.clubs[i], q = schwaechster(c, p.pos);
+      return Math.abs(vereinsstaerke(c) - p.s) <= 1 && q.s + 0.3 < p.s && !kenntNamen(c, p, q);
+    });
+    if (daheim.length && zufall() >= AUSLAND) return waehle(daheim);
+    const ausland = auslandsvereine(S).filter((i) => Math.abs(S.clubs[i].base - p.s) <= 1.2);
+    return waehle(ausland.length ? ausland : daheim) ?? null;
+  }
+  function neuesAngebot(S, h, p, spanne) {
+    const club = interessent(S, p);
+    if (club == null || (h.kauf || []).some((a) => a.id === p.id && a.club === club)) return;
+    const betrag2 = rundeBetrag(marktwert(p) * zwischen(spanne));
+    (h.kauf ??= []).push({
+      nr: S.markt.nr++,
+      id: p.id,
+      club,
+      betrag: betrag2,
+      max: rundeBetrag(betrag2 * (1 + zufall() * SPIELRAUM)),
+      spruch: waehle(transfers_default.kaeufer.auf)
+    });
+  }
+  function frageHerum(S, h, p) {
+    if (!marktOffen(S) || istFrisch(S, p) || p.gefragt === S.markt.woche) return;
+    p.gefragt = S.markt.woche;
+    for (const chance of p.age > 32 ? [0.4] : [0.75, 0.4]) if (zufall() < chance) neuesAngebot(S, h, p, ANGEBOT_LISTE);
+  }
+  function schalteVerkauf(S, h, id) {
+    const p = spielerVon(verein(S, h), id);
+    if (!p) return;
+    if (p.vk) delete p.vk;
+    else {
+      p.vk = 1;
+      frageHerum(S, h, p);
+    }
+  }
+  var angeboteAn = (S, h) => (h.kauf || []).map((a) => ({ a, p: spielerVon(verein(S, h), a.id) })).filter(({ p }) => p);
+  function lehneAb(h, nr) {
+    h.kauf = (h.kauf || []).filter((a) => a.nr !== nr);
+  }
+  var NACHFORDERN = 1.08;
+  function verlangeMehr(S, h, nr) {
+    const a = (h.kauf || []).find((x) => x.nr === nr), t = transfers_default.kaeufer;
+    if (!a || a.fest || a.aus) return;
+    const mehr = rundeBetrag(a.betrag * NACHFORDERN);
+    if (mehr <= a.max) Object.assign(a, { betrag: mehr, spruch: waehle(t.mehr) });
+    else if (zufall() < 0.4) Object.assign(a, { aus: true, spruch: t.aus });
+    else Object.assign(a, { fest: true, spruch: waehle(t.fest) });
+  }
+  function verkaufe(S, h, nr) {
+    const a = (h.kauf || []).find((x) => x.nr === nr), c = verein(S, h), p = a && spielerVon(c, a.id);
+    if (!p || a.aus || !marktOffen(S) || istFrisch(S, p) || abgangVerboten(c, p)) return false;
+    const neu = S.clubs[a.club];
+    verabschiede(S, h, p);
+    buche(S, h, "verkauf", a.betrag);
+    if (computervereine(S).includes(a.club)) {
+      const q = neu.pl.find((x) => x.pos === p.pos && kenntNamen({ pl: [x] }, p)) || schwaechster(neu, p.pos);
+      entferne(neu, q);
+      frischeIds(S);
+      nimmAuf(neu, p);
+      p.seit = fenster(S);
+      neu.xi = besteElf(neu);
+    }
+    const text = `${p.n} (${p.age}) wechselt für ${mark(a.betrag)} von ${c.s} zu ${neu.s}.`;
+    melde(S, text);
+    for (const q of S.hum) if (q !== h) q.news.push(text);
+    return true;
+  }
+  var abfindungFuer = (p) => Math.max(5, Math.round(p.s * p.s * 0.35 * ABFINDUNG_WOCHEN));
+  function lasseZiehen(S, h, id) {
+    const c = verein(S, h), p = spielerVon(c, id);
+    if (!p || !marktOffen(S) || abgangVerboten(c, p)) return false;
+    verabschiede(S, h, p);
+    buche(S, h, "personal", -abfindungFuer(p));
+    melde(S, `${p.n} (${p.age}) verlässt ${c.s} mit einem Blumenstrauß.`);
+    return true;
+  }
+  var GRENZEN_GEBOT = [0.1, 4];
+  var geboteFuer = (S, h) => S.markt.gebote.filter((g) => g.club === h.club || g.von === h.club).map((g) => ({
+    g,
+    p: spielerVon(S.clubs[g.club], g.id),
+    kaeufer: managerVon(S, g.von),
+    verkaeufer: managerVon(S, g.club)
+  })).filter((x) => x.p && x.kaeufer && x.verkaeufer);
+  function aendereGebot(p, betrag2, richtung) {
+    const [a, b] = GRENZEN_GEBOT.map((f) => rundeBetrag(marktwert(p) * f)), neu = rundeBetrag(betrag2 * (richtung > 0 ? 1.1 : 1 / 1.1));
+    return begrenze(neu === betrag2 ? betrag2 + 5 * richtung : neu, a, b);
+  }
+  function handelshindernis(S, kaeufer, verkaeufer, p) {
+    if (istFrisch(S, p)) return "Er hat gerade erst unterschrieben und noch nicht ausgepackt.";
+    return abgangVerboten(verein(S, verkaeufer), p) || (zugaenge(S, kaeufer) >= ZUGAENGE_MAX ? `Mehr als ${ZUGAENGE_MAX} Neue je Transferfenster gehen nicht.` : "") || zugangVerboten(verein(S, kaeufer), p);
+  }
+  function bieteManager(S, h, club, id, betrag2) {
+    const v = managerVon(S, club), p = spielerVon(S.clubs[club], id);
+    if (!v || v === h || !p || !marktOffen(S) || betrag2 > verein(S, h).cash || handelshindernis(S, h, v, p)) return;
+    S.markt.gebote = S.markt.gebote.filter((g) => !(g.von === h.club && g.id === id && g.club === club));
+    S.markt.gebote.push({ nr: S.markt.nr++, id, club, von: h.club, betrag: betrag2, dran: club });
+  }
+  function antworteMitBetrag(S, h, nr, betrag2) {
+    const g = S.markt.gebote.find((x) => x.nr === nr);
+    if (!g || g.dran !== h.club || g.von === h.club && betrag2 > verein(S, h).cash) return;
+    g.betrag = betrag2;
+    g.dran = g.dran === g.club ? g.von : g.club;
+  }
+  function beendeGebot(S, h, nr) {
+    const g = S.markt.gebote.find((x) => x.nr === nr);
+    if (!g || g.club !== h.club && g.von !== h.club) return;
+    S.markt.gebote = S.markt.gebote.filter((x) => x !== g);
+    const p = spielerVon(S.clubs[g.club], g.id), andere = managerVon(S, g.club === h.club ? g.von : g.club);
+    if (p && andere) andere.news.push(`${h.n} winkt ab: Der Handel um ${p.n} ist geplatzt.`);
+  }
+  function schlageEin(S, h, nr) {
+    const x = geboteFuer(S, h).find((y) => y.g.nr === nr);
+    if (!x || x.g.dran !== h.club) return "Das Gebot gibt es nicht mehr.";
+    const { g, p, kaeufer, verkaeufer } = x, nein = handelshindernis(S, kaeufer, verkaeufer, p);
+    if (nein) return nein;
+    if (verein(S, kaeufer).cash < g.betrag) return `Der Scheck von ${kaeufer.n} ist nicht gedeckt.`;
+    verabschiede(S, verkaeufer, p);
+    buche(S, verkaeufer, "verkauf", g.betrag);
+    buche(S, kaeufer, "kauf", -g.betrag);
+    begruesse(S, kaeufer, p);
+    const text = `${p.n} (${p.age}) wechselt für ${mark(g.betrag)} von ${S.clubs[g.club].s} zu ${S.clubs[g.von].s}.`;
+    melde(S, text);
+    for (const q of S.hum) if (q !== h) q.news.push(text);
+    return "";
+  }
+  function computerwechsel(S) {
+    const vereine = computervereine(S), von = waehle(vereine), a = S.clubs[von], kandidaten = a.pl.filter((p2) => !p2.inj && p2.age < 32 && !istFrisch(S, p2)).sort((x, y) => y.s - x.s), p = kandidaten[0];
+    if (!p) return "";
+    const ziele = vereine.filter((i) => {
+      const b2 = S.clubs[i], q2 = schwaechster(b2, p.pos), d = vereinsstaerke(b2) - vereinsstaerke(a);
+      return i !== von && d > 0.2 && d < 1.6 && q2.s < p.s - 0.3 && !kenntNamen(b2, p, q2) && !kenntNamen(a, q2, p);
+    });
+    if (!ziele.length) return "";
+    const b = S.clubs[waehle(ziele)], q = schwaechster(b, p.pos), betrag2 = rundeBetrag(marktwert(p) * zwischen(ANGEBOT_ANRUF));
+    entferne(a, p);
+    entferne(b, q);
+    frischeIds(S);
+    nimmAuf(b, p);
+    nimmAuf(a, q);
+    p.seit = q.seit = fenster(S);
+    for (const c of [a, b]) c.xi = besteElf(c);
+    const text = `${p.n} (${p.age}) wechselt für ${mark(betrag2)} von ${a.s} zu ${b.s}. ${q.n} geht den umgekehrten Weg.`;
+    melde(S, text);
+    return text;
+  }
+  var neuerMarkt = () => ({ nr: 1, woche: 0, liste: [], gebote: [], meldungen: [] });
+  function neueMarktwoche(S, leise = false) {
+    S.markt ??= neuerMarkt();
+    const m = S.markt, offen = marktOffen(S);
+    m.woche++;
+    for (const h of S.hum) {
+      h.verh = {};
+      h.kauf = [];
+    }
+    m.gebote = m.gebote.filter((g) => offen || !g.nachfrist);
+    if (!offen) {
+      m.liste = [];
+      for (const g of m.gebote) g.nachfrist = 1;
+      return;
+    }
+    frischeIds(S);
+    if (marktwoche(S) === 1) m.meldungen = [];
+    if (!leise) {
+      const texte = Array.from({ length: COMPUTERWECHSEL }, () => computerwechsel(S)).filter(Boolean);
+      if (texte.length) for (const h of S.hum) h.news.push(texte[0]);
+    }
+    m.liste = m.liste.filter((e) => {
+      const p = spielerAufListe(S, e);
+      return p && !p.inj && marktwoche(S) > 1 && zufall() >= WECHSEL;
+    });
+    fuelleListe(S);
+    for (const h of S.hum) {
+      const c = verein(S, h);
+      if (marktwoche(S) === 1)
+        h.news.push(
+          S.vorb ? "Der Transfermarkt ist offen. Zwei Wochen lang klingeln die Telefone." : "Winterpause: Der Transfermarkt ist zwei Wochen offen. Die Berater haben neue Mäntel."
+        );
+      for (const p of c.pl) if (p.vk) frageHerum(S, h, p);
+      if (zufall() < ANRUF) {
+        const gefragt = c.pl.filter((p) => !p.vk && !p.inj && !istFrisch(S, p) && p.age < 33);
+        if (gefragt.length)
+          neuesAngebot(S, h, waehle([...gefragt].sort((a, b) => b.s - a.s).slice(0, 6)), ANGEBOT_ANRUF);
+      }
+      if (h.kauf.length)
+        h.news.push("Auf dem Schreibtisch liegt ein Angebot für einen deiner Spieler. Es riecht nach Zigarre.");
+    }
+  }
+  function raeumeMarkt(S, h, alterVerein) {
+    if (!S.markt) return;
+    frischeIds(S);
+    ordneKader(S.clubs[alterVerein]);
+    h.verh = {};
+    h.kauf = [];
+    delete h.zug;
+    S.markt.gebote = S.markt.gebote.filter((g) => ![g.club, g.von].some((i) => i === alterVerein || i === h.club));
   }
 
   // src/kern/woche.js
@@ -6836,8 +7516,9 @@ td[class^="s-"] {
           );
         if (c.board <= 0 && S.rd < SPIELTAGE - 1) {
           const alt = [...tb].reverse().find((q) => !S.hum.some((z) => z.club === q.i));
-          const nc = S.clubs[alt.i];
+          const nc = S.clubs[alt.i], vorher = h.club;
           h.club = alt.i;
+          raeumeMarkt(S, h, vorher);
           h.folgen = [];
           Object.assign(nc, {
             board: 55,
@@ -6866,6 +7547,7 @@ td[class^="s-"] {
         h.news.push("Hinrunde vorbei: Die Werbebanden sind wieder frei, der Platzwart sucht den Kleister.");
       });
     S.hum.forEach((h) => neueEreigniswoche(S, h));
+    neueMarktwoche(S);
     meldePokalsieger(S, pruefeEuropawoche(S));
   }
   function meldePokalsieger(S, sieger) {
@@ -7033,6 +7715,7 @@ td[class^="s-"] {
       S.vorb++;
       verabredeTestspiele(S);
       S.hum.forEach((h) => zieheEreignis(S, h));
+      neueMarktwoche(S);
       return;
     }
     S.vorb = 0;
@@ -7041,6 +7724,7 @@ td[class^="s-"] {
       delete h.testergebnis;
       h.news.push("Die Vorbereitung ist vorbei. Ab jetzt zählt es.");
     }
+    neueMarktwoche(S);
     planeGegner(S);
   }
 
@@ -7129,7 +7813,7 @@ td[class^="s-"] {
   function neuesSpiel(hum) {
     setzeIds(1);
     const S = {
-      v: 8,
+      v: 9,
       clubs: vereine_default.map(neuerVerein),
       hum,
       ligen: ligen_default.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -7151,6 +7835,7 @@ td[class^="s-"] {
         "Willkommen im Amt! Der Schreibtisch wackelt, der Kaffee ist kalt, der Vorstand hofft auf Platz " + saisonziel(S, h.club) + " oder besser."
       ];
     });
+    neueMarktwoche(S);
     return S;
   }
   var nachStaerke = (S, l) => [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base);
@@ -7284,9 +7969,10 @@ td[class^="s-"] {
         (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") + "Ziel des Vorstands: Platz " + saisonziel(S, h.club) + "."
       ];
     });
+    neueMarktwoche(S);
   }
   function aktualisiereSpielstand(S) {
-    if (!S || S.v >= 8) return S;
+    if (!S || S.v >= 9) return S;
     if (S.v < 3) ergaenzeLigen(S);
     else S.clubs.push(...vereine_default.slice(S.clubs.length).map(neuerVerein));
     for (const c of S.clubs) {
@@ -7295,8 +7981,9 @@ td[class^="s-"] {
       if (c.tr === "grill") c.tr = "erholung";
     }
     if (S.v < 7) for (const h of S.hum) delete h.geg;
-    uebernimmVertraege(S);
-    S.v = 8;
+    if (S.v < 8) uebernimmVertraege(S);
+    neueMarktwoche(S, true);
+    S.v = 9;
     return S;
   }
   function ergaenzeLigen(S) {
@@ -7335,7 +8022,7 @@ td[class^="s-"] {
   var JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
   var SCOUT_TREFFER = [0, 0.7, 0.85, 1];
   var MACKE = 0.08;
-  var ABFINDUNG_WOCHEN = 2;
+  var ABFINDUNG_WOCHEN2 = 2;
   var ANGEBOTE2 = 3;
   var person = (id) => mitarbeiter_default.personen.find((p) => p.id === id);
   var mitarbeiterAuf = (h, posten) => person(h.mit?.[posten]);
@@ -7345,7 +8032,7 @@ td[class^="s-"] {
     const p = mitarbeiterAuf(h, k);
     return s + (p ? wochengehalt(S, h, p) : 0);
   }, 0);
-  var abfindung = (S, h, p) => ABFINDUNG_WOCHEN * wochengehalt(S, h, p);
+  var abfindung = (S, h, p) => ABFINDUNG_WOCHEN2 * wochengehalt(S, h, p);
   function bewerber(S, posten) {
     const alle = mitarbeiter_default.personen.filter((p) => p.posten === posten), ab = (S.season - 1) % alle.length;
     return [...alle.slice(ab), ...alle.slice(0, ab)].filter((p) => !S.hum.some((h) => h.mit?.[posten] === p.id)).slice(0, ANGEBOTE2);
@@ -7439,11 +8126,17 @@ td[class^="s-"] {
     markiert: null,
     /** Aufgeklappter Mitarbeiterposten im Büro */
     posten: null,
+    /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
+    markt: null,
     bereit: false,
     einrichtung: { n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15] },
     hinweis: "",
     gespeichert: null
   };
+  function neueMarktseite(teil = "kaufen") {
+    zustand.markt = { teil, pos: "", kollege: null, offen: null, sicher: null, gegen: null, betrag: 0, text: null };
+  }
+  neueMarktseite();
   function ordneTabellenseite() {
     Object.assign(zustand, { wettbewerb: null, tabellenteil: "tabelle", hilfe: false, runden: {} });
   }
@@ -7976,15 +8669,15 @@ td[class^="s-"] {
       const s = seiteVon(l);
       if (s < 0)
         return `<p class="mitte ${l.k}">${l.min ? `<span class="dim">${spielminute(l.min)}.</span> ` : ""}${zeilentext(l)}</p>`;
-      const kopf3 = mehrere && l.g !== davor ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>` : "";
+      const kopf4 = mehrere && l.g !== davor ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>` : "";
       davor = l.g;
       const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
-      return `${kopf3}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</span></p>`;
+      return `${kopf4}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</span></p>`;
     }).join("");
-    const kopf2 = [0, 1].map(
+    const kopf3 = [0, 1].map(
       (s) => mehrere ? `<span>${s ? "Gast" : "Heim"}</span>` : namensschild(name(P.show, s), P.trikots[P.show][s])
     );
-    return `<div class="ticker"><div class="seiten">${kopf2.join("")}</div><div id="tick" role="log">${zeilen}</div></div>`;
+    return `<div class="ticker"><div class="seiten">${kopf3.join("")}</div><div id="tick" role="log">${zeilen}</div></div>`;
   }
   function bewegeBall(vorher) {
     const f = $(".field");
@@ -8157,6 +8850,219 @@ td[class^="s-"] {
     }
   };
 
+  // src/bereiche/markt.js
+  var staerke = (p) => p.s.toFixed(1).replace(".", ",");
+  var gehalt = (p) => alsMark(Math.max(1, p.s * p.s * 0.35));
+  var nachPosition = (a, b) => "TAMS".indexOf(a.pos) - "TAMS".indexOf(b.pos) || b.s - a.s;
+  var absatz = (text, klasse = "") => text ? `<p class="${klasse}">${text}</p>` : "";
+  function zeile(p, schluessel, betrag2, zusatz, detail) {
+    const offen = zustand.markt.offen === schluessel, angaben = [zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
+    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${angaben}</small></span><i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
+  }
+  var kopf = (betrag2) => `<div class="pl handel hd"><span></span><span></span><i title="Stärke">St</i><i>${betrag2}</i></div>`;
+  var steckbrief = (p) => `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>`;
+  function vergleich(p) {
+    const eigene2 = aktuellerVerein().pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
+    return absatz(
+      besser === eigene2.length ? `${MANNSCHAFTSTEILE[p.pos]}: besser als alle deine ${eigene2.length}.` : besser ? `${MANNSCHAFTSTEILE[p.pos]}: besser als ${besser} deiner ${eigene2.length} Spieler.` : `${MANNSCHAFTSTEILE[p.pos]}: schwächer als alle, die du schon hast.`,
+      "c"
+    );
+  }
+  var spruch = (wer, text) => `<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(text.replace(/[„“]/g, ""))}“</p>`;
+  var knopf = (a, v, text, { aus, klasse = "" } = {}) => `<button data-a="${a}" data-v="${v}" class="${klasse}" ${aus ? "disabled" : ""}>${text}</button>`;
+  function verhandlungstext(e, p) {
+    const S = zustand.spiel, h = aktuellerManager(), { cash } = aktuellerVerein(), v = verhandlung(h, e), b = beraterVon(e), nein = kaufhindernis(S, h, p);
+    let t = `${absatz(sicher(transfers_default.gruende[e.grund]))}${steckbrief(p)}${vergleich(p)}`;
+    if (v.stufe === 1) t += spruch(S.clubs[e.club].s, v.spruch);
+    else t += v.aus && v.spruch === b.aus ? absatz(sicher(v.spruch), "r") : spruch(b.name, v.spruch);
+    if (v.aus) return t + absatz("Hier geht bis zur nächsten Woche nichts mehr.", "r");
+    if (nein) return t + absatz(nein, "r");
+    if (v.stufe === 1) {
+      const gebot = (art, text) => {
+        const betrag2 = gebotshoehe(v, art);
+        return knopf("mgebot", `${e.nr}/${art}`, `${text}<small>${alsMark(betrag2)}</small>`, {
+          aus: betrag2 > cash,
+          klasse: "kachel"
+        });
+      };
+      return `${t}<p>Ablöse: <span class="y">${alsMark(v.forderung)}</span>. Geduld: ${"●".repeat(v.geduld)}${"○".repeat(3 - v.geduld)}</p><div class="kacheln drei">${gebot("voll", "Zusagen")}${gebot("fair", "Etwas weniger")}${gebot("frech", "Frech bieten")}</div>${cash < v.forderung ? absatz("Dafür reicht die Kasse nicht ganz.", "r") : ""}`;
+    }
+    const preis = v.abloese + v.hand;
+    return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis)})`, { aus: preis > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kostet alle Spielsysteme ${VERLUST_ZUGANG} % Eingespieltheit. Er sitzt erst auf der Bank.</p>`;
+  }
+  function kaufen() {
+    const S = zustand.spiel, h = aktuellerManager(), { pos } = zustand.markt;
+    if (!marktOffen(S)) return geschlossen();
+    const liste = angebotFuer(S, h).filter(({ p }) => !pos || p.pos === pos).sort((a, b) => nachPosition(a.p, b.p));
+    return `<div class="box"><h2>Zu haben</h2>${knopfleiste("mpos", pos, [["", "Alle"], ...Object.entries(POSITIONEN)])}${kopf("Ablöse")}${liste.map(({ e, p }) => {
+      const v = verhandlung(h, e);
+      return zeile(
+        p,
+        "k" + e.nr,
+        v.abloese || v.forderung,
+        `${sicher(S.clubs[e.club].s)}${v.aus ? ' <span class="r">geplatzt</span>' : ""}`,
+        () => verhandlungstext(e, p)
+      );
+    }).join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste.</p></div>`;
+  }
+  var geschlossen = () => {
+    const { rd } = zustand.spiel;
+    return `<div class="box"><h2>Markt geschlossen</h2><p>${rd < SPIELTAGE / 2 ? `In der Winterpause, nach dem ${SPIELTAGE / 2}. Spieltag, wird wieder gehandelt.` : "Im Sommer, in der Vorbereitung auf die neue Saison, wird wieder gehandelt."}</p><p class="dim" style="margin-top:8px">Unter „Verkaufen“ kannst du schon vormerken, wer gehen darf.</p></div>`;
+  };
+  function angebote() {
+    const S = zustand.spiel, c = aktuellerVerein(), liste = angeboteAn(S, aktuellerManager());
+    if (!liste.length) return "";
+    return `<div class="box"><h2>Angebote für deine Spieler</h2>${liste.map(({ a, p }) => {
+      const nein = abgangVerboten(c, p), v = a.betrag / marktwert(p) - 1;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}</p>${a.aus ? absatz(sicher(a.spruch), "r") : spruch(S.clubs[a.club].s, a.spruch)}${a.aus ? "" : `<p>Gebot: <span class="y">${alsMark(a.betrag)}</span> <span class="dim">(Marktwert ${alsMark(marktwert(p))}${Math.abs(v) < 5e-3 ? "" : `, ${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} %`})</span></p>${absatz(nein, "r")}<div class="row">${knopf("mverkauf", a.nr, `Verkaufen (${alsMark(a.betrag)})`, { aus: !!nein, klasse: "go" })}${knopf("mmehr", a.nr, "Mehr verlangen", { aus: a.fest })}${knopf("mnein", a.nr, "Ablehnen")}</div>`}</div>`;
+    }).join("")}</div>`;
+  }
+  function verkaufsakte(p) {
+    const S = zustand.spiel, c = aktuellerVerein(), nein = abgangVerboten(c, p), sicherheit = zustand.markt.sicher === p.id;
+    let t = steckbrief(p);
+    if (istFrisch(S, p)) return t + absatz("Gerade erst gekommen, die Koffer sind noch zu. Verkaufen geht erst im nächsten Transferfenster.", "dim");
+    t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz(`Steht in deiner Elf. Ein Verkauf kostet ${VERLUST_STAMM} % Eingespieltheit.`, "dim") : "";
+    const wartet = p.vk && marktOffen(S) && !(aktuellerManager().kauf || []).some((a) => a.id === p.id && !a.aus);
+    if (wartet) t += absatz("Diese Woche ruft niemand mehr an.", "dim");
+    return `${t}<div class="row">${knopf("mliste", p.id, p.vk ? "Von der Verkaufsliste nehmen" : marktOffen(S) ? "Zum Verkauf anbieten" : "Für den Verkauf vormerken")}${marktOffen(S) ? knopf("mfrei", p.id, sicherheit ? `Wirklich? Abfindung ${alsMark(abfindungFuer(p))}` : `Ablösefrei gehen lassen (Abfindung ${alsMark(abfindungFuer(p))})`, { aus: !!nein, klasse: sicherheit ? "go" : "" }) : ""}</div>`;
+  }
+  function verkaufen() {
+    const S = zustand.spiel, c = aktuellerVerein(), liste = [...c.pl].sort(nachPosition);
+    return `${angebote()}<div class="box"><h2>Dein Kader</h2>${kopf("Wert")}${liste.map(
+      (p) => zeile(
+        p,
+        "v" + p.id,
+        marktwert(p),
+        [p.vk ? '<span class="p">zu verkaufen</span>' : "", istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
+        () => verkaufsakte(p)
+      )
+    ).join("")}<p class="dim" style="margin-top:8px">Mindestens ${KADER_MIN}, höchstens ${KADER_MAX} Spieler.</p></div>`;
+  }
+  var betragswahl = (betrag2) => `<div class="wahl">${knopf("mstufe", -1, "−")}<span class="y">${alsMark(betrag2)}</span>${knopf("mstufe", 1, "+")}</div>`;
+  function laufendeGebote() {
+    const S = zustand.spiel, h = aktuellerManager(), m = zustand.markt, liste = geboteFuer(S, h);
+    if (!liste.length) return "";
+    return `<div class="box"><h2>Gebote unter Kollegen</h2>${liste.map(({ g, p, kaeufer, verkaeufer }) => {
+      const kauft = kaeufer === h, anderer = kauft ? verkaeufer : kaeufer, nein = handelshindernis(S, kaeufer, verkaeufer, p), dran = g.dran === h.club, gegen = m.gegen === g.nr;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}, Marktwert ${alsMark(marktwert(p))}</p><p>${dran ? kauft ? `${sicher(anderer.n)} verlangt` : `${sicher(anderer.n)} bietet` : `Du ${kauft ? "bietest" : "verlangst"}`} <span class="y">${alsMark(g.betrag)}</span>.</p>${!dran ? `<p class="dim">${sicher(anderer.n)} ist am Zug.</p><div class="row">${knopf("mende", g.nr, "Zurückziehen")}</div>` : gegen ? `${betragswahl(m.betrag)}<div class="row">${knopf("mgegenab", g.nr, "Vorschlagen", { klasse: "go", aus: kauft && m.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Zurück")}</div>` : `${absatz(nein, "r")}<div class="row">${knopf("mja", g.nr, kauft ? "Kaufen" : "Verkaufen", { klasse: "go", aus: !!nein || kauft && g.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Anderer Betrag")}${knopf("mende", g.nr, "Ablehnen")}</div>`}</div>`;
+    }).join("")}</div>`;
+  }
+  function kollegenakte(q, p) {
+    const S = zustand.spiel, h = aktuellerManager(), m = zustand.markt, nein = marktOffen(S) ? handelshindernis(S, h, q, p) : "Das Transferfenster ist zu.";
+    return `${steckbrief(p)}${vergleich(p)}${nein ? absatz(nein, "r") : S.markt.gebote.some((g) => g.id === p.id && g.club === q.club && g.von === h.club) ? absatz("Dein Gebot läuft schon, es steht oben.", "dim") : `${betragswahl(m.betrag)}<div class="row">${knopf("msend", p.id, `Gebot an ${sicher(q.n)} schicken`, { klasse: "go", aus: m.betrag > aktuellerVerein().cash })}</div>${m.betrag > aktuellerVerein().cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}`}`;
+  }
+  var kollege = () => {
+    const andere = zustand.spiel.hum.filter((q) => q !== aktuellerManager());
+    return andere.find((q) => q.club === zustand.markt.kollege) || andere[0];
+  };
+  function kollegen() {
+    const S = zustand.spiel, q = kollege(), andere = S.hum.filter((x) => x !== aktuellerManager());
+    return `${laufendeGebote()}<div class="box"><h2>Kader von ${sicher(q.n)}</h2>${andere.length > 1 ? knopfleiste("mkollege", q.club, andere.map((x) => [x.club, sicher(x.n)])) : ""}${kopf("Wert")}${[
+      ...S.clubs[q.club].pl
+    ].sort(nachPosition).map((p) => zeile(p, "h" + p.id, marktwert(p), "", () => kollegenakte(q, p))).join("")}<p class="dim" style="margin-top:8px">${sicher(q.n)} antwortet im nächsten eigenen Zug. Bezahlt wird erst beim Handschlag.</p></div>`;
+  }
+  var meldungen = () => `<div class="box"><h2>Wechselbörse</h2>${zustand.spiel.markt.meldungen.map((t) => `<p class="meldung">${sicher(t)}</p>`).join("") || '<p class="dim">Noch nichts passiert. Alle telefonieren.</p>'}</div>`;
+  var TEILE = { kaufen, verkaufen, kollegen, meldungen };
+  function offeneAntworten() {
+    const S = zustand.spiel, h = aktuellerManager();
+    return {
+      verkaufen: angeboteAn(S, h).filter(({ a }) => !a.aus).length,
+      kollegen: geboteFuer(S, h).filter(({ g }) => g.dran === h.club).length
+    };
+  }
+  function ansicht() {
+    const S = zustand.spiel, h = aktuellerManager(), c = aktuellerVerein(), offen = marktOffen(S), zahl = offeneAntworten(), teile = [
+      ["kaufen", "Kaufen"],
+      ["verkaufen", "Verkaufen"],
+      ...S.hum.length > 1 ? [["kollegen", "Kollegen"]] : [],
+      ["meldungen", "Wechsel"]
+    ], { teil, text } = zustand.markt;
+    return `<div class="tafel"><div class="box"><h2>Transfermarkt</h2><p>${offen ? `<span class="g">Offen</span>, Woche ${marktwoche(S)} von 2.` : '<span class="r">Geschlossen</span>.'} Kader: ${c.pl.length} Spieler.${offen ? ` Neue: ${zugaenge(S, h)} von ${ZUGAENGE_MAX}.` : ""}</p><div class="reiter markt">${teile.map(([k, n]) => `<button data-a="mteil" data-v="${k}" class="${teil === k ? "on" : ""}">${n}${zahl[k] ? ` <span class="zahl">${zahl[k]}</span>` : ""}</button>`).join("")}</div></div>${text ? `<div class="box" role="status"><p class="${text.gut ? "g" : "r"}">${sicher(text.t)}</p></div>` : ""}${TEILE[teil]()}</div>`;
+  }
+  function hinweis() {
+    const S = zustand.spiel, { verkaufen: a, kollegen: g } = offeneAntworten();
+    if (!marktOffen(S) && !g) return "";
+    const text = g ? `${g === 1 ? "Ein Gebot" : `${g} Gebote`} von Kollegen ${g === 1 ? "wartet" : "warten"} auf deine Antwort.` : a ? `${a === 1 ? "Ein Verein möchte" : `${a} Angebote:`} ${a === 1 ? "einen deiner Spieler kaufen." : "Man interessiert sich für deine Spieler."}` : marktwoche(S) === 1 ? "Zwei Wochen lang wird gefeilscht." : "Letzte Woche, danach ist erst einmal Schluss.";
+    return `<div class="box"><h2>Transfermarkt${marktOffen(S) ? " offen" : ""}</h2><p style="margin-bottom:8px">${text}</p><button data-a="mhin" data-v="${g ? "kollegen" : a ? "verkaufen" : "kaufen"}" style="width:100%">Zum Markt</button></div>`;
+  }
+  var gelungen = (t) => Object.assign(zustand.markt, { offen: null, text: { gut: true, t } });
+  var aktionen2 = {
+    mhin(v) {
+      zustand.reiter = "markt";
+      neueMarktseite(v);
+    },
+    mteil(v) {
+      neueMarktseite(v);
+    },
+    mpos(v) {
+      Object.assign(zustand.markt, { pos: v, offen: null });
+    },
+    mkollege(v) {
+      Object.assign(zustand.markt, { kollege: +v, offen: null });
+    },
+    moffen(v) {
+      const m = zustand.markt, zu = m.offen === v;
+      Object.assign(m, { offen: zu ? null : v, sicher: null, gegen: null, text: null });
+      if (!zu && v[0] === "h") m.betrag = marktwert(spielerVon(zustand.spiel.clubs[kollege().club], +v.slice(1)));
+    },
+    mgebot(v) {
+      const [nr, art] = v.split("/");
+      biete(zustand.spiel, aktuellerManager(), +nr, art);
+    },
+    mhand(v) {
+      drueckeHandgeld(zustand.spiel, aktuellerManager(), +v);
+    },
+    mkauf(v) {
+      if (unterschreibe(zustand.spiel, aktuellerManager(), +v))
+        gelungen(`Unterschrieben! ${zustand.spiel.markt.meldungen[0]} Du findest den Neuen unter „Team“ auf der Bank.`);
+    },
+    mliste(v) {
+      schalteVerkauf(zustand.spiel, aktuellerManager(), +v);
+      const n = (aktuellerManager().kauf || []).filter((a) => a.id === +v).length;
+      if (n && spielerVon(aktuellerVerein(), +v).vk)
+        gelungen(n === 1 ? "Das Telefon klingelt schon. Oben liegt ein Angebot." : `Das Telefon klingelt schon. Oben liegen ${n} Angebote.`);
+    },
+    mfrei(v) {
+      const m = zustand.markt;
+      if (m.sicher !== +v) m.sicher = +v;
+      else if (lasseZiehen(zustand.spiel, aktuellerManager(), +v)) gelungen(zustand.spiel.markt.meldungen[0]);
+    },
+    mverkauf(v) {
+      if (verkaufe(zustand.spiel, aktuellerManager(), +v)) gelungen(`Verkauft! ${zustand.spiel.markt.meldungen[0]}`);
+    },
+    mmehr(v) {
+      verlangeMehr(zustand.spiel, aktuellerManager(), +v);
+    },
+    mnein(v) {
+      lehneAb(aktuellerManager(), +v);
+    },
+    mstufe(v) {
+      const S = zustand.spiel, m = zustand.markt, g = S.markt.gebote.find((x) => x.nr === m.gegen), p = g ? spielerVon(S.clubs[g.club], g.id) : spielerVon(S.clubs[kollege().club], +(m.offen || "").slice(1));
+      if (p) m.betrag = aendereGebot(p, m.betrag, +v);
+    },
+    msend(v) {
+      const q = kollege();
+      bieteManager(zustand.spiel, aktuellerManager(), q.club, +v, zustand.markt.betrag);
+      gelungen(`Das Gebot liegt bei ${q.n} auf dem Schreibtisch.`);
+    },
+    mgegen(v) {
+      const m = zustand.markt, g = zustand.spiel.markt.gebote.find((x) => x.nr === +v);
+      Object.assign(m, { gegen: m.gegen === +v ? null : +v, betrag: g.betrag, offen: null });
+    },
+    mgegenab(v) {
+      antworteMitBetrag(zustand.spiel, aktuellerManager(), +v, zustand.markt.betrag);
+      zustand.markt.gegen = null;
+    },
+    mende(v) {
+      beendeGebot(zustand.spiel, aktuellerManager(), +v);
+    },
+    mja(v) {
+      const nein = schlageEin(zustand.spiel, aktuellerManager(), +v);
+      if (nein) zustand.markt.text = { gut: false, t: nein };
+      else gelungen(`Handschlag! ${zustand.spiel.markt.meldungen[0]}`);
+    }
+  };
+
   // src/bereiche/buero.js
   function naechstesSpiel() {
     const i = aktuellerManager().club, g = naechstePartie(zustand.spiel, i), hm = g.h === i, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga3 = ligaVon(zustand.spiel, o), fremd = liga3 !== ligaVon(zustand.spiel, i), wo = liga3 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga3.id).name}${DEUTSCHE_LIGEN.includes(liga3.id) ? "" : ` (${ligadaten(liga3.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
@@ -8185,7 +9091,7 @@ td[class^="s-"] {
       ""
     )}</div>${detail}${offen ? "" : `<p class="dim" style="margin-top:8px">${summe2 ? `Kosten: ${alsMark(summe2)} pro Woche.` : "Posten antippen, um Bewerber zu sehen. Es geht auch ohne."}</p>`}</div>`;
   }
-  function ansicht() {
+  function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
     let ev = "";
     if (e) {
@@ -8195,7 +9101,7 @@ td[class^="s-"] {
     return `<div class="cols"><div><div class="box" style="background:#fff;color:#000"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p><p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}</div>
  ${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
-    ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${ev}</div>
+    ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${ev}${hinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
  <div class="box"><h2>Training diese Woche</h2><div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
@@ -8203,7 +9109,7 @@ td[class^="s-"] {
       ""
     )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p></div>${personal()}</div></div>`;
   }
-  var aktionen2 = {
+  var aktionen3 = {
     spon(v) {
       waehleSponsor(zustand.spiel, aktuellerManager(), +v);
     },
@@ -8231,10 +9137,10 @@ td[class^="s-"] {
   var AUSBAU = 350;
   var summe = (l) => l.reduce((s, v) => s + v, 0);
   var farbe = (v) => v < 0 ? "r" : "g";
-  var zeile = (text, v, klasse = "") => `<div class="posten ${klasse}"><span>${sicher(text)}</span><span class="${farbe(v)}">${alsMark(v)}</span></div>`;
+  var zeile2 = (text, v, klasse = "") => `<div class="posten ${klasse}"><span>${sicher(text)}</span><span class="${farbe(v)}">${alsMark(v)}</span></div>`;
   function kasse(h, c) {
     const S = zustand.spiel, feste = gehaelter(c) + personalkosten(S, h);
-    return `<div class="box"><h2>Kasse: ${alsMark(c.cash)}</h2><p class="dim">T steht für Tausend Mark.</p>${h.bill ? `<p style="margin-top:10px" class="c">Letzte Abrechnung</p>${h.bill.map(([text, v]) => zeile(text, v)).join("")}${zeile("Unterm Strich", summe(h.bill.map((b) => b[1])), "summe")}` : `<p style="margin-top:10px">Gehälter: ${alsMark(feste)} pro Woche. Stadionbetrieb: ${alsMark(betriebskosten(c))} pro Heimspiel.</p>`}</div>`;
+    return `<div class="box"><h2>Kasse: ${alsMark(c.cash)}</h2><p class="dim">T steht für Tausend Mark.</p>${h.bill ? `<p style="margin-top:10px" class="c">Letzte Abrechnung</p>${h.bill.map(([text, v]) => zeile2(text, v)).join("")}${zeile2("Unterm Strich", summe(h.bill.map((b) => b[1])), "summe")}` : `<p style="margin-top:10px">Gehälter: ${alsMark(feste)} pro Woche. Stadionbetrieb: ${alsMark(betriebskosten(c))} pro Heimspiel.</p>`}</div>`;
   }
   function bandentext(art) {
     const S = zustand.spiel;
@@ -8250,13 +9156,13 @@ td[class^="s-"] {
     const { buch, vorbuch } = h, dabei = Object.keys(POSTEN).filter((k) => buch.posten[k] || vorbuch?.posten[k]), zelle = (v) => `<td class="${v ? farbe(v) : "dim"}">${v ? Math.round(v).toLocaleString("de").replace("-", "−") : "–"}</td>`, reihe = (name, wert) => `<td>${name}</td>${zelle(wert(buch))}${vorbuch ? zelle(wert(vorbuch)) : ""}`;
     return `<div class="box"><h2>Saisonübersicht</h2>${dabei.length ? `<table class="buch"><thead><tr><th>in T</th><th>${vorbuch ? "Jetzt" : "Saison " + buch.season}</th>${vorbuch ? "<th>Vorsaison</th>" : ""}</tr></thead><tbody>${dabei.map((k) => `<tr>${reihe(POSTEN[k], (b) => b.posten[k] || 0)}</tr>`).join("")}<tr class="summe">${reihe("Unterm Strich", (b) => summe(Object.values(b.posten)))}</tr></tbody></table>` : '<p class="dim">Noch keine Mark bewegt.</p>'}${buch.ab > 1 ? `<p class="dim" style="margin-top:8px">Gezählt ab dem ${buch.ab}. Spieltag.</p>` : ""}</div>`;
   }
-  function ansicht2() {
+  function ansicht3() {
     const c = aktuellerVerein(), h = aktuellerManager();
     return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div>
  <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab 19 Mark wird gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
  <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht(h)}</div></div>`;
   }
-  var aktionen3 = {
+  var aktionen4 = {
     bau() {
       const c = aktuellerVerein();
       if (c.cash < AUSBAU) return;
@@ -8287,7 +9193,7 @@ td[class^="s-"] {
   var VERSION = package_default.version.replace(/\.0$/, "");
 
   // src/bereiche/start.js
-  function ansicht3() {
+  function ansicht4() {
     const o = (sel, i) => ligen_default.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).map(
       (l) => `<optgroup label="${l.name}">${vereine_default.map(
         (c, k) => c.liga === l.id ? `<option value="${k}" ${k === sel ? "selected" : ""}>${sicher(c.name)} (${"★".repeat(begrenze(Math.round(c.staerke - 2.3), 1, 5))})</option>` : ""
@@ -8306,7 +9212,7 @@ td[class^="s-"] {
  <p class="r" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${zustand.gespeichert ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Aus der 3. Liga geht es immerhin nicht weiter runter. Alle Vereine und Personen sind erfunden.</p></div>`;
   }
-  var aktionen4 = {
+  var aktionen5 = {
     load() {
       zustand.spiel = zustand.gespeichert;
       zustand.posten = null;
@@ -8352,7 +9258,7 @@ td[class^="s-"] {
     const l = ligadaten(k);
     return istDeutsch(k) ? [l.name, ""] : [l.land, l.name];
   }
-  function kopf(k) {
+  function kopf2(k) {
     const g = gruppeVon(k), { ids } = GRUPPEN[g], i = ids.indexOf(k), [name, zusatz] = titel(k), pfeil = (d, zeichen2) => {
       const ziel = ids.at((i + d) % ids.length);
       return `<button data-a="wb" data-v="${ziel}" aria-label="${titel(ziel)[0]}">${zeichen2}</button>`;
@@ -8436,8 +9342,8 @@ td[class^="s-"] {
     return `${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
   }
   function pokalpaarung(p, k, einzeln) {
-    const S = zustand.spiel, hu = manager(), herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(S, i).id)[k === "P" ? "name" : "land"], zeile2 = (i, hin, rueck, zus) => `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
-    return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile2(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile2(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
+    const S = zustand.spiel, hu = manager(), herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(S, i).id)[k === "P" ? "name" : "land"], zeile3 = (i, hin, rueck, zus) => `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+    return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile3(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile3(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
   }
   function aktuelleRunde(k) {
     const S = zustand.spiel, { runden } = S.eu[k], letzte = runden.length - 1, neu = letzte > 0 && runden[letzte].every((p) => !p.hin);
@@ -8467,15 +9373,15 @@ td[class^="s-"] {
     return Object.keys(pokale_default).find(dabei) || "P";
   }
   var gezeigt = null;
-  function ansicht4(wb) {
+  function ansicht5(wb) {
     const k = gezeigt = zustand.wettbewerb || wb || eigeneLiga();
-    return `<div class="box tafel">${kopf(k)}${pokale_default[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
+    return `<div class="box tafel">${kopf2(k)}${pokale_default[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
   }
   function waehle2(k) {
     zustand.wettbewerb = k;
     zustand.runden = {};
   }
-  var aktionen5 = {
+  var aktionen6 = {
     wb: waehle2,
     gruppe(v) {
       waehle2({ liga: eigeneLiga, pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0] }[v]());
@@ -8496,7 +9402,7 @@ td[class^="s-"] {
     const w = (wirkung(wert) - 1) * 100;
     return (w < 0 ? "−" : "+") + Math.abs(w).toFixed(1).replace(".", ",") + " % Stärke";
   }
-  function ansicht5() {
+  function ansicht6() {
     const c = aktuellerVerein(), sl = positionenIn(c.tac.f), notiz = scoutbericht(aktuellerManager());
     ergaenzeElf(c);
     const bank = c.pl.filter((p) => !c.xi.includes(p.id));
@@ -8512,7 +9418,7 @@ td[class^="s-"] {
       bank
     )}`;
   }
-  var aktionen6 = {
+  var aktionen7 = {
     form(v) {
       const c = aktuellerVerein();
       c.tac.f = v;
@@ -8541,7 +9447,7 @@ td[class^="s-"] {
   // src/bereiche/saison.js
   function ansichtErgebnis() {
     const S = zustand.spiel, titel2 = S.ergebnis ? `${pokale_default[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`;
-    return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht4(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? istPuhWoche(S) ? "Zum PUH-Pokal" : "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
+    return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht5(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? istPuhWoche(S) ? "Zum PUH-Pokal" : "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
   }
   function testbericht(h) {
     const e = h.testergebnis, schuetzen = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "), wert = (name, [vor, nach]) => `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
@@ -8565,14 +9471,14 @@ td[class^="s-"] {
       (l) => `<p><span class="c">${ligadaten(l.id).land}</span>: Meister ${sicher(meister(l).s)}, Pokalsieger ${sicher(S.clubs[ende.pokal[l.id][0]].s)}</p>`
     ).join(
       ""
-    )}</div></div>${ansicht4()}${fussleiste('<button class="go" data-a="season">Neue Saison</button>')}`;
+    )}</div></div>${ansicht5()}${fussleiste('<button class="go" data-a="season">Neue Saison</button>')}`;
   }
   function insBuero() {
     zustand.bereit = false;
     zustand.reiter = "buero";
     ordneTabellenseite();
   }
-  var aktionen7 = {
+  var aktionen8 = {
     week() {
       zustand.spiel.phase = "office";
       zustand.spiel.turn = naechsterDran(zustand.spiel, 0);
@@ -8724,10 +9630,11 @@ td[class^="s-"] {
 
   // src/oberflaeche/anzeige.js
   var BEREICHE = {
-    buero: { titel: "Büro", ansicht },
-    team: { titel: "Team", ansicht: ansicht5 },
-    geld: { titel: "Geld", ansicht: ansicht2 },
-    tab: { titel: "Tabelle", ansicht: ansicht4 }
+    buero: { titel: "Büro", ansicht: ansicht2 },
+    team: { titel: "Team", ansicht: ansicht6 },
+    markt: { titel: "Markt", ansicht },
+    geld: { titel: "Geld", ansicht: ansicht3 },
+    tab: { titel: "Tabelle", ansicht: ansicht5 }
   };
   function kopfzeile() {
     const h = aktuellerManager(), c = aktuellerVerein();
@@ -8742,7 +9649,7 @@ td[class^="s-"] {
   function zeichne(keep) {
     const y = scrollY;
     let h;
-    if (!zustand.spiel) h = ansicht3();
+    if (!zustand.spiel) h = ansicht4();
     else if (zustand.partie) return zeichneSpieltag();
     else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
     else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
@@ -8759,10 +9666,11 @@ td[class^="s-"] {
     maleTitelbild();
     scrollTo(0, keep ? y : 0);
   }
-  var aktionen8 = {
+  var aktionen9 = {
     tab(v) {
       zustand.reiter = v;
       ordneTabellenseite();
+      neueMarktseite();
       zustand.markiert = null;
     },
     ready() {
@@ -8770,6 +9678,7 @@ td[class^="s-"] {
       zustand.reiter = "buero";
     },
     done() {
+      neueMarktseite();
       zustand.markiert = null;
       zustand.posten = null;
       zustand.hilfe = false;
@@ -8783,7 +9692,7 @@ td[class^="s-"] {
   };
 
   // src/main.js
-  var AKTIONEN = { ...aktionen8, ...aktionen4, ...aktionen2, ...aktionen6, ...aktionen3, ...aktionen5, ...aktionen, ...aktionen7 };
+  var AKTIONEN = { ...aktionen9, ...aktionen5, ...aktionen3, ...aktionen7, ...aktionen4, ...aktionen2, ...aktionen6, ...aktionen, ...aktionen8 };
   var OHNE_SPRUNG = [
     "num",
     "start",
@@ -8806,13 +9715,26 @@ td[class^="s-"] {
     "posten",
     "einstellen",
     "entlassen",
-    "test"
+    "test",
+    "mpos",
+    "mkollege",
+    "moffen",
+    "mgebot",
+    "mhand",
+    "mliste",
+    "mfrei",
+    "mmehr",
+    "mnein",
+    "mstufe",
+    "mgegen",
+    "mgegenab",
+    "mende"
   ];
   app.addEventListener("click", (e) => {
-    const knopf = e.target.closest("[data-a]");
-    if (!knopf || knopf.disabled) return;
-    const a = knopf.dataset.a;
-    AKTIONEN[a](knopf.dataset.v);
+    const knopf2 = e.target.closest("[data-a]");
+    if (!knopf2 || knopf2.disabled) return;
+    const a = knopf2.dataset.a;
+    AKTIONEN[a](knopf2.dataset.v);
     if (zustand.spiel && !zustand.partie) speicher.set();
     zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
     if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);

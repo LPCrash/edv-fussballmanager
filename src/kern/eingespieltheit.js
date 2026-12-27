@@ -9,6 +9,9 @@ const LERNEN_SPIEL = 0.04,
 const VERLERNEN = 1.5,
   UNTERGRENZE = 20;
 const SOMMERPAUSE = 15;
+/** Ein Neuer kennt die Laufwege noch nicht, ein verkaufter Stammspieler nimmt sie mit. */
+export const VERLUST_ZUGANG = 4,
+  VERLUST_STAMM = 3;
 /** Bei 50 neutral, bei 0 und 100 je 10 % schwächer oder stärker. */
 const WIRKUNG = 0.002;
 
@@ -42,6 +45,11 @@ export function vergissAndere(c, gespielt, faktor = 1) {
 
 export function sommerpause(c) {
   for (const f in c.eing) verlerne(c, f, SOMMERPAUSE);
+}
+
+/** Der Kader ändert sich: Alle Systeme müssen neu einstudiert werden. */
+export function mischeKader(c, verlust) {
+  for (const f in c.eing) verlerne(c, f, verlust);
 }
 
 /** Computervereine spielen, was sie am besten können, und probieren selten etwas anderes. */

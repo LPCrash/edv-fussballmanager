@@ -18,11 +18,19 @@ export const zustand = {
   markiert: null,
   /** Aufgeklappter Mitarbeiterposten im Büro */
   posten: null,
+  /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
+  markt: null,
   bereit: false,
   einrichtung: { n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15] },
   hinweis: "",
   gespeichert: null,
 };
+
+/** Der Transfermarkt beginnt mit zugeklappten Zeilen. */
+export function neueMarktseite(teil = "kaufen") {
+  zustand.markt = { teil, pos: "", kollege: null, offen: null, sicher: null, gegen: null, betrag: 0, text: null };
+}
+neueMarktseite();
 
 /** Die Tabellenseite beginnt wieder bei der eigenen Liga. */
 export function ordneTabellenseite() {

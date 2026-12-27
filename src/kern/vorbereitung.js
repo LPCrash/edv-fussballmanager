@@ -14,6 +14,7 @@ import { DEUTSCHE_LIGEN, ligadaten, ligaVon } from "./liga.js";
 import { zieheEreignis } from "./ereignisse.js";
 import { arbeite } from "./mitarbeiter.js";
 import { zufallskader } from "./spieler.js";
+import { neueMarktwoche } from "./transfers.js";
 import { neuePartie, spieleMinute } from "./spielberechnung.js";
 import { aendereAlle, aendereStimmung, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { trainiere } from "./woche.js";
@@ -175,6 +176,7 @@ export function naechsteVorbereitungswoche(S) {
     S.vorb++;
     verabredeTestspiele(S);
     S.hum.forEach((h) => zieheEreignis(S, h));
+    neueMarktwoche(S);
     return;
   }
   S.vorb = 0;
@@ -183,5 +185,6 @@ export function naechsteVorbereitungswoche(S) {
     delete h.testergebnis;
     h.news.push("Die Vorbereitung ist vorbei. Ab jetzt zählt es.");
   }
+  neueMarktwoche(S);
   planeGegner(S);
 }

@@ -1,9 +1,10 @@
 /* Entscheidet, welche Seite zu sehen ist */
-import { aktuellerManager, aktuellerVerein, ordneTabellenseite, zustand } from "./zustand.js";
+import { aktuellerManager, aktuellerVerein, neueMarktseite, ordneTabellenseite, zustand } from "./zustand.js";
 import { alsMark, app, fussleiste, sicher } from "./bausteine.js";
 import { anpfiff, zeichneSpieltag } from "../bereiche/spieltag.js";
 import { ansicht as buero } from "../bereiche/buero.js";
 import { ansicht as geld } from "../bereiche/geld.js";
+import { ansicht as markt } from "../bereiche/markt.js";
 import { ansicht as start } from "../bereiche/start.js";
 import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
@@ -19,6 +20,7 @@ import { maleTitelbild } from "./titelbild.js";
 export const BEREICHE = {
   buero: { titel: "Büro", ansicht: buero },
   team: { titel: "Team", ansicht: team },
+  markt: { titel: "Markt", ansicht: markt },
   geld: { titel: "Geld", ansicht: geld },
   tab: { titel: "Tabelle", ansicht: tabelle },
 };
@@ -68,6 +70,7 @@ export const aktionen = {
   tab(v) {
     zustand.reiter = v;
     ordneTabellenseite();
+    neueMarktseite();
     zustand.markiert = null;
   },
   ready() {
@@ -75,6 +78,7 @@ export const aktionen = {
     zustand.reiter = "buero";
   },
   done() {
+    neueMarktseite();
     zustand.markiert = null;
     zustand.posten = null;
     zustand.hilfe = false;

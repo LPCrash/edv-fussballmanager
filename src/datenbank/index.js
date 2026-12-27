@@ -21,6 +21,7 @@ import SPONSOREN from "./sponsoren.json" with { type: "json" };
 import SZENEN from "./szenen.json" with { type: "json" };
 import TESTSPIELE from "./testspiele.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
+import TRANSFERS from "./transfers.json" with { type: "json" };
 import VEREINE from "./vereine.json" with { type: "json" };
 
 export {
@@ -45,5 +46,6 @@ export {
   SZENEN,
   TESTSPIELE,
   TRAINING,
+  TRANSFERS,
   VEREINE,
 };

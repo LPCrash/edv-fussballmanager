@@ -152,7 +152,7 @@ canvas {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0 -16px;
 }
 .tabs button {
@@ -165,10 +165,14 @@ canvas {
   background: var(--grn);
 }
 .tabs button:nth-child(3) {
-  background: var(--yel);
+  background: var(--pink);
   color: #000;
 }
 .tabs button:nth-child(4) {
+  background: var(--yel);
+  color: #000;
+}
+.tabs button:nth-child(5) {
   background: var(--cyan);
   color: #000;
 }
@@ -760,6 +764,7 @@ h2 small {
   margin-bottom: 10px;
 }
 .reiter button {
+  font-size: inherit;
   flex: 1 1 auto;
   padding-inline: 0;
 }
@@ -882,4 +887,75 @@ td[class^="s-"] {
 .buch td:nth-child(2),
 .buch th:nth-child(2) {
   text-align: right;
+}
+/* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
+.pl.handel {
+  grid-template-columns: 28px minmax(0, 1fr) 32px 74px;
+}
+.pl.handel i {
+  white-space: nowrap;
+}
+.akte {
+  background: #000;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.akte > * + * {
+  margin-top: 6px;
+}
+.akte .kacheln {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 0;
+}
+.akte .kachel {
+  padding-inline: 2px;
+  line-height: 1.05;
+}
+.spruch {
+  padding-left: 8px;
+  border-left: 4px solid var(--blue);
+}
+.wahl {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  text-align: center;
+  font-size: 26px;
+}
+.zahl {
+  padding: 0 6px;
+  background: var(--red);
+  color: #fff;
+}
+.meldung {
+  padding: 5px 0;
+  border-bottom: 1px solid #2a3190;
+}
+.pl.handel .fest {
+  white-space: normal;
+}
+@media (max-width: 350px) {
+  .pl.handel {
+    grid-template-columns: 28px minmax(0, 1fr) 27px 64px;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+}
+.reiter.markt {
+  margin: 10px 0 0;
+}
+@media (max-width: 430px) {
+  .reiter.markt {
+    font-size: 18px;
+  }
+  .reiter.markt .zahl {
+    padding: 0 3px;
+  }
+}
+@media (max-width: 375px) {
+  .reiter.markt {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }

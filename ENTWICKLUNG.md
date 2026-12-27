@@ -8,9 +8,9 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Bandenwerbung, Training, Testspiele, Texte, Torszenen, Ereignisse |
-| `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Geld, Tabelle, Spieltag, Saison |
-| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
+| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Bandenwerbung, Training, Testspiele, Texte, Torszenen, Ereignisse, Transfermarkt |
+| `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Markt, Geld, Tabelle, Spieltag, Saison |
+| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Transfers, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
 | `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
 | `bilder/` | Bilder für die README |
 | `werkzeug/` | Baut die eine HTML-Datei |
@@ -71,6 +71,17 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Ausgaben:** Gehälter, Mitarbeiter, Siegprämie der Mannschaft (35 % der Wochengehälter) und Stadionbetrieb (5 T je 1.000 Plätze und Heimspiel).
 - **Buchen:** Jede Änderung der Kasse geht durch `buche` in `src/kern/finanzen.js`, sonst stimmt die Saisonübersicht (`h.buch`, Vorsaison `h.vorbuch`) nicht. Ein Test prüft das.
 - **Balance:** Die neuen Ausgaben fangen die neuen Einnahmen etwa auf. Beim Ändern der Werte den Saisongewinn in allen drei Ligen simulieren.
+
+## Transfermarkt
+
+- **Fenster:** offen in beiden Wochen der Vorbereitung und vor den ersten zwei Spieltagen der Rückrunde. `neueMarktwoche` läuft nach jedem Liga-Spieltag und jeder Woche der Vorbereitung. Alles zum Markt steht in `S.markt`, Verhandlungen eines Managers in `h.verh`, Angebote für seine Spieler in `h.kauf`.
+- **Marktwert** (`src/kern/kader.js`): wächst mit der Stärke, jeder Punkt mehr kostet gut das Doppelte. Talente kosten Aufschlag, ab 30 fällt der Wert. Eigenschaften machen wenige Prozent aus.
+- **Kaufen:** Die Liste zeigt jedem Manager mindestens 14 Spieler, die zur Stärke seiner Mannschaft passen. Erst wird mit dem Verein um die Ablöse gefeilscht, dann mit dem Berater ums Handgeld. Höchstens vier Neue je Fenster.
+- **Verkaufen:** Computervereine bieten für Spieler auf der Verkaufsliste 72 bis 100 % des Marktwerts, unaufgefordert 100 bis 120 %. Wer im laufenden Fenster kam, darf erst im nächsten weiter. Kaufpreis und Handgeld liegen im Schnitt über dem Erlös, ein Test prüft das.
+- **Unter Managern:** Ein Gebot geht hin und her (`dran`), bis einer annimmt oder ablehnt. Nach dem Ende des Fensters gilt es noch eine Woche.
+- **Kadergrenzen für Manager:** 16 bis 24 Spieler, je Position siehe `JE_POSITION`. Nachnamen bleiben im Kader eindeutig. Computervereine haben immer 18 Spieler (2/6/6/4): Nach einem Abgang kommt Ersatz von auswärts, bei einem Zugang geht der Schwächste derselben Position. Untereinander tauschen sie je Marktwoche bis zu vier Spielerpaare.
+- **Eingespieltheit:** Jeder Neue kostet alle Systeme 4 Punkte, jeder verkaufte Stammspieler 3.
+- **Texte** (`transfers.json`): Wechselgründe, Berater mit Macke und Sprüche. `faktor` steuert das Handgeld, `weich` die Chance auf Nachlass, `platzt` das Risiko. Spielstände merken sich die Reihenfolge, deshalb nur am Ende anfügen.
 
 ## Spieltagstexte und Trikots
 
