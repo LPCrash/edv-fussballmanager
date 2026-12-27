@@ -10,7 +10,7 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 | --- | --- |
 | `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Bandenwerbung, Training, Testspiele, Texte, Torszenen, Ereignisse, Transfermarkt, Jugend |
 | `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Markt, Geld, Tabelle, Spieltag, Saison |
-| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Transfers, Jugend, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
+| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Transfers, Jugend, Talent, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
 | `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
 | `bilder/` | Bilder für die README |
 | `werkzeug/` | Baut die eine HTML-Datei |
@@ -98,9 +98,17 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Jugend
 
 - **Angebot:** Zu Beginn jeder Saison, auch der ersten, stehen jedem Manager ein bis zwei Spieler (17 oder 18 Jahre) zur Übernahme bereit. Sie stehen in `h.jugend` und verfallen nach der Vorbereitung. Regeln in `src/kern/jugend.js`, Texte in `jugend.json`.
-- **Stärke und Talent:** Die Stärke liegt gut anderthalb Punkte unter der Mannschaft, ein Jugendleiter hebt sie an. Talent (`tal`, ein bis drei Sterne) bestimmt, wie viel jemand unter 24 im Sommer dazulernt (`TALENT_WACHSTUM` in `spieler.js`). Wer mehr Talent hat, ist anfangs etwas schwächer. Spieler ohne `tal` wachsen wie mit zwei Sternen.
+- **Stärke und Talent:** Die Stärke liegt gut anderthalb Punkte unter der Mannschaft, ein Jugendleiter hebt sie an. Wer mehr Talent hat, ist anfangs etwas schwächer. Das Urteil (`urteil`, Nummer des Spruchs) passt zur Schätzung des Jugendleiters, nicht zum wahren Talent.
 - **Übernehmen:** kostet keine Ablöse und keine Eingespieltheit und zählt nicht zu den vier Neuen je Fenster. Es gelten die Kadergrenzen. In der ersten Saison (`lehre`) ist ein Verkauf gesperrt, damit niemand die Jugend sofort zu Geld macht.
 - Computervereine bekommen keine Angebote, ihr Nachwuchs rückt weiter in `altereKader` nach.
+
+## Talent
+
+- **Geheim:** Jeder Spieler hat ein bis drei Sterne Talent (`tal`), auch bei Computervereinen und im Ausland. Der wahre Wert darf nirgends erscheinen, auch nicht indirekt über Preise oder Texte. Regeln in `src/kern/talent.js`.
+- **Schätzung:** „Talent ca. ★★☆“ zeigt, was ein Mitarbeiter glaubt: der Jugendleiter bei Jugendangeboten, der Co-Trainer bei der eigenen Mannschaft, der Scout am Markt und bei Kollegen. Mit null, einem, zwei und drei Sternen Können stimmt sie in rund 46, 60, 73 und 88 % der Fälle. Mit Mitarbeiter liegt sie höchstens einen Stern daneben.
+- **`blick`** ist der feste Irrtum je Spieler. Deshalb ändert sich die Schätzung nur, wenn der Mitarbeiter wechselt oder ein anderer zuständig wird.
+- **Wirkung:** Unter 24 bestimmt Talent, wie viel jemand im Sommer dazulernt. Ab 24 macht es nur noch −0,05 bis +0,1 Stärke pro Sommer aus.
+- Neue Spieler entstehen immer über `spieler.js` und bekommen dort ihr Talent. In `spieler.json` steht keines: Es wird bei jedem neuen Spiel ausgelost, sonst wäre es beim zweiten Mal nicht mehr geheim.
 
 ## Spieltagstexte und Trikots
 

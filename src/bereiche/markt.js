@@ -4,6 +4,7 @@ import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand } from "../o
 import { alsMark, knopfleiste, kuerzel, sicher, spielerangaben, wirkungstext } from "../oberflaeche/bausteine.js";
 import { VERLUST_STAMM, VERLUST_ZUGANG } from "../kern/eingespieltheit.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
+import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { SPIELTAGE } from "../kern/liga.js";
 import { MANNSCHAFTSTEILE, POSITIONEN, gehaltVon, spielerVon } from "../kern/spieler.js";
 import {
@@ -46,10 +47,10 @@ const nachPosition = (a, b) => "TAMS".indexOf(a.pos) - "TAMS".indexOf(b.pos) || 
 
 const absatz = (text, klasse = "") => (text ? `<p class="${klasse}">${text}</p>` : "");
 
-/** Eine Zeile der Liste. Angetippt klappt darunter `detail` auf. */
-function zeile(p, schluessel, betrag, zusatz, detail) {
+/** Eine Zeile der Liste. Angetippt klappt darunter `detail` auf. Fremde schätzt der Scout ein. */
+function zeile(p, schluessel, betrag, zusatz, detail, posten = "scout") {
   const offen = zustand.markt.offen === schluessel,
-    angaben = [zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
+    angaben = [zusatz, spielerangaben(p, posten)].filter(Boolean).join(" · ");
   return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${angaben}</small></span><i class="y">${staerke(p)}</i><i>${alsMark(betrag)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
 }
 
@@ -122,7 +123,7 @@ function kaufen() {
         verhandlungstext(e, p),
       );
     })
-    .join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste.</p></div>`;
+    .join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste. Das Talent schätzt ${mitarbeiterAuf(h, "scout") ? "dein Scout" : "mangels Scout der Busfahrer"}.</p></div>`;
 }
 
 const geschlossen = () => {
@@ -176,6 +177,7 @@ function verkaufen() {
         marktwert(p),
         [p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
         () => verkaufsakte(p),
+        "co",
       ),
     )
     .join("")}<p class="dim" style="margin-top:8px">Mindestens ${KADER_MIN}, höchstens ${KADER_MAX} Spieler.</p></div>`;

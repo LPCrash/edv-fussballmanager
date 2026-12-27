@@ -8,9 +8,10 @@ import {
   einsatzbereit,
   kannPosition,
   spielerVon,
-  talentVon,
 } from "../kern/spieler.js";
-import { aktuellerVerein, zustand } from "./zustand.js";
+import { geschaetztesTalent } from "../kern/mitarbeiter.js";
+import { TALENT_MAX } from "../kern/talent.js";
+import { aktuellerManager, aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
 import { trikotfarben } from "./trikot.js";
@@ -61,10 +62,15 @@ export const balken = (n, v) =>
 export const wirkungstext = (p) =>
   p.t ? `<p><span class="c">${EIGENSCHAFTEN[p.t].name}:</span> ${EIGENSCHAFTEN[p.t].wirkung}</p>` : "";
 
-export const talentsterne = (n) => `<span class="y">${"★".repeat(n)}</span>${"☆".repeat(3 - n)}`;
+/** „Talent ca. ★★☆“: nur die Schätzung des Mitarbeiters auf diesem Posten, nie der wahre Wert. */
+export function talentangabe(p, posten) {
+  const n = geschaetztesTalent(aktuellerManager(), p, posten);
+  return `<span class="talent">Talent ca. <span class="y">${"★".repeat(n)}</span>${"☆".repeat(TALENT_MAX - n)}</span>`;
+}
 
-/** Zeile unter Name und Alter: Ausfall, Eigenschaft und Tore, leer wenn es nichts gibt. */
-export function spielerangaben(p) {
+/** Zeile unter Name und Alter: Ausfall, Talent, Eigenschaft und Tore. `posten` ist der Mitarbeiter,
+    der das Talent einschätzt; ohne ihn fehlt es. */
+export function spielerangaben(p, posten) {
   const ausfall = p.inj
     ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>`
     : p.sus
@@ -72,7 +78,7 @@ export function spielerangaben(p) {
       : "";
   return [
     ausfall,
-    talentVon(p) ? `Talent ${talentsterne(p.tal)}` : "",
+    posten ? talentangabe(p, posten) : "",
     p.t ? EIGENSCHAFTEN[p.t].name : "",
     p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : "",
   ]
@@ -92,7 +98,8 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
         ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
         : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
       : "",
-    spielerangaben(p),
+    /* Während eines Spiels zählt das Talent nicht */
+    spielerangaben(p, zustand.partie ? "" : "co"),
   ]
     .filter(Boolean)
     .join(" ");
@@ -106,7 +113,7 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {

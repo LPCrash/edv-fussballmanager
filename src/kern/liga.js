@@ -5,6 +5,7 @@ import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
+import { gibTalent, talentSpaeter } from "./talent.js";
 import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
@@ -56,7 +57,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 9,
+    v: 10,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -164,7 +165,10 @@ function altereKader(c, manager) {
       return q;
     }
     p.s = +begrenze(
-      p.s + (p.age < 24 ? sommerwachstum(p, lehrmeister) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
+      p.s +
+        (p.age < 24
+          ? sommerwachstum(p, lehrmeister)
+          : (p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5) + talentSpaeter(p)),
       1.5,
       9.9,
     ).toFixed(1);
@@ -258,9 +262,28 @@ export function neueSaison(S) {
     v6: ohne Spielweisen; jeder Verein bekommt eine.
     v7: Sponsor als Nummer, ohne Bandenwerbung und Saisonübersicht.
     v8: ohne Transfermarkt; er öffnet sofort, wenn gerade ein Fenster ist.
+    v9: ohne Talent, außer bei Jugendspielern; deren Urteil stand als fertiger Text da.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 9) return S;
+  if (!S || S.v >= 10) return S;
+  if (S.v < 9) aufVersion9(S);
+  verteileTalent(S);
+  S.v = 10;
+  return S;
+}
+
+function verteileTalent(S) {
+  for (const c of S.clubs) c.pl.forEach(gibTalent);
+  for (const { p } of S.markt.liste) if (p) gibTalent(p);
+  for (const h of S.hum)
+    h.jugend?.forEach((a, i) => {
+      if (!a.p) return;
+      gibTalent(a.p);
+      a.urteil = i;
+    });
+}
+
+function aufVersion9(S) {
   if (S.v < 3) ergaenzeLigen(S);
   else S.clubs.push(...VEREINE.slice(S.clubs.length).map(neuerVerein));
   /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
@@ -273,8 +296,6 @@ export function aktualisiereSpielstand(S) {
   if (S.v < 7) for (const h of S.hum) delete h.geg;
   if (S.v < 8) uebernimmVertraege(S);
   neueMarktwoche(S, true);
-  S.v = 9;
-  return S;
 }
 
 function ergaenzeLigen(S) {

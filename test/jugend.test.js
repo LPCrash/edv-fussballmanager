@@ -3,10 +3,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JUGEND } from "../src/datenbank/index.js";
-import { schickeWeg, uebernimm } from "../src/kern/jugend.js";
+import { schickeWeg, uebernimm, urteilUeber } from "../src/kern/jugend.js";
 import { KADER_MAX, zugangVerboten } from "../src/kern/kader.js";
 import { aktualisiereSpielstand, neueSaison, neuesSpiel } from "../src/kern/liga.js";
-import { nachname, neuerSpieler, sommerwachstum, talentVon } from "../src/kern/spieler.js";
+import { nachname, neuerSpieler, sommerwachstum } from "../src/kern/spieler.js";
 import { inDerLehre, istFrisch, schalteVerkauf, zugaenge } from "../src/kern/transfers.js";
 import { vereinsstaerke } from "../src/kern/verein.js";
 import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
@@ -33,7 +33,7 @@ function spieleSaison(S) {
 
 test("Texte der Jugend sind vollständig", () => {
   for (const pos of "TAMS") assert.ok(JUGEND.auf[pos].length >= 3);
-  for (const tal of [1, 2, 3]) assert.ok(JUGEND.talent[tal].length >= 3);
+  for (const tal of [1, 2, 3]) assert.equal(JUGEND.talent[tal].length, 4);
   for (const art of ["ja", "nein", "zuspaet"]) for (const t of JUGEND[art]) assert.ok(t.includes("{n}"));
 });
 
@@ -47,8 +47,9 @@ test("Jeder Manager bekommt ein bis zwei passende Angebote", () => {
       zahlen.add(h.jugend.length);
       assert.equal(new Set(namen).size, namen.length);
       assert.equal(new Set(h.jugend.map((a) => a.p.pos)).size, h.jugend.length, "Verschiedene Positionen");
+      assert.equal(new Set(h.jugend.map((a) => urteilUeber(h, a))).size, h.jugend.length, "Verschiedene Urteile");
       for (const { p, auf, urteil } of h.jugend) {
-        assert.ok(p.age <= 18 && [1, 2, 3].includes(p.tal) && auf && urteil);
+        assert.ok(p.age <= 18 && [1, 2, 3].includes(p.tal) && auf && JUGEND.talent[1][urteil]);
         assert.ok(p.s < vereinsstaerke(c), "Keine fertigen Stars");
         assert.equal(zugangVerboten(c, p), "");
       }
@@ -101,12 +102,9 @@ test("Bei vollem Kader geht nichts, Absagen und Abwarten lassen das Angebot verf
   assert.equal(verein(T, g).pl.length, n);
 });
 
-test("Mehr Talent wächst schneller, ab 24 ist Schluss", () => {
+test("Mehr Talent wächst schneller", () => {
   const schnitt = (tal) => Array.from({ length: 2000 }, () => sommerwachstum({ tal })).reduce((a, b) => a + b) / 2000;
-  assert.ok(schnitt(1) < schnitt(undefined) && schnitt(undefined) < schnitt(3));
-  assert.equal(talentVon({ age: 23, tal: 3 }), 3);
-  assert.equal(talentVon({ age: 24, tal: 3 }), 0);
-  assert.equal(talentVon({ age: 20 }), 0);
+  assert.ok(schnitt(1) < schnitt(2) && schnitt(2) < schnitt(3));
 });
 
 test("Zur neuen Saison klopft die nächste Jugend an", () => {

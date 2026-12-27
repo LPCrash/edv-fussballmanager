@@ -2,7 +2,7 @@
   "posten": {
     "co": {
       "name": "Co-Trainer",
-      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein."
+      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto genauer."
     },
     "physio": {
       "name": "Physio",
@@ -10,11 +10,11 @@
     },
     "jugend": {
       "name": "Jugendleiter",
-      "nutzen": "Spieler unter 24 werden öfter stärker, und zum Saisonstart bietet die eigene Jugend bessere Leute an."
+      "nutzen": "Spieler unter 24 werden öfter stärker, und zum Saisonstart bietet die eigene Jugend bessere Leute an. Schätzt das Talent der Jugendspieler. Je mehr Sterne, desto genauer."
     },
     "scout": {
       "name": "Scout",
-      "nutzen": "Verrät vor jedem Spiel System und Schwachstelle des Gegners. Je mehr Sterne, desto seltener falsch."
+      "nutzen": "Verrät vor jedem Spiel System und Schwachstelle des Gegners. Schätzt am Markt das Talent fremder Spieler. Je mehr Sterne, desto seltener falsch."
     }
   },
   "personen": [

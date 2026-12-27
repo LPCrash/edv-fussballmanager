@@ -6,6 +6,7 @@ import { buche } from "./finanzen.js";
 import { lerne } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { aendereForm } from "./spieler.js";
+import { schaetzeTalent } from "./talent.js";
 import { aendereAlle, aendereStimmung } from "./verein.js";
 
 /* Alle Werte nach Können: Platz 0 heißt „Posten unbesetzt“, danach ein bis drei Sterne. */
@@ -71,6 +72,10 @@ export const trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
 export const verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
 
 export const nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
+
+/** Talent in Sternen, wie es die Mitarbeiter dieses Managers sehen: der Co-Trainer („co“) bei der
+    eigenen Mannschaft, der Jugendleiter („jugend“) beim Nachwuchs, der Scout („scout“) bei Fremden. */
+export const geschaetztesTalent = (h, p, posten) => schaetzeTalent(p, koennen(h, posten));
 
 /** Die wöchentliche Arbeit aller Mitarbeiter eines Managers. */
 export function arbeite(h, c) {

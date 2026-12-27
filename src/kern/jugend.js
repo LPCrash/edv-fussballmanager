@@ -4,7 +4,7 @@ import { JUGEND } from "../datenbank/index.js";
 import { ergaenzeElf } from "./aufstellung.js";
 import { begrenze, mische, waehle, zufall, zufallszahl } from "./helfer.js";
 import { JE_POSITION, anzahl, frischeIds, nimmAuf, zugangVerboten } from "./kader.js";
-import { nachwuchsbonus } from "./mitarbeiter.js";
+import { geschaetztesTalent, nachwuchsbonus } from "./mitarbeiter.js";
 import { neuerSpieler } from "./spieler.js";
 import { vereinsstaerke } from "./verein.js";
 
@@ -16,15 +16,8 @@ const ABSTAND = 1.7,
 /** Einfluss der heutigen Mannschaft und des Jugendleiters auf die Stärke der Angebote. */
 const MANNSCHAFT = 0.25,
   JUGENDLEITER = 1 / 3;
-/** Talent in Sternen: Häufigkeit und Zuschlag auf die Stärke von heute. Wer viel verspricht, kann
-    noch wenig. Wie schnell jemand wächst, steht in `TALENT_WACHSTUM` in `spieler.js`. */
-const TALENT = { 1: [0.35, 0.3], 2: [0.45, 0], 3: [0.2, -0.3] };
-
-function wuerfleTalent() {
-  let w = zufall();
-  for (const [tal, [chance]] of Object.entries(TALENT)) if ((w -= chance) < 0) return +tal;
-  return 2;
-}
+/** Zuschlag auf die Stärke von heute je nach wahrem Talent. Wer viel verspricht, kann noch wenig. */
+const ZUSCHLAG = { 1: 0.3, 2: 0, 3: -0.3 };
 
 /** Positionen für die Neuen: lieber dort, wo noch Platz ist, und selten ein Torwart. */
 function positionen(c) {
@@ -40,15 +33,12 @@ export function neueJugend(S, h) {
     /* Vor allem der Verein zählt, nicht die heutige Mannschaft, sonst schaukelt sich beides hoch */
     niveau =
       (c.base + 0.4) * (1 - MANNSCHAFT) + vereinsstaerke(c) * MANNSCHAFT - ABSTAND + nachwuchsbonus(h) * JUGENDLEITER,
-    urteile = {};
+    urteile = mische(JUGEND.talent[1].map((_, i) => i));
   h.jugend = [];
   for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
-    const tal = wuerfleTalent(),
-      p = neuerSpieler(pos, 5, zufallszahl(17, 18), undefined, [...c.pl, ...h.jugend.map((a) => a.p)]);
-    p.s = +begrenze(niveau + TALENT[tal][1] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
-    p.tal = tal;
-    urteile[tal] ??= mische(JUGEND.talent[tal]);
-    h.jugend.push({ p, auf: waehle(JUGEND.auf[pos]), urteil: urteile[tal].pop() });
+    const p = neuerSpieler(pos, 5, zufallszahl(17, 18), undefined, [...c.pl, ...h.jugend.map((a) => a.p)]);
+    p.s = +begrenze(niveau + ZUSCHLAG[p.tal] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
+    h.jugend.push({ p, auf: waehle(JUGEND.auf[pos]), urteil: urteile.pop() });
   }
   h.news.push(
     h.jugend.length > 1
@@ -56,6 +46,10 @@ export function neueJugend(S, h) {
       : "Einer aus der eigenen Jugend hofft auf einen Profivertrag. Er wartet vor dem Büro.",
   );
 }
+
+/** Was der Jugendleiter über das Talent sagt. Richtet sich nach seiner Schätzung, nicht nach der
+    Wahrheit. `a.urteil` ist die Nummer des Spruchs. */
+export const urteilUeber = (h, a) => JUGEND.talent[geschaetztesTalent(h, a.p, "jugend")][a.urteil];
 
 const meldung = (art, p) => waehle(JUGEND[art]).replace("{n}", p.n);
 
