@@ -1,10 +1,12 @@
 /* Ein Verein: anlegen, Stimmung, Gehälter */
 import { KADER, NAMEN_EUROPA } from "../datenbank/index.js";
-import { begrenze } from "./helfer.js";
+import { neueEingespieltheit, stammsystem } from "./eingespieltheit.js";
+import { begrenze, zufallszahl } from "./helfer.js";
 import { neuerSpieler, spielerAusDatenbank } from "./spieler.js";
 
 export function neuerVerein(d) {
-  const pl = (KADER[d.id] || []).map(spielerAusDatenbank);
+  const pl = (KADER[d.id] || []).map(spielerAusDatenbank),
+    f = stammsystem();
   return {
     n: d.name,
     s: d.kurz,
@@ -20,11 +22,14 @@ export function neuerVerein(d) {
     sp: null,
     tr: "ball",
     pen: 0,
+    schuss: 0,
     tac: {
-      f: "4-4-2",
+      f,
       aus: 0,
       ein: 0,
     },
+    /* Ausländische Vereine üben nicht mit, deshalb sind sie von Anfang an eingespielt. */
+    eing: neueEingespieltheit(f, pl.length ? zufallszahl(50, 60) : zufallszahl(70, 85)),
     xi: [],
     pl,
     last: null,

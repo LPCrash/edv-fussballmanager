@@ -3,16 +3,24 @@
     "name": "Ballarbeit",
     "wirkung": "Form steigt, Talente lernen dazu"
   },
-  "lauf": {
-    "name": "Waldlauf",
-    "wirkung": "Viel Fitness, wenig Freude"
+  "taktik": {
+    "name": "Taktiktafel",
+    "wirkung": "Euer Spielsystem wird eingespielter"
+  },
+  "schuss": {
+    "name": "Torschuss",
+    "wirkung": "Im nächsten Spiel gehen mehr Schüsse rein, etwas Form"
   },
   "elf": {
     "name": "Elfmeterschießen",
     "wirkung": "Elfer sitzen besser, etwas Form"
   },
-  "grill": {
-    "name": "Grillabend",
-    "wirkung": "Form steigt kräftig, Fitness leidet"
+  "lauf": {
+    "name": "Waldlauf",
+    "wirkung": "Viel Fitness, wenig Freude"
+  },
+  "erholung": {
+    "name": "Erholung",
+    "wirkung": "Etwas Fitness, Verletzte werden eine Woche früher gesund"
   }
 }

@@ -1983,17 +1983,25 @@ tr.auf td {
       name: "Ballarbeit",
       wirkung: "Form steigt, Talente lernen dazu"
     },
-    lauf: {
-      name: "Waldlauf",
-      wirkung: "Viel Fitness, wenig Freude"
+    taktik: {
+      name: "Taktiktafel",
+      wirkung: "Euer Spielsystem wird eingespielter"
+    },
+    schuss: {
+      name: "Torschuss",
+      wirkung: "Im nächsten Spiel gehen mehr Schüsse rein, etwas Form"
     },
     elf: {
       name: "Elfmeterschießen",
       wirkung: "Elfer sitzen besser, etwas Form"
     },
-    grill: {
-      name: "Grillabend",
-      wirkung: "Form steigt kräftig, Fitness leidet"
+    lauf: {
+      name: "Waldlauf",
+      wirkung: "Viel Fitness, wenig Freude"
+    },
+    erholung: {
+      name: "Erholung",
+      wirkung: "Etwas Fitness, Verletzte werden eine Woche früher gesund"
     }
   };
 
@@ -2335,9 +2343,34 @@ tr.auf td {
     }, 0) / 11).toFixed(1).replace(".", ",");
   };
 
+  // src/kern/eingespieltheit.js
+  var LERNEN_SPIEL = 0.04;
+  var LERNEN_TAFEL = 0.18;
+  var VERLERNEN = 1.5;
+  var UNTERGRENZE = 20;
+  var SOMMERPAUSE = 15;
+  var WIRKUNG = 2e-3;
+  var UEBLICH = ["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"];
+  var stammsystem = () => waehle(UEBLICH);
+  var neueEingespieltheit = (stamm, wert) => Object.fromEntries(Object.keys(formationen_default).map((f) => [f, f === stamm ? wert : zufallszahl(25, 40)]));
+  var eingespieltheit = (c, f = c.tac.f) => c.eing[f];
+  var wirkung = (wert) => 1 + (wert - 50) * WIRKUNG;
+  var lerne = (c, f, anteil) => c.eing[f] = +(c.eing[f] + (100 - c.eing[f]) * anteil).toFixed(1);
+  var verlerne = (c, f, v) => c.eing[f] = +begrenze(c.eing[f] - v, Math.min(UNTERGRENZE, c.eing[f]), 100).toFixed(1);
+  var uebeImSpiel = (c, f) => lerne(c, f, LERNEN_SPIEL);
+  var uebeAnDerTafel = (c, f) => lerne(c, f, LERNEN_TAFEL);
+  function vergissAndere(c, gespielt) {
+    for (const f in c.eing) if (f !== gespielt) verlerne(c, f, VERLERNEN);
+  }
+  function sommerpause(c) {
+    for (const f in c.eing) verlerne(c, f, SOMMERPAUSE);
+  }
+  var systemDesComputers = (c) => zufall() < 0.1 ? stammsystem() : Object.keys(c.eing).reduce((a, b) => c.eing[b] > c.eing[a] ? b : a);
+  var trainingDesComputers = (c, f) => c.eing[f] < 65 && zufall() < 0.5 ? "taktik" : "ball";
+
   // src/kern/verein.js
   function neuerVerein(d) {
-    const pl = (spieler_default[d.id] || []).map(spielerAusDatenbank);
+    const pl = (spieler_default[d.id] || []).map(spielerAusDatenbank), f = stammsystem();
     return {
       n: d.name,
       s: d.kurz,
@@ -2353,11 +2386,14 @@ tr.auf td {
       sp: null,
       tr: "ball",
       pen: 0,
+      schuss: 0,
       tac: {
-        f: "4-4-2",
+        f,
         aus: 0,
         ein: 0
       },
+      /* Ausländische Vereine üben nicht mit, deshalb sind sie von Anfang an eingespielt. */
+      eing: neueEingespieltheit(f, pl.length ? zufallszahl(50, 60) : zufallszahl(70, 85)),
       xi: [],
       pl,
       last: null
@@ -2384,7 +2420,7 @@ tr.auf td {
     sorgeFuerKader(c);
     if (hu) ergaenzeElf(c);
     else {
-      c.tac.f = waehle(["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"]);
+      c.tac.f = systemDesComputers(c);
       c.tac.aus = 0;
       c.xi = besteElf(c);
     }
@@ -2397,6 +2433,7 @@ tr.auf td {
       tac: {
         ...c.tac
       },
+      eing: eingespieltheit(c),
       subs: 3,
       off: [],
       on: [],
@@ -2448,7 +2485,7 @@ tr.auf td {
       v[x.sl[i]] += effektiveStaerke(p, x.sl[i]) + (p.t === "joker" && x.on.includes(id) ? 1.8 : 0);
       if (p.t === "chef") chef = 1;
     });
-    const k = (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) * (1 + x.tac.ein * 0.03);
+    const k = (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) * (1 + x.tac.ein * 0.03) * wirkung(x.eing);
     return {
       T: Math.max(0.6, v.T) * k,
       D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4) * k,
@@ -2504,6 +2541,7 @@ tr.auf td {
         if (ty === "frei") pg *= a.t === "frei" ? 1.8 : 0.6;
         if (ty === "kopf" && a.t === "kopf") pg *= 1.6;
         if (ty === "konter") pg *= 1.25;
+        if (x.c.schuss && ty !== "elfer") pg *= 1.2;
         if (a.t === "tod") pg *= 0.7;
         const o = {
           a: a.n,
@@ -2916,7 +2954,7 @@ tr.auf td {
   function neuesSpiel(hum) {
     setzeIds(1);
     const S = {
-      v: 3,
+      v: 4,
       clubs: vereine_default.map(neuerVerein),
       hum,
       ligen: ligen_default.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -3032,6 +3070,7 @@ tr.auf td {
           c,
           S.hum.some((h) => h.club === i)
         );
+        sommerpause(c);
         c.xi = besteElf(c);
       } else {
         c.pl = [];
@@ -3053,7 +3092,16 @@ tr.auf td {
     });
   }
   function aktualisiereSpielstand(S) {
-    if (!S || S.v >= 3) return S;
+    if (!S || S.v >= 4) return S;
+    if (S.v < 3) ergaenzeLigen(S);
+    for (const c of S.clubs) {
+      c.eing ??= neueEingespieltheit(c.tac.f, c.pl.length ? Math.round(100 - 45 * 0.96 ** S.rd) : 75);
+      if (c.tr === "grill") c.tr = "erholung";
+    }
+    S.v = 4;
+    return S;
+  }
+  function ergaenzeLigen(S) {
     setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
     const dabei = new Set(S.clubs.map((c) => c.s)), fehlen = vereine_default.slice(0, S.clubs.length).filter((v) => !dabei.has(v.kurz));
     for (const v of vereine_default.slice(S.clubs.length)) {
@@ -3077,8 +3125,6 @@ tr.auf td {
       if (S.rd < 2) neueEuropasaison(S);
       else S.eu = null;
     }
-    S.v = 3;
-    return S;
   }
 
   // src/oberflaeche/zustand.js
@@ -3386,6 +3432,28 @@ tr.auf td {
           ergebnis: "{p} hat es gesehen."
         }
       ]
+    },
+    {
+      text: "{p} hat einen Grill in die Kabine geschleppt. Die Mannschaft guckt dich an wie ein Rudel Dackel.",
+      antworten: [
+        {
+          knopf: "Grillabend! (20)",
+          folge: (c) => {
+            c.cash -= 20;
+            aendereAlle(c, "form", 0.75);
+            aendereAlle(c, "fit", -5);
+          },
+          ergebnis: "Beste Stimmung seit Jahren. Beim Auslaufen rollen einige eher."
+        },
+        {
+          knopf: "Es gibt Salat",
+          folge: (c) => {
+            aendereAlle(c, "form", -0.3);
+            aendereAlle(c, "fit", 3);
+          },
+          ergebnis: "Alle topfit. {p} hat heimlich eine Bratwurst im Stutzen."
+        }
+      ]
     }
   ];
 
@@ -3435,29 +3503,30 @@ tr.auf td {
     const tabellen = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)]));
     day.forEach(
       (m) => m.s.forEach((x, i) => {
-        const c = x.c, d = m.g[i] - m.g[1 - i], o = m.s[1 - i].c, t = x.hu ? c.tr : "ball";
-        c.pen = 0;
+        const c = x.c, d = m.g[i] - m.g[1 - i], o = m.s[1 - i].c, f = x.tac.f, t = x.hu ? c.tr : trainingDesComputers(c, f);
+        c.pen = t === "elf" ? 1 : 0;
+        c.schuss = t === "schuss" ? 1 : 0;
+        uebeImSpiel(c, f);
+        if (t === "taktik") uebeAnDerTafel(c, f);
+        vergissAndere(c, f);
         for (const p of c.pl) {
           const pl = x.played.has(p.id);
-          let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3) + (pl ? Math.sign(d) * 0.35 : -0.1);
+          let f2 = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3) + (pl ? Math.sign(d) * 0.35 : -0.1);
           p.fit = begrenze(p.fit + 13, 30, 100);
           if (t === "ball") {
-            f += 0.3;
+            f2 += 0.3;
             if (p.age < 24 && zufall() < 0.07) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
           }
           if (t === "lauf") {
             p.fit = begrenze(p.fit + 9, 30, 100);
-            f -= 0.2;
+            f2 -= 0.2;
           }
-          if (t === "elf") {
-            c.pen = 1;
-            f += 0.12;
+          if (t === "elf" || t === "schuss" || t === "taktik") f2 += 0.12;
+          if (t === "erholung") {
+            p.fit = begrenze(p.fit + 5, 30, 100);
+            if (p.inj) p.inj--;
           }
-          if (t === "grill") {
-            f += 0.75;
-            p.fit -= 5;
-          }
-          p.form = begrenze(f, -3, 3);
+          p.form = begrenze(f2, -3, 3);
         }
         if (!x.hu) return;
         const tb = tabellen[m.wb], h = S.hum.find((q) => q.club === x.ci), rk = tb.findIndex((q) => q.i === x.ci) + 1, b = [];
@@ -3519,12 +3588,15 @@ tr.auf td {
     const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])), beteiligt = d.flatMap((m) => m.s.map((x) => x.c)), sieger = trageEuropaEin(S, d);
     pflegePersonal(beteiligt, true);
     for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
+    for (const x of d.flatMap((m) => m.s)) {
+      x.c.pen = x.c.schuss = 0;
+      if (x.tac) uebeImSpiel(x.c, x.tac.f);
+    }
     for (const m of d) {
       const w = siegerVon(m), pokal = pokale_default[m.wb], nr = runden[m.wb], finale = pokal.ersteRunde + nr === RUNDEN.length - 1;
       m.s.forEach((x, i) => {
         if (!x.hu) return;
         const c = x.c, h = S.hum.find((q) => q.club === x.ci), o = m.s[1 - i].c, tore = m.g[i] - m.g[1 - i], b = [];
-        c.pen = 0;
         if (m.pokal.einzeln) b.push(["Anteil am Finale", 300]);
         else if (!i) {
           const z = zuschauer(c, 0.5 + c.fan / 160 + nr * 0.05 - (c.price - 16) * 0.03);
@@ -3875,7 +3947,7 @@ tr.auf td {
  <div><div class="box"><h2>Nächstes Spiel</h2>${naechstesSpiel()}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
  <div class="box"><h2>Training diese Woche</h2><div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
-    ).join("")}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.</p></div></div></div>`;
+    ).join("")}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p></div></div></div>`;
   }
   var aktionen2 = {
     spon(v) {
@@ -4023,14 +4095,18 @@ tr.auf td {
   };
 
   // src/bereiche/team.js
+  function wirkungstext(wert) {
+    const w = (wirkung(wert) - 1) * 100;
+    return (w < 0 ? "−" : "+") + Math.abs(w).toFixed(1).replace(".", ",") + " % Stärke";
+  }
   function ansicht5() {
     const c = aktuellerVerein(), sl = positionenIn(c.tac.f);
     ergaenzeElf(c);
-    return `<div class="box"><h2>Taktik</h2><p>Formation</p>${knopfleiste(
+    return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${knopfleiste(
       "form",
       c.tac.f,
-      Object.keys(formationen_default).map((f) => [f, f])
-    )}${taktikwahl(c.tac)}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+      Object.keys(formationen_default).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`])
+    )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac)}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,

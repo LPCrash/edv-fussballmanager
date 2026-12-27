@@ -2,6 +2,7 @@
 import { EREIGNISSE } from "../datenbank/ereignisse.js";
 import { POKALE, SCHLAGZEILEN, SPONSOREN } from "../datenbank/index.js";
 import { aendereStimmung, gehaelter } from "./verein.js";
+import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { RUNDEN, pruefeEuropawoche, siegerVon, trageEuropaEin } from "./europa.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
@@ -71,8 +72,13 @@ export function schliesseSpieltagAb(S, day) {
       const c = x.c,
         d = m.g[i] - m.g[1 - i],
         o = m.s[1 - i].c,
-        t = x.hu ? c.tr : "ball";
-      c.pen = 0;
+        f = x.tac.f,
+        t = x.hu ? c.tr : trainingDesComputers(c, f);
+      c.pen = t === "elf" ? 1 : 0;
+      c.schuss = t === "schuss" ? 1 : 0;
+      uebeImSpiel(c, f);
+      if (t === "taktik") uebeAnDerTafel(c, f);
+      vergissAndere(c, f);
       for (const p of c.pl) {
         const pl = x.played.has(p.id);
         let f =
@@ -86,13 +92,10 @@ export function schliesseSpieltagAb(S, day) {
           p.fit = begrenze(p.fit + 9, 30, 100);
           f -= 0.2;
         }
-        if (t === "elf") {
-          c.pen = 1;
-          f += 0.12;
-        }
-        if (t === "grill") {
-          f += 0.75;
-          p.fit -= 5;
+        if (t === "elf" || t === "schuss" || t === "taktik") f += 0.12;
+        if (t === "erholung") {
+          p.fit = begrenze(p.fit + 5, 30, 100);
+          if (p.inj) p.inj--;
         }
         p.form = begrenze(f, -3, 3);
       }
@@ -168,6 +171,10 @@ export function schliesseEuropawocheAb(S, d) {
     sieger = trageEuropaEin(S, d);
   pflegePersonal(beteiligt, true);
   for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
+  for (const x of d.flatMap((m) => m.s)) {
+    x.c.pen = x.c.schuss = 0;
+    if (x.tac) uebeImSpiel(x.c, x.tac.f);
+  }
   for (const m of d) {
     const w = siegerVon(m),
       pokal = POKALE[m.wb],
@@ -180,7 +187,6 @@ export function schliesseEuropawocheAb(S, d) {
         o = m.s[1 - i].c,
         tore = m.g[i] - m.g[1 - i],
         b = [];
-      c.pen = 0;
       if (m.pokal.einzeln) b.push(["Anteil am Finale", 300]);
       else if (!i) {
         const z = zuschauer(c, 0.5 + c.fan / 160 + nr * 0.05 - (c.price - 16) * 0.03);

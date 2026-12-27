@@ -2,6 +2,7 @@
 import { LIGEN, SPIELTEXTE } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
+import { eingespieltheit, systemDesComputers, wirkung } from "./eingespieltheit.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
@@ -11,7 +12,7 @@ export function mannschaftAmSpieltag(S, ci) {
   sorgeFuerKader(c);
   if (hu) ergaenzeElf(c);
   else {
-    c.tac.f = waehle(["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"]);
+    c.tac.f = systemDesComputers(c);
     c.tac.aus = 0;
     c.xi = besteElf(c);
   }
@@ -24,6 +25,7 @@ export function mannschaftAmSpieltag(S, ci) {
     tac: {
       ...c.tac,
     },
+    eing: eingespieltheit(c),
     subs: 3,
     off: [],
     on: [],
@@ -89,7 +91,7 @@ export function mannschaftswerte(x) {
     v[x.sl[i]] += effektiveStaerke(p, x.sl[i]) + (p.t === "joker" && x.on.includes(id) ? 1.8 : 0);
     if (p.t === "chef") chef = 1;
   });
-  const k = (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) * (1 + x.tac.ein * 0.03);
+  const k = (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) * (1 + x.tac.ein * 0.03) * wirkung(x.eing);
   return {
     T: Math.max(0.6, v.T) * k,
     D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4) * k,
@@ -168,6 +170,7 @@ export function spieleMinute(S, m, min) {
       if (ty === "frei") pg *= a.t === "frei" ? 1.8 : 0.6;
       if (ty === "kopf" && a.t === "kopf") pg *= 1.6;
       if (ty === "konter") pg *= 1.25;
+      if (x.c.schuss && ty !== "elfer") pg *= 1.2;
       if (a.t === "tod") pg *= 0.7;
       const o = {
         a: a.n,

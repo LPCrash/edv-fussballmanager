@@ -1,18 +1,25 @@
 /* Team: Taktik und Aufstellung */
 import { FORMATIONEN } from "../datenbank/index.js";
 import { aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { aufstellungsliste, knopfleiste, taktikwahl, tippeSpielerAn } from "../oberflaeche/bausteine.js";
+import { aufstellungsliste, balken, knopfleiste, taktikwahl, tippeSpielerAn } from "../oberflaeche/bausteine.js";
+import { eingespieltheit, wirkung } from "../kern/eingespieltheit.js";
 import { besteElf, elfStaerke, ergaenzeElf, positionenIn } from "../kern/aufstellung.js";
+
+/** Was die Eingespieltheit im Spiel ausmacht, zum Beispiel „+2,4 % Stärke“. */
+function wirkungstext(wert) {
+  const w = (wirkung(wert) - 1) * 100;
+  return (w < 0 ? "−" : "+") + Math.abs(w).toFixed(1).replace(".", ",") + " % Stärke";
+}
 
 export function ansicht() {
   const c = aktuellerVerein(),
     sl = positionenIn(c.tac.f);
   ergaenzeElf(c);
-  return `<div class="box"><h2>Taktik</h2><p>Formation</p>${knopfleiste(
+  return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${knopfleiste(
     "form",
     c.tac.f,
-    Object.keys(FORMATIONEN).map((f) => [f, f]),
-  )}${taktikwahl(c.tac)}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+    Object.keys(FORMATIONEN).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`]),
+  )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac)}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
    c.xi,
    sl,

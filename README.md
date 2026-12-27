@@ -29,6 +29,13 @@ Das fertige Spiel steckt in `index.html` und läuft in jedem modernen Browser, a
 
 Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
 
+## Training und Eingespieltheit
+
+- Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.
+- Jedes Spiel und die Taktiktafel verbessern das gespielte System. Jeder Liga-Spieltag ohne Einsatz kostet ein System 1,5 Punkte (nicht unter 20), die Sommerpause alle 15.
+- Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.
+- Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/woche.js`, ihre Namen in `training.json`.
+
 ## Bauen und testen
 
 Einmalig `npm install`, danach:

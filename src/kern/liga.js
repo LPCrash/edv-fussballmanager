@@ -2,6 +2,7 @@
 import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { besteElf } from "./aufstellung.js";
+import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neuerSpieler } from "./spieler.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { neueEuropasaison } from "./europa.js";
@@ -47,7 +48,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 3,
+    v: 4,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -186,6 +187,7 @@ export function neueSaison(S) {
         c,
         S.hum.some((h) => h.club === i),
       );
+      sommerpause(c);
       c.xi = besteElf(c);
     } else {
       /* Ausländische Vereine: neue Kader bei Bedarf, Stärke pendelt um den Wert der Datenbank */
@@ -212,9 +214,21 @@ export function neueSaison(S) {
 }
 
 /** Bringt ältere Spielstände auf den heutigen Aufbau.
-    v1: nur die 1. Liga. v2: ohne Niederlande, Portugal, Belgien, Türkei und Schottland. */
+    v1: nur die 1. Liga. v2: ohne Niederlande, Portugal, Belgien, Türkei und Schottland.
+    v3: ohne Eingespieltheit, mit Grillabend als Training. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 3) return S;
+  if (!S || S.v >= 4) return S;
+  if (S.v < 3) ergaenzeLigen(S);
+  /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
+  for (const c of S.clubs) {
+    c.eing ??= neueEingespieltheit(c.tac.f, c.pl.length ? Math.round(100 - 45 * 0.96 ** S.rd) : 75);
+    if (c.tr === "grill") c.tr = "erholung";
+  }
+  S.v = 4;
+  return S;
+}
+
+function ergaenzeLigen(S) {
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
   /* Vereine können seither die Liga gewechselt haben. Wer im Spielstand schon mitspielt, kommt nicht
      doppelt hinzu: An seine Stelle tritt ein Erstligist, der im Spielstand fehlt, in passender Stärke. */
@@ -242,6 +256,4 @@ export function aktualisiereSpielstand(S) {
     if (S.rd < 2) neueEuropasaison(S);
     else S.eu = null;
   }
-  S.v = 3;
-  return S;
 }

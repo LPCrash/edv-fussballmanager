@@ -3,6 +3,7 @@ import { EREIGNISSE } from "../datenbank/ereignisse.js";
 import { SPONSOREN, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { balken, sicher } from "../oberflaeche/bausteine.js";
+import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
 import { naechstePartie } from "../kern/europa.js";
@@ -57,7 +58,7 @@ export function ansicht() {
      ([k, t]) =>
        `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`,
    )
-   .join("")}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.</p></div></div></div>`;
+   .join("")}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p></div></div></div>`;
 }
 
 export const aktionen = {

@@ -209,4 +209,26 @@ export const EREIGNISSE = [
       },
     ],
   },
+  {
+    text: "{p} hat einen Grill in die Kabine geschleppt. Die Mannschaft guckt dich an wie ein Rudel Dackel.",
+    antworten: [
+      {
+        knopf: "Grillabend! (20)",
+        folge: (c) => {
+          c.cash -= 20;
+          aendereAlle(c, "form", 0.75);
+          aendereAlle(c, "fit", -5);
+        },
+        ergebnis: "Beste Stimmung seit Jahren. Beim Auslaufen rollen einige eher.",
+      },
+      {
+        knopf: "Es gibt Salat",
+        folge: (c) => {
+          aendereAlle(c, "form", -0.3);
+          aendereAlle(c, "fit", 3);
+        },
+        ergebnis: "Alle topfit. {p} hat heimlich eine Bratwurst im Stutzen.",
+      },
+    ],
+  },
 ];
