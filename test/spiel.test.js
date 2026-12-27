@@ -14,6 +14,7 @@ import {
 import { elfmeterschiessen, siegerVon, spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { VERSION } from "../src/version.js";
 import { baue } from "../werkzeug/build.js";
 
 function spieleSaison(spiel) {
@@ -139,4 +140,10 @@ test("Spielstand ohne die kleineren Länder läuft samt Europapokal weiter", asy
 test("index.html ist aktuell (sonst: npm run build)", async () => {
   const datei = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(datei === (await baue()).webseite, "index.html ist veraltet, bitte npm run build ausführen");
+});
+
+test("README nennt die aktuelle Version", async () => {
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes(`Aktuelle Version: **${VERSION}**`), "Aktuelle Version in der README anpassen");
+  assert.ok(readme.includes(`### ${VERSION} (`), "Abschnitt unter „Versionen“ fehlt");
 });

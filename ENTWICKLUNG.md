@@ -1,0 +1,92 @@
+# EDV entwickeln
+
+Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die [README](README.md).
+
+## Aufbau
+
+`index.html` wird aus `src/` gebaut. Änderungen deshalb immer in `src/` machen, nie direkt in `index.html`.
+
+| Ordner | Inhalt |
+| --- | --- |
+| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Training, Testspiele, Texte, Ereignisse |
+| `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Geld, Tabelle, Spieltag, Saison |
+| `src/kern/` | Spielregeln ohne Oberfläche: Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
+| `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
+| `bilder/` | Bilder für die README |
+| `werkzeug/` | Baut die eine HTML-Datei |
+| `test/` | Prüft Datenbank und Spielablauf |
+
+## Ligen und Europapokale
+
+- **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Aus der 3. Liga steigt niemand ab. Drei Punkte pro Sieg.
+- **Ausland:** Erste Ligen aus England, Spanien, Italien, Frankreich, den Niederlanden, Portugal, Belgien, der Türkei und Schottland laufen im Hintergrund, nur mit Ergebnissen.
+- **OHA-Pokal (Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
+- **HUI-Pokal (Pokal der Pokalsieger):** 16 Teilnehmer: Pokalsieger, Titelverteidiger und Gäste. Spielt der Pokalsieger schon im OHA-Pokal, rückt der Finalist nach. Format wie im OHA-Pokal. Im Ausland laufen die Landespokale am Saisonende unsichtbar.
+- Wer für UFF-Plätze schon anderweitig qualifiziert ist, macht Platz für den Nächsten der Liga. Niemand spielt in zwei Europapokalen.
+- **UFF-Pokal:** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`uffplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
+- **PUH-Pokal (deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im HUI-Pokal.
+- Bei Gleichstand zählen in Europa Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison zählt dafür die Saison 0.
+
+Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
+
+## Vorsaison
+
+- `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Tabelle zeigt sie an und markiert die Erfolge. Farbstreifen, Zeichen und Reiter der Tabellenseite stehen in `src/bereiche/tabelle.js`.
+- Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
+- Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
+
+## Training und Eingespieltheit
+
+- Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.
+- Jedes Spiel und die Taktiktafel verbessern das gespielte System. Jeder Liga-Spieltag ohne Einsatz kostet ein System 1,5 Punkte (nicht unter 20), die Sommerpause alle 15.
+- Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.
+- Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/woche.js`, ihre Namen in `training.json`.
+
+## Spielweisen, Rufe, Halbzeitansprache
+
+- **Spielweise** (`spielweisen.json`, Werte in `src/kern/spielweise.js`): Kurzpass, Flügel, Konter, Lang und weit. Jede schlägt genau eine andere (`schlaegt`) und bringt dann 5 % Stärke. Dazu hat jede eigene Vor- und Nachteile bei Zahl und Güte der Chancen, Fitness und Art der Szenen.
+- **Ausrichtung:** „Alle vor“ bringt dem Gegner anteilig fast so viel wie einem selbst. Es lohnt sich bei Rückstand oder gegen Schwächere, „Mauern“ bei Führung oder gegen Stärkere.
+- **Computervereine** haben eine Stammspielweise (`tac.sw`), planen Ausrichtung und Spielweise vor dem Spiel (`planDesComputers`) und reagieren in Minute 70. Auf Manager stellen sie sich häufiger ein, wenn die immer dasselbe spielen. Der Scout meldet den Plan, ohne ihn sieht man ihn auf der Bank ab Minute 15.
+- **Rufe** (`rufe.json`, Werte in `src/kern/rufe.js`): drei pro Spiel, je zwölf Minuten. Derselbe Ruf wirkt jedes weitere Mal halb so stark. „Schiri, Brille!“ führt mit 30 % auf die Tribüne, dann sind alle Rufe weg.
+- **Halbzeitansprache:** einmal pro Spiel und Manager, wirkt bis Minute 90. Antworten der Mannschaft stehen als `ruf…` und `rede…` in `spieltexte.json`.
+- Beim Ändern der Werte die Balance in Simulationen prüfen: Keine Spielweise und kein Ruf soll immer die beste Wahl sein.
+
+## Mitarbeiter, Gegnerbeobachtung, Vorbereitung
+
+- **Mitarbeiter** (`mitarbeiter.json`): Co-Trainer, Physio, Jugendleiter und Scout, je mit ein bis drei Sternen, Wochengehalt (in der 2. und 3. Liga weniger) und Macke. Sie gehören zum Manager und ziehen bei einer Entlassung mit um. Die Wirkung steht in `src/kern/mitarbeiter.js`.
+- **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Regeln in `src/kern/beobachtung.js`.
+- **Vorbereitung** (`testspiele.json`): Zwei Wochen vor dem 1. Spieltag, je ein Training und ein Testspiel. Karten und Tore zählen nicht, Verletzungen schon. Gehälter fallen keine an. Computervereine bereiten sich ebenfalls vor. Regeln in `src/kern/vorbereitung.js`.
+
+## Spieltagstexte und Trikots
+
+- **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf…`) und alle Tore nennen `{v}`.
+- **Trikots** (`src/oberflaeche/trikot.js`): Namensschilder zeigen die Hauptfarbe als Fläche und die Zweitfarbe als Schrift. Wäre das schlecht lesbar, wird die Schrift schwarz oder weiß und die Zweitfarbe bleibt als Streifen. Bei ähnlichen Farben spielt der Gast in der Zweitfarbe, notfalls in Weiß oder Schwarz.
+- **Jubel:** Nach einem Heimtor freut sich das Stadion (`jubelheim`), nach einem Auswärtstor nur der Gästeblock (`jubelgast`), auf neutralem Platz die eine Hälfte (`jubelneutral`).
+- **Ticker:** Heim links, Gast rechts, Allgemeines in der Mitte.
+
+## Bauen und testen
+
+Einmalig `npm install`, danach:
+
+```
+npm run build   # erzeugt index.html (und dist/artefakt.html für das Claude-Artefakt)
+npm test
+```
+
+## Datenbank pflegen
+
+- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur` für den PUH-Pokal. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
+- **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`.
+- **Nachnamen** (`nachnamen.json`): Daraus entstehen die Nachwuchsspieler, die am Saisonende nachrücken.
+- **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.
+- Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.
+- Spielstände merken sich Vereine, Sponsoren und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Sponsoren und Ereignisse nur am Ende anfügen.
+- Jede Liga hat genau 18 Vereine. Neue Vereine nur am Ende anfügen. Eine weitere Auslandsliga braucht einen Eintrag in `ligen.json`, 18 Vereine und Nachnamen in `namen-europa.json`. Wer Vereine ergänzt, muss `aktualisiereSpielstand` in `src/kern/liga.js` für laufende Spielstände erweitern.
+
+## Version und Veröffentlichung
+
+- Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`. Aus `2.0.0` wird dort „2.0“.
+- Kleine Korrekturen erhöhen die letzte Zahl (2.0.1), neue Funktionen die mittlere (2.1.0), ein großer Umbau die erste (3.0.0).
+- Ablauf: `npm version 2.1.0 --no-git-tag-version`, Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, alles zusammen committen. Die Tests prüfen, ob die README die aktuelle Version nennt.
+- GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
+- Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.

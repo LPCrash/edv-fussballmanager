@@ -4,6 +4,7 @@ import { begrenze } from "../kern/helfer.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, neuesSpiel } from "../kern/liga.js";
 import { sicher } from "../oberflaeche/bausteine.js";
 import { speicher, zustand } from "../oberflaeche/zustand.js";
+import { VERSION } from "../version.js";
 
 export function ansicht() {
   const o = (sel, i) =>
@@ -18,7 +19,7 @@ export function ansicht() {
       )
       .join("");
   return `<div style="margin:0 -16px"><canvas id="pix" width="240" height="120" role="img" aria-label="Pixelbild: Trainer im Trenchcoat vor einem Flutlichtstadion"></canvas></div>
- <div class="box" style="margin-top:0"><h1><span style="display:block;font-size:clamp(96px,30vw,150px);line-height:.8;letter-spacing:.06em">EDV</span><span style="display:block;font-size:clamp(25px,7vw,40px);color:#fff;margin-top:8px">Elfmeter, Dusel, Verlängerung</span></h1><p style="margin-top:8px">Der Fußballmanager für Leute, die Videotext vermissen.</p><p class="c">Version 1.0. Bitte Diskette 2 einlegen.</p></div>
+ <div class="box" style="margin-top:0"><h1><span style="display:block;font-size:clamp(96px,30vw,150px);line-height:.8;letter-spacing:.06em">EDV</span><span style="display:block;font-size:clamp(25px,7vw,40px);color:#fff;margin-top:8px">Elfmeter, Dusel, Verlängerung</span></h1><p style="margin-top:8px">Der Fußballmanager für Leute, die Videotext vermissen.</p><p class="c">Version ${VERSION}. Bitte Diskette 2 einlegen.</p></div>
  ${zustand.gespeichert ? `<div class="box"><h2>Angefangenes Spiel</h2><p style="margin-bottom:8px">Saison ${zustand.gespeichert.season}, ${zustand.gespeichert.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, zustand.gespeichert.rd + 1)}`}: ${zustand.gespeichert.hum.map((h) => sicher(h.n)).join(", ")}</p><button class="go" data-a="load" style="width:100%">Weiterspielen</button></div>` : ""}
  <div class="box"><h2>Neues Spiel</h2><p>Wie viele Manager spielen abwechselnd?</p><div class="row" style="margin:8px 0 14px">${[1, 2, 3, 4].map((n) => `<button data-a="num" data-v="${n}" class="${n === zustand.einrichtung.n ? "on" : ""}">${n}</button>`).join("")}</div>
  <div class="club">${Array.from(
