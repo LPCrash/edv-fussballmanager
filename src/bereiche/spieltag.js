@@ -70,6 +70,7 @@ export function anpfiff() {
     max: 90 + zufallszahl(1, 4),
     sz: null,
     ball: d.map(() => 50),
+    schuesse: d.map(() => [0, 0]),
     idle: "Der Ball rollt.",
   };
   zustand.partie.show = zustand.partie.hg[0];
@@ -117,6 +118,7 @@ export function zeigeZeile(l) {
     zustand.partie.sc[l.g] = l.sc;
     zustand.partie.nw = l.g;
   }
+  if (l.schuesse) zustand.partie.schuesse[l.g] = l.schuesse;
   if (l.es) zustand.partie.elf[l.g] = l.es;
   if (!l.nolog) zustand.partie.lines.push(l);
   if (l.hu) zustand.partie.show = l.g;
@@ -338,7 +340,7 @@ function szene(l) {
     balken = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
   return feld(
     ruhig ? "" : "s" + l.st,
-    `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : "greift an"}`,
+    `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : l.konter ? "kontert!" : "greift an"}`,
     l.calm
       ? text + raenge(l.g, s)
       : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken}</div>${text}`,
@@ -474,7 +476,7 @@ export function zeichneSpieltag() {
     l = zustand.partie.sz;
   const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
-    top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
+    top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
   let h;
   if (zustand.partie.bench) {
     const x = zustand.partie.bench;

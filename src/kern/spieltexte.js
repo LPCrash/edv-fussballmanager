@@ -2,8 +2,9 @@
 import { SPIELTEXTE } from "../datenbank/index.js";
 import { waehle } from "./helfer.js";
 
-/** Diese Platzhalter gehören zum Gegner der handelnden Mannschaft: Torwart, Abwehrspieler, Verein. */
-const BEIM_GEGNER = ["k", "d", "g"];
+/** Diese Platzhalter gehören zum Gegner der handelnden Mannschaft: Torwart, Abwehrspieler, Verein
+    und beim Umschalten der Angreifer, der eben den Ball verloren hat. */
+const BEIM_GEGNER = ["k", "d", "g", "s"];
 
 /** Wann welcher Text zuletzt zu sehen war. Gilt über Spiele hinweg bis zum Neuladen der Seite,
     der Spielstand weiß davon nichts. */

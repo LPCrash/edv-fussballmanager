@@ -505,7 +505,7 @@
         "Fehlpass bei {g}! {v} rennt los …"
       ],
       "chance": [
-        "Ballverlust, {a} läuft allein auf {k} zu …",
+        "Freie Bahn, {a} läuft allein auf {k} zu …",
         "{a} ist durch! Nur noch {k} …",
         "Steilpass von {b}, {a} hängt {d} ab. Ganz allein …",
         "40 Meter Rasen, {a}, {k} und sonst niemand …",
@@ -610,6 +610,38 @@
         "Weiter geht’s, sagt der Schiri. {d} pfeift unschuldig ein Lied."
       ]
     }
+  },
+  "umschalten": {
+    "aufbau": [
+      "Ballverlust {s}! Plötzlich hat {v} freie Bahn …",
+      "{h} fängt den Pass ab! {v} schaltet blitzschnell um …",
+      "{h} spitzelt {s} den Ball weg, und schon rennt {v} …",
+      "Zu viele Schnörkel von {s}! {v} klaut den Ball …",
+      "Fehlpass {s}! {g} dreht sich um, {v} ist schon weg …",
+      "Der Ball springt {s} vom Fuß, {b} startet für {v} …",
+      "Kommando zurück! {v} hat den Ball, {g} steht weit vorn …",
+      "{s} trifft beim Abspiel den Falschen. {v} sagt danke und rennt …"
+    ],
+    "chance": [
+      "{h} wirft sich rein! Und plötzlich stürmt {v} …",
+      "{t} hat den Ball, Abwurf auf {b}! {v} rennt …",
+      "Abgeblockt! {b} schnappt sich den Ball, {v} kontert …",
+      "{t} faustet weit hinaus, genau zu {b}. {v} zieht los …",
+      "Befreiungsschlag {h}! Moment, da läuft ja {v} …",
+      "Nichts da! {v} dreht den Spieß um, {g} ist völlig offen …",
+      "{s} liegt noch im Strafraum, {v} ist schon an der Mittellinie …",
+      "Eben jubelte {g} schon fast, jetzt rennt {v} …"
+    ],
+    "allevor": [
+      "Alle vorn, keiner hinten! {v} bedankt sich bei {g} …",
+      "{g} hat hinten nur noch {d} stehen. {v} rechnet: Das reicht …",
+      "{h} holt den Ball. Bei {g} ist hinten niemand, {v} rennt …"
+    ],
+    "lauer": [
+      "Darauf hat {v} gewartet! {h} gewinnt den Ball …",
+      "Die Falle schnappt zu! {v} hat den Ball und läuft …",
+      "{h} holt den Ball, und bei {v} wissen alle, wohin …"
+    ]
   },
   "wendungen": {
     "abgefaelscht": {

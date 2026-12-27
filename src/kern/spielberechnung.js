@@ -9,9 +9,12 @@ import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirku
 import { fuelle, spieltext } from "./spieltexte.js";
 import {
   istEigentor,
+  kippt,
   lagenVon,
   szenentext,
+  umschalttext,
   waehleFehlalarm,
+  waehleScheinangriff,
   waehleSzene,
   waehleWendung,
   wendungstext,
@@ -137,9 +140,18 @@ export function mannschaftswerte(x, y) {
   };
 }
 
-/** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler. */
-function verteidiger(x) {
-  const feld = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n),
+/** Alle, die zum Abschluss kommen können, Stürmer entsprechend öfter. */
+const angreifer = (x) =>
+  x.xi.flatMap((id, j) => {
+    const p = spielerVon(x.c, id);
+    return p ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
+  });
+
+/** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
+function verteidiger(x, ohne = []) {
+  const feld = x.xi
+      .map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] })
+      .filter((p) => p?.n && !ohne.includes(p.n)),
     abwehr = feld.filter((p) => p.pos === "A");
   return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
 }
@@ -162,6 +174,42 @@ export function spieleMinute(S, m, min) {
       melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }),
       namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }),
       say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, ex);
+    /** Zwischenstand zum Zeigen: Vorher verriete er, wer gleich schießt. */
+    const schuesse = () => m.s.map((q) => q.shots);
+    /** Erst greift `y` an, dann kippt die Szene, und `x` kontert mit den Spielern aus `o`. */
+    const scheinangriff = (o) => {
+      const pool = angreifer(y),
+        a = waehle(pool),
+        b = waehle(pool.filter((p) => p !== a));
+      if (!b) return false;
+      const { szene, mitChance } = waehleScheinangriff(y.tac),
+        h = verteidiger(x, [o.a, o.b]),
+        t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
+        lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, szene }),
+        zeige = (schritt, ex) =>
+          melde(
+            fuelle(
+              szenentext(szene, schritt, lagen, sichtbar),
+              { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
+              1 - i,
+            ),
+            "",
+            0,
+            { ci: y.ci, ...ex },
+          );
+      zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42, nolog: 1 });
+      if (mitChance) {
+        y.shots++;
+        zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
+      }
+      melde(
+        fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
+        "",
+        0,
+        { st: 1, w: 2100, ball: 50, konter: true },
+      );
+      return true;
+    };
     const weise = spielweise(x.tac),
       ruf = x.ruf;
     verhalle(x, min);
@@ -177,23 +225,8 @@ export function spieleMinute(S, m, min) {
       (ruf?.chancen || 1) *
       (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
-      x.shots++;
       m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
-      const pool = [];
-      x.xi.forEach((id, j) => {
-        const p = spielerVon(x.c, id);
-        if (p)
-          for (
-            let w = {
-              T: 0,
-              A: 1,
-              M: 3,
-              S: 7,
-            }[x.sl[j]];
-            w--;
-          )
-            pool.push(p);
-      });
+      const pool = angreifer(x);
       if (!pool.length) continue;
       let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a,
@@ -245,21 +278,25 @@ export function spieleMinute(S, m, min) {
         lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene }),
         zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex),
         text = (schritt) => szenentext(szene, schritt, lagen, sichtbar);
-      zeige(
-        text("auf"),
-        "",
-        0,
-        z1(1, 1700, {
-          nolog: 1,
-        }),
-      );
-      zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900));
+      const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
+      if (!gekippt)
+        zeige(
+          text("auf"),
+          "",
+          0,
+          z1(1, 1700, {
+            nolog: 1,
+          }),
+        );
+      x.shots++;
+      zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
       zeige(
         text("mom"),
         "",
         0,
         z1(3, el ? 2600 : 1700, {
           nolog: 1,
+          konter: gekippt,
         }),
       );
       const wendung = !el && zufall() < 0.24 ? waehleWendung(szene) : null,
@@ -271,6 +308,7 @@ export function spieleMinute(S, m, min) {
           0,
           z1(4, 1900, {
             nolog: 1,
+            konter: gekippt,
           }),
         );
       if (zufall() < begrenze(pg, 0.04, 0.92)) {
@@ -319,6 +357,7 @@ export function spieleMinute(S, m, min) {
           0,
           z1(4, 2100, {
             end: 1,
+            konter: gekippt,
           }),
         );
     } else if (x.hu || y.hu) {

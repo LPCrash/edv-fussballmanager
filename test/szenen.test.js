@@ -14,19 +14,22 @@ const listen = ["szenen", "wendungen", "lagen"].flatMap((art) =>
       .map(([schritt, texte]) => ({ wo: `${art}.${name}.${schritt}`, schritt, texte })),
   ),
 );
+listen.push(
+  ...Object.entries(SZENEN.umschalten).map(([k, texte]) => ({ wo: "umschalten." + k, schritt: "kipp", texte })),
+);
 listen.push(...Object.entries(SZENEN.alle).map(([schritt, texte]) => ({ wo: "alle." + schritt, schritt, texte })));
 
 /** Längster Text je Schritt, damit er in der Anzeigezeit zu lesen ist und am Handy nicht springt. */
-const LAENGE = { auf: 72, chance: 74, mom: 72, text: 72, tor: 85, nix: 85, aus: 85 };
+const LAENGE = { auf: 72, chance: 74, mom: 72, text: 72, kipp: 74, tor: 85, nix: 85, aus: 85 };
 
 test("Szenentexte haben gültige Platzhalter, passende Länge und keine Doppelten", () => {
   const alle = listen.flatMap((l) => l.texte);
   for (const { wo, schritt, texte } of listen)
     for (const t of texte) {
-      assert.doesNotMatch(t.replace(/{[abvkdg]}/g, ""), /[{}]/, `${wo}: ${t}`);
+      assert.doesNotMatch(t.replace(schritt === "kipp" ? /{[abvkdgsth]}/g : /{[abvkdg]}/g, ""), /[{}]/, `${wo}: ${t}`);
       assert.ok(t.length <= LAENGE[schritt], `${wo} ist zu lang (${t.length}): ${t}`);
       assert.doesNotMatch(t, /{\w}s\b/, `Genitiv geht nicht mit jedem Namen: ${t}`);
-      if (["auf", "chance", "mom", "text"].includes(schritt)) assert.match(t, /…$/, `${wo}: ${t}`);
+      if (["auf", "chance", "mom", "text", "kipp"].includes(schritt)) assert.match(t, /…$/, `${wo}: ${t}`);
     }
   const stellen = {};
   for (const t of alle) stellen[t] = (stellen[t] || 0) + 1;
@@ -38,7 +41,7 @@ test("Szenentexte haben gültige Platzhalter, passende Länge und keine Doppelte
 test("Jeder Aufbau und jedes Tor nennt den Verein, jedes Tor den Schützen", () => {
   for (const { wo, schritt, texte } of listen)
     for (const t of texte) {
-      if (schritt === "auf" || schritt === "tor") assert.match(t, /{v}/, `${wo}: ${t}`);
+      if (["auf", "tor", "kipp"].includes(schritt)) assert.match(t, /{v}/, `${wo}: ${t}`);
       if (schritt === "tor") assert.match(t, SZENEN.wendungen[wo.split(".")[1]]?.eigentor ? /{d}/ : /{a}/, t);
     }
 });
@@ -91,4 +94,30 @@ test("Eigentore zählen für den Gegner, aber nicht für den Schützen", () => {
     }
   }
   assert.ok(eigen.length > tore * 0.01 && eigen.length < tore * 0.06, `${eigen.length} von ${tore}`);
+});
+
+test("Konter kippen von einer Mannschaft zur anderen, je nach Taktik", () => {
+  const spiel = neuesSpiel([{ n: "Anna", club: 0 }]);
+  const spiele = (sw, aus) => {
+    let kipper = 0;
+    for (let runde = 0; runde < 250; runde++) {
+      for (const c of spiel.clubs.slice(0, 54)) for (const p of c.pl) Object.assign(p, { inj: 0, red: 0, fit: 100 });
+      const m = starteSpieltag(spiel).find((q) => q.s.some((x) => x.hu)),
+        x = m.s.find((q) => q.hu),
+        y = m.s.find((q) => q !== x);
+      x.tac.sw = sw;
+      y.tac.aus = aus;
+      for (let min = 1; min <= 69; min++) {
+        const z = spieleMinute(spiel, m, min);
+        z.forEach((l, i) => {
+          if (!l.konter || z[i - 1]?.konter) return;
+          assert.notEqual(z[i - 1].ci, l.ci, "Vorher griff der andere an");
+          assert.equal(z[i + 1].ci, l.ci, "Danach hat der Konternde die Chance");
+          if (l.ci === x.ci) kipper++;
+        });
+      }
+    }
+    return kipper;
+  };
+  assert.ok(spiele("konter", 1) > 2 * spiele("kurz", 0));
 });

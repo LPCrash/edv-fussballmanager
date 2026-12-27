@@ -3247,7 +3247,7 @@ td[class^="s-"] {
           "Fehlpass bei {g}! {v} rennt los …"
         ],
         chance: [
-          "Ballverlust, {a} läuft allein auf {k} zu …",
+          "Freie Bahn, {a} läuft allein auf {k} zu …",
           "{a} ist durch! Nur noch {k} …",
           "Steilpass von {b}, {a} hängt {d} ab. Ganz allein …",
           "40 Meter Rasen, {a}, {k} und sonst niemand …",
@@ -3352,6 +3352,38 @@ td[class^="s-"] {
           "Weiter geht’s, sagt der Schiri. {d} pfeift unschuldig ein Lied."
         ]
       }
+    },
+    umschalten: {
+      aufbau: [
+        "Ballverlust {s}! Plötzlich hat {v} freie Bahn …",
+        "{h} fängt den Pass ab! {v} schaltet blitzschnell um …",
+        "{h} spitzelt {s} den Ball weg, und schon rennt {v} …",
+        "Zu viele Schnörkel von {s}! {v} klaut den Ball …",
+        "Fehlpass {s}! {g} dreht sich um, {v} ist schon weg …",
+        "Der Ball springt {s} vom Fuß, {b} startet für {v} …",
+        "Kommando zurück! {v} hat den Ball, {g} steht weit vorn …",
+        "{s} trifft beim Abspiel den Falschen. {v} sagt danke und rennt …"
+      ],
+      chance: [
+        "{h} wirft sich rein! Und plötzlich stürmt {v} …",
+        "{t} hat den Ball, Abwurf auf {b}! {v} rennt …",
+        "Abgeblockt! {b} schnappt sich den Ball, {v} kontert …",
+        "{t} faustet weit hinaus, genau zu {b}. {v} zieht los …",
+        "Befreiungsschlag {h}! Moment, da läuft ja {v} …",
+        "Nichts da! {v} dreht den Spieß um, {g} ist völlig offen …",
+        "{s} liegt noch im Strafraum, {v} ist schon an der Mittellinie …",
+        "Eben jubelte {g} schon fast, jetzt rennt {v} …"
+      ],
+      allevor: [
+        "Alle vorn, keiner hinten! {v} bedankt sich bei {g} …",
+        "{g} hat hinten nur noch {d} stehen. {v} rechnet: Das reicht …",
+        "{h} holt den Ball. Bei {g} ist hinten niemand, {v} rennt …"
+      ],
+      lauer: [
+        "Darauf hat {v} gewartet! {h} gewinnt den Ball …",
+        "Die Falle schnappt zu! {v} hat den Ball und läuft …",
+        "{h} holt den Ball, und bei {v} wissen alle, wohin …"
+      ]
     },
     wendungen: {
       abgefaelscht: {
@@ -4193,7 +4225,7 @@ td[class^="s-"] {
   var trainingDesComputers = (c, f) => c.eing[f] < 65 && zufall() < 0.5 ? "taktik" : "ball";
 
   // src/kern/spieltexte.js
-  var BEIM_GEGNER = ["k", "d", "g"];
+  var BEIM_GEGNER = ["k", "d", "g", "s"];
   var zuletzt = /* @__PURE__ */ new Map();
   var zaehler = 0;
   var neulich = (text, n) => zuletzt.has(text) && zaehler - zuletzt.get(text) < n;
@@ -4457,6 +4489,21 @@ td[class^="s-"] {
   var wendungstext = (wendung, schritt, sichtbar) => waehleFrisch(szenen_default.wendungen[wendung][schritt], sichtbar);
   var istEigentor = (wendung) => !!szenen_default.wendungen[wendung]?.eigentor;
   var waehleFehlalarm = (tac) => waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
+  var UMSCHALTEN = 0.35;
+  var LAUERT = 0.25;
+  var ALLE_VOR = 0.25;
+  var kippt = (x, y) => zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
+  function waehleScheinangriff(tac) {
+    const szene2 = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
+    return { szene: szene2, mitChance: !!szenen_default.szenen[szene2].standard || zufall() < 0.5 };
+  }
+  function umschalttext(x, y, mitChance, sichtbar) {
+    const u = szenen_default.umschalten, taktik = [...y.tac.aus > 0 ? u.allevor : [], ...x.tac.sw === "konter" ? u.lauer : []];
+    return waehleFrisch(
+      taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
+      sichtbar
+    );
+  }
 
   // src/kern/spielberechnung.js
   function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
@@ -4551,8 +4598,12 @@ td[class^="s-"] {
       A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k
     };
   }
-  function verteidiger(x) {
-    const feld = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n), abwehr = feld.filter((p) => p.pos === "A");
+  var angreifer = (x) => x.xi.flatMap((id, j) => {
+    const p = spielerVon(x.c, id);
+    return p ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
+  });
+  function verteidiger(x, ohne = []) {
+    const feld = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld.filter((p) => p.pos === "A");
     return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
   }
   function spieleMinute(S, m, min) {
@@ -4564,6 +4615,33 @@ td[class^="s-"] {
     const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), sichtbar = m.s.some((x) => x.hu);
     for (const i of [0, 1]) {
       const x = m.s[i], y = m.s[1 - i], melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, ex);
+      const schuesse = () => m.s.map((q) => q.shots);
+      const scheinangriff = (o) => {
+        const pool = angreifer(y), a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
+        if (!b) return false;
+        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac), h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (schritt, ex) => melde(
+          fuelle(
+            szenentext(szene2, schritt, lagen, sichtbar),
+            { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
+            1 - i
+          ),
+          "",
+          0,
+          { ci: y.ci, ...ex }
+        );
+        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42, nolog: 1 });
+        if (mitChance) {
+          y.shots++;
+          zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
+        }
+        melde(
+          fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
+          "",
+          0,
+          { st: 1, w: 2100, ball: 50, konter: true }
+        );
+        return true;
+      };
       const weise = spielweise(x.tac), ruf = x.ruf;
       verhalle(x, min);
       if (!x.hu && min === 70) {
@@ -4573,20 +4651,8 @@ td[class^="s-"] {
       }
       const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * (ruf?.chancen || 1) * (i || m.neutral ? 1 : 1.18);
       if (zufall() < pc) {
-        x.shots++;
         m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
-        const pool = [];
-        x.xi.forEach((id, j) => {
-          const p = spielerVon(x.c, id);
-          if (p)
-            for (let w = {
-              T: 0,
-              A: 1,
-              M: 3,
-              S: 7
-            }[x.sl[j]]; w--; )
-              pool.push(p);
-        });
+        const pool = angreifer(x);
         if (!pool.length) continue;
         let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14, ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + weise.konter ? "konter" : "schuss";
         if (ty === "frei") {
@@ -4615,21 +4681,25 @@ td[class^="s-"] {
           ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
           ...e
         }), el = ty === "elfer", szene2 = waehleSzene(ty, x.tac.sw), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
-        zeige(
-          text("auf"),
-          "",
-          0,
-          z1(1, 1700, {
-            nolog: 1
-          })
-        );
-        zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900));
+        const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
+        if (!gekippt)
+          zeige(
+            text("auf"),
+            "",
+            0,
+            z1(1, 1700, {
+              nolog: 1
+            })
+          );
+        x.shots++;
+        zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
         zeige(
           text("mom"),
           "",
           0,
           z1(3, el ? 2600 : 1700, {
-            nolog: 1
+            nolog: 1,
+            konter: gekippt
           })
         );
         const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, ausgang = (schritt) => wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt);
@@ -4639,7 +4709,8 @@ td[class^="s-"] {
             "",
             0,
             z1(4, 1900, {
-              nolog: 1
+              nolog: 1,
+              konter: gekippt
             })
           );
         if (zufall() < begrenze(pg, 0.04, 0.92)) {
@@ -4674,7 +4745,8 @@ td[class^="s-"] {
             "",
             0,
             z1(4, 2100, {
-              end: 1
+              end: 1,
+              konter: gekippt
             })
           );
       } else if (x.hu || y.hu) {
@@ -6165,6 +6237,7 @@ td[class^="s-"] {
       max: 90 + zufallszahl(1, 4),
       sz: null,
       ball: d.map(() => 50),
+      schuesse: d.map(() => [0, 0]),
       idle: "Der Ball rollt."
     };
     zustand.partie.show = zustand.partie.hg[0];
@@ -6203,6 +6276,7 @@ td[class^="s-"] {
       zustand.partie.sc[l.g] = l.sc;
       zustand.partie.nw = l.g;
     }
+    if (l.schuesse) zustand.partie.schuesse[l.g] = l.schuesse;
     if (l.es) zustand.partie.elf[l.g] = l.es;
     if (!l.nolog) zustand.partie.lines.push(l);
     if (l.hu) zustand.partie.show = l.g;
@@ -6389,7 +6463,7 @@ td[class^="s-"] {
     const ruhig = l.end || l.calm, balken2 = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
     return feld(
       ruhig ? "" : "s" + l.st,
-      `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : "greift an"}`,
+      `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : l.konter ? "kontert!" : "greift an"}`,
       l.calm ? text + raenge(l.g, s) : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken2}</div>${text}`
     );
   }
@@ -6475,7 +6549,7 @@ td[class^="s-"] {
   function zeichneSpieltag() {
     const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, show = zustand.partie.show, [ta, tb] = zustand.partie.trikots[show], sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n), l = zustand.partie.sz;
     const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || inDerKabine() ? "" : szene(l)}`;
-    const y = scrollY, top = `<div class="head"><span class="y">${m.pokal ? pokale_default[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${a.shots}:${b.shots}</span></div>${board}`;
+    const y = scrollY, top = `<div class="head"><span class="y">${m.pokal ? pokale_default[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench;

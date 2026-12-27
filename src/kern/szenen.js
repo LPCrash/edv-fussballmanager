@@ -120,3 +120,30 @@ export const istEigentor = (wendung) => !!SZENEN.wendungen[wendung]?.eigentor;
     Chancen, verrät der Aufbau nicht, ob es gefährlich wird. */
 export const waehleFehlalarm = (tac) =>
   waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
+
+/** Wie oft ein Konter aus einem Angriff des Gegners entsteht, der erst wie dessen Chance aussieht. */
+const UMSCHALTEN = 0.35,
+  /** … und wie viel öfter, wenn man auf Konter lauert oder der Gegner alle nach vorn wirft. */
+  LAUERT = 0.25,
+  ALLE_VOR = 0.25;
+
+/** Kippt die Szene von `y` zu `x`? Zahl und Güte der Chancen ändern sich dadurch nicht. */
+export const kippt = (x, y) =>
+  zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
+
+/** Der Angriff, mit dem alles anfängt. Er sieht aus wie jeder andere: mal nur der Aufbau, mal samt
+    Chance. Nach einer Standardsituation gehört die Chance immer dazu. */
+export function waehleScheinangriff(tac) {
+  const szene = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
+  return { szene, mitChance: !!SZENEN.szenen[szene].standard || zufall() < 0.5 };
+}
+
+/** Vorlage für den Moment, in dem `x` den Ball gewinnt. */
+export function umschalttext(x, y, mitChance, sichtbar) {
+  const u = SZENEN.umschalten,
+    taktik = [...(y.tac.aus > 0 ? u.allevor : []), ...(x.tac.sw === "konter" ? u.lauer : [])];
+  return waehleFrisch(
+    taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
+    sichtbar,
+  );
+}

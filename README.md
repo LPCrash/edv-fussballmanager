@@ -47,6 +47,7 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 
 - Viel mehr Abwechslung in den Torszenen: 15 Szenenarten vom Fernschuss über den Alleingang bis zum Einwurf, der eine halbe Ecke ist
 - Überraschende Wendungen: Latte, Nachschuss, Torwartpatzer, Abseitstor und Eigentor
+- Konter, die man nicht kommen sieht: Eben greift noch der eine Verein an, plötzlich rennt der andere. Besonders oft, wenn jemand auf Konter spielt oder der Gegner „Alle vor“
 - Texte passen zu Minute, Spielstand, Spielweise und Eigenschaft des Schützen und wiederholen sich viel seltener
 
 ### 2.0.1 (27. Dezember 2026)

@@ -69,6 +69,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Ablauf:** Aufbau (`auf`), Chance (`chance`), Moment (`mom`), manchmal eine Wendung, dann Tor (`tor`) oder nicht (`nix`). Angriffe, die im Sande verlaufen, haben nur `auf` und `aus`. Alle Texte stehen in `szenen.json`, die Auswahl in `src/kern/szenen.js`.
 - **Ausgang:** Tore entscheidet allein `spielberechnung.js` nach Chancenart (Schuss, Kopfball, Konter, Freistoß, Elfmeter). Szene und Wendung ändern daran nichts, und kein Text vor dem Ausgang darf ihn verraten. Fehlalarme nutzen denselben Aufbau wie echte Chancen.
 - **`szenen`:** 15 Szenenarten. Wie oft welche vorkommt, hängt von der Spielweise ab (`HAEUFIGKEIT`). `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
+- **`umschalten`:** Ein Teil der Konter beginnt als Angriff des Gegners und kippt dann. `{s}` ist der Angreifer, der den Ball verliert, `{t}` und `{h}` sind Torwart und Abwehrspieler der Kontermannschaft. Das passiert öfter mit der Spielweise Konter und gegen „Alle vor“ (`kippt`). Der erste Teil nutzt normale Szenentexte, damit der Wechsel überrascht.
 - **`wendungen`:** `text`, dann der passende Ausgang. `gewicht` steuert die Häufigkeit. Beim Eigentor zählt der Treffer für keinen Spieler.
 - **`lagen`:** Texte zu Minute, Spielstand, Spielweise, Pokal oder Eigenschaft des Schützen. Die Bedingungen stehen in `lagenVon`.
 - **`alle`:** Texte, die zu jeder Szene außer dem Elfmeter passen.
