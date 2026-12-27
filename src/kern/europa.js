@@ -6,6 +6,7 @@ import { effektiveStaerke, spielerVon } from "./spieler.js";
 import { mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { sorgeFuerKader } from "./verein.js";
+import { kurzesEreignis } from "./kurztexte.js";
 import { spieltext } from "./spieltexte.js";
 import { VERLAENGERUNG } from "./spielzeit.js";
 
@@ -261,7 +262,7 @@ export function elfmeterschiessen(m, min) {
       fertig = entschieden(n, i);
       if (m.schnell) continue;
       zeilen.push(
-        { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, nolog: 1, ...spieltext("momelf", o, i, sichtbar) },
+        { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, ...spieltext("momelf", o, i, sichtbar) },
         {
           min,
           ci: x.ci,
@@ -269,6 +270,7 @@ export function elfmeterschiessen(m, min) {
           w: 2000,
           ball: i ? 5 : 95,
           ...spieltext(drin ? "elfdrin" : "elfnix", o, i, sichtbar),
+          kurz: kurzesEreignis(drin ? "elfdrin" : "elfnix", o, i),
           es: [...stand],
           drin,
         },

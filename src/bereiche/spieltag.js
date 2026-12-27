@@ -25,7 +25,6 @@ import {
 } from "../kern/europa.js";
 import { bankspieler, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { bericht, planeGegner, trifft } from "../kern/beobachtung.js";
-import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { ligadaten } from "../kern/liga.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { VERLAENGERUNG } from "../kern/spielzeit.js";
@@ -77,7 +76,7 @@ export function anpfiff() {
   zustand.partie.lines.push({
     min: 0,
     k: "y",
-    t: "Anpfiff auf allen Plätzen. Der Schiri hat seine Pfeife gefunden.",
+    t: "Anpfiff auf allen Plätzen!",
   });
   for (const x of d.flatMap((m) => m.s)) if (x.hu) meldePlan(x);
   zeichne();
@@ -87,19 +86,12 @@ export function anpfiff() {
 /** Sagt nach dem Anpfiff, ob der Rat des Scouts aufgeht. */
 function meldePlan(x) {
   const h = zustand.spiel.hum.find((q) => q.club === x.ci),
-    b = bericht(zustand.spiel, h),
-    scout = b && mitarbeiterAuf(h, "scout").name;
+    b = bericht(zustand.spiel, h);
   if (!b || !trifft(x.tac, b.kennung)) return;
   zustand.partie.lines.push(
     b.kennung === x.ziel
-      ? mannschaftszeile(x, "g", [
-          { n: x.c.s },
-          `: Der Plan geht auf, der Gegner ist genau dort offen, wo ${scout} es gesagt hat.`,
-        ])
-      : mannschaftszeile(x, "r", [
-          { n: x.c.s },
-          `: Von der Schwachstelle keine Spur. ${scout} studiert plötzlich das Stadionheft.`,
-        ]),
+      ? mannschaftszeile(x, "g", ["Scout lag richtig, Plan geht auf"])
+      : mannschaftszeile(x, "r", ["Scout lag daneben"]),
   );
 }
 
@@ -120,7 +112,10 @@ export function zeigeZeile(l) {
   }
   if (l.schuesse) zustand.partie.schuesse[l.g] = l.schuesse;
   if (l.es) zustand.partie.elf[l.g] = l.es;
-  if (!l.nolog) zustand.partie.lines.push(l);
+  if (l.kurz) {
+    const { min, g, hu, ci, k } = l;
+    zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
+  }
   if (l.hu) zustand.partie.show = l.g;
   if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
   zustand.partie.wait = l.w || (l.hu ? 1600 : 500);
@@ -221,8 +216,7 @@ export function berechneMinute() {
         zustand.partie.q.push({
           ...l,
           k: "dim",
-          teile: null,
-          t: `Tor in ${m.s[0].c.s}: ${m.s[0].c.s} – ${m.s[1].c.s} ${l.sc.join(":")}`,
+          kurz: { t: `${m.s[0].c.s} – ${m.s[1].c.s} ${l.sc.join(":")}`, teile: null },
         });
       }
     }
@@ -247,7 +241,7 @@ export function naechsterSchritt() {
     zustand.partie.lines.push({
       min: zustand.partie.max,
       k: "y",
-      t: "Abpfiff! Aus, aus, das Spiel ist aus!",
+      t: "Abpfiff!",
     });
   } else if (!zustand.partie.pause) {
     zustand.partie.nw = -1;
@@ -347,7 +341,8 @@ function szene(l) {
   );
 }
 
-/** Der Ticker wie ein Chat: Heim links, Gast rechts, Allgemeines in der Mitte. */
+/** Der Ticker: eine kurze Zeile je Ereignis. Heim links, Gast rechts, Allgemeines in der Mitte.
+    Die Minute steht in einer eigenen Spalte, beim Gast am rechten Rand. */
 function ticker() {
   const P = zustand.partie,
     mehrere = P.hg.length > 1,
@@ -358,18 +353,16 @@ function ticker() {
     .reverse()
     .map((l) => {
       const s = seiteVon(l);
-      if (s < 0) {
-        davor = -1;
+      if (s < 0)
         return `<p class="mitte ${l.k}">${l.min ? `<span class="dim">${spielminute(l.min)}.</span> ` : ""}${zeilentext(l)}</p>`;
-      }
-      /* Bei mehreren Partien steht über jedem Block, welche gemeint ist */
+      /* Bei mehreren Partien steht über jedem Wechsel, welche gemeint ist */
       const kopf =
         mehrere && l.g !== davor
           ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>`
           : "";
       davor = l.g;
       const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
-      return `${kopf}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="${l.k === "tor" ? "" : "dim"}">${spielminute(l.min)}.</span> ${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</p>`;
+      return `${kopf}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? "\u00a0" + l.sc.join(":") : ""}</span></p>`;
     })
     .join("");
   const kopf = [0, 1].map((s) =>
@@ -407,8 +400,7 @@ function hoereAntwort(x, a) {
     ci: x.ci,
     hu: true,
     k: a.gut ? "g" : "r",
-    t: a.t,
-    teile: a.teile,
+    t: a.kurz,
   });
 }
 

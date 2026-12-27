@@ -62,7 +62,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf`) und alle Tore nennen `{v}`.
 - **Trikots** (`src/oberflaeche/trikot.js`): Namensschilder zeigen die Hauptfarbe als Fläche und die Zweitfarbe als Schrift. Wäre das schlecht lesbar, wird die Schrift schwarz oder weiß und die Zweitfarbe bleibt als Streifen. Bei ähnlichen Farben spielt der Gast in der Zweitfarbe, notfalls in Weiß oder Schwarz.
 - **Jubel:** Nach einem Heimtor freut sich das Stadion (`jubelheim`), nach einem Auswärtstor nur der Gästeblock (`jubelgast`), auf neutralem Platz die eine Hälfte (`jubelneutral`).
-- **Ticker:** Heim links, Gast rechts, Allgemeines in der Mitte.
+- **Ticker:** Eine kurze Zeile je Ereignis, Heim links, Gast rechts, Allgemeines in der Mitte. Die Kurzformen stehen in `kurztexte.json`, `src/kern/kurztexte.js` liest den Ausgang einer Chance (gehalten, drüber, geklärt …) am Szenentext ab. Bei neuen `nix`-Texten dort prüfen, ob der Ausgang erkannt wird, sonst steht „vergeben“ da.
 
 ## Torszenen
 

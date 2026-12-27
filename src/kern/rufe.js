@@ -1,4 +1,5 @@
 /* Rufe von der Trainerbank und die Ansprache in der Halbzeit */
+import { RUFE as TEXTE } from "../datenbank/index.js";
 import { spieltext } from "./spieltexte.js";
 import { aendereForm, spielerVon } from "./spieler.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
@@ -50,7 +51,7 @@ function antwort(m, x, sorte) {
   return spieltext(sorte, { v: x.c.s, b: (waehle(feld) || { n: "Der Zeugwart" }).n }, s);
 }
 
-/** Ruft etwas aufs Feld. Liefert { t, teile, gut } oder null, wenn keine Rufe mehr übrig sind. */
+/** Ruft etwas aufs Feld. Liefert { t, teile, kurz, gut } oder null, wenn keine Rufe mehr übrig sind. */
 export function rufe(m, x, k) {
   if (!x.rufe) return null;
   x.rufe--;
@@ -59,7 +60,7 @@ export function rufe(m, x, k) {
     x.rufe = 0;
     x.tribuene = true;
     x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
-    return { ...antwort(m, x, "ruftribuene"), gut: false };
+    return { ...antwort(m, x, "ruftribuene"), kurz: "Trainer auf der Tribüne", gut: false };
   }
   const mal = (x.gerufen[k] = (x.gerufen[k] || 0) + 1),
     w = RUFE[k](vorsprung(m, x), m.s.indexOf(x), m.neutral),
@@ -74,7 +75,11 @@ export function rufe(m, x, k) {
   };
   const staerke = (w.kraft + (w.chancen || 0) / 5) * rest,
     ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
-  return { ...antwort(m, x, "ruf" + k + ton), gut: ton !== "nix" };
+  return {
+    ...antwort(m, x, "ruf" + k + ton),
+    kurz: `„${TEXTE.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft etwas", nix: "verpufft" }[ton]}`,
+    gut: ton !== "nix",
+  };
 }
 
 /** Die Ansprache in der Halbzeit, einmal pro Spiel. */
@@ -85,7 +90,11 @@ export function halteAnsprache(m, x, k) {
   x.rede = { k, kraft: w.kraft };
   kostet(x, w);
   const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
-  return { ...antwort(m, x, "rede" + k + ton), gut: ton !== "schlecht" };
+  return {
+    ...antwort(m, x, "rede" + k + ton),
+    kurz: `${TEXTE.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
+    gut: ton !== "schlecht",
+  };
 }
 
 function beendeRuf(x) {

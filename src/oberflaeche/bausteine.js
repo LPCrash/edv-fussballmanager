@@ -181,13 +181,9 @@ export function tippeSpielerAn(id) {
         wechsle(x, k, neu);
         zustand.partie.lines.push(
           mannschaftszeile(x, "g", [
-            "Wechsel bei ",
-            { n: x.c.s },
-            ": ",
+            "Wechsel: ",
             { n: spielerVon(x.c, neu).n },
-            " kommt",
             ...(o ? [" für ", { n: o.n }] : []),
-            ".",
           ]),
         );
       }

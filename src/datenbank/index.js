@@ -3,6 +3,7 @@
 import EIGENSCHAFTEN from "./eigenschaften.json" with { type: "json" };
 import FORMATIONEN from "./formationen.json" with { type: "json" };
 import KADER from "./spieler.json" with { type: "json" };
+import KURZTEXTE from "./kurztexte.json" with { type: "json" };
 import LIGEN from "./ligen.json" with { type: "json" };
 import MITARBEITER from "./mitarbeiter.json" with { type: "json" };
 import NACHNAMEN from "./nachnamen.json" with { type: "json" };
@@ -23,6 +24,7 @@ export {
   EIGENSCHAFTEN,
   FORMATIONEN,
   KADER,
+  KURZTEXTE,
   LIGEN,
   MITARBEITER,
   NACHNAMEN,

@@ -121,3 +121,42 @@ test("Konter kippen von einer Mannschaft zur anderen, je nach Taktik", () => {
   };
   assert.ok(spiele("konter", 1) > 2 * spiele("kurz", 0));
 });
+
+test("Der Ticker bekommt je Ereignis eine kurze Zeile, die zur Szene passt", () => {
+  const spiel = neuesSpiel([{ n: "Anna", club: 0 }]),
+    sorten = new Set();
+  for (let runde = 0; runde < 150; runde++) {
+    for (const c of spiel.clubs.slice(0, 54))
+      for (const p of c.pl) Object.assign(p, { inj: 0, sus: 0, red: 0, fit: 100 });
+    const m = starteSpieltag(spiel).find((q) => q.s.some((x) => x.hu));
+    for (let min = 1; min <= 90; min++)
+      for (const l of spieleMinute(spiel, m, min)) {
+        if (l.sc) assert.ok(l.kurz, "Jedes Tor steht im Ticker");
+        if (l.schuesse && !l.konter) assert.ok(!l.kurz, "Die Zeile verrät den Ausgang nicht vorher");
+        if (!l.kurz) continue;
+        assert.ok(l.kurz.t.length <= 36, l.kurz.t);
+        assert.doesNotMatch(l.kurz.t, /[{}?]|undefined/, l.kurz.t);
+        const seite = m.s.findIndex((x) => x.ci === (l.kurz.ci ?? l.ci));
+        for (const x of l.kurz.teile.filter((q) => q.n))
+          assert.equal(x.s, /igentor/i.test(l.kurz.t) ? 1 - seite : seite, l.kurz.t);
+        if (l.end && /gehalten/.test(l.kurz.t)) assert.doesNotMatch(l.t, /vorbei!|drüber/i);
+        sorten.add(l.kurz.teile.map((x) => (x.n ? "X" : x)).join(""));
+      }
+  }
+  for (const s of ["TOR X", "TOR X, Konter", "Kopfball X, gehalten", "Fernschuss X, vorbei", "Gelb X"])
+    assert.ok(sorten.has(s), s);
+});
+
+test("Schusszähler und Ticker erzählen dasselbe", () => {
+  const spiel = neuesSpiel([{ n: "Anna", club: 0 }]);
+  for (let runde = 0; runde < 40; runde++) {
+    for (const c of spiel.clubs.slice(0, 54)) for (const p of c.pl) Object.assign(p, { inj: 0, red: 0, fit: 100 });
+    const m = starteSpieltag(spiel).find((q) => q.s.some((x) => x.hu)),
+      chancen = [0, 0];
+    for (let min = 1; min <= 90; min++)
+      for (const l of spieleMinute(spiel, m, min))
+        if (l.kurz && (l.sc || l.end || l.kurz.ci != null))
+          chancen[m.s.findIndex((x) => x.ci === (l.kurz.ci ?? l.ci))]++;
+    assert.deepEqual(chancen, m.s.map((x) => x.shots));
+  }
+});

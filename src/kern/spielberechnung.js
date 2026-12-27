@@ -3,6 +3,7 @@ import { LIGEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
+import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { planwirkung } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
 import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirkung } from "./spielweise.js";
@@ -156,7 +157,8 @@ function verteidiger(x, ohne = []) {
   return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
 }
 
-/** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. */
+/** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
+    im Ticker nur Zeilen mit der Zusammenfassung `kurz`. */
 export function spieleMinute(S, m, min) {
   if (m.schnell)
     return m.tore
@@ -173,7 +175,8 @@ export function spieleMinute(S, m, min) {
       y = m.s[1 - i],
       melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }),
       namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }),
-      say = (k, o, cls, sc, ex) => melde(spieltext(k, namen(o), i, sichtbar), cls, sc, ex);
+      say = (k, o, cls, sc, ex) =>
+        melde(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
     /** Zwischenstand zum Zeigen: Vorher verriete er, wer gleich schießt. */
     const schuesse = () => m.s.map((q) => q.shots);
     /** Erst greift `y` an, dann kippt die Szene, und `x` kontert mit den Spielern aus `o`. */
@@ -197,7 +200,7 @@ export function spieleMinute(S, m, min) {
             0,
             { ci: y.ci, ...ex },
           );
-      zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42, nolog: 1 });
+      zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42 });
       if (mitChance) {
         y.shots++;
         zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
@@ -206,7 +209,14 @@ export function spieleMinute(S, m, min) {
         fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
         "",
         0,
-        { st: 1, w: 2100, ball: 50, konter: true },
+        {
+          st: 1,
+          w: 2100,
+          ball: 50,
+          konter: true,
+          /* Die vergebene Chance davor gehört dem Gegner */
+          kurz: mitChance && { ci: y.ci, ...kurzeAbwehr(szene, { a: a.n }, 1 - i) },
+        },
       );
       return true;
     };
@@ -285,7 +295,6 @@ export function spieleMinute(S, m, min) {
           "",
           0,
           z1(1, 1700, {
-            nolog: 1,
           }),
         );
       x.shots++;
@@ -295,7 +304,6 @@ export function spieleMinute(S, m, min) {
         "",
         0,
         z1(3, el ? 2600 : 1700, {
-          nolog: 1,
           konter: gekippt,
         }),
       );
@@ -307,7 +315,6 @@ export function spieleMinute(S, m, min) {
           "",
           0,
           z1(4, 1900, {
-            nolog: 1,
             konter: gekippt,
           }),
         );
@@ -325,6 +332,7 @@ export function spieleMinute(S, m, min) {
           z1(4, 3600, {
             who: wer,
             eigentor,
+            kurz: kurzesTor(szene, eigentor, o, i),
             lab:
               (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") +
               (!df
@@ -346,20 +354,22 @@ export function spieleMinute(S, m, min) {
           "",
           0,
           z1(4, 2100, {
-            nolog: 1,
             calm: 1,
           }),
         );
-      } else
+      } else {
+        const vorlage = ausgang("nix");
         zeige(
-          ausgang("nix"),
+          vorlage,
           "",
           0,
           z1(4, 2100, {
             end: 1,
+            kurz: kurzeChance(szene, wendung, vorlage, o, i),
             konter: gekippt,
           }),
         );
+      }
     } else if (x.hu || y.hu) {
       if (zufall() < (0.03 * r[i].M) / r[1 - i].M) {
         const f = x.xi
@@ -384,13 +394,11 @@ export function spieleMinute(S, m, min) {
             st: 1,
             w: 1700,
             ball: i ? 40 : 60,
-            nolog: 1,
           });
           zeige("aus", {
             st: 1,
             w: 1500,
             ball: i ? 28 : 72,
-            nolog: 1,
             end: 1,
           });
         }
