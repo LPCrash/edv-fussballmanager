@@ -8,9 +8,9 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.3**
 
-| Start | Büro | Spieltag | Tabelle |
-| --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, Ereignis und Stimmung](bilder/buero.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle der 1. Liga mit Markierungen](bilder/tabelle.png) |
+| Start | Büro | Team | Spieltag | Tabelle |
+| --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, Ereignis und Stimmung](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen und dem Hinweis „ST statt AB“](bilder/team.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle der 1. Liga mit Markierungen](bilder/tabelle.png) |
 
 ## Das steckt drin
 
