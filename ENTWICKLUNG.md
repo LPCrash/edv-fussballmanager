@@ -8,9 +8,9 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 | Ordner | Inhalt |
 | --- | --- |
-| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Bandenwerbung, Training, Testspiele, Texte, Torszenen, Ereignisse, Transfermarkt |
+| `src/datenbank/` | Vereine, Spieler, Mitarbeiter, Sponsoren, Bandenwerbung, Training, Testspiele, Texte, Torszenen, Ereignisse, Transfermarkt, Jugend |
 | `src/bereiche/` | Die Seiten des Spiels: Start, Büro, Team, Markt, Geld, Tabelle, Spieltag, Saison |
-| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Transfers, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
+| `src/kern/` | Spielregeln ohne Oberfläche: Finanzen, Transfers, Jugend, Spielberechnung, Ligen, Europapokale, Aufstellung, Wochenabschluss |
 | `src/oberflaeche/` | Gemeinsame Bausteine, Zustand und Spielstand, Stil, Schrift, Titelbild |
 | `bilder/` | Bilder für die README |
 | `werkzeug/` | Baut die eine HTML-Datei |
@@ -82,6 +82,13 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Kadergrenzen für Manager:** 16 bis 24 Spieler, je Position siehe `JE_POSITION`. Nachnamen bleiben im Kader eindeutig. Computervereine haben immer 18 Spieler (2/6/6/4): Nach einem Abgang kommt Ersatz von auswärts, bei einem Zugang geht der Schwächste derselben Position. Untereinander tauschen sie je Marktwoche bis zu vier Spielerpaare.
 - **Eingespieltheit:** Jeder Neue kostet alle Systeme 4 Punkte, jeder verkaufte Stammspieler 3.
 - **Texte** (`transfers.json`): Wechselgründe, Berater mit Macke und Sprüche. `faktor` steuert das Handgeld, `weich` die Chance auf Nachlass, `platzt` das Risiko. Spielstände merken sich die Reihenfolge, deshalb nur am Ende anfügen.
+
+## Jugend
+
+- **Angebot:** Zu Beginn jeder Saison, auch der ersten, stehen jedem Manager ein bis zwei Spieler (17 oder 18 Jahre) zur Übernahme bereit. Sie stehen in `h.jugend` und verfallen nach der Vorbereitung. Regeln in `src/kern/jugend.js`, Texte in `jugend.json`.
+- **Stärke und Talent:** Die Stärke liegt gut anderthalb Punkte unter der Mannschaft, ein Jugendleiter hebt sie an. Talent (`tal`, ein bis drei Sterne) bestimmt, wie viel jemand unter 24 im Sommer dazulernt (`TALENT_WACHSTUM` in `spieler.js`). Wer mehr Talent hat, ist anfangs etwas schwächer. Spieler ohne `tal` wachsen wie mit zwei Sternen.
+- **Übernehmen:** kostet keine Ablöse und keine Eingespieltheit und zählt nicht zu den vier Neuen je Fenster. Es gelten die Kadergrenzen. In der ersten Saison (`lehre`) ist ein Verkauf gesperrt, damit niemand die Jugend sofort zu Geld macht.
+- Computervereine bekommen keine Angebote, ihr Nachwuchs rückt weiter in `altereKader` nach.
 
 ## Spieltagstexte und Trikots
 

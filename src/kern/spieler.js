@@ -67,6 +67,17 @@ export const spielerVon = (c, id) => c.pl.find((p) => p.id === id);
 
 export const einsatzbereit = (p) => p && !p.inj && !p.sus;
 
+/** Was ein Spieler unter 24 im Sommer dazulernt, je nach Talent. Ohne Angabe gilt der Durchschnitt. */
+const TALENT_WACHSTUM = { 1: [0, 0.15], 2: [0, 0.3], 3: [0.2, 0.6] };
+
+export function sommerwachstum(p) {
+  const [a, b] = TALENT_WACHSTUM[p.tal || 2];
+  return a + zufall() * (b - a);
+}
+
+/** Talent in Sternen, solange es noch etwas zu lernen gibt, sonst 0. */
+export const talentVon = (p) => (p.age < 24 && p.tal) || 0;
+
 /** Stärke mit Form, Fitness und Abzug für fremde Positionen. */
 export function effektiveStaerke(p, slot) {
   let e = p.s + p.form * 0.35 + (p.fit - 85) / 22;

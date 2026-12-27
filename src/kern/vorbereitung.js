@@ -12,6 +12,7 @@ import { planeGegner } from "./beobachtung.js";
 import { begrenze, waehle } from "./helfer.js";
 import { DEUTSCHE_LIGEN, ligadaten, ligaVon } from "./liga.js";
 import { zieheEreignis } from "./ereignisse.js";
+import { schliesseJugend } from "./jugend.js";
 import { arbeite } from "./mitarbeiter.js";
 import { zufallskader } from "./spieler.js";
 import { neueMarktwoche } from "./transfers.js";
@@ -184,6 +185,7 @@ export function naechsteVorbereitungswoche(S) {
     delete h.test;
     delete h.testergebnis;
     h.news.push("Die Vorbereitung ist vorbei. Ab jetzt zählt es.");
+    schliesseJugend(h);
   }
   neueMarktwoche(S);
   planeGegner(S);

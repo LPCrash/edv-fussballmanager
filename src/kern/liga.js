@@ -3,7 +3,8 @@ import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
-import { neuerSpieler } from "./spieler.js";
+import { neueJugend } from "./jugend.js";
+import { neuerSpieler, sommerwachstum } from "./spieler.js";
 import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
@@ -78,6 +79,7 @@ export function neuesSpiel(hum) {
         saisonziel(S, h.club) +
         " oder besser.",
     ];
+    neueJugend(S, h);
   });
   neueMarktwoche(S);
   return S;
@@ -158,7 +160,7 @@ function altereKader(c, manager) {
       return q;
     }
     p.s = +begrenze(
-      p.s + (p.age < 24 ? zufall() * 0.3 : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
+      p.s + (p.age < 24 ? sommerwachstum(p) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
       1.5,
       9.9,
     ).toFixed(1);
@@ -236,6 +238,7 @@ export function neueSaison(S) {
         saisonziel(S, h.club) +
         ".",
     ];
+    neueJugend(S, h);
   });
   neueMarktwoche(S);
 }

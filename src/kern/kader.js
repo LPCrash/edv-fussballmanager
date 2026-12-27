@@ -100,6 +100,7 @@ export function ordneKader(c) {
   for (const p of c.pl) {
     delete p.vk;
     delete p.seit;
+    delete p.lehre;
   }
   c.xi = besteElf(c);
 }

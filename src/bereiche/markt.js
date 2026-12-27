@@ -22,6 +22,7 @@ import {
   gebotshoehe,
   geboteFuer,
   handelshindernis,
+  inDerLehre,
   istFrisch,
   kaufhindernis,
   lasseZiehen,
@@ -155,6 +156,7 @@ function verkaufsakte(p) {
     nein = abgangVerboten(c, p),
     sicherheit = zustand.markt.sicher === p.id;
   let t = steckbrief(p);
+  if (inDerLehre(S, p)) return t + absatz("Kommt aus der eigenen Jugend. Verkaufen geht erst nach dieser Saison.", "dim");
   if (istFrisch(S, p)) return t + absatz("Gerade erst gekommen, die Koffer sind noch zu. Verkaufen geht erst im nächsten Transferfenster.", "dim");
   t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz(`Steht in deiner Elf. Ein Verkauf kostet ${VERLUST_STAMM} % Eingespieltheit.`, "dim") : "";
   const wartet = p.vk && marktOffen(S) && !(aktuellerManager().kauf || []).some((a) => a.id === p.id && !a.aus);
@@ -172,7 +174,7 @@ function verkaufen() {
         p,
         "v" + p.id,
         marktwert(p),
-        [p.vk ? '<span class="p">zu verkaufen</span>' : "", istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
+        [p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
         () => verkaufsakte(p),
       ),
     )

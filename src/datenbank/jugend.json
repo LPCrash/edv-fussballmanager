@@ -1,0 +1,62 @@
+{
+  "auf": {
+    "T": [
+      "Hält alles, nur nicht den Mund.",
+      "Hat im Garten zwei Wäscheständer und das Gewächshaus bewacht.",
+      "Stand schon mit sechs im Tor, weil sonst keiner wollte.",
+      "Fängt Bälle, Fliegen und manchmal eine Erkältung."
+    ],
+    "A": [
+      "Grätscht seit der E-Jugend, auch auf dem Pausenhof.",
+      "Räumt hinten auf. Zu Hause nicht, sagt seine Mutter.",
+      "An dem kommt keiner vorbei, nicht einmal der Busfahrer.",
+      "Köpft alles weg, was nicht festgeschraubt ist."
+    ],
+    "M": [
+      "Spielt Pässe, die sonst nur der Platzwart sieht, von oben.",
+      "Läuft so viel, dass er zweimal am Tag Abendbrot isst.",
+      "Kann Ecken von beiden Seiten und Mofa fahren mit keiner.",
+      "Verteilt Bälle wie andere in seinem Alter Zeitungen."
+    ],
+    "S": [
+      "Hat in der A-Jugend getroffen: das Tor, die Latte und den Eiswagen.",
+      "Schießt mit links, mit rechts und ohne zu fragen.",
+      "War so schnell, dass der Linienrichter Seitenstechen bekam.",
+      "Jubelt schon wie ein Großer. Das Toreschießen kommt noch."
+    ]
+  },
+  "talent": {
+    "1": [
+      "Ein ehrlicher Arbeiter. Mehr als das wird es wohl nicht.",
+      "Viel wächst da nicht mehr, außer vielleicht der Schnurrbart.",
+      "Was du siehst, bekommst du. Dafür bringt er Kuchen mit.",
+      "Zuverlässig wie ein Diesel und auch so spritzig."
+    ],
+    "2": [
+      "Aus dem kann etwas werden, wenn er morgens aufsteht.",
+      "Da ist Luft nach oben. Im Kopf auch.",
+      "Mit Geduld wird das ein ordentlicher Profi.",
+      "Solide Anlagen. Der Rest ist Training und Nudelauflauf."
+    ],
+    "3": [
+      "So einen hatten wir zuletzt, als das Flutlicht noch mit Kohle lief.",
+      "Ein Rohdiamant! Bitte nicht fallen lassen.",
+      "Beim letzten Spiel standen drei Späher hinter der Hecke.",
+      "Merk dir den Namen. Ich habe ihn schon auf ein Trikot gebügelt."
+    ]
+  },
+  "ja": [
+    "{n} unterschreibt den ersten Profivertrag. Mit Buntstift, aber er gilt.",
+    "{n} ist jetzt Profi. Die Mutter hat schon drei Trikots gebügelt.",
+    "{n} bekommt einen eigenen Spind. Es ist der mit der klemmenden Tür."
+  ],
+  "nein": [
+    "{n} macht jetzt eine Lehre bei der Sparkasse. Auch was Sicheres.",
+    "{n} zieht weiter und winkt noch einmal aus dem Bus.",
+    "{n} nimmt es sportlich und den guten Ball mit."
+  ],
+  "zuspaet": [
+    "{n} hat vergeblich auf einen Anruf gewartet und spielt jetzt woanders.",
+    "Niemand hat {n} einen Vertrag gegeben. Jetzt ist der Spind wieder frei."
+  ]
+}

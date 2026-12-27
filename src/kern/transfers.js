@@ -73,7 +73,10 @@ const fenster = (S) => S.season + (S.rd < SPIELTAGE / 2 ? "s" : "w");
 
 export const zugaenge = (S, h) => (h.zug?.f === fenster(S) ? h.zug.n : 0);
 
-export const istFrisch = (S, p) => p.seit === fenster(S);
+/** Eigengewächse bleiben mindestens die erste Saison, sonst wäre die Jugend eine Gelddruckmaschine. */
+export const inDerLehre = (S, p) => p.lehre === S.season;
+
+export const istFrisch = (S, p) => p.seit === fenster(S) || inDerLehre(S, p);
 
 const managerVon = (S, club) => S.hum.find((h) => h.club === club);
 
@@ -418,6 +421,7 @@ export function aendereGebot(p, betrag, richtung) {
 
 /** Warum dieser Handel nicht geht, sonst "". */
 export function handelshindernis(S, kaeufer, verkaeufer, p) {
+  if (inDerLehre(S, p)) return "Der kommt aus der eigenen Jugend und bleibt mindestens diese Saison.";
   if (istFrisch(S, p)) return "Er hat gerade erst unterschrieben und noch nicht ausgepackt.";
   return (
     abgangVerboten(verein(S, verkaeufer), p) ||

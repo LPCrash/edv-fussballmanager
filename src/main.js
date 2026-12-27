@@ -39,6 +39,8 @@ const OHNE_SPRUNG = [
   "einstellen",
   "entlassen",
   "test",
+  "jja",
+  "jnein",
   "mpos",
   "mkollege",
   "moffen",

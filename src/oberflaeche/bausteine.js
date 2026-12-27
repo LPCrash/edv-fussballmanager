@@ -2,7 +2,7 @@
 import { EIGENSCHAFTEN, SPIELWEISEN } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { tauschPasst } from "../kern/aufstellung.js";
-import { MANNSCHAFTSTEILE, POSITIONEN, einsatzbereit, spielerVon } from "../kern/spieler.js";
+import { MANNSCHAFTSTEILE, POSITIONEN, einsatzbereit, spielerVon, talentVon } from "../kern/spieler.js";
 import { aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
@@ -50,6 +50,8 @@ export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i
 export const balken = (n, v) =>
   `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
 
+export const talentsterne = (n) => `<span class="y">${"★".repeat(n)}</span>${"☆".repeat(3 - n)}`;
+
 /** Zeile unter Name und Alter: Ausfall, Eigenschaft und Tore, leer wenn es nichts gibt. */
 export function spielerangaben(p) {
   const ausfall = p.inj
@@ -59,6 +61,7 @@ export function spielerangaben(p) {
       : "";
   return [
     ausfall,
+    talentVon(p) ? `Talent ${talentsterne(p.tal)}` : "",
     p.t ? EIGENSCHAFTEN[p.t].name : "",
     p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : "",
   ]

@@ -1721,6 +1721,70 @@ td[class^="s-"] {
     ]
   };
 
+  // src/datenbank/jugend.json
+  var jugend_default = {
+    auf: {
+      T: [
+        "Hält alles, nur nicht den Mund.",
+        "Hat im Garten zwei Wäscheständer und das Gewächshaus bewacht.",
+        "Stand schon mit sechs im Tor, weil sonst keiner wollte.",
+        "Fängt Bälle, Fliegen und manchmal eine Erkältung."
+      ],
+      A: [
+        "Grätscht seit der E-Jugend, auch auf dem Pausenhof.",
+        "Räumt hinten auf. Zu Hause nicht, sagt seine Mutter.",
+        "An dem kommt keiner vorbei, nicht einmal der Busfahrer.",
+        "Köpft alles weg, was nicht festgeschraubt ist."
+      ],
+      M: [
+        "Spielt Pässe, die sonst nur der Platzwart sieht, von oben.",
+        "Läuft so viel, dass er zweimal am Tag Abendbrot isst.",
+        "Kann Ecken von beiden Seiten und Mofa fahren mit keiner.",
+        "Verteilt Bälle wie andere in seinem Alter Zeitungen."
+      ],
+      S: [
+        "Hat in der A-Jugend getroffen: das Tor, die Latte und den Eiswagen.",
+        "Schießt mit links, mit rechts und ohne zu fragen.",
+        "War so schnell, dass der Linienrichter Seitenstechen bekam.",
+        "Jubelt schon wie ein Großer. Das Toreschießen kommt noch."
+      ]
+    },
+    talent: {
+      "1": [
+        "Ein ehrlicher Arbeiter. Mehr als das wird es wohl nicht.",
+        "Viel wächst da nicht mehr, außer vielleicht der Schnurrbart.",
+        "Was du siehst, bekommst du. Dafür bringt er Kuchen mit.",
+        "Zuverlässig wie ein Diesel und auch so spritzig."
+      ],
+      "2": [
+        "Aus dem kann etwas werden, wenn er morgens aufsteht.",
+        "Da ist Luft nach oben. Im Kopf auch.",
+        "Mit Geduld wird das ein ordentlicher Profi.",
+        "Solide Anlagen. Der Rest ist Training und Nudelauflauf."
+      ],
+      "3": [
+        "So einen hatten wir zuletzt, als das Flutlicht noch mit Kohle lief.",
+        "Ein Rohdiamant! Bitte nicht fallen lassen.",
+        "Beim letzten Spiel standen drei Späher hinter der Hecke.",
+        "Merk dir den Namen. Ich habe ihn schon auf ein Trikot gebügelt."
+      ]
+    },
+    ja: [
+      "{n} unterschreibt den ersten Profivertrag. Mit Buntstift, aber er gilt.",
+      "{n} ist jetzt Profi. Die Mutter hat schon drei Trikots gebügelt.",
+      "{n} bekommt einen eigenen Spind. Es ist der mit der klemmenden Tür."
+    ],
+    nein: [
+      "{n} macht jetzt eine Lehre bei der Sparkasse. Auch was Sicheres.",
+      "{n} zieht weiter und winkt noch einmal aus dem Bus.",
+      "{n} nimmt es sportlich und den guten Ball mit."
+    ],
+    zuspaet: [
+      "{n} hat vergeblich auf einen Anruf gewartet und spielt jetzt woanders.",
+      "Niemand hat {n} einen Vertrag gegeben. Jetzt ist der Spind wieder frei."
+    ]
+  };
+
   // src/datenbank/spieler.json
   var spieler_default = {
     weissbierhausen: [
@@ -3234,7 +3298,7 @@ td[class^="s-"] {
       },
       jugend: {
         name: "Jugendleiter",
-        nutzen: "Spieler unter 24 werden öfter stärker, und am Saisonende rückt besserer Nachwuchs nach."
+        nutzen: "Spieler unter 24 werden öfter stärker, und zum Saisonstart bietet die eigene Jugend bessere Leute an."
       },
       scout: {
         name: "Scout",
@@ -5646,6 +5710,12 @@ td[class^="s-"] {
   var zufallskader = (base, namen) => [..."TTAAAAAAMMMMMMSSSS"].reduce((pl, pos) => [...pl, neuerSpieler(pos, base, 0, namen, pl)], []);
   var spielerVon = (c, id) => c.pl.find((p) => p.id === id);
   var einsatzbereit = (p) => p && !p.inj && !p.sus;
+  var TALENT_WACHSTUM = { 1: [0, 0.15], 2: [0, 0.3], 3: [0.2, 0.6] };
+  function sommerwachstum(p) {
+    const [a, b] = TALENT_WACHSTUM[p.tal || 2];
+    return a + zufall() * (b - a);
+  }
+  var talentVon = (p) => p.age < 24 && p.tal || 0;
   function effektiveStaerke(p, slot) {
     let e = p.s + p.form * 0.35 + (p.fit - 85) / 22;
     if (slot && slot !== p.pos) e -= slot === "T" || p.pos === "T" ? 4 : 1.6;
@@ -6660,6 +6730,127 @@ td[class^="s-"] {
     return partien.length ? trageEuropaEin(S, spieleDurch(S, starteEuropa(S))) : [];
   }
 
+  // src/kern/kader.js
+  var KADER_MIN = 16;
+  var KADER_MAX = 24;
+  var JE_POSITION = { T: [2, 3], A: [5, 9], M: [5, 9], S: [3, 7] };
+  var COMPUTERKADER = { T: 2, A: 6, M: 6, S: 4 };
+  var WERT = 350;
+  var WERT_JE_PUNKT = 0.86;
+  var ALTER = { 18: 1.5, 21: 1.35, 24: 1.1, 27: 1, 29: 0.85, 31: 0.6, 33: 0.32, 35: 0.12 };
+  var EIGENSCHAFT = { glas: 0.85, tod: 0.85, diva: 0.95, chef: 1.1, frei: 1.1, kil: 1.05, joker: 1.05, kopf: 1.05 };
+  function altersfaktor(age) {
+    const stufen = Object.keys(ALTER).map(Number);
+    if (age <= stufen[0]) return ALTER[stufen[0]];
+    const k = stufen.findIndex((x) => x >= age);
+    if (k < 0) return ALTER[stufen.at(-1)];
+    const [a, b] = [stufen[k - 1], stufen[k]];
+    return ALTER[a] + (ALTER[b] - ALTER[a]) * (age - a) / (b - a);
+  }
+  function rundeBetrag(v) {
+    const stufe = v < 200 ? 5 : v < 1e3 ? 10 : 50;
+    return Math.max(5, Math.round(v / stufe) * stufe);
+  }
+  var marktwert = (p) => rundeBetrag(
+    WERT * Math.exp(WERT_JE_PUNKT * (p.s - 5)) * altersfaktor(p.age) * (EIGENSCHAFT[p.t] || 1) * (p.inj > 2 ? 0.7 : 1)
+  );
+  var anzahl = (c, pos) => c.pl.filter((p) => p.pos === pos).length;
+  var kenntNamen = (c, p, ausser) => c.pl.some((q) => q !== ausser && q !== p && nachname(q) === nachname(p));
+  function abgangVerboten(c, p) {
+    if (c.pl.length <= KADER_MIN) return `Unter ${KADER_MIN} Spieler darf der Kader nicht schrumpfen.`;
+    if (anzahl(c, p.pos) <= JE_POSITION[p.pos][0])
+      return `Mindestens ${JE_POSITION[p.pos][0]} Spieler brauchst du auf dieser Position.`;
+    return "";
+  }
+  function zugangVerboten(c, p) {
+    if (c.pl.length >= KADER_MAX) return `Der Kader ist voll. Mehr als ${KADER_MAX} Spinde gibt es nicht.`;
+    if (anzahl(c, p.pos) >= JE_POSITION[p.pos][1])
+      return `Mehr als ${JE_POSITION[p.pos][1]} Spieler auf dieser Position treten sich auf die Füße.`;
+    if (kenntNamen(c, p)) return "Zwei mit demselben Nachnamen? Der Trikotdrucker streikt.";
+    return "";
+  }
+  var frischeIds = (S) => setzeIds(S.clubs.reduce((m, c) => c.pl.reduce((x, p) => Math.max(x, p.id), m), 0) + 1);
+  function entferne(c, p) {
+    c.pl = c.pl.filter((q) => q !== p);
+    c.xi = c.xi.map((id) => id === p.id ? null : id);
+  }
+  function nimmAuf(c, p) {
+    delete p.vk;
+    delete p.nu;
+    p.id = neueId();
+    c.pl.push(p);
+  }
+  function besorgeErsatz(c, p) {
+    const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), void 0, c.pl);
+    neu.s = +begrenze(p.s - 0.2 - zufall() * 0.7, 1.5, 9.9).toFixed(1);
+    c.pl.push(neu);
+    c.xi = besteElf(c);
+  }
+  var schwaechster = (c, pos) => c.pl.filter((p) => p.pos === pos).reduce((a, b) => b.s < a.s ? b : a);
+  function ordneKader(c) {
+    for (const [pos, n] of Object.entries(COMPUTERKADER)) {
+      while (anzahl(c, pos) > n) entferne(c, schwaechster(c, pos));
+      while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl));
+    }
+    for (const p of c.pl) {
+      delete p.vk;
+      delete p.seit;
+      delete p.lehre;
+    }
+    c.xi = besteElf(c);
+  }
+
+  // src/kern/jugend.js
+  var ZWEI = 0.5;
+  var ABSTAND = 1.7;
+  var STREUUNG = 0.6;
+  var MANNSCHAFT = 0.25;
+  var JUGENDLEITER = 1 / 3;
+  var TALENT = { 1: [0.35, 0.3], 2: [0.45, 0], 3: [0.2, -0.3] };
+  function wuerfleTalent() {
+    let w = zufall();
+    for (const [tal, [chance]] of Object.entries(TALENT)) if ((w -= chance) < 0) return +tal;
+    return 2;
+  }
+  function positionen(c) {
+    const platz = (pos) => anzahl(c, pos) < JE_POSITION[pos][1], wahl = mische([..."AMS"]);
+    wahl.splice(zufall() < 0.4 ? zufallszahl(0, 1) : 3, 0, "T");
+    return wahl.sort((a, b) => platz(b) - platz(a));
+  }
+  function neueJugend(S, h) {
+    frischeIds(S);
+    const c = S.clubs[h.club], niveau = (c.base + 0.4) * (1 - MANNSCHAFT) + vereinsstaerke(c) * MANNSCHAFT - ABSTAND + nachwuchsbonus(h) * JUGENDLEITER, urteile = {};
+    h.jugend = [];
+    for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
+      const tal = wuerfleTalent(), p = neuerSpieler(pos, 5, zufallszahl(17, 18), void 0, [...c.pl, ...h.jugend.map((a) => a.p)]);
+      p.s = +begrenze(niveau + TALENT[tal][1] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
+      p.tal = tal;
+      urteile[tal] ??= mische(jugend_default.talent[tal]);
+      h.jugend.push({ p, auf: waehle(jugend_default.auf[pos]), urteil: urteile[tal].pop() });
+    }
+    h.news.push(
+      h.jugend.length > 1 ? "Zwei aus der eigenen Jugend hoffen auf einen Profivertrag. Sie warten vor dem Büro." : "Einer aus der eigenen Jugend hofft auf einen Profivertrag. Er wartet vor dem Büro."
+    );
+  }
+  var meldung = (art, p) => waehle(jugend_default[art]).replace("{n}", p.n);
+  function uebernimm(S, h, nr) {
+    const a = h.jugend?.[nr], c = S.clubs[h.club];
+    if (!a || a.done || zugangVerboten(c, a.p)) return;
+    frischeIds(S);
+    nimmAuf(c, a.p);
+    a.p.lehre = S.season;
+    ergaenzeElf(c);
+    h.jugend[nr] = { done: meldung("ja", a.p) };
+  }
+  function schickeWeg(h, nr) {
+    const a = h.jugend?.[nr];
+    if (a && !a.done) h.jugend[nr] = { done: meldung("nein", a.p) };
+  }
+  function schliesseJugend(h) {
+    for (const a of h.jugend || []) if (!a.done) h.news.push(meldung("zuspaet", a.p));
+    delete h.jugend;
+  }
+
   // src/kern/finanzen.js
   var ANGEBOTE = 3;
   var SPANNE = 0.08;
@@ -6671,7 +6862,7 @@ td[class^="s-"] {
   var KIOSK = 1;
   var KIOSK_LAUNE = 2;
   var BETRIEB = 5;
-  var MANNSCHAFT = 0.35;
+  var MANNSCHAFT2 = 0.35;
   var POSTEN = {
     eintritt: "Eintritt",
     tv: "Fernsehen",
@@ -6779,7 +6970,7 @@ td[class^="s-"] {
     if (sp.ziel && S.rd === SPIELTAGE - 1 && zielErreicht)
       zeilen.push(["Erfolgsprämie vom Sponsor", sp.ziel, "sponsor"]);
     zeilen.push([POSTEN.gehalt, -gehaelter(c), "gehalt"]);
-    if (sieg) zeilen.push(["Siegprämie fürs Team", -Math.round(gehaelter(c) * MANNSCHAFT), "praemie"]);
+    if (sieg) zeilen.push(["Siegprämie fürs Team", -Math.round(gehaelter(c) * MANNSCHAFT2), "praemie"]);
     return zeilen;
   }
   function uebernimmVertraege(S) {
@@ -6986,75 +7177,6 @@ td[class^="s-"] {
     ev.done = nr;
   }
 
-  // src/kern/kader.js
-  var KADER_MIN = 16;
-  var KADER_MAX = 24;
-  var JE_POSITION = { T: [2, 3], A: [5, 9], M: [5, 9], S: [3, 7] };
-  var COMPUTERKADER = { T: 2, A: 6, M: 6, S: 4 };
-  var WERT = 350;
-  var WERT_JE_PUNKT = 0.86;
-  var ALTER = { 18: 1.5, 21: 1.35, 24: 1.1, 27: 1, 29: 0.85, 31: 0.6, 33: 0.32, 35: 0.12 };
-  var EIGENSCHAFT = { glas: 0.85, tod: 0.85, diva: 0.95, chef: 1.1, frei: 1.1, kil: 1.05, joker: 1.05, kopf: 1.05 };
-  function altersfaktor(age) {
-    const stufen = Object.keys(ALTER).map(Number);
-    if (age <= stufen[0]) return ALTER[stufen[0]];
-    const k = stufen.findIndex((x) => x >= age);
-    if (k < 0) return ALTER[stufen.at(-1)];
-    const [a, b] = [stufen[k - 1], stufen[k]];
-    return ALTER[a] + (ALTER[b] - ALTER[a]) * (age - a) / (b - a);
-  }
-  function rundeBetrag(v) {
-    const stufe = v < 200 ? 5 : v < 1e3 ? 10 : 50;
-    return Math.max(5, Math.round(v / stufe) * stufe);
-  }
-  var marktwert = (p) => rundeBetrag(
-    WERT * Math.exp(WERT_JE_PUNKT * (p.s - 5)) * altersfaktor(p.age) * (EIGENSCHAFT[p.t] || 1) * (p.inj > 2 ? 0.7 : 1)
-  );
-  var anzahl = (c, pos) => c.pl.filter((p) => p.pos === pos).length;
-  var kenntNamen = (c, p, ausser) => c.pl.some((q) => q !== ausser && q !== p && nachname(q) === nachname(p));
-  function abgangVerboten(c, p) {
-    if (c.pl.length <= KADER_MIN) return `Unter ${KADER_MIN} Spieler darf der Kader nicht schrumpfen.`;
-    if (anzahl(c, p.pos) <= JE_POSITION[p.pos][0])
-      return `Mindestens ${JE_POSITION[p.pos][0]} Spieler brauchst du auf dieser Position.`;
-    return "";
-  }
-  function zugangVerboten(c, p) {
-    if (c.pl.length >= KADER_MAX) return `Der Kader ist voll. Mehr als ${KADER_MAX} Spinde gibt es nicht.`;
-    if (anzahl(c, p.pos) >= JE_POSITION[p.pos][1])
-      return `Mehr als ${JE_POSITION[p.pos][1]} Spieler auf dieser Position treten sich auf die Füße.`;
-    if (kenntNamen(c, p)) return "Zwei mit demselben Nachnamen? Der Trikotdrucker streikt.";
-    return "";
-  }
-  var frischeIds = (S) => setzeIds(S.clubs.reduce((m, c) => c.pl.reduce((x, p) => Math.max(x, p.id), m), 0) + 1);
-  function entferne(c, p) {
-    c.pl = c.pl.filter((q) => q !== p);
-    c.xi = c.xi.map((id) => id === p.id ? null : id);
-  }
-  function nimmAuf(c, p) {
-    delete p.vk;
-    delete p.nu;
-    p.id = neueId();
-    c.pl.push(p);
-  }
-  function besorgeErsatz(c, p) {
-    const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), void 0, c.pl);
-    neu.s = +begrenze(p.s - 0.2 - zufall() * 0.7, 1.5, 9.9).toFixed(1);
-    c.pl.push(neu);
-    c.xi = besteElf(c);
-  }
-  var schwaechster = (c, pos) => c.pl.filter((p) => p.pos === pos).reduce((a, b) => b.s < a.s ? b : a);
-  function ordneKader(c) {
-    for (const [pos, n] of Object.entries(COMPUTERKADER)) {
-      while (anzahl(c, pos) > n) entferne(c, schwaechster(c, pos));
-      while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl));
-    }
-    for (const p of c.pl) {
-      delete p.vk;
-      delete p.seit;
-    }
-    c.xi = besteElf(c);
-  }
-
   // src/kern/transfers.js
   var WINTERWOCHEN = 2;
   var winterwoche = (S) => S.rd - SPIELTAGE / 2 + 1;
@@ -7083,7 +7205,8 @@ td[class^="s-"] {
   var marktwoche = (S) => S.vorb || winterwoche(S);
   var fenster = (S) => S.season + (S.rd < SPIELTAGE / 2 ? "s" : "w");
   var zugaenge = (S, h) => h.zug?.f === fenster(S) ? h.zug.n : 0;
-  var istFrisch = (S, p) => p.seit === fenster(S);
+  var inDerLehre = (S, p) => p.lehre === S.season;
+  var istFrisch = (S, p) => p.seit === fenster(S) || inDerLehre(S, p);
   var managerVon = (S, club) => S.hum.find((h) => h.club === club);
   var verein = (S, h) => S.clubs[h.club];
   var computervereine = (S) => S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).flatMap((l) => l.cl).filter((i) => !managerVon(S, i));
@@ -7317,6 +7440,7 @@ td[class^="s-"] {
     return begrenze(neu === betrag2 ? betrag2 + 5 * richtung : neu, a, b);
   }
   function handelshindernis(S, kaeufer, verkaeufer, p) {
+    if (inDerLehre(S, p)) return "Der kommt aus der eigenen Jugend und bleibt mindestens diese Saison.";
     if (istFrisch(S, p)) return "Er hat gerade erst unterschrieben und noch nicht ausgepackt.";
     return abgangVerboten(verein(S, verkaeufer), p) || (zugaenge(S, kaeufer) >= ZUGAENGE_MAX ? `Mehr als ${ZUGAENGE_MAX} Neue je Transferfenster gehen nicht.` : "") || zugangVerboten(verein(S, kaeufer), p);
   }
@@ -7723,6 +7847,7 @@ td[class^="s-"] {
       delete h.test;
       delete h.testergebnis;
       h.news.push("Die Vorbereitung ist vorbei. Ab jetzt zählt es.");
+      schliesseJugend(h);
     }
     neueMarktwoche(S);
     planeGegner(S);
@@ -7834,6 +7959,7 @@ td[class^="s-"] {
       h.news = [
         "Willkommen im Amt! Der Schreibtisch wackelt, der Kaffee ist kalt, der Vorstand hofft auf Platz " + saisonziel(S, h.club) + " oder besser."
       ];
+      neueJugend(S, h);
     });
     neueMarktwoche(S);
     return S;
@@ -7897,7 +8023,7 @@ td[class^="s-"] {
         return q;
       }
       p.s = +begrenze(
-        p.s + (p.age < 24 ? zufall() * 0.3 : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
+        p.s + (p.age < 24 ? sommerwachstum(p) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
         1.5,
         9.9
       ).toFixed(1);
@@ -7968,6 +8094,7 @@ td[class^="s-"] {
       h.news = [
         (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") + "Ziel des Vorstands: Platz " + saisonziel(S, h.club) + "."
       ];
+      neueJugend(S, h);
     });
     neueMarktwoche(S);
   }
@@ -8210,10 +8337,12 @@ td[class^="s-"] {
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
+  var talentsterne = (n) => `<span class="y">${"★".repeat(n)}</span>${"☆".repeat(3 - n)}`;
   function spielerangaben(p) {
     const ausfall = p.inj ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>` : p.sus ? `<span class="r">gesperrt, ${p.sus} Sp.</span>` : "";
     return [
       ausfall,
+      talentVon(p) ? `Talent ${talentsterne(p.tal)}` : "",
       p.t ? eigenschaften_default[p.t].name : "",
       p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
     ].filter(Boolean).map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`).join(" ");
@@ -8920,6 +9049,7 @@ td[class^="s-"] {
   function verkaufsakte(p) {
     const S = zustand.spiel, c = aktuellerVerein(), nein = abgangVerboten(c, p), sicherheit = zustand.markt.sicher === p.id;
     let t = steckbrief(p);
+    if (inDerLehre(S, p)) return t + absatz("Kommt aus der eigenen Jugend. Verkaufen geht erst nach dieser Saison.", "dim");
     if (istFrisch(S, p)) return t + absatz("Gerade erst gekommen, die Koffer sind noch zu. Verkaufen geht erst im nächsten Transferfenster.", "dim");
     t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz(`Steht in deiner Elf. Ein Verkauf kostet ${VERLUST_STAMM} % Eingespieltheit.`, "dim") : "";
     const wartet = p.vk && marktOffen(S) && !(aktuellerManager().kauf || []).some((a) => a.id === p.id && !a.aus);
@@ -8933,7 +9063,7 @@ td[class^="s-"] {
         p,
         "v" + p.id,
         marktwert(p),
-        [p.vk ? '<span class="p">zu verkaufen</span>' : "", istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
+        [p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
         () => verkaufsakte(p)
       )
     ).join("")}<p class="dim" style="margin-top:8px">Mindestens ${KADER_MIN}, höchstens ${KADER_MAX} Spieler.</p></div>`;
@@ -9091,6 +9221,16 @@ td[class^="s-"] {
       ""
     )}</div>${detail}${offen ? "" : `<p class="dim" style="margin-top:8px">${summe2 ? `Kosten: ${alsMark(summe2)} pro Woche.` : "Posten antippen, um Bewerber zu sehen. Es geht auch ohne."}</p>`}</div>`;
   }
+  function jugend() {
+    const h = aktuellerManager(), c = aktuellerVerein();
+    if (!h.jugend?.length) return "";
+    const wer = mitarbeiterAuf(h, "jugend")?.name || "Platzwart", offen = h.jugend.some((a) => !a.done);
+    return `<div class="box"><h2>Aus der eigenen Jugend</h2>${h.jugend.map((a, i) => {
+      if (a.done) return `<div class="akte"><p class="g">${sicher(a.done)}</p></div>`;
+      const { p } = a, nein = zugangVerboten(c, p), eigene2 = c.pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre${p.t ? `, ${eigenschaften_default[p.t].name}` : ""}</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ${talentsterne(p.tal)}</span></p><p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(a.urteil)}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, p.s * p.s * 0.35))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
+    }).join("")}${offen ? '<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Entscheide dich bis zum 1. Spieltag.</p>' : ""}</div>`;
+  }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
     let ev = "";
@@ -9101,7 +9241,7 @@ td[class^="s-"] {
     return `<div class="cols"><div><div class="box" style="background:#fff;color:#000"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p><p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}</div>
  ${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
-    ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${ev}${hinweis()}</div>
+    ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${jugend()}${ev}${hinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
  <div class="box"><h2>Training diese Woche</h2><div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
@@ -9115,6 +9255,12 @@ td[class^="s-"] {
     },
     ev(v) {
       beantworte(zustand.spiel, aktuellerManager(), +v);
+    },
+    jja(v) {
+      uebernimm(zustand.spiel, aktuellerManager(), +v);
+    },
+    jnein(v) {
+      schickeWeg(aktuellerManager(), +v);
     },
     test(v) {
       aktuellerManager().test.wahl = v;
@@ -9716,6 +9862,8 @@ td[class^="s-"] {
     "einstellen",
     "entlassen",
     "test",
+    "jja",
+    "jnein",
     "mpos",
     "mkollege",
     "moffen",

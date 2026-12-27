@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, balken, scoutbericht, sicher } from "../oberflaeche/bausteine.js";
+import { alsMark, balken, kuerzel, scoutbericht, sicher, talentsterne } from "../oberflaeche/bausteine.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
@@ -16,6 +16,9 @@ import {
   stelleEin,
   wochengehalt,
 } from "../kern/mitarbeiter.js";
+import { schickeWeg, uebernimm } from "../kern/jugend.js";
+import { zugangVerboten } from "../kern/kader.js";
+import { MANNSCHAFTSTEILE } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
 import { testgegner } from "../kern/vorbereitung.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
@@ -79,6 +82,25 @@ function personal() {
     )}</div>${detail}${offen ? "" : `<p class="dim" style="margin-top:8px">${summe ? `Kosten: ${alsMark(summe)} pro Woche.` : "Posten antippen, um Bewerber zu sehen. Es geht auch ohne."}</p>`}</div>`;
 }
 
+/** Wer aus der eigenen Jugend übernommen werden möchte, bis zum 1. Spieltag. */
+function jugend() {
+  const h = aktuellerManager(),
+    c = aktuellerVerein();
+  if (!h.jugend?.length) return "";
+  const wer = mitarbeiterAuf(h, "jugend")?.name || "Platzwart",
+    offen = h.jugend.some((a) => !a.done);
+  return `<div class="box"><h2>Aus der eigenen Jugend</h2>${h.jugend
+    .map((a, i) => {
+      if (a.done) return `<div class="akte"><p class="g">${sicher(a.done)}</p></div>`;
+      const { p } = a,
+        nein = zugangVerboten(c, p),
+        eigene = c.pl.filter((q) => q.pos === p.pos),
+        besser = eigene.filter((q) => q.s < p.s).length;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre${p.t ? `, ${EIGENSCHAFTEN[p.t].name}` : ""}</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ${talentsterne(p.tal)}</span></p><p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(a.urteil)}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene.length} Spieler` : `noch schwächer als deine ${eigene.length} Spieler`}. Gehalt ${alsMark(Math.max(1, p.s * p.s * 0.35))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
+    })
+    .join("")}${offen ? '<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Entscheide dich bis zum 1. Spieltag.</p>' : ""}</div>`;
+}
+
 export function ansicht() {
   const h = aktuellerManager(),
     c = aktuellerVerein(),
@@ -106,7 +128,7 @@ export function ansicht() {
    h.banden
      ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>`
      : ""
- }${ev}${markthinweis()}</div>
+ }${jugend()}${ev}${markthinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Bei 0 % im Vorstand bist du weg.</p></div>
  <div class="box"><h2>Training diese Woche</h2><div class="row">${Object.entries(TRAINING)
    .map(
@@ -124,6 +146,12 @@ export const aktionen = {
   },
   ev(v) {
     beantworte(zustand.spiel, aktuellerManager(), +v);
+  },
+  jja(v) {
+    uebernimm(zustand.spiel, aktuellerManager(), +v);
+  },
+  jnein(v) {
+    schickeWeg(aktuellerManager(), +v);
   },
   test(v) {
     aktuellerManager().test.wahl = v;
