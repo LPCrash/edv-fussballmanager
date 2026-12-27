@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as db from "../src/datenbank/index.js";
 import { EREIGNISSE } from "../src/datenbank/ereignisse.js";
+import { neueSaison, neuesSpiel } from "../src/kern/liga.js";
+import { nachname, zufallskader } from "../src/kern/spieler.js";
 
 const deutsch = (v) => ["d1", "d2", "d3"].includes(v.liga);
 
@@ -62,6 +64,24 @@ test("Kein Spielername kommt doppelt vor", () => {
     .flat()
     .map((p) => p.name);
   assert.equal(new Set(namen).size, namen.length);
+});
+
+test("Kein Nachname kommt in einem Kader doppelt vor", () => {
+  for (const [verein, kader] of Object.entries(db.KADER)) {
+    const namen = kader.map((p) => nachname({ n: p.name }));
+    const doppelt = namen.filter((n, i) => namen.indexOf(n) !== i);
+    assert.deepEqual(doppelt, [], verein);
+  }
+});
+
+test("Auch Zufallskader und Nachwuchs haben eindeutige Nachnamen", () => {
+  const eindeutig = (pl, wer) => assert.equal(new Set(pl.map(nachname)).size, pl.length, wer);
+  for (const [land, namen] of Object.entries(db.NAMEN_EUROPA)) eindeutig(zufallskader(5, namen), land);
+  const S = neuesSpiel([{ n: "Test", club: 0 }]);
+  for (let jahr = 1; jahr <= 12; jahr++) {
+    neueSaison(S);
+    S.clubs.forEach((c) => eindeutig(c.pl, `${c.n}, Jahr ${jahr}`));
+  }
 });
 
 test("Formationen ergeben zehn Feldspieler, Ereignisse haben zwei Antworten", () => {

@@ -88,7 +88,7 @@ npm test
 ## Datenbank pflegen
 
 - **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur` für den PUH-Pokal. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
-- **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`.
+- **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`. Jeder Nachname kommt im Kader nur einmal vor, jeder volle Name im ganzen Spiel nur einmal; Tests melden Dopplungen.
 - **Nachnamen** (`nachnamen.json`): Daraus entstehen die Nachwuchsspieler, die am Saisonende nachrücken.
 - **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.
 - Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.

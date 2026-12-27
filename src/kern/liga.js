@@ -144,9 +144,14 @@ export function aufUndAbstieg(S) {
     damit die Ligen über viele Jahre ihr Niveau behalten. */
 function altereKader(c, manager) {
   const nachwuchs = manager ? nachwuchsbonus(manager) : 0;
+  const neue = [];
   c.pl = c.pl.map((p) => {
     p.age++;
-    if (p.age > 35) return neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20));
+    if (p.age > 35) {
+      const q = neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20), undefined, [...c.pl, ...neue]);
+      neue.push(q);
+      return q;
+    }
     p.s = +begrenze(
       p.s + (p.age < 24 ? zufall() * 0.3 : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
       1.5,

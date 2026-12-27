@@ -9,12 +9,18 @@ export const POSITIONEN = {
   S: "ST",
 };
 
-/** Zufälliger Spieler: Nachwuchs am Saisonende oder Kader eines ausländischen Vereins. */
-export function neuerSpieler(pos, base, age, namen = NACHNAMEN) {
+/** „U. Wuttke“ → „Wuttke“, auch bei mehrteiligen Namen wie „J. de Vries“ */
+export const nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
+
+/** Zufälliger Spieler: Nachwuchs am Saisonende oder Kader eines ausländischen Vereins.
+    Nachnamen aus `kader` sind vergeben, damit im Ticker klar ist, wer gemeint ist. */
+export function neuerSpieler(pos, base, age, namen = NACHNAMEN, kader = []) {
   const ts = Object.keys(EIGENSCHAFTEN).filter((k) => EIGENSCHAFTEN[k].positionen.includes(pos));
+  const vergeben = new Set(kader.map(nachname)),
+    frei = namen.filter((n) => !vergeben.has(n));
   return {
     id: neueId(),
-    n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(namen),
+    n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(frei.length ? frei : namen),
     pos,
     age: age || zufallszahl(18, 34),
     s: +begrenze(base + (zufall() + zufall() - 1) * 1.8, 1.5, 9.9).toFixed(1),
@@ -45,6 +51,10 @@ export function spielerAusDatenbank(d) {
     g: 0,
   };
 }
+
+/** Ein ganzer Zufallskader, jeder Nachname nur einmal. */
+export const zufallskader = (base, namen) =>
+  [..."TTAAAAAAMMMMMMSSSS"].reduce((pl, pos) => [...pl, neuerSpieler(pos, base, 0, namen, pl)], []);
 
 export const spielerVon = (c, id) => c.pl.find((p) => p.id === id);
 

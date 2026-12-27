@@ -3,7 +3,7 @@ import { KADER, NACHNAMEN, NAMEN_EUROPA } from "../datenbank/index.js";
 import { neueEingespieltheit, stammsystem } from "./eingespieltheit.js";
 import { begrenze, zufallszahl } from "./helfer.js";
 import { stammspielweise } from "./spielweise.js";
-import { neuerSpieler, spielerAusDatenbank } from "./spieler.js";
+import { spielerAusDatenbank, zufallskader } from "./spieler.js";
 
 export function neuerVerein(d) {
   const pl = (KADER[d.id] || []).map(spielerAusDatenbank),
@@ -42,7 +42,7 @@ export function neuerVerein(d) {
 export function sorgeFuerKader(c) {
   if (c.pl.length) return;
   const namen = c.land === "Amateure" ? NACHNAMEN : NAMEN_EUROPA[c.land] || NAMEN_EUROPA[""];
-  c.pl = [..."TTAAAAAAMMMMMMSSSS"].map((pos) => neuerSpieler(pos, c.base, 0, namen));
+  c.pl = zufallskader(c.base, namen);
 }
 
 /** Stärke für Spiele, die nur im Hintergrund laufen: Schnitt der besten elf Spieler. */

@@ -11,7 +11,7 @@ import { planeGegner } from "./beobachtung.js";
 import { begrenze, waehle } from "./helfer.js";
 import { DEUTSCHE_LIGEN, ligadaten, ligaVon } from "./liga.js";
 import { arbeite } from "./mitarbeiter.js";
-import { neuerSpieler } from "./spieler.js";
+import { zufallskader } from "./spieler.js";
 import { neuePartie, spieleMinute } from "./spielberechnung.js";
 import { aendereAlle, aendereStimmung, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { trainiere } from "./woche.js";
@@ -77,7 +77,7 @@ function gegnerkopie(S, h, art) {
     tac: { f, aus: 0, ein: 0, sw: "lang" },
     eing: neueEingespieltheit(f, 50),
     xi: [],
-    pl: [..."TTAAAAAAMMMMMMSSSS"].map((pos) => neuerSpieler(pos, DORFSTAERKE)),
+    pl: zufallskader(DORFSTAERKE),
   };
 }
 
