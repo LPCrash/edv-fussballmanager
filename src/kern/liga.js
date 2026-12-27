@@ -6,6 +6,7 @@ import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neuerSpieler } from "./spieler.js";
 import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
+import { zieheEreignis } from "./ereignisse.js";
 import { neuePokalsaison } from "./europa.js";
 import { nachwuchsbonus } from "./mitarbeiter.js";
 import { schnellePartie } from "./spielberechnung.js";
@@ -214,6 +215,8 @@ export function neueSaison(S) {
   beginneVorbereitung(S);
   S.hum.forEach((h) => {
     h.bill = null;
+    h.folgen = [];
+    zieheEreignis(S, h);
     h.news = [
       (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") +
         "Ziel des Vorstands: Platz " +

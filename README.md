@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.1**
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.2**
 
 | Start | Büro | Spieltag | Tabelle |
 | --- | --- | --- | --- |
@@ -42,6 +42,14 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 **Offline spielen:** [index.html](https://raw.githubusercontent.com/LPCrash/edv-fussballmanager/main/index.html) mit „Speichern unter“ sichern und im Browser öffnen. Mehr als diese eine Datei braucht es nicht.
 
 ## Versionen
+
+### 2.2 (27. Dezember 2026)
+
+- Im Büro klopft es viel abwechslungsreicher: 156 Ereignisse statt 12
+- Viele passen zur Lage: Tabellenplatz, Serie, Kasse, Liga, Pokal, Jahreszeit, Vorbereitung, Eigenschaften der Spieler und Macken der Mitarbeiter
+- Manche Antworten haben Folgen, die erst Wochen später in der Zeitung stehen
+- Kaum Wiederholungen, auch wenn mehrere Manager an einem Gerät spielen
+- Beträge richten sich nach der Liga und stehen auf dem Knopf
 
 ### 2.1 (27. Dezember 2026)
 

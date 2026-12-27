@@ -76,6 +76,16 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Abwechslung:** `waehleFrisch` nimmt einen Text, der lange nicht zu sehen war. Das Gedächtnis gilt bis zum Neuladen und steht nicht im Spielstand.
 - **Neue Texte:** Vereinsnamen ohne Artikel und ohne Genitiv verwenden, Längen prüft `test/szenen.test.js`.
 
+## Ereignisse im Büro
+
+- **Ablauf:** Nach jedem Liga-Spieltag klopft es mit 75 %, ebenso vor beiden Wochen der Vorbereitung ab der zweiten Saison und vor der zweiten Woche in der ersten. Regeln in `src/kern/ereignisse.js`, Inhalte in `ereignisse.json`.
+- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`). Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`.
+- **Antworten:** immer zwei, beide mit Vor- und Nachteil. `wirkung` gilt sofort, `faelle` lost einen Ausgang aus (`gewicht`, sonst 1).
+- **Wirkung:** `geld` in Tausend Mark der 1. Liga (darunter weniger), `fan`, `board`, `form`, `fit`, `eing`, `preis` sowie `p` und `q` für einzelne Spieler. Geld aus `wirkung` steht automatisch auf dem Knopf, bei `faelle` und Spätfolgen muss `{geld}` im Text stehen.
+- **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
+- **Platzhalter:** `{p}` und `{q}` Spieler, `{m}` Mitarbeiter, `{r}` anderer Manager, `{v}` Verein, `{sponsor}`, `{platz}`, `{alter}`, `{tore}`, `{gelb}`, `{geld}`. Namen ohne Genitiv verwenden, bei `{m}` und `{r}` kein „er“ oder „sie“.
+- **Abwechslung:** `evh` im Spielstand merkt sich für alle Manager, was schon da war. Wiederholt wird erst, wenn nichts Neues mehr passt.
+
 ## Bauen und testen
 
 Einmalig `npm install`, danach:

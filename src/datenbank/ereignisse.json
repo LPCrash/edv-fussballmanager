@@ -1,0 +1,477 @@
+[
+{"text":"{p} verlangt goldene Schuhe. Die alten seien „farblich nicht mehr vermittelbar“.","antworten":[
+{"knopf":"Kaufen","wirkung":{"geld":-40,"p":{"form":2}},"ergebnis":"{p} glänzt im Training. Wörtlich."},
+{"knopf":"Schuhcreme anbieten","wirkung":{"p":{"form":-2}},"ergebnis":"{p} schmollt und grüßt nur noch den Zeugwart."}]},
+{"text":"Der Bratwurstlieferant ist pleite. Am Samstag kommen Zuschauer, und zwar hungrige.","antworten":[
+{"knopf":"Eilwurst ordern","wirkung":{"geld":-25,"fan":5},"ergebnis":"Die Kurve singt ein Lied über die Wurst."},
+{"knopf":"Es gibt Rohkost","wirkung":{"fan":-7},"ergebnis":"Es fliegen Radieschen."}]},
+{"text":"Ein Möbelhaus will die Mannschaft einen ganzen Tag auf Sofas fotografieren.","antworten":[
+{"knopf":"Zusagen","wirkung":{"geld":60,"fit":-5},"ergebnis":"Drei Spieler sind erst nach Ladenschluss aufgewacht."},
+{"knopf":"Absagen","wirkung":{"board":-2},"ergebnis":"Der Schatzmeister weint leise."}]},
+{"text":"{p} wurde um 3 Uhr nachts auf einem Schützenfest gesehen. Auf der Bühne. Mit Tuba.","antworten":[
+{"knopf":"Geldstrafe","wirkung":{"geld":15,"p":{"form":-1}},"ergebnis":"{p} zahlt. In Münzen."},
+{"knopf":"Nach dem Lied fragen","wirkung":{"board":-4,"p":{"form":2}},"ergebnis":"{p} blüht auf. Der Vorstand hasst Tuba."}]},
+{"text":"Das Maskottchen, eine Ziege, hat den halben Elfmeterpunkt gefressen.","antworten":[
+{"knopf":"Rasen flicken","wirkung":{"geld":-15,"fan":5},"ergebnis":"Die Ziege bleibt. Die Fans sind selig."},
+{"knopf":"Ziege beurlauben","wirkung":{"fan":-6},"ergebnis":"Transparent in der Kurve: „Trainer raus, Ziege rein“."}]},
+{"text":"Ein Fernsehteam möchte in die Kabine. Mit Scheinwerfern. Und einem Clown.","antworten":[
+{"knopf":"Rein damit","wirkung":{"geld":50,"form":-0.5},"ergebnis":"Die Quote stimmt, die Konzentration nicht."},
+{"knopf":"Tür zu","wirkung":{"form":0.3},"ergebnis":"Endlich Ruhe. Die Mannschaft dankt es."}]},
+{"text":"Der Neffe des Präsidenten sei „ein kommender Weltstar“. Er ist 41.","antworten":[
+{"knopf":"Probetraining","wirkung":{"board":7,"form":-0.4},"ergebnis":"Er traf einmal. Den Zeugwart."},
+{"knopf":"Freundlich ablehnen","wirkung":{"board":-6},"ergebnis":"Der Präsident nennt dich jetzt „Herr Dings“."}]},
+{"text":"Eine Wahrsagerin bietet an, die Mannschaft auszupendeln.","antworten":[
+{"knopf":"Pendeln lassen","wirkung":{"geld":-5},"faelle":[{"wirkung":{"form":1},"ergebnis":"Das Pendel sagt: Sieg! Die Mannschaft glaubt ihm mehr als dir."},{"wirkung":{"form":-0.7},"ergebnis":"Das Pendel ist umgefallen. Seitdem flüstern alle."}]},
+{"knopf":"An Taktik glauben","wirkung":{},"ergebnis":"Sie wusste, dass du das sagst."}]},
+{"text":"Der Fanklub „Kurvendiskussion“ fordert billigere Karten.","antworten":[
+{"knopf":"2 Mark runter","wirkung":{"preis":-2,"fan":9},"ergebnis":"Du bekommst einen selbst gestrickten Schal."},
+{"knopf":"Auf die Inflation verweisen","wirkung":{"fan":-6},"ergebnis":"Der Schal wird wieder aufgeribbelt."}]},
+{"text":"Der Mannschaftsbus springt nicht mehr an. Er ist älter als {p}.","antworten":[
+{"knopf":"Reparieren","wirkung":{"geld":-45},"ergebnis":"Er fährt wieder. Er riecht nur anders."},
+{"knopf":"Mit der Regionalbahn","wirkung":{"fit":-4,"fan":3},"ergebnis":"Zwei Stunden im Gang gestanden, aber volksnah."}]},
+{"text":"{p} hat ein Buch geschrieben: „Ich, der Beste“. Du kommst darin auf Seite 80 vor.","antworten":[
+{"knopf":"Lesung im Vereinsheim","wirkung":{"fan":2,"form":-0.4,"p":{"form":2.4}},"ergebnis":"Ausverkauft. Die Mitspieler rollen mit den Augen."},
+{"knopf":"Als Türstopper nutzen","wirkung":{"p":{"form":-1}},"ergebnis":"{p} hat es gesehen."}]},
+{"text":"{p} hat einen Grill in die Kabine geschleppt. Die Mannschaft guckt dich an wie ein Rudel Dackel.","antworten":[
+{"knopf":"Grillabend!","wirkung":{"geld":-20,"form":0.75,"fit":-5},"ergebnis":"Beste Stimmung seit Jahren. Beim Auslaufen rollen einige eher."},
+{"knopf":"Es gibt Salat","wirkung":{"form":-0.3,"fit":3},"ergebnis":"Alle topfit. {p} hat heimlich eine Bratwurst im Stutzen."}]},
+
+{"text":"Der Zeugwart hat eine rote Socke mitgewaschen. Alle Trikots sind jetzt rosa.","antworten":[
+{"knopf":"Neue Trikots","wirkung":{"geld":-35,"board":2},"ergebnis":"Die neuen Trikots sind da. Der Zeugwart wäscht nur noch mit Zeugen."},
+{"knopf":"Rosa steht uns","wirkung":{"fan":4,"board":-5},"ergebnis":"Die Kurve trägt jetzt auch Rosa. Der Vorstand trägt Trauer."}]},
+{"text":"Der Rasenmäher ist hin. Der Platzwart schlägt Schafe vor. Er hat schon welche dabei.","antworten":[
+{"knopf":"Schafe einstellen","wirkung":{"fan":4,"fit":-3},"ergebnis":"Der Rasen ist kurz. Man sollte nur gucken, wo man hintritt."},
+{"knopf":"Mäher reparieren","wirkung":{"geld":-25,"form":0.2},"ergebnis":"Gestreifter Rasen wie im Fernsehen. Ein Schaf ist geblieben."}]},
+{"text":"Das Flutlicht brummt. Der Organist der Gemeinde sagt: in B-Dur.","antworten":[
+{"knopf":"Elektriker rufen","wirkung":{"geld":-30},"ergebnis":"Es ist still. Der Organist ist enttäuscht."},
+{"knopf":"Einfach mitsummen","wirkung":{"fan":2},"ergebnis":"Die Kurve summt zweistimmig. Ob das der Lampe hilft?","spaeter":{"wochen":[2,4],"faelle":[{"meldung":"Das Flutlicht brummt nicht mehr. Es leuchtet auch nicht mehr. Der Notdienst nimmt {geld}.","wirkung":{"geld":-65}},{"meldung":"Das Flutlicht brummt weiter in B-Dur. Der Fanchor hat eine Platte damit aufgenommen.","wirkung":{"fan":4}}]}}]},
+{"text":"Der Busfahrer spielt nur Schlager. Die Mannschaft droht mit Fußmarsch.","antworten":[
+{"knopf":"Tragbare Kassettenspieler","wirkung":{"geld":-20,"form":0.3},"ergebnis":"Jeder hört seins. {p} singt trotzdem laut mit."},
+{"knopf":"Der Fahrer hat recht","wirkung":{"form":-0.3,"board":3},"ergebnis":"Der Vorstand fährt jetzt freiwillig mit und schunkelt."}]},
+{"text":"{p} kommt mit frisch blondierter Vokuhila zum Training. Drei Mitspieler wollen auch.","antworten":[
+{"knopf":"Friseur für alle","wirkung":{"geld":-15,"form":0.4,"board":-3},"ergebnis":"Von hinten sieht die Elf jetzt aus wie eine Schlagerband."},
+{"knopf":"Mützenpflicht","wirkung":{"board":3,"p":{"form":-1.5}},"ergebnis":"{p} trägt die Mütze. Die Vokuhila guckt hinten raus."}]},
+{"text":"{p} und {q} streiten um die einzige Dusche mit warmem Wasser.","antworten":[
+{"knopf":"{p} duscht zuerst","wirkung":{"p":{"form":2},"q":{"form":-1.5}},"ergebnis":"{p} pfeift unter der Dusche. {q} hat das Handtuch versteckt."},
+{"knopf":"Alle duschen kalt","wirkung":{"fit":2,"form":-0.2},"ergebnis":"Alle sind hellwach. Man hört es bis in die Geschäftsstelle."}]},
+{"text":"{p} und {q} reden nicht mehr miteinander. Es geht um ein Skatblatt mit fünf Assen.","antworten":[
+{"knopf":"Gemeinsames Hotelzimmer","wirkung":{},"faelle":[{"wirkung":{"p":{"form":2},"q":{"form":2}},"ergebnis":"Ein Wunder: Sie spielen jetzt zusammen gegen alle anderen."},{"wirkung":{"geld":-15,"p":{"form":-1.5},"q":{"form":-1.5}},"ergebnis":"Das Zimmer muss neu tapeziert werden, für {geld}."}]},
+{"knopf":"Skatverbot","wirkung":{"form":-0.2,"board":3},"ergebnis":"Es wird jetzt heimlich Mau-Mau gespielt."}]},
+{"text":"Das Lokalradio will, dass du die Vereinshymne live singst. Alle Strophen.","antworten":[
+{"knopf":"Singen","wirkung":{},"faelle":[{"wirkung":{"fan":7},"ergebnis":"Du liegst daneben, aber mit Herz. Die Leute rufen an und weinen."},{"wirkung":{"fan":-3,"board":-2},"ergebnis":"Der Sender bittet um Entschuldigung. Du hast die Hymne vom Nachbarverein erwischt."}]},
+{"knopf":"Heiserkeit vortäuschen","wirkung":{"fan":-2,"board":1},"ergebnis":"Du krächzt überzeugend. Es kommen Hustenbonbons, kiloweise."}]},
+{"text":"Der Stadionsprecher hat keine Stimme mehr. Am Samstag muss jemand ran.","antworten":[
+{"knopf":"Profi mieten","wirkung":{"geld":-20,"fan":3},"ergebnis":"Eine Stimme wie Samt. Drei Heiratsanträge."},
+{"knopf":"Der Platzwart macht das","wirkung":{},"faelle":[{"wirkung":{"fan":6},"ergebnis":"Er nennt alle beim Vornamen und warnt vor dem Rasen. Kult!"},{"wirkung":{"fan":-4},"ergebnis":"Er hat 90 Minuten lang nur Parksünder verlesen."}]}]},
+{"text":"Das Finanzamt hat Fragen zu einem Beleg über 187 Currywürste. „Arbeitsessen, zwei Personen“.","antworten":[
+{"knopf":"Lieber nachzahlen","wirkung":{"geld":-40},"ergebnis":"Das Amt dankt. Der Prüfer fragt nach der Soße."},
+{"knopf":"Widerspruch einlegen","wirkung":{},"ergebnis":"Der Brief ist raus. Mit einem Fettfleck als Beweis.","spaeter":{"wochen":[2,4],"faelle":[{"meldung":"Das Finanzamt gibt auf: 187 Currywürste zu zweit sind „sportlich nachvollziehbar“. Der Vorstand applaudiert.","wirkung":{"board":5}},{"meldung":"Das Finanzamt hat nachgezählt. Es waren 190 Currywürste. Nachzahlung mit Zinsen: {geld}.","wirkung":{"geld":-85}}]}}]},
+{"text":"Das Tribünendach hat ein Loch. Genau über den Ehrenplätzen.","antworten":[
+{"knopf":"Dachdecker holen","wirkung":{"geld":-45,"board":4},"ergebnis":"Dicht. Der Präsident sitzt trotzdem mit Schirm da, aus Prinzip."},
+{"knopf":"Regenhüte verkaufen","wirkung":{"geld":15,"board":-5},"ergebnis":"Ausverkauft. Der Präsident hat Größe 62 bekommen."}]},
+{"text":"Auf dem neuen Mannschaftsfoto hat {p} die Augen zu und den Mund auf. 5.000 Stück sind gedruckt.","antworten":[
+{"knopf":"Neu drucken","wirkung":{"geld":-20,"p":{"form":1}},"ergebnis":"Auf dem neuen Foto niest {q}. {p} ist zufrieden."},
+{"knopf":"Als Sammlerstück verkaufen","wirkung":{"geld":15,"fan":2,"p":{"form":-2}},"ergebnis":"Das Foto hängt in jeder Kneipe. {p} meidet jetzt Kneipen."}]},
+{"text":"Bauer Harms düngt neben dem Trainingsplatz. Gründlich. Bis Freitag.","antworten":[
+{"knopf":"In die Halle ausweichen","wirkung":{"geld":-20,"form":0.2},"ergebnis":"Es riecht nach Turnmatte. Alle sind dankbar."},
+{"knopf":"Tief durchatmen","wirkung":{"fit":4,"form":-0.4},"ergebnis":"So schnell sind sie ihre Runden noch nie gelaufen."}]},
+{"text":"Ein Erfinder zeigt dir Fußballschuhe mit Sprungfedern. Er trägt einen Helm.","antworten":[
+{"knopf":"{p} soll testen","wirkung":{"geld":-10},"faelle":[{"wirkung":{"fan":3,"p":{"form":3}},"ergebnis":"{p} köpft jetzt über die Latte. Von oben."},{"wirkung":{"p":{"inj":1}},"ergebnis":"{p} hängt im Fangnetz. Eine Woche Pause."}]},
+{"knopf":"Danke, nein","wirkung":{"board":1},"ergebnis":"Er hüpft beleidigt davon. Man sieht ihn noch lange."}]},
+{"text":"{p} heiratet. Leider am Spieltag, die Kirche war sonst ausgebucht.","antworten":[
+{"knopf":"Alles Gute!","wirkung":{"fan":2,"p":{"form":3,"sus":1}},"ergebnis":"{p} fehlt im nächsten Spiel und strahlt danach für zwei."},
+{"knopf":"Anpfiff ist Anpfiff","wirkung":{"p":{"form":-2.5}},"ergebnis":"Die Trauung ist verschoben. Die Schwiegermutter hat deine Telefonnummer."}]},
+{"text":"{p} hat den Führerschein verloren. Nicht entzogen, wirklich verloren. Mit dem Auto.","antworten":[
+{"knopf":"Taxi zahlen","wirkung":{"geld":-15,"p":{"form":1}},"ergebnis":"Der Taxifahrer gibt jetzt Taktiktipps. Es sind keine schlechten."},
+{"knopf":"Fahrrad leihen","wirkung":{"p":{"fit":8,"form":-1}},"ergebnis":"{p} strampelt 20 Kilometer am Tag und flucht 18 davon."}]},
+{"text":"{p} ist Vater geworden und hat seit vier Nächten nicht geschlafen.","antworten":[
+{"knopf":"Hotelzimmer spendieren","wirkung":{"geld":-15,"p":{"form":1.5,"fit":6}},"ergebnis":"{p} hat 14 Stunden geschlafen. Zu Hause weiß man davon nichts."},
+{"knopf":"Kind mitbringen","wirkung":{"fan":3,"form":-0.2,"p":{"fit":-6}},"ergebnis":"Das Kleine schläft endlich. Bei deiner Taktikbesprechung."}]},
+{"text":"Druckfehler im Stadionheft: „Eintritt frei“. Es fehlt das Wort „nicht“.","antworten":[
+{"knopf":"Versprochen ist versprochen","wirkung":{"geld":-55,"fan":9},"ergebnis":"Das Stadion ist voll, die Kasse leer, die Stimmung prächtig."},
+{"knopf":"Hefte einsammeln","wirkung":{"fan":-4,"board":2},"ergebnis":"4.812 von 5.000 sind wieder da. Die übrigen 188 stehen vorm Tor."}]},
+{"text":"Die Altherren fordern die erste Mannschaft heraus. Durchschnittsalter 61, zwei neue Hüften.","antworten":[
+{"knopf":"Antreten","wirkung":{"fit":-2},"faelle":[{"wirkung":{"fan":6},"ergebnis":"3:3! Danach gab es Franzbranntwein und Freibier. Ein Fest."},{"wirkung":{"fan":3,"form":-0.6},"ergebnis":"0:1 verloren. Der Torschütze musste danach zur Rentenberatung."}]},
+{"knopf":"Keine Zeit","wirkung":{"board":-4},"ergebnis":"Die Altherren sitzen fast alle im Vorstand. Das hättest du wissen können."}]},
+{"id":"dackel","text":"Im Tor schläft ein zugelaufener Dackel. Er hat in zwei Trainingseinheiten nichts durchgelassen.","antworten":[
+{"knopf":"Er bleibt","wirkung":{"geld":-5,"fan":5},"ergebnis":"Er heißt jetzt „Libero“ und bekommt einen Spind.","spaeter":{"wochen":[2,4],"ereignis":"dackelbesitzer"}},
+{"knopf":"Ab ins Tierheim","wirkung":{"fan":-5,"board":2},"ergebnis":"{p} hat ihm zum Abschied einen Ball geschenkt. Alle haben geweint."}]},
+{"id":"dackelbesitzer","wenn":{"folge":true},"text":"Der Besitzer von Dackel „Libero“ steht in der Tür. Er ist Fabrikant und hat einen Umschlag dabei.","antworten":[
+{"knopf":"Hund gegen Finderlohn","wirkung":{"geld":75,"fan":-5},"ergebnis":"„Libero“ schaut aus dem Rückfenster. Die Kurve schweigt eine Minute."},
+{"knopf":"„Welcher Dackel?“","wirkung":{"fan":7,"board":-5},"ergebnis":"Es bellt aus dem Schrank. Du hustest. Der Mann geht."}]},
+{"text":"Hauptpreis der Vereinstombola: „Einen Tag Trainer sein“. Die Gewinnerin ist 78 und hat Pläne.","antworten":[
+{"knopf":"Sie darf ran","wirkung":{"fan":4},"faelle":[{"wirkung":{"form":0.6},"ergebnis":"Sie hat die Abwehr sortiert und allen Socken gestrickt. Die Jungs wollen sie behalten."},{"wirkung":{"fit":-5},"ergebnis":"Zehn Runden, weil einer nicht gegrüßt hat. So platt waren sie nie."}]},
+{"knopf":"Ersatzpreis: ein Toaster","wirkung":{"geld":-5,"fan":-3},"ergebnis":"Sie schickt den Toaster zurück. Mit Aufstellungsvorschlag."}]},
+{"text":"Ein Baumarkt spendiert neue Sitzschalen und zahlt sogar was dazu. Sie sind lila.","antworten":[
+{"knopf":"Einbauen","wirkung":{"geld":45,"fan":-5},"ergebnis":"Von oben sieht das Stadion aus wie eine Bowle."},
+{"knopf":"Zurückschicken","wirkung":{"fan":3,"board":-3},"ergebnis":"Die Holzbank bleibt. Die Splitter auch."}]},
+{"text":"Ein Zirkus möchte für zwei Wochen auf den Stadionparkplatz.","antworten":[
+{"knopf":"Manege frei","wirkung":{"geld":35,"fit":-2},"ergebnis":"Das Training war kurz. Ein Löwe wollte mitspielen.","spaeter":{"wochen":[1,3],"faelle":[{"meldung":"Der Zirkus ist weg, der Elefant noch da. Futter und Rücktransport kosten {geld}.","wirkung":{"geld":-30}},{"meldung":"Der Zirkus bedankt sich mit Freikarten für die ganze Kurve.","wirkung":{"fan":4}}]}},
+{"knopf":"Kein Platz","wirkung":{"fan":-2,"form":0.2},"ergebnis":"Die Clowns ziehen weiter. Ihr habt ja eigene, schreibt die Zeitung."}]},
+{"text":"Das Knie vom Platzwart meldet Dauerregen. Der Wetterbericht meldet Sonne.","antworten":[
+{"knopf":"Dem Knie glauben","wirkung":{"geld":-10},"faelle":[{"wirkung":{"form":0.6},"ergebnis":"Regenschuhe für alle, und es schüttet! Das Knie bekommt eine Festanstellung."},{"wirkung":{"form":-0.2},"ergebnis":"30 Grad im Schatten, alle in Gummistiefeln. Es war die Hüfte, sagt er."}]},
+{"knopf":"Dem Wetterbericht glauben","wirkung":{},"faelle":[{"wirkung":{"fit":2},"ergebnis":"Sonne! Das Knie wird zum Arzt geschickt."},{"wirkung":{"fit":-3},"ergebnis":"Land unter. Das Knie hat es gleich gesagt."}]}]},
+{"text":"Ein Eiswagen hält jeden Tag am Trainingsplatz. Immer genau zum Sprinttraining.","antworten":[
+{"knopf":"Eine Runde für alle","wirkung":{"geld":-5,"form":0.5,"fit":-4},"ergebnis":"{p} nimmt fünf Kugeln. „Für die Fünferkette.“"},
+{"knopf":"Wagen verscheuchen","wirkung":{"form":-0.4,"fit":3},"ergebnis":"Die Mannschaft rennt ihm hinterher. Bestes Sprinttraining des Jahres."}]},
+{"text":"Die Kaffeemaschine der Geschäftsstelle hat mit einem Knall gekündigt.","antworten":[
+{"knopf":"Neue kaufen","wirkung":{"geld":-20,"board":4},"ergebnis":"Sie kann Schaum. Der Vorstand tagt jetzt täglich."},
+{"knopf":"Es gibt Kamillentee","wirkung":{"board":-4,"fit":1},"ergebnis":"Der Schatzmeister schläft beim Rechnen ein. Es fällt kaum auf."}]},
+{"text":"Der Kabinenschlüssel ist weg. Drinnen liegen alle Schuhe und ein Käsebrot von Montag.","antworten":[
+{"knopf":"Schlüsseldienst","wirkung":{"geld":-15},"ergebnis":"Offen. Das Käsebrot kam dem Mann entgegen."},
+{"knopf":"{p} klettert durchs Fenster","wirkung":{},"faelle":[{"wirkung":{"p":{"form":2}},"ergebnis":"{p} ist drin! Der Schlüssel steckte von innen."},{"wirkung":{"p":{"inj":1}},"ergebnis":"{p} steckte zwei Stunden im Rahmen. Eine Woche Pause für die Hüfte."}]}]},
+{"text":"Die Kurve plant eine Choreografie aus 4.000 Rollen Klopapier.","antworten":[
+{"knopf":"Genehmigen","wirkung":{"geld":-20,"fan":7},"ergebnis":"Dreilagig, sehr bewegend. Die Reinigung stellt eine Rechnung."},
+{"knopf":"Verbieten","wirkung":{"fan":-6,"board":4},"ergebnis":"Die Rollen liegen jetzt in der Geschäftsstelle. Man ist versorgt bis zur Rente."}]},
+{"text":"Der Fanklub „Block Schmerz“ möchte einen Sonderzug zum Auswärtsspiel. Mit Tanzwagen.","antworten":[
+{"knopf":"Zuschuss geben","wirkung":{"geld":-35,"fan":7,"form":0.2},"ergebnis":"Die Kurve reist an wie eine Kaiserfamilie. Nur lauter."},
+{"knopf":"Es gibt Fahrpläne","wirkung":{"fan":-5,"board":1},"ergebnis":"Sie steigen fünfmal um. Dein Name fällt bei jedem Umstieg."}]},
+{"text":"{p} möchte ab sofort die Rückennummer 100 tragen. „Wegen der Prozente.“","antworten":[
+{"knopf":"Genehmigen","wirkung":{"board":-4,"p":{"form":2}},"ergebnis":"Die Nummer passt nicht auf den Rücken. Die letzte Null ist unterm Arm."},
+{"knopf":"Mathe-Nachhilfe","wirkung":{"board":2,"p":{"form":-1.5}},"ergebnis":"{p} hat jetzt die 10. „Mit einer Null in Reserve.“"}]},
+{"text":"Der Vereinskoch geht in Rente. Zwei Bewerber: ein Sternekoch und seine Schwester, die Eintopf macht.","antworten":[
+{"knopf":"Sternekoch","wirkung":{"geld":-30,"form":0.5},"ergebnis":"Eine Erbse auf einem großen Teller. Die Jungs fühlen sich wichtig."},
+{"knopf":"Eintopf","wirkung":{"fit":4,"form":-0.2},"ergebnis":"Der Löffel steht. Die Mannschaft auch, sehr stabil."}]},
+{"text":"Statt 40 Bällen wurden 400 geliefert. Der Zeugwart ist seit gestern verschüttet.","antworten":[
+{"knopf":"360 zurückschicken","wirkung":{"geld":-10,"board":2},"ergebnis":"Korrekt gehandelt. Der Zeugwart ist frei und möchte nicht darüber reden."},
+{"knopf":"Heimlich verkaufen","wirkung":{"geld":50},"ergebnis":"Weg waren sie, in einer Stunde. Hoffentlich fragt keiner nach.","spaeter":{"wochen":[2,4],"faelle":[{"meldung":"Die Ballfabrik hat ihre Inventur gemacht und schickt eine Rechnung über {geld}.","wirkung":{"geld":-90,"board":-3}},{"gewicht":0.7,"meldung":"Die Ballfabrik hat 360 Bälle „abgeschrieben“. Der Zeugwart zwinkert dir zu."}]}}]},
+{"text":"Im Keller lag unter alten Trainingshosen ein Pokal von 1923. Keiner weiß, wofür.","antworten":[
+{"knopf":"Ausstellen","wirkung":{"geld":-10,"fan":5},"ergebnis":"Erster Platz im Sackhüpfen, stellt sich heraus. Die Fans feiern trotzdem."},
+{"knopf":"An Sammler verkaufen","wirkung":{"geld":55,"fan":-6},"ergebnis":"Der Sammler ist glücklich. Die Kurve hüpft aus Protest in Säcken."}]},
+{"text":"Ein Künstler möchte eine lebensgroße Statue von dir enthüllen. Aus Butter.","antworten":[
+{"knopf":"Enthüllen","wirkung":{"fan":4,"board":-2},"ergebnis":"Die Ähnlichkeit ist verblüffend. Man riecht dich jetzt auch.","spaeter":{"wochen":[1,2],"faelle":[{"meldung":"Deine Butterstatue ist geschmolzen. Zwei Ordner sind ausgerutscht, die Reinigung kostet {geld}.","wirkung":{"geld":-20}},{"meldung":"Deine Butterstatue wurde beim Pokalfrühstück aufgegessen. Der Vorstand lobt deinen Geschmack.","wirkung":{"board":5}}]}},
+{"knopf":"Zu viel der Ehre","wirkung":{"board":2,"fan":-1},"ergebnis":"Er nimmt jetzt {p}. In Margarine."}]},
+{"text":"Die Frau des Präsidenten hat ein neues Wappen gemalt. Es zeigt einen Schwan, vielleicht ein Bügeleisen.","antworten":[
+{"knopf":"Wunderschön!","wirkung":{"board":7,"fan":-7},"ergebnis":"Die Kurve bringt Bügelbretter mit."},
+{"knopf":"Leider verlegt","wirkung":{"board":-5,"fan":3},"ergebnis":"Sie malt dir ein neues. Größer."}]},
+{"text":"Tauben haben die Haupttribüne übernommen. Sie sitzen auf den besten Plätzen und zahlen nicht.","antworten":[
+{"knopf":"Falkner bestellen","wirkung":{"geld":-25,"board":3},"ergebnis":"Die Tauben sind weg. Der Falke hat jetzt eine Dauerkarte."},
+{"knopf":"Vogelscheuche aufstellen","wirkung":{"fan":3,"board":-3},"ergebnis":"Sie trägt deinen alten Mantel. Zwei Reporter haben sie interviewt."}]},
+{"text":"Ein Vertreter will der Geschäftsstelle einen Computer verkaufen. „Der denkt für Sie mit!“","antworten":[
+{"knopf":"Anschaffen","wirkung":{"geld":-40},"ergebnis":"Er steht da und blinkt. Alle haben ein bisschen Angst.","spaeter":{"wochen":[2,4],"faelle":[{"gewicht":1.5,"meldung":"Der neue Computer hat doppelt bezahlte Rechnungen gefunden. {geld} kommen zurück!","wirkung":{"geld":95,"board":2}},{"meldung":"Der neue Computer hat die Mitgliederliste gelöscht. Offiziell hat der Verein jetzt drei Fans.","wirkung":{"fan":-4}}]}},
+{"knopf":"Der Karteikasten reicht","wirkung":{"board":-2},"ergebnis":"Fräulein Mertens nickt zufrieden und leckt am Daumen."}]},
+{"text":"Der Videotext bietet {v} eine eigene Seite an: Tafel 777, direkt hinter den Lottozahlen.","antworten":[
+{"knopf":"Buchen","wirkung":{"geld":-20,"fan":5},"ergebnis":"Die Fans sitzen gebannt vor 24 Zeilen. Seite 2 von 3 kommt gleich."},
+{"knopf":"Bleibt beim Aushang","wirkung":{"fan":-2,"board":1},"ergebnis":"Der Schaukasten bekommt eine neue Glühbirne."}]},
+{"text":"Ein Spaßvogel vom Radio hat {p} als „Nationaltrainer“ angerufen. {p} packt schon die Koffer.","antworten":[
+{"knopf":"Nichts verraten","wirkung":{"p":{"form":3}},"ergebnis":"{p} trainiert für drei. Es wird ein böses Erwachen.","spaeter":{"wochen":[2,3],"faelle":[{"meldung":"{p} stand mit Koffer vor dem Nationalmannschaftshotel. Es war eine Jugendherberge.","wirkung":{"p":{"form":-3}}},{"gewicht":0.5,"meldung":"{p} hat den Radiostreich durchschaut und den Moderator nass gemacht. Die Fans lieben es.","wirkung":{"fan":4}}]}},
+{"knopf":"Schonend aufklären","wirkung":{"p":{"form":-1}},"ergebnis":"{p} packt wieder aus. Den Koffer und ein bisschen Wut."}]},
+{"text":"Eine Achtjährige schickt dir eine Aufstellung mit Buntstift. Leider ist sie besser als deine.","antworten":[
+{"knopf":"Im Training ausprobieren","wirkung":{"eing":4,"board":-3},"ergebnis":"Es klappt erschreckend gut. Der Vorstand fragt nach ihrer Nummer."},
+{"knopf":"Mit Autogramm danken","wirkung":{"fan":2},"ergebnis":"Sie schreibt zurück: „Bitte trotzdem lesen.“"}]},
+{"text":"Die Kirchengemeinde braucht am Samstag euren Mannschaftsbus für den Seniorenausflug.","antworten":[
+{"knopf":"Bus verleihen","wirkung":{"fan":4,"fit":-3},"ergebnis":"Ihr reist im Leichenwagen des Schwagers an. In dreien."},
+{"knopf":"Bus behalten","wirkung":{"fan":-3},"ergebnis":"Der Pfarrer predigt über Geiz. Du sitzt in Reihe eins."}]},
+{"text":"{p} hat sich mit dem Schiedsrichter angelegt. Beim Bäcker. Um das letzte Mohnbrötchen.","antworten":[
+{"knopf":"Entschuldigungstorte","wirkung":{"geld":-10,"board":3},"ergebnis":"Der Schiedsrichter nimmt an. Pfeifen kann er mit vollem Mund nicht."},
+{"knopf":"{p} den Rücken stärken","wirkung":{"board":-3,"p":{"form":1.5}},"ergebnis":"{p} holt die Brötchen jetzt eine Stadt weiter."}]},
+{"text":"Eine Filmfirma sucht 20 Statisten für den Ritterfilm „Schwert und Schienbein“.","antworten":[
+{"knopf":"Mannschaft hinschicken","wirkung":{"geld":55,"fit":-4},"ergebnis":"{p} ist nach vier Sekunden gestorben. Sehr überzeugend, geübt aus dem Strafraum."},
+{"knopf":"Wir haben Training","wirkung":{"form":0.2,"fan":-1},"ergebnis":"Die Rüstungen hätten eh nicht über die Waden gepasst."}]},
+{"text":"Die Sauna ist auf 40 Grad eingestellt. Der Hausmeister sagt, mehr zahlt er nicht.","antworten":[
+{"knopf":"Heizkosten übernehmen","wirkung":{"geld":-20,"fit":4},"ergebnis":"Es zischt wieder. {p} kam als Rosine heraus."},
+{"knopf":"Mit Pullover saunieren","wirkung":{"form":-0.2,"fan":1},"ergebnis":"Das Foto davon hängt jetzt in der Fankneipe."}]},
+{"text":"Dein Wecker, dein Auto und dein Telefon sind kaputt. {p} bietet an, das Training zu leiten.","antworten":[
+{"knopf":"Mach mal","wirkung":{"p":{"form":1.5}},"faelle":[{"wirkung":{"form":0.4},"ergebnis":"Es lief so gut, dass keiner nach dir gefragt hat. Kein einziger."},{"wirkung":{"fit":-3,"board":-2},"ergebnis":"Sie haben drei Stunden „Bank gegen Bank“ gespielt. Jetzt sind beide Bänke kaputt."}]},
+{"knopf":"Per Anhalter hin","wirkung":{"fan":2,"eing":2},"ergebnis":"Ein Fan nimmt dich mit und erklärt dir unterwegs das Spielsystem."}]},
+{"text":"Ein Reporter vom Abstauber hat dein Selbstgespräch im Aufzug mitgeschrieben.","antworten":[
+{"knopf":"Ihm ein Interview schenken","wirkung":{"fan":4,"board":-4},"ergebnis":"Überschrift: „Trainer redet auch mit anderen“."},
+{"knopf":"Abstreiten","wirkung":{"fan":-3,"board":2},"ergebnis":"„Das war mein Zwillingsbruder.“ Der Abstauber sucht ihn jetzt."}]},
+
+{"wenn":{"platz":"oben"},"text":"Platz {platz}! Der Bäcker will Brötchen mit deinem Gesicht verkaufen.","antworten":[
+{"knopf":"Gesicht verpachten","wirkung":{"geld":50,"form":-0.3},"ergebnis":"Beim Backen gehst du auf. Die Mannschaft frühstückt dich mit Marmelade."},
+{"knopf":"Bescheiden bleiben","wirkung":{"board":3,"fan":-2},"ergebnis":"Der Vorstand lobt deine Demut. Die Kurve hätte dich gern gegessen."}]},
+{"wenn":{"platz":"oben"},"text":"Das Rathaus fragt, ob man den Balkon schon mal streichen soll.","antworten":[
+{"knopf":"Unbedingt, in Vereinsfarben","wirkung":{"fan":6,"form":-0.4},"ergebnis":"Die Stadt träumt. Die Mannschaft übt Winken statt Flanken."},
+{"knopf":"Erst mal abwarten","wirkung":{"fan":-3,"form":0.3},"ergebnis":"„Wir denken von Spiel zu Spiel.“ Dafür gibt es drei Mark ins Phrasenschwein."}]},
+{"wenn":{"platz":"oben"},"text":"Seit ihr oben steht, belagern Autogrammjäger den Trainingsplatz. Einer wohnt schon da.","antworten":[
+{"knopf":"Tag der offenen Tür","wirkung":{"fan":6,"fit":-3},"ergebnis":"{p} hat 900 Mal unterschrieben. Einmal davon einen Bausparvertrag."},
+{"knopf":"Hohen Zaun ziehen","wirkung":{"geld":-20,"form":0.3},"ergebnis":"Ruhe. Nur der Mann im Zelt ist jetzt innen."}]},
+{"wenn":{"platz":"unten"},"text":"Platz {platz}. Der Vorstand schlägt ein Trainingslager im Kloster vor. Mit Schweigegelübde.","antworten":[
+{"knopf":"Ab ins Kloster","wirkung":{"geld":-35,"form":0.6,"board":2},"ergebnis":"Drei Tage Stille. {p} hat gebeichtet, dass er nie nach hinten läuft."},
+{"knopf":"Reden hilft mehr","wirkung":{"board":-5,"form":0.2},"ergebnis":"Es wurde geredet. Vor allem über das Kloster."}]},
+{"wenn":{"platz":"unten"},"text":"200 Fans stehen am Zaun und wollen „nur mal reden“. Einer hat ein Megafon.","antworten":[
+{"knopf":"Hingehen","wirkung":{},"faelle":[{"gewicht":1.4,"wirkung":{"fan":8},"ergebnis":"Am Ende singt ihr zusammen. Du hältst jetzt das Megafon."},{"wirkung":{"fan":-3,"form":-0.2},"ergebnis":"Es ging zwei Stunden um die Bierpreise und dann um dich."}]},
+{"knopf":"Hinterausgang","wirkung":{"fan":-5,"board":1},"ergebnis":"Du entkommst durch die Wäscherei. In einem Wäschewagen."}]},
+{"wenn":{"platz":"unten"},"text":"Ein Motivationskünstler will die Mannschaft über glühende Kohlen schicken. „Gegen den Abstieg!“","antworten":[
+{"knopf":"Socken aus!","wirkung":{"geld":-25},"faelle":[{"gewicht":1.4,"wirkung":{"form":1},"ergebnis":"Alle drüben, alle heil. {p} ist zweimal gelaufen, weil es so schön war."},{"wirkung":{"fit":-7},"ergebnis":"Schnell waren sie. Die Eimer mit Wasser standen leider auf der falschen Seite."}]},
+{"knopf":"Kohlen zum Grillen nehmen","wirkung":{"form":0.3,"fit":-2},"ergebnis":"Der Künstler isst vier Bratwürste und wirkt danach selbst motivierter."}]},
+{"wenn":{"platz":"unten"},"text":"Der Abstauber druckt eine Umfrage: „Wer ist schuld?“ Zur Wahl stehen du und das Wetter.","antworten":[
+{"knopf":"Heimlich selbst anrufen","wirkung":{"geld":-5},"faelle":[{"wirkung":{"fan":5,"board":2},"ergebnis":"Das Wetter gewinnt knapp mit 312 Stimmen. 290 davon waren deine."},{"wirkung":{"board":-5},"ergebnis":"Die Telefonrechnung liegt beim Vorstand. Seite 1 von 9."}]},
+{"knopf":"Verantwortung übernehmen","wirkung":{"fan":2,"board":-2,"form":0.2},"ergebnis":"„Es lag an mir.“ Das Wetter bedankt sich mit Sonne."}]},
+{"wenn":{"kasse":"leer"},"text":"Der Stromversorger droht, das Vereinsheim abzuklemmen. Er war heute schon mit der Zange da.","antworten":[
+{"knopf":"Rechnung zahlen","wirkung":{"geld":-35},"ergebnis":"Es werde Licht. Man sieht jetzt auch die Tapete wieder."},
+{"knopf":"Kerzen haben Charme","wirkung":{"board":-3,"form":-0.3,"fan":2},"ergebnis":"Taktikbesprechung bei Kerzenschein. Zwei Spieler haben sich verlobt."}]},
+{"wenn":{"kasse":"leer"},"text":"Die Fans haben gehört, wie es um die Kasse steht, und Pfandflaschen gesammelt. Einen Lastwagen voll.","antworten":[
+{"knopf":"Annehmen","wirkung":{"geld":60,"board":-5},"ergebnis":"Der Vorstand schämt sich. Der Schatzmeister sortiert nach Farben."},
+{"knopf":"Gemeinsam vertrinken","wirkung":{"fan":7,"fit":-2},"ergebnis":"Aus dem Leergut wird ein Fest. Und wieder Leergut."}]},
+{"wenn":{"kasse":"leer"},"text":"Der Gerichtsvollzieher klebt einen Kuckuck auf die Taktiktafel.","antworten":[
+{"knopf":"Auslösen","wirkung":{"geld":-35},"ergebnis":"Die Tafel bleibt. Den Kuckuck hat {p} jetzt am Spind."},
+{"knopf":"Taktik auf Bierdeckeln","wirkung":{"eing":-4,"fan":2},"ergebnis":"Passt genau drauf. Leider hat jemand den linken Flügel als Untersetzer genommen."}]},
+{"wenn":{"kasse":"voll"},"text":"Der Schatzmeister ist nervös, weil Geld da ist. Er schlägt vergoldete Eckfahnen vor.","antworten":[
+{"knopf":"Gold!","wirkung":{"geld":-70,"board":7},"ergebnis":"Es glitzert bei jedem Eckball. Der Präsident trägt Sonnenbrille."},
+{"knopf":"Freibier statt Gold","wirkung":{"geld":-40,"fan":7,"board":-3},"ergebnis":"Die Kurve prostet dir zu. Der Schatzmeister prostet nicht zurück."}]},
+{"wenn":{"kasse":"voll"},"text":"Die Mannschaft hat vom Kontostand gehört und wünscht sich einen Whirlpool.","antworten":[
+{"knopf":"Blubb!","wirkung":{"geld":-90,"fit":6,"form":0.4},"ergebnis":"Alle wieder raus zu bekommen ist jetzt die härteste Einheit der Woche."},
+{"knopf":"Badewanne mit Strohhalm","wirkung":{"form":-0.3,"board":3},"ergebnis":"{p} blubbert tapfer. Der Vorstand lobt deine Sparsamkeit."}]},
+{"wenn":{"kasse":"voll"},"text":"Der Bürgermeister sammelt für einen neuen Bolzplatz und hat gehört, ihr schwimmt im Geld.","antworten":[
+{"knopf":"Großzügig spenden","wirkung":{"geld":-60,"fan":9},"ergebnis":"Der Platz heißt jetzt nach dir. Falsch geschrieben, aber immerhin."},
+{"knopf":"Einen Ball stiften","wirkung":{"fan":-3,"board":2},"ergebnis":"Er ist platt. Der Bürgermeister auch."}]},
+{"wenn":{"serie":"siege"},"text":"{p} hat seit Beginn der Siegesserie die Socken nicht gewaschen. Die Kabine stimmt ab.","antworten":[
+{"knopf":"Socken bleiben!","wirkung":{"form":0.4,"fit":-2},"ergebnis":"Die Serie lebt. Einige Mitspieler nur knapp."},
+{"knopf":"Kochwäsche","wirkung":{"fit":1,"p":{"form":-2}},"ergebnis":"Die Socken standen allein in die Maschine. {p} hat ihnen gewinkt."}]},
+{"wenn":{"serie":"siege"},"text":"Du trägst seit den letzten Siegen denselben Trenchcoat. Der Vorstand hat ein Taschentuch vor der Nase.","antworten":[
+{"knopf":"Anlassen, Aberglaube!","wirkung":{"fan":4,"board":-4},"ergebnis":"Die Kurve verkauft Duftbäume mit deinem Gesicht."},
+{"knopf":"In die Reinigung","wirkung":{"geld":-5,"board":4,"form":-0.2},"ergebnis":"In der Manteltasche lagen drei Aufstellungen und ein Fischbrötchen."}]},
+{"wenn":{"serie":"siege"},"text":"Eine Plattenfirma will mit der siegreichen Mannschaft singen: „Drei Punkte, mein Schatz“.","antworten":[
+{"knopf":"Ab ins Studio","wirkung":{"geld":40,"form":-0.3},"ergebnis":"{p} trifft jeden Ball, aber keinen Ton.","spaeter":{"wochen":[2,3],"faelle":[{"meldung":"„Drei Punkte, mein Schatz“ steht auf Platz 9 der Hitparade! Die Plattenfirma überweist {geld}.","wirkung":{"geld":45,"fan":3}},{"meldung":"„Drei Punkte, mein Schatz“ verkauft sich 14 Mal. Zwölfmal an die Mutter von {p}.","wirkung":{"fan":-1}}]}},
+{"knopf":"Schweigen ist Gold","wirkung":{"form":0.3,"fan":-2},"ergebnis":"Die Mannschaft bleibt in der Spur. Der Busfahrer hätte gern gesungen."}]},
+{"wenn":{"serie":"pleiten"},"text":"Die Mannschaft glaubt, die Kabine sei verhext. Beweis: die letzten Ergebnisse.","antworten":[
+{"knopf":"Geisterjäger bestellen","wirkung":{"geld":-20},"faelle":[{"gewicht":1.5,"wirkung":{"form":0.9},"ergebnis":"Er hat den Geist gefunden: ein Heizungsrohr. Alle sind erlöst."},{"wirkung":{"form":-0.2,"fan":-2},"ergebnis":"Er ist schreiend rausgelaufen und wollte nicht sagen, warum."}]},
+{"knopf":"Umzug in die Gästekabine","wirkung":{"form":0.3,"fan":-3},"ergebnis":"Eng, kalt, ohne Haken. Jetzt wisst ihr, warum die Gäste immer so sauer sind."}]},
+{"wenn":{"serie":"pleiten"},"text":"Der Präsident bittet zum Vier-Augen-Gespräch. Im Raum sitzen elf Leute.","antworten":[
+{"knopf":"Ausreden vortragen","wirkung":{},"faelle":[{"wirkung":{"board":6},"ergebnis":"Wind, Rasen, Mond. Beim Mond nicken alle."},{"wirkung":{"board":-5},"ergebnis":"Bei „Erdrotation“ hat der Schatzmeister gelacht. Der Präsident nicht."}]},
+{"knopf":"Besserung geloben","wirkung":{"board":3,"form":-0.3},"ergebnis":"Du hast Straftraining versprochen. Die Mannschaft weiß es schon."}]},
+{"wenn":{"serie":"pleiten"},"text":"Die Köpfe hängen. {p} schlägt einen Kirmesbesuch vor, mit Autoscooter.","antworten":[
+{"knopf":"Alle auf die Kirmes","wirkung":{"geld":-15,"form":0.7,"fit":-4},"ergebnis":"{q} hat an der Torwand gewonnen. Ein Plüschschwein, 1,40 Meter."},
+{"knopf":"Straftraining","wirkung":{"eing":4,"form":-0.4},"ergebnis":"Die Laufwege sitzen. Die Laune liegt."}]},
+{"wenn":{"serie":"remis"},"text":"Schon wieder unentschieden. Ein Leser fragt im Abstauber, ob ihr überhaupt gewinnen dürft.","antworten":[
+{"knopf":"Ein Kasten Malzbier je Tor","wirkung":{"geld":-10,"form":0.4,"fit":-1},"ergebnis":"Im Training schießen jetzt alle. Auch der Torwart, aufs eigene Tor."},
+{"knopf":"„Ein Punkt ist ein Punkt“","wirkung":{"board":2,"fan":-3},"ergebnis":"Der Vorstand rechnet nach. Es stimmt."}]},
+
+{"wenn":{"liga":["d3"]},"text":"Kühe stehen auf dem Trainingsplatz. Sie waren zuerst da, sagt der Bauer.","antworten":[
+{"knopf":"Weide pachten","wirkung":{"geld":-40,"fan":2,"board":2},"ergebnis":"Die Kühe ziehen um. Eine kommt samstags zum Spiel."},
+{"knopf":"Slalomtraining","wirkung":{"eing":3,"fit":-2},"ergebnis":"Kuh Berta hat {p} dreimal den Ball abgenommen."}]},
+{"wenn":{"liga":["d3"]},"text":"Eure Kabine beim nächsten Gastspiel ist ein Klassenzimmer der Grundschule. Mit kleinen Stühlen.","antworten":[
+{"knopf":"Eigene Stühle mieten","wirkung":{"geld":-15,"form":0.2},"ergebnis":"Alle sitzen bequem. Die Tafel nutzt du auch gleich."},
+{"knopf":"Knie an die Ohren","wirkung":{"fan":3,"fit":-3},"ergebnis":"{p} hat jetzt ein Fleißbienchen im Heft."}]},
+{"wenn":{"liga":["d3"]},"text":"Das Dorffest braucht Personal am Bierwagen. Man habe an die Mannschaft gedacht.","antworten":[
+{"knopf":"Zapfdienst","wirkung":{"geld":40,"fan":3,"fit":-5},"ergebnis":"{p} zapft mit links. {q} hat die Hälfte vorsichtshalber geprüft."},
+{"knopf":"Sportler trinken Milch","wirkung":{"fan":-3,"fit":1},"ergebnis":"Die Landjugend stellt dir einen Kanister vor die Tür. Noch warm."}]},
+{"wenn":{"liga":["d3","d2"]},"text":"Ein geheimnisvoller Millionär ruft an und will den Verein groß machen. Im Hintergrund kräht ein Hahn.","antworten":[
+{"knopf":"Zum Essen treffen","wirkung":{"geld":-15},"faelle":[{"gewicht":0.7,"wirkung":{"geld":90,"board":3},"ergebnis":"Kein Millionär, aber ein Hühnerbaron mit guter Laune. Er lässt {geld} da und zwölf Eier."},{"wirkung":{"board":-2},"ergebnis":"Er hat drei Gänge bestellt und ist aufs Klo. Durchs Fenster."}]},
+{"knopf":"Auflegen","wirkung":{"board":1},"ergebnis":"Er ruft noch einmal an und bietet Eier an."}]},
+{"wenn":{"liga":["d1"]},"text":"Schlagerstar Rolf Rüschenhemd will in der Halbzeit singen. Mit Nebel und zwei Tigern.","antworten":[
+{"knopf":"Bühne frei","wirkung":{"geld":60,"form":-0.4},"ergebnis":"Der Nebel blieb bis zur 70. Minute. Ein Tiger auch."},
+{"knopf":"Lieber die Blaskapelle","wirkung":{"fan":4,"board":-3},"ergebnis":"Sie kann drei Lieder. Zwei davon gleichzeitig."}]},
+{"wenn":{"liga":["d1"]},"text":"Ein Restaurantkritiker hat eure Ehrenloge getestet: „Schnittchen von gestern, Gespräche von vorgestern“.","antworten":[
+{"knopf":"Neues Buffet","wirkung":{"geld":-50,"board":6},"ergebnis":"Es gibt jetzt Krabben. Der Präsident hat sie in der Jackentasche."},
+{"knopf":"Stadionwurst für alle","wirkung":{"board":-4,"fan":5},"ergebnis":"Die feinen Leute stehen in der Wurstschlange. Die Kurve hält ihnen den Platz frei."}]},
+{"wenn":{"pokal":"puh"},"text":"Pokalfieber! Der Fanklub hat einen Pokal aus Alufolie gebastelt. Zwei Meter hoch.","antworten":[
+{"knopf":"Ab in die Vitrine","wirkung":{"geld":-10,"fan":5},"ergebnis":"Die Vitrine musste erhöht werden. Er knistert bei Wind."},
+{"knopf":"Bringt Unglück","wirkung":{"fan":-3,"form":0.3},"ergebnis":"Die Kantine hat ihn genommen. Er hält 80 Schnitzel warm."}]},
+{"wenn":{"pokal":"puh"},"text":"Ein Fan hat geträumt, ihr holt den PUH-Pokal. Er träumt sonst nur von seiner Steuererklärung.","antworten":[
+{"knopf":"Der Mannschaft erzählen","wirkung":{},"faelle":[{"wirkung":{"form":0.6},"ergebnis":"Alle wollen, dass er weiterschläft. {p} singt ihn abends ein."},{"wirkung":{"form":-0.3,"fan":2},"ergebnis":"Im Traum hat {p} den Elfmeter verschossen. Jetzt schläft {p} nicht mehr."}]},
+{"knopf":"Träume sind Schäume","wirkung":{"board":2},"ergebnis":"Der Vorstand mag nüchterne Trainer. Zumindest auf dem Papier."}]},
+{"wenn":{"pokal":"europa"},"text":"Europapokal! Der Dolmetscher kann nur Latein, dafür sehr gut.","antworten":[
+{"knopf":"Einen zweiten bestellen","wirkung":{"geld":-30,"board":3},"ergebnis":"Er spricht fünf Sprachen und in allen über seine Schwiegermutter."},
+{"knopf":"Veni, vidi, Viererkette","wirkung":{"form":0.3,"board":-3},"ergebnis":"Die Mannschaft lernt Latein. {p} hat sich „Abseitus“ tätowieren lassen."}]},
+{"wenn":{"pokal":"europa"},"text":"Für Europa braucht {p} einen Reisepass. Seiner gehört seit Jahren dem Hund.","antworten":[
+{"knopf":"Expresspass","wirkung":{"geld":-20,"p":{"form":0.5}},"ergebnis":"Der neue Pass ist da. Auf dem Foto lächelt nur der Hund."},
+{"knopf":"Zum Amt schicken","wirkung":{"p":{"sus":1,"form":1}},"ergebnis":"{p} hat Wartenummer 804 und fehlt im nächsten Spiel. Er ist gut ausgeruht."}]},
+{"wenn":{"fan":"tief"},"text":"Die Kurve bleibt leer. Der Zeugwart schlägt vor, Pappfiguren aufzustellen.","antworten":[
+{"knopf":"Pappkameraden!","wirkung":{"geld":-15,"form":0.4},"ergebnis":"Aus der Ferne ein volles Haus. Nur beim Klatschen hapert es."},
+{"knopf":"Freikarten für Schulen","wirkung":{"geld":-25,"fan":7},"ergebnis":"900 Kinder schreien 90 Minuten. Der Gegner bittet um Ohrstöpsel."}]},
+{"wenn":{"fan":"hoch"},"text":"Die Fans lieben dich so sehr, dass sie die Umgehungsstraße nach dir benennen wollen.","antworten":[
+{"knopf":"Band durchschneiden","wirkung":{"fan":3,"board":-4},"ergebnis":"Man umgeht dich jetzt mit Tempo 70."},
+{"knopf":"Lieber nach dem Präsidenten","wirkung":{"board":6,"fan":-3},"ergebnis":"Der Präsident fährt sie jeden Tag. Hin und zurück."}]},
+{"wenn":{"preis":19},"text":"Fans bezahlen am Eingang mit Spielgeld. „Bei den Preisen dachten wir, das ist ein Brettspiel.“","antworten":[
+{"knopf":"3 Mark runter","wirkung":{"preis":-3,"fan":8},"ergebnis":"Es wird wieder mit echtem Geld bezahlt. Mit weniger, aber echtem."},
+{"knopf":"Gehen Sie nicht über Los","wirkung":{"fan":-5,"board":2},"ergebnis":"Die Kurve hat dir ein Papphotel auf den Parkplatz gebaut."}]},
+{"wenn":{"mehrere":true},"text":"Am Trainingsplatz liegt jemand mit Fernglas im Busch. Sieht verdächtig nach {r} aus.","antworten":[
+{"knopf":"Quatschtaktik vorführen","wirkung":{"form":0.4,"eing":-2},"ergebnis":"Alle spielen rückwärts. Der Busch schreibt eifrig mit."},
+{"knopf":"Kaffee in den Busch bringen","wirkung":{"fan":3},"ergebnis":"„Mit Milch“, sagt der Busch. Die Zeitung nennt es große Geste."}]},
+{"wenn":{"mehrere":true},"text":"{r} schickt dir einen Fresskorb. Auf der Karte steht: „Viel Glück, ihr werdet es brauchen“.","antworten":[
+{"knopf":"Aufessen","wirkung":{"form":0.5,"fit":-4},"ergebnis":"Die Salami war hervorragend. Die Karte hängt jetzt an der Kabinentür."},
+{"knopf":"Mit Senf zurückschicken","wirkung":{"geld":-5,"fan":3},"ergebnis":"Drei Gläser, extra scharf. Die Kurve lacht noch."}]},
+{"wenn":{"mehrere":true},"text":"Der Abstauber will ein Streitgespräch zwischen dir und {r}. Es gibt Schnittchen.","antworten":[
+{"knopf":"Hingehen","wirkung":{"geld":15},"faelle":[{"wirkung":{"fan":5},"ergebnis":"Punktsieg für dich. Der andere Stuhl hat nur „Moment mal“ gesagt."},{"wirkung":{"fan":-3},"ergebnis":"Du hattest den Mund voll. 40 Minuten lang."}]},
+{"knopf":"Fernbleiben","wirkung":{"board":2,"fan":-1},"ergebnis":"Der Abstauber druckt einen leeren Stuhl. Er kommt gut rüber."}]},
+{"wenn":{"sponsor":true},"text":"Euer Sponsor {sponsor} will, dass du ab jetzt im Maskottchenkostüm auf der Bank sitzt.","antworten":[
+{"knopf":"Kostüm an","wirkung":{"geld":50,"board":-4},"ergebnis":"Es ist warm da drin. Deine Anweisungen klingen wie aus einem Teppich."},
+{"knopf":"Nur die Pfoten","wirkung":{"geld":15,"fan":2},"ergebnis":"Du winkst jetzt sehr eindrucksvoll. Schreiben ist schwierig."}]},
+{"wenn":{"sponsor":true},"text":"Euer Sponsor {sponsor} möchte {p} im Werbefilm. {p} hat genau einen Satz.","antworten":[
+{"knopf":"Drehen","wirkung":{"geld":45},"faelle":[{"wirkung":{"p":{"form":1.5}},"ergebnis":"Nach 61 Versuchen sitzt der Satz. {p} sagt ihn jetzt dauernd."},{"wirkung":{"p":{"form":-1.5,"fit":-6}},"ergebnis":"Nach 212 Versuchen nimmt man einen Schauspieler. {p} redet mit niemandem."}]},
+{"knopf":"{p} ist kamerascheu","wirkung":{"board":-2,"p":{"form":0.5}},"ergebnis":"{p} dankt dir. Vor laufender Kamera, eine halbe Stunde lang."}]},
+{"wenn":{"sponsor":true},"text":"Der neue Trikotdruck vom Sponsor {sponsor} löst sich beim Schwitzen auf und färbt ab.","antworten":[
+{"knopf":"Neu bedrucken","wirkung":{"geld":-25,"board":2},"ergebnis":"Hält. Es knistert nur beim Kopfball."},
+{"knopf":"Weniger schwitzen","wirkung":{"fit":2,"board":-3},"ergebnis":"Die Mannschaft läuft jetzt sehr überlegt. Der Sponsor ruft überlegt an."}]},
+
+{"wenn":{"rd":[3,8]},"text":"Volksfest! Der Festwirt hat der Mannschaft einen Tisch reserviert. Einen langen.","antworten":[
+{"knopf":"O’zapft is","wirkung":{"form":0.6,"fit":-5},"ergebnis":"{p} hat auf dem Tisch getanzt. Der Tisch ist jetzt kurz."},
+{"knopf":"Nur Apfelschorle","wirkung":{"form":-0.2,"fit":1,"board":3},"ergebnis":"Der Vorstand lobt dich. Er sitzt selbst seit Mittag im Zelt."}]},
+{"wenn":{"rd":[8,14]},"text":"Der Platz liegt voller Laub. Seit gestern fehlen elf Bälle und ein Praktikant.","antworten":[
+{"knopf":"Laubsauger mieten","wirkung":{"geld":-15},"ergebnis":"Alle Bälle sind wieder da. Der Praktikant wollte noch liegen bleiben."},
+{"knopf":"Mannschaft harkt","wirkung":{"fit":-2,"form":0.2,"fan":2},"ergebnis":"Aus Harken wurde Laubschlacht. {p} hat Kastanien in den Stutzen."}]},
+{"wenn":{"rd":[13,17]},"text":"Der Weihnachtsmann für die Vereinsfeier ist abgesprungen. Das Kostüm passt nur {p}.","antworten":[
+{"knopf":"{p} macht’s","wirkung":{"fan":5,"p":{"fit":-5}},"ergebnis":"Die Kinder sind begeistert. {p} hat sich selbst eine Vertragsverlängerung geschenkt."},
+{"knopf":"Einen Profi mieten","wirkung":{"geld":-15,"fan":2},"ergebnis":"Er kommt im Mai noch als Osterhase. Paketpreis."}]},
+{"wenn":{"rd":[13,17]},"text":"Weihnachtsfeier! Der Vorstand will besinnlich. Die Mannschaft will Karaoke.","antworten":[
+{"knopf":"Karaoke","wirkung":{"geld":-15,"form":0.6,"board":-4},"ergebnis":"{p} und {q} im Duett. Der Christbaum hat Nadeln gelassen."},
+{"knopf":"Blockflöten","wirkung":{"board":5,"form":-0.3},"ergebnis":"Vier Strophen, sieben Flöten. Der Präsident hat eine Träne verdrückt."}]},
+{"wenn":{"rd":[16,21]},"text":"Der Platz ist zugeschneit. Der Platzwart hat eine Schaufel und keine Lust.","antworten":[
+{"knopf":"Rasenheizung mieten","wirkung":{"geld":-45,"form":0.3},"ergebnis":"Grün wie im Mai. Alle Katzen des Viertels liegen im Strafraum."},
+{"knopf":"Fans schippen für Glühwein","wirkung":{"geld":-10,"fan":4,"fit":-2},"ergebnis":"Um elf war der Platz frei. Um zwölf wusste keiner mehr, welcher."}]},
+{"wenn":{"rd":[16,20]},"text":"Einladung zum Hallenturnier „Goldener Turnbeutel“. Der Boden ist aus Beton.","antworten":[
+{"knopf":"Mitspielen","wirkung":{"geld":45,"fit":-4},"faelle":[{"gewicht":2,"wirkung":{"fan":3},"ergebnis":"Dritter Platz! Der Turnbeutel ging an die Feuerwehr."},{"wirkung":{"p":{"inj":1}},"ergebnis":"{p} ist mit der Sprossenwand zusammengestoßen. Eine Woche Pause."}]},
+{"knopf":"Beine hochlegen","wirkung":{"fit":4,"fan":-3},"ergebnis":"Die Mannschaft liegt so gut wie lange nicht."}]},
+{"wenn":{"rd":[17,24]},"text":"Grippewelle! Die halbe Kabine niest im Takt.","antworten":[
+{"knopf":"Zitronen, kistenweise","wirkung":{"geld":-15,"fit":1},"ergebnis":"Alle gesund, alle gucken sauer."},
+{"knopf":"Rezept von Oma","wirkung":{},"faelle":[{"wirkung":{"fit":4},"ergebnis":"Zwiebelsud mit Honig. Sie riechen furchtbar und laufen wie die Hasen."},{"wirkung":{"fit":-6},"ergebnis":"Oma hatte das Rezept für Möbelpolitur erwischt. Alle glänzen, keiner läuft."}]}]},
+{"wenn":{"rd":[20,24]},"text":"Karneval! Die Mannschaft möchte verkleidet trainieren. Du bist schon als Trainer verkleidet.","antworten":[
+{"knopf":"Alaaf und Helau","wirkung":{"form":0.5,"eing":-2,"fan":3},"ergebnis":"Ein Pirat flankt, ein Krokodil köpft. Schönstes Tor der Saison."},
+{"knopf":"Am Aschermittwoch wieder","wirkung":{"form":-0.4,"board":3},"ergebnis":"{p} trägt trotzdem eine Pappnase. „Allergie, Trainer.“"}]},
+{"wenn":{"rd":[24,29]},"text":"Der Osterhase hat 300 Eier auf dem Spielfeld versteckt. 288 wurden gefunden.","antworten":[
+{"knopf":"Kinder suchen lassen","wirkung":{"geld":-10,"fan":5},"ergebnis":"Alle zwölf gefunden und dazu ein Eheringpaar von 1974."},
+{"knopf":"Einfach spielen","wirkung":{},"faelle":[{"wirkung":{"form":0.3},"ergebnis":"{p} hat auf einem Ei übersteigen gelernt. Es sieht großartig aus."},{"wirkung":{"p":{"fit":-10}},"ergebnis":"{p} ist auf drei Eiern gleichzeitig ausgerutscht. Der Rücken ist jetzt bunt."}]}]},
+{"wenn":{"rd":[23,29]},"text":"Frühjahrsmüdigkeit. {p} ist beim Einwurf eingeschlafen.","antworten":[
+{"knopf":"Mittagsschlaf einführen","wirkung":{"fit":4,"board":-3},"ergebnis":"24 Mann im Mittelkreis unter Wolldecken. Der Vorstand schleicht auf Zehenspitzen."},
+{"knopf":"Kaltes Wasser","wirkung":{"form":-0.3,"fit":2,"board":1},"ergebnis":"Alle wach. {p} trainiert jetzt mit Taucherbrille."}]},
+{"wenn":{"rd":[29,33]},"text":"In der Kabine kursieren Urlaubskataloge. {p} fragt, ob man die letzten Spiele „vorholen“ kann.","antworten":[
+{"knopf":"Kataloge einziehen","wirkung":{"form":-0.3,"fit":2},"ergebnis":"Auf der Taktiktafel klebt seitdem eine Palme."},
+{"knopf":"Zusammen aussuchen","wirkung":{"form":0.4,"fit":-2,"board":-2},"ergebnis":"Die Stimmung ist wie am Strand. Leider auch das Tempo."}]},
+{"wenn":{"rd":[28,33]},"text":"Endspurt! Der Präsident hat einen Taschenrechner gekauft und erklärt dir die Tabelle.","antworten":[
+{"knopf":"Mitrechnen","wirkung":{"board":5,"eing":-2},"ergebnis":"Drei Stunden. Laut Präsident seid ihr mit 114 Punkten durch."},
+{"knopf":"Batterien verstecken","wirkung":{"board":-4,"eing":3},"ergebnis":"Du hast Zeit für die Mannschaft. Der Präsident rechnet mit den Fingern weiter."}]},
+
+{"wenn":{"vorb":true},"text":"Trainingslager! Zur Wahl stehen ein Fünf-Sterne-Hotel und der Campingplatz „Zur feuchten Wiese“.","antworten":[
+{"knopf":"Hotel","wirkung":{"geld":-60,"form":0.4,"fit":3},"ergebnis":"{p} hat den Bademantel mitgenommen. Und die Badewanne vermessen."},
+{"knopf":"Campingplatz","wirkung":{"geld":-10,"eing":3,"form":-0.2},"ergebnis":"Drei Zelte für alle. So eng standen die Ketten noch nie."}]},
+{"wenn":{"vorb":true},"text":"{p} ist mit sieben Kilo mehr aus dem Urlaub zurück. „Alles Nacken, Trainer.“","antworten":[
+{"knopf":"Einzeltraining","wirkung":{"p":{"fit":10,"form":-1.5}},"ergebnis":"{p} schwitzt aus Stellen, die der Arzt nicht kannte."},
+{"knopf":"Nacken ist wichtig","wirkung":{"fan":2,"p":{"form":1.5,"fit":-4}},"ergebnis":"{p} ist jetzt sehr schwer vom Ball zu trennen. Und vom Buffet."}]},
+{"wenn":{"vorb":true},"text":"Der Waldlauf ist seit zwei Stunden überfällig. {p} hatte die Karte. Verkehrt herum.","antworten":[
+{"knopf":"Förster losschicken","wirkung":{"geld":-10},"ergebnis":"Alle da. Zwei Rehe trainieren jetzt mit."},
+{"knopf":"Die finden schon heim","wirkung":{"fit":5,"form":-0.3},"ergebnis":"Sie kamen nachts um eins, aus einem anderen Bundesland. Kondition: hervorragend."}]},
+{"wenn":{"vorb":true},"text":"Die neuen Trikots sind da. Der Designer nennt das Muster „Explosion im Farbenladen“.","antworten":[
+{"knopf":"Mutig, nehmen wir","wirkung":{"geld":40,"fan":-4},"ergebnis":"Der Hersteller zahlt etwas drauf. Die Gegner blinzeln schon."},
+{"knopf":"Lieber schlicht","wirkung":{"geld":-20,"fan":5},"ergebnis":"Ein Trikot wie früher. Kratzt auch wie früher."}]},
+{"wenn":{"vorb":true},"text":"Saisoneröffnung: Der Vorstand will eine Hüpfburg, die Fans wollen ein Bierfass.","antworten":[
+{"knopf":"Hüpfburg","wirkung":{"geld":-15,"board":4},"ergebnis":"Der Präsident hüpft seit drei Stunden. Die Kinder stehen an."},
+{"knopf":"Bierfass","wirkung":{"geld":-15,"fan":5,"board":-2},"ergebnis":"Um vier war es leer. Um fünf wurde die Meisterschaft gefeiert."}]},
+{"wenn":{"vorb":true},"text":"Im Geräteraum lagern Medizinbälle von 1912. Einer hat sich gerade bewegt.","antworten":[
+{"knopf":"Rausholen!","wirkung":{"fit":4,"form":-0.3},"ergebnis":"Zwei Bälle haben gewonnen. {p} wurde vom dritten überrollt."},
+{"knopf":"Dem Museum verkaufen","wirkung":{"geld":25,"board":-1},"ergebnis":"Sie liegen jetzt hinter Glas. Neben einem Foto vom Zeugwart."}]},
+{"wenn":{"vorb":true},"text":"Der Dauerkartenverkauf stockt. Der Schatzmeister schlägt vor, Karten an der Haustür zu verkaufen.","antworten":[
+{"knopf":"Mannschaft klingelt","wirkung":{"geld":45,"fit":-3},"ergebnis":"{p} hat 80 Karten verkauft und dabei vier Staubsauger gekauft."},
+{"knopf":"Freibad-Aktion","wirkung":{"geld":-10,"fan":6},"ergebnis":"Arschbombe vom Zehner in Vereinsfarben. Die Schlange reicht bis zur Pommesbude."}]},
+{"wenn":{"vorb":true},"text":"Ein Reiseveranstalter lädt die Mannschaft auf eine Kreuzfahrt ein. Es gibt eine Bedingung: Shuffleboard.","antworten":[
+{"knopf":"Leinen los","wirkung":{"geld":30,"form":0.4,"fit":-6},"ergebnis":"Mitternachtsbuffet, jeden Abend, auch mittags."},
+{"knopf":"An Land bleiben","wirkung":{"form":-0.2,"fit":3},"ergebnis":"Runden um den Baggersee. {p} winkt jedem Tretboot nach."}]},
+
+{"wenn":{"spieler":{"t":"diva"}},"text":"{p} trainiert nur noch mit Windmaschine. „Für die Haare, Trainer.“","antworten":[
+{"knopf":"Windmaschine kaufen","wirkung":{"geld":-20,"p":{"form":2.5}},"ergebnis":"Es sieht wirklich fantastisch aus. Flanken kommen jetzt mit Rückenwind."},
+{"knopf":"Rückenwind gibt’s draußen","wirkung":{"form":0.2,"p":{"form":-2}},"ergebnis":"{p} hat sich in der Kabine eingeschlossen. Mit Lockenwicklern."}]},
+{"wenn":{"spieler":{"t":"heiss"}},"text":"{p} hat im Training den Ball angeschrien. Der Ball hat angeblich angefangen.","antworten":[
+{"knopf":"Töpferkurs verordnen","wirkung":{"geld":-10,"p":{"form":1}},"ergebnis":"{p} hat sechs Aschenbecher getöpfert und acht zerschlagen. Fortschritt."},
+{"knopf":"Weiter so, Feuer!","wirkung":{"fan":3,"board":-3},"ergebnis":"Die Kurve hat ein neues Lied. Der Ball hat jetzt einen Anwalt."}]},
+{"wenn":{"spieler":{"t":"joker"}},"text":"Joker {p} will endlich von Anfang an spielen. Oder wenigstens eine beheizte Bank.","antworten":[
+{"knopf":"Bank beheizen","wirkung":{"geld":-20,"form":0.2,"p":{"form":1.5}},"ergebnis":"Jetzt will keiner mehr aufs Feld."},
+{"knopf":"Warmmachen hilft auch","wirkung":{"p":{"fit":5,"form":-1}},"ergebnis":"{p} läuft sich seit Dienstag warm."}]},
+{"wenn":{"spieler":{"t":"lunge"}},"text":"{p} ist aus Versehen den Stadtmarathon mitgelaufen. Er wollte nur zum Bäcker.","antworten":[
+{"knopf":"Feiern!","wirkung":{"fan":4,"p":{"fit":-12,"form":1.5}},"ergebnis":"Platz 7, mit Brötchentüte. Die Stadt ist verliebt."},
+{"knopf":"Ab in die Badewanne","wirkung":{"p":{"fit":-4}},"ergebnis":"{p} paddelt darin. Es wurden acht Kilometer."}]},
+{"wenn":{"spieler":{"t":"glas"}},"text":"{p} hat sich beim Niesen etwas gezerrt. Vermutlich. Er will „mal reinhören“.","antworten":[
+{"knopf":"Spezialarzt","wirkung":{"geld":-30,"p":{"fit":6}},"ergebnis":"Der Arzt hört rein und nickt. Es war der Reißverschluss."},
+{"knopf":"Wird schon","wirkung":{},"faelle":[{"gewicht":1.5,"wirkung":{"p":{"form":1}},"ergebnis":"{p} ist selbst überrascht: nichts!"},{"wirkung":{"p":{"inj":2}},"ergebnis":"Es hat geknackt. Zwei Wochen Pause, und niesen darf er nur noch im Sitzen."}]}]},
+{"wenn":{"spieler":{"t":"frei"}},"text":"{p} übt Freistöße jetzt nachts. Zwei Fenster der Nachbarschaft und ein Gartenzwerg sind Geschichte.","antworten":[
+{"knopf":"Schaden zahlen","wirkung":{"geld":-20,"p":{"form":2}},"ergebnis":"{p} trifft jetzt auch im Dunkeln. Der neue Zwerg trägt Helm."},
+{"knopf":"Nachtruhe!","wirkung":{"fan":2,"p":{"form":-1}},"ergebnis":"Die Nachbarn danken mit Kuchen. {p} zielt auf den Kuchen."}]},
+{"wenn":{"spieler":{"t":"chef"}},"text":"{p} hat eine Mannschaftssitzung einberufen. Ohne dich. Es gab sogar ein Protokoll.","antworten":[
+{"knopf":"Laufen lassen","wirkung":{"form":0.5,"board":-3},"ergebnis":"Punkt 1: mehr Einsatz. Punkt 2: weniger Trainer. Punkt 1 klappt schon."},
+{"knopf":"Mich dazusetzen","wirkung":{"eing":3,"p":{"form":-1}},"ergebnis":"Du hast dich gemeldet und wurdest nach 20 Minuten drangenommen."}]},
+{"wenn":{"spieler":{"t":"tod"}},"text":"{p} hat im Training das leere Tor verfehlt. Es steht jetzt im Vereinsmuseum: der Ball, nicht das Tor.","antworten":[
+{"knopf":"Größeres Übungstor bauen","wirkung":{"geld":-15,"p":{"form":2}},"ergebnis":"Zwölf Meter breit. {p} hat getroffen und geweint."},
+{"knopf":"Eintritt nehmen","wirkung":{"geld":25,"fan":2,"p":{"form":-2}},"ergebnis":"Die Ausstellung läuft prächtig. {p} geht nur mit Sonnenbrille hin."}]},
+{"wenn":{"spieler":{"t":"kil"}},"text":"Elfmeterkiller {p} wettet, dass er jeden im Verein hält. Der Präsident hat schon Turnschuhe an.","antworten":[
+{"knopf":"Präsident darf schießen","wirkung":{},"faelle":[{"wirkung":{"board":7,"p":{"form":-1}},"ergebnis":"Drin! {p} schwört, dass er nichts gemacht hat. Eben."},{"wirkung":{"board":-4,"p":{"form":2}},"ergebnis":"Gehalten! Der Präsident liegt noch auf dem Punkt und möchte allein sein."}]},
+{"knopf":"Wette absagen","wirkung":{"p":{"form":-0.5},"board":1},"ergebnis":"Der Präsident ist erleichtert, zeigt es aber nicht."}]},
+{"wenn":{"spieler":{"t":"kopf"}},"text":"{p} hat beim Kopfballtraining die Latte getroffen. Die Latte muss ersetzt werden.","antworten":[
+{"knopf":"Stahllatte","wirkung":{"geld":-20,"p":{"form":1.5}},"ergebnis":"Es macht jetzt „Gong“. Danach wissen alle, wie spät es ist."},
+{"knopf":"Kopf schonen","wirkung":{"p":{"fit":4,"form":-1}},"ergebnis":"{p} trägt eine Woche Mütze. Das Tor auch."}]},
+{"wenn":{"spieler":{"ab":32}},"text":"{p} hat zum Training ein Sitzkissen mitgebracht. „In meinem Alter, Trainer …“ Er ist {alter}.","antworten":[
+{"knopf":"Schonprogramm","wirkung":{"p":{"fit":9},"form":-0.2},"ergebnis":"{p} trainiert jetzt im Liegen. Die Jüngeren gucken neidisch."},
+{"knopf":"Die Jungen lernen von dir","wirkung":{"form":0.3,"p":{"fit":-6}},"ergebnis":"{p} erzählt von früher. Beim dritten Mal hört keiner mehr zu, aber alle laufen schneller weg."}]},
+{"wenn":{"spieler":{"bis":21}},"text":"{p} schreibt morgen Mathe und bittet um einen freien Tag.","antworten":[
+{"knopf":"Schule geht vor","wirkung":{"board":3,"p":{"form":1.5,"fit":-3}},"ergebnis":"Eine Zwei minus! {p} rechnet dir jetzt die Tordifferenz aus."},
+{"knopf":"Extraschicht am Ball","wirkung":{"p":{"s":0.1,"form":-1.5}},"ergebnis":"{p} schießt jetzt schärfer. Die Mutter auch, am Telefon."}]},
+{"wenn":{"spieler":{"bis":22}},"text":"Talent {p} hat vom ersten Gehalt einen Sportwagen gekauft. Er passt nicht durch das Stadiontor.","antworten":[
+{"knopf":"Tor verbreitern","wirkung":{"geld":-25,"p":{"form":2}},"ergebnis":"{p} parkt jetzt neben dem Präsidenten. Und über dessen Rosen."},
+{"knopf":"Sparbuch schenken","wirkung":{"board":3,"p":{"form":-1.5}},"ergebnis":"2,5 Prozent Zinsen! {p} versucht, sich zu freuen."}]},
+{"wenn":{"spieler":{"inj":true}},"text":"{p} langweilt sich in der Verletzungspause und ruft stündlich an. Er hat Ideen.","antworten":[
+{"knopf":"Wunderheiler schicken","wirkung":{"geld":-30},"faelle":[{"wirkung":{"p":{"inj":-1}},"ergebnis":"Handauflegen und Kohlwickel: {p} ist eine Woche früher dran!"},{"wirkung":{"p":{"form":-1}},"ergebnis":"{p} riecht nach Kohl und humpelt jetzt auf beiden Seiten."}]},
+{"knopf":"Als Kommentator ins Stadion","wirkung":{"fan":4,"board":-2},"ergebnis":"{p} kommentiert ehrlich. Vor allem deine Wechsel."}]},
+{"wenn":{"spieler":{"tore":6}},"text":"{p} hat {tore} Tore und verlangt für jedes weitere eine Ananas. Frisch.","antworten":[
+{"knopf":"Ananas-Klausel","wirkung":{"geld":-20,"p":{"form":2}},"ergebnis":"Die Kabine sieht aus wie ein Hawaiitoast."},
+{"knopf":"Es gibt Dosenobst","wirkung":{"p":{"form":-1.5},"board":2},"ergebnis":"{p} jubelt nur noch halb. In Scheiben."}]},
+{"wenn":{"spieler":{"gelb":3}},"text":"{p} sammelt Gelbe Karten und hat schon {gelb}. Zu Hause klebt er sie in ein Album.","antworten":[
+{"knopf":"Benimmkurs","wirkung":{"geld":-15,"p":{"gelb":-1,"form":-0.5}},"ergebnis":"Nach Einsicht und Handkuss streicht der Verband eine Karte."},
+{"knopf":"Album signieren lassen","wirkung":{"fan":3,"board":-2,"p":{"form":1}},"ergebnis":"Drei Schiedsrichter haben unterschrieben. Einer mit Herzchen."}]},
+{"wenn":{"spieler":{"form":"schlecht"}},"text":"{p} trifft seit Wochen nichts, nicht mal den Parkplatz. Seine Mutter hat angerufen.","antworten":[
+{"knopf":"Mutter einladen","wirkung":{"geld":-5,"p":{"form":2.5},"q":{"form":-0.5}},"ergebnis":"Sie steht an der Seitenlinie und ruft „Gerade halten!“. Es wirkt."},
+{"knopf":"Torwandtraining","wirkung":{"p":{"form":1,"fit":-7}},"ergebnis":"Nach vier Stunden ging einer unten rechts rein. Gezielt war oben links."}]},
+{"wenn":{"spieler":{"form":"gut"}},"text":"{p} ist in Bombenform und soll das Gesicht der städtischen Müllabfuhr werden.","antworten":[
+{"knopf":"Plakate kleben","wirkung":{"geld":40,"p":{"form":-1.5}},"ergebnis":"„Ich räum’ ab!“ hängt an jeder Tonne. {p} hört das jetzt oft."},
+{"knopf":"Konzentration, bitte","wirkung":{"p":{"form":0.5},"fan":-2},"ergebnis":"{p} bleibt sauber. Die Stadt nicht."}]},
+
+{"wenn":{"person":"klemmbrett"},"text":"{m} hat eine Taktikmappe geschrieben. 340 Seiten. Dreimal dieselben 113 und ein Register.","antworten":[
+{"knopf":"Alle lesen sie","wirkung":{"eing":5,"form":-0.4},"ergebnis":"Das System sitzt. {p} zitiert jetzt im Schlaf aus Kapitel 7."},
+{"knopf":"Als Hürde verwenden","wirkung":{"fit":2,"eing":-1},"ergebnis":"{m} erklärt dir dreimal, warum das verletzend war."}]},
+{"wenn":{"person":"huetchen"},"text":"{m} hat beim Aufbauen das letzte Hütchen verloren und will jetzt mit Marmeladengläsern trainieren.","antworten":[
+{"knopf":"Hütchen auf Vorrat","wirkung":{"geld":-15,"eing":2},"ergebnis":"200 Stück. {m} hat vergessen, wo."},
+{"knopf":"Marmelade marsch","wirkung":{"fan":3,"fit":-2},"ergebnis":"{p} klebt am Ball. Endlich."}]},
+{"wenn":{"person":"trillerpfeif"},"text":"Anwohner beschweren sich: {m} pfeift nachts um drei. Die Hunde antworten.","antworten":[
+{"knopf":"Pfeife konfiszieren","wirkung":{"fan":4,"eing":-2},"ergebnis":"{m} pfeift jetzt auf zwei Fingern. Etwas leiser."},
+{"knopf":"Disziplin kennt keine Uhr","wirkung":{"fan":-4,"eing":4},"ergebnis":"Die Mannschaft reagiert auf jeden Pfiff. Auch auf Teekessel."}]},
+{"wenn":{"person":"magnettafel"},"text":"{m} hat dem Abstauber erklärt, wie man es richtig machen würde. Mit Zeichnung.","antworten":[
+{"knopf":"Genau so machen","wirkung":{"eing":5,"board":-5},"ergebnis":"Es funktioniert. Der Vorstand fragt, wofür er dich bezahlt."},
+{"knopf":"Magnete einsammeln","wirkung":{"board":3,"form":-0.2},"ergebnis":"{m} hält die Besprechung jetzt mit Kühlschrankobst ab."}]},
+{"wenn":{"person":"eisspray"},"text":"{m} hat die Mannschaftsdusche eingesprüht. Sie ist jetzt eine Eisbahn.","antworten":[
+{"knopf":"Abtauen lassen","wirkung":{"geld":-20},"ergebnis":"Es tropft. {m} verspricht, nur noch auf Menschen zu zielen."},
+{"knopf":"Eislaufen!","wirkung":{"form":0.5},"faelle":[{"gewicht":2,"ergebnis":"{p} kann eine Pirouette. Applaus aus allen Kabinen."},{"wirkung":{"p":{"inj":1}},"ergebnis":"{p} konnte die Pirouette nur halb. {m} sprüht schon. Eine Woche Pause."}]}]},
+{"wenn":{"person":"franzbrannt"},"text":"Der Gesundheitsinspektor kam, roch {m} und ging wieder. Er will mit Maske zurückkehren.","antworten":[
+{"knopf":"Lüftung einbauen","wirkung":{"geld":-25,"form":0.4},"ergebnis":"Frische Luft! Ein Spieler ist ohnmächtig geworden, er war sie nicht gewohnt."},
+{"knopf":"Der Geruch hält wach","wirkung":{"fit":2,"board":-3},"ergebnis":"Die Gegner halten Abstand. Der Vorstand auch."}]},
+{"wenn":{"person":"knetmeister"},"text":"{m} hat eine neue Massage erfunden. Sie heißt „Die Brezel“. {p} liegt schon da.","antworten":[
+{"knopf":"Zuschauen und schweigen","wirkung":{},"faelle":[{"gewicht":1.4,"wirkung":{"fit":4},"ergebnis":"{p} ist zwei Zentimeter gewachsen. Jetzt wollen alle."},{"wirkung":{"p":{"inj":1}},"ergebnis":"{p} ist noch verknotet. Eine Woche Pause."}]},
+{"knopf":"{p} befreien","wirkung":{"p":{"form":1.5}},"ergebnis":"{p} trägt dir jetzt die Tasche. {m} brezelt am Zeugwart weiter."}]},
+{"wenn":{"person":"wadenwickel"},"text":"{m} hat dem Abstauber verraten, dass {p} mit Kuscheltier schläft.","antworten":[
+{"knopf":"1.000 Kuscheltiere verkaufen","wirkung":{"geld":35,"p":{"form":-1.5}},"ergebnis":"Der Stoffhase ist ausverkauft. {p} schläft jetzt mit dem Letzten."},
+{"knopf":"{p} in Schutz nehmen","wirkung":{"p":{"form":1.5},"fan":-2},"ergebnis":"„Das ist ein Talisman.“ {q} hat jetzt auch einen."}]},
+{"wenn":{"person":"bolzplatz"},"text":"{m} hat heute 45 Kinder dabei. Sie wollen gegen die Profis spielen. Alle gleichzeitig.","antworten":[
+{"knopf":"45 gegen 11","wirkung":{"fan":5,"fit":-3},"ergebnis":"4:9. Die Kinder hatten einfach mehr Anspielstationen."},
+{"knopf":"Limo und Heimfahrt","wirkung":{"geld":-15,"fan":2},"ergebnis":"Der Bus klebt. 44 Kinder sind zu Hause, eins ist {q}."}]},
+{"wenn":{"person":"pausenbrot"},"text":"{m} hat 200 Stullen geschmiert. Es sind 25 Leute da.","antworten":[
+{"knopf":"In der Kurve verteilen","wirkung":{"fan":5,"geld":-10},"ergebnis":"Leberwurst verbindet. Es gibt jetzt den Fanklub „Block Butterbrot“."},
+{"knopf":"Aufessen!","wirkung":{"form":0.5,"fit":-4},"ergebnis":"{p} schafft elf. „Mannschaftsstärke, Trainer.“"}]},
+{"wenn":{"person":"wunderkind"},"text":"{m} schwört, der nächste Weltstar sei entdeckt. Er kann noch nicht laufen, aber wie er krabbelt!","antworten":[
+{"knopf":"Vertrag bis 2015","wirkung":{"geld":-15,"board":4},"ergebnis":"Unterschrieben mit Brei. Der Präsident ist gerührt."},
+{"knopf":"In 17 Jahren wieder","wirkung":{"board":-2,"form":0.2},"ergebnis":"{m} hat dir ein Album mit Krabbelszenen dagelassen."}]},
+{"wenn":{"person":"nachsitzen"},"text":"{m} hat die Profis beim Diktat erwischt: {p} hat „Rythmus“ geschrieben.","antworten":[
+{"knopf":"Nachsitzen für alle","wirkung":{"board":4,"form":-0.4},"ergebnis":"Alle können jetzt „Rhythmus“. Gefunden haben sie ihn noch nicht."},
+{"knopf":"{p} spielt nach Gehör","wirkung":{"p":{"form":1.5},"board":-2},"ergebnis":"{m} hat dir einen Eintrag ins Klassenbuch gegeben."}]},
+{"wenn":{"person":"fernrohr"},"text":"{m} reicht eine Spesenabrechnung ein: Gegnerbeobachtung auf einer Yacht. Der Gegner liegt am Kanal.","antworten":[
+{"knopf":"Bezahlen","wirkung":{"geld":-35,"eing":3},"ergebnis":"Immerhin: Das Dossier ist gut. Und hat Sandkörner."},
+{"knopf":"Ablehnen","wirkung":{"board":3,"form":-0.2},"ergebnis":"{m} beobachtet jetzt vom Paddelboot aus. Beleidigt."}]},
+{"wenn":{"person":"schlapphut"},"text":"{m} wurde beim Spionieren verhaftet. Verkleidet als Palme. In einem Fichtenwald.","antworten":[
+{"knopf":"Kaution zahlen","wirkung":{"geld":-25,"form":0.2},"ergebnis":"Frei. {m} will nächstes Mal als Fichte gehen, aber an den Strand."},
+{"knopf":"„Kenne ich nicht“","wirkung":{"fan":3,"board":-4},"ergebnis":"Das Fahndungsfoto hängt in der Fankneipe. Die Palme steht im Vereinsheim."}]},
+{"wenn":{"person":"lupe"},"text":"{m} hat statt des Gegners dich beobachtet. Der Bericht hat 31 Punkte.","antworten":[
+{"knopf":"Punkt für Punkt durchgehen","wirkung":{"eing":4,"board":-3},"ergebnis":"Punkt 14, „redet mit der Eckfahne“, hast du bestritten. Vor der Eckfahne."},
+{"knopf":"Schreddern","wirkung":{"form":0.2,"eing":-1},"ergebnis":"{m} hat einen Durchschlag. Natürlich."}]},
+{"wenn":{"person":"videothek"},"text":"{m} hat die Gegneranalyse mit der Hochzeit der eigenen Schwester überspielt.","antworten":[
+{"knopf":"Trotzdem zeigen","wirkung":{"form":0.5,"eing":-2},"ergebnis":"Alle weinen beim Jawort. {p} lobt das Stellungsspiel des Pfarrers."},
+{"knopf":"Neue Kassette besorgen","wirkung":{"geld":-15,"eing":2},"ergebnis":"Die Videothek verlangt noch 14 Jahre Rückspulgebühr."}]},
+{"wenn":{"posten":"co"},"text":"{m} will die Taktikbesprechung als Puppentheater aufführen.","antworten":[
+{"knopf":"Vorhang auf","wirkung":{"geld":-10,"eing":4},"ergebnis":"Das Krokodil ist der gegnerische Libero. Alle haben es verstanden, erstmals."},
+{"knopf":"Kasperle bleibt zu Hause","wirkung":{"board":2,"form":-0.2},"ergebnis":"{m} spricht heute nur durch eine Handpuppe mit dir."}]},
+{"wenn":{"posten":"physio"},"text":"{m} schwört auf Moorbäder. Das Moor kommt um zehn, per Lastwagen.","antworten":[
+{"knopf":"Rein in den Matsch","wirkung":{"geld":-20,"fit":5},"ergebnis":"Alle tiefenentspannt. {p} wird noch gesucht."},
+{"knopf":"Moor in den Strafraum","wirkung":{"fan":3,"board":-3},"ergebnis":"Der gegnerische Sturm wird staunen. Der Platzwart staunt schon."}]},
+{"wenn":{"posten":"jugend"},"text":"{m} bittet darum, dass {p} beim Jugendturnier die Pokale überreicht.","antworten":[
+{"knopf":"Gern","wirkung":{"fan":4,"p":{"fit":-4}},"ergebnis":"{p} wollte einen der Pokale behalten. Es gab Tränen, vor allem bei {p}."},
+{"knopf":"Mach ich selbst","wirkung":{"board":3,"fan":-1},"ergebnis":"„Wer ist der Mann?“, fragt ein Kind. „Der vom Fernsehen“, sagst du."}]},
+{"wenn":{"posten":"scout"},"text":"{m} hat beim nächsten Gegner die Tonne durchwühlt und die Aufstellung gefunden. Oder einen Einkaufszettel.","antworten":[
+{"knopf":"Danach trainieren","wirkung":{},"faelle":[{"wirkung":{"eing":4,"form":0.2},"ergebnis":"Es war die Aufstellung! „Milch“ ist offenbar ein Spitzname."},{"wirkung":{"eing":-2,"fan":2},"ergebnis":"Ihr habt eine Stunde lang sechs Eier und Butter gedeckt."}]},
+{"knopf":"Hände waschen!","wirkung":{"board":3},"ergebnis":"{m} duftet, der Ruf des Vereins auch. Beides nur kurz."}]}
+]

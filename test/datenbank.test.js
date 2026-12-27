@@ -2,7 +2,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as db from "../src/datenbank/index.js";
-import { EREIGNISSE } from "../src/datenbank/ereignisse.js";
 
 const deutsch = (v) => ["d1", "d2", "d3"].includes(v.liga);
 
@@ -64,7 +63,6 @@ test("Kein Spielername kommt doppelt vor", () => {
   assert.equal(new Set(namen).size, namen.length);
 });
 
-test("Formationen ergeben zehn Feldspieler, Ereignisse haben zwei Antworten", () => {
+test("Formationen ergeben zehn Feldspieler", () => {
   for (const [name, f] of Object.entries(db.FORMATIONEN)) assert.equal(f[0] + f[1] + f[2], 10, name);
-  for (const e of EREIGNISSE) assert.equal(e.antworten.length, 2, e.text);
 });

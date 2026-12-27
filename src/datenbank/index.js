@@ -1,6 +1,7 @@
 /* Die Datenbank: alle Stammdaten des Spiels an einer Stelle.
-   Die Inhalte stehen in den JSON-Dateien daneben, Ereignisse in ereignisse.js. */
+   Die Inhalte stehen in den JSON-Dateien daneben. */
 import EIGENSCHAFTEN from "./eigenschaften.json" with { type: "json" };
+import EREIGNISSE from "./ereignisse.json" with { type: "json" };
 import FORMATIONEN from "./formationen.json" with { type: "json" };
 import KADER from "./spieler.json" with { type: "json" };
 import LIGEN from "./ligen.json" with { type: "json" };
@@ -21,6 +22,7 @@ import VEREINE from "./vereine.json" with { type: "json" };
 
 export {
   EIGENSCHAFTEN,
+  EREIGNISSE,
   FORMATIONEN,
   KADER,
   LIGEN,
