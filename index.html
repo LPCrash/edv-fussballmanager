@@ -214,7 +214,7 @@ canvas {
 .pl {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) 28px 24px 46px;
-  gap: 6px;
+  column-gap: 6px;
   align-items: center;
   width: 100%;
   text-align: left;
@@ -232,6 +232,10 @@ canvas {
   font-size: 16px;
   color: var(--dim);
   display: block;
+}
+.pl .kann {
+  grid-column: 2 / -1;
+  white-space: nowrap;
 }
 .pl i {
   font-style: normal;
@@ -429,7 +433,7 @@ tr.me td {
 }
 .pl.mit {
   grid-template-columns: 28px minmax(0, 1fr) 42px 20px 18px 40px;
-  gap: 5px;
+  column-gap: 5px;
 }
 #sz {
   position: relative;
@@ -948,7 +952,7 @@ td[class^="s-"] {
 /* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
 .pl.handel {
   grid-template-columns: 28px minmax(0, 1fr) 42px 30px 68px;
-  gap: 5px;
+  column-gap: 5px;
 }
 .pl.handel i {
   white-space: nowrap;
@@ -999,7 +1003,7 @@ td[class^="s-"] {
 @media (max-width: 350px) {
   .pl.handel {
     grid-template-columns: 28px minmax(0, 1fr) 42px 27px 62px;
-    gap: 4px;
+    column-gap: 4px;
     padding-inline: 2px;
   }
 }
@@ -9164,10 +9168,10 @@ button.breit {
     const ausfall = p.inj ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>` : p.sus ? `<span class="r">gesperrt, ${p.sus} Sp.</span>` : "";
     return [
       ausfall,
-      p.t ? `${eigenschaften_default[p.t].name} ${uebungsangabe(p)}`.trim() : "",
       p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
     ].filter(Boolean).map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`).join(" ");
   }
+  var faehigkeitszeile = (p) => p.t ? `<small class="kann">${`${eigenschaften_default[p.t].name} ${uebungsangabe(p)}`.trim()}</small>` : "";
   var kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
   function spielerzeile(p, slot, { dis, passt: passt2 } = {}) {
     const hinweise = [
@@ -9175,7 +9179,7 @@ button.breit {
       spielerangaben(p)
     ].filter(Boolean).join(" ");
     const talent = zustand.partie ? "" : talentsterne(p, "co");
-    return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt2 ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span>${talent}<i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+    return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt2 ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
   }
   var listenkopf = (t) => `<div class="pl hd ${zustand.partie ? "" : "mit"}"><span></span><span>${t}</span>${zustand.partie ? "" : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
@@ -9820,8 +9824,8 @@ button.breit {
   var nachPosition = (a, b) => "TAMS".indexOf(a.pos) - "TAMS".indexOf(b.pos) || b.s - a.s;
   var absatz = (text, klasse = "") => text ? `<p class="${klasse}">${text}</p>` : "";
   function zeile(p, schluessel, betrag2, zusatz, detail, posten = "scout") {
-    const offen = zustand.markt.offen === schluessel, angaben = [zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
-    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span><small>${angaben}</small></span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
+    const offen = zustand.markt.offen === schluessel, angaben = [`${p.age} J.`, zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
+    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)}<small>${angaben}</small></span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i>${faehigkeitszeile(p)}</button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
   }
   var kopf = (betrag2) => `<div class="pl handel hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>${betrag2}</i></div>`;
   var steckbrief = (p, fremd) => {

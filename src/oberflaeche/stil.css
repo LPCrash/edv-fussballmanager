@@ -208,7 +208,7 @@ canvas {
 .pl {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) 28px 24px 46px;
-  gap: 6px;
+  column-gap: 6px;
   align-items: center;
   width: 100%;
   text-align: left;
@@ -226,6 +226,10 @@ canvas {
   font-size: 16px;
   color: var(--dim);
   display: block;
+}
+.pl .kann {
+  grid-column: 2 / -1;
+  white-space: nowrap;
 }
 .pl i {
   font-style: normal;
@@ -423,7 +427,7 @@ tr.me td {
 }
 .pl.mit {
   grid-template-columns: 28px minmax(0, 1fr) 42px 20px 18px 40px;
-  gap: 5px;
+  column-gap: 5px;
 }
 #sz {
   position: relative;
@@ -942,7 +946,7 @@ td[class^="s-"] {
 /* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
 .pl.handel {
   grid-template-columns: 28px minmax(0, 1fr) 42px 30px 68px;
-  gap: 5px;
+  column-gap: 5px;
 }
 .pl.handel i {
   white-space: nowrap;
@@ -993,7 +997,7 @@ td[class^="s-"] {
 @media (max-width: 350px) {
   .pl.handel {
     grid-template-columns: 28px minmax(0, 1fr) 42px 27px 62px;
-    gap: 4px;
+    column-gap: 4px;
     padding-inline: 2px;
   }
 }

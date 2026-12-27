@@ -94,7 +94,7 @@ export function talentsterne(p, posten) {
   return `<span class="sterne kennt${k}" role="img" aria-label="Talent etwa ${String(n).replace(".", ",")} von 3 Sternen, ${SICHERHEIT[k]}">★★★<b style="width:${Math.round((n / 3) * 100)}%">★★★</b></span>`;
 }
 
-/** Zeile unter Name und Alter: Ausfall, Eigenschaft und Tore. */
+/** Zeile unter Name und Alter: Ausfall und Tore. */
 export function spielerangaben(p) {
   const ausfall = p.inj
     ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>`
@@ -103,13 +103,17 @@ export function spielerangaben(p) {
       : "";
   return [
     ausfall,
-    p.t ? `${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)}`.trim() : "",
     p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : "",
   ]
     .filter(Boolean)
     .map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`)
     .join(" ");
 }
+
+/** Die Fähigkeit steht in jeder Liste auf einer eigenen Zeile, die unter alle Spalten reicht. Dadurch
+    bricht sie auch am Handy nicht um. */
+export const faehigkeitszeile = (p) =>
+  p.t ? `<small class="kann">${`${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)}`.trim()}</small>` : "";
 
 /** Kürzel einer Position in ihrer Farbe, überall dieselbe. */
 export const kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
@@ -128,7 +132,7 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
     .join(" ");
   /* Während eines Spiels zählt das Talent nicht */
   const talent = zustand.partie ? "" : talentsterne(p, "co");
-  return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span>${talent}<i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+  return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
 }
 
 export const listenkopf = (t) =>
