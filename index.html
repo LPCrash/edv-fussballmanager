@@ -5762,6 +5762,9 @@ td[class^="s-"] {
     const richtig = (p, slot) => +(p.pos === slot);
     return richtig(a, t) + richtig(b, s) > richtig(a, s) + richtig(b, t);
   }
+  var kennungAnPlatz = (xi, i) => xi[i] ?? -1 - i;
+  var istLuecke = (kennung) => kennung != null && kennung < 0;
+  var platzVon = (xi, kennung) => istLuecke(kennung) ? -1 - kennung : xi.indexOf(kennung);
 
   // src/kern/eingespieltheit.js
   var LERNEN_SPIEL = 0.04;
@@ -8357,24 +8360,35 @@ td[class^="s-"] {
   }
   var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
-    const m = zustand.markiert == null ? null : spielerVon(c, zustand.markiert), platz = (p) => sl[xi.indexOf(p.id)];
-    return (p) => !!m && p !== m && tauschPasst(m, platz(m), p, platz(p));
+    const m = zustand.markiert, platz = (k) => sl[platzVon(xi, k)], wer = (k) => istLuecke(k) ? { pos: null } : spielerVon(c, k);
+    return (k) => {
+      if (m == null || k === m || !wer(m) || !wer(k)) return false;
+      if (istLuecke(m) && !platz(k) || istLuecke(k) && !platz(m)) return false;
+      return tauschPasst(wer(m), platz(m), wer(k), platz(k));
+    };
   }
   function tauschhinweis(xi, sl, c, bn, dis) {
-    const m = zustand.markiert == null ? null : spielerVon(c, zustand.markiert);
-    if (!m) return "";
-    const slot = sl[xi.indexOf(m.id)], passt2 = passendZu(xi, sl, c), da = [...xi.map((id) => spielerVon(c, id)), ...dis ? [] : bn.filter(einsatzbereit)].some((p) => p && passt2(p));
-    return `${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(m.n)} spielt ${kuerzel(m.pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
+    const k = zustand.markiert;
+    if (k == null || !istLuecke(k) && !spielerVon(c, k)) return "";
+    const slot = sl[platzVon(xi, k)];
+    if (istLuecke(k))
+      return `Lücke: ${kuerzel(slot)}. Tippe an, wer aus der Elf dorthin rücken soll. Die Lücke wandert auf seinen Platz.`;
+    const passt2 = passendZu(xi, sl, c), da = [
+      ...xi.map((_, i) => kennungAnPlatz(xi, i)),
+      ...dis ? [] : bn.filter(einsatzbereit).map((p) => p.id)
+    ].some(passt2);
+    return `${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(spielerVon(c, k).n)} spielt ${kuerzel(spielerVon(c, k).pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
   }
+  var lueckenzeile = (kennung, slot, passt2) => `<button class="pl platz-${slot} ${zustand.markiert === kennung ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${kennung}">${kuerzel(slot)}<span><span class="r">unbesetzt, ${POSITIONEN[slot]} fehlt</span>${passt2 ? ' <span class="passend">passt</span>' : ""}<small>Lücke verschieben</small></span></button>`;
   function aufstellungsliste(xi, sl, c, bn, dis) {
     const passt2 = passendZu(xi, sl, c), elf = xi.map((id, i) => {
       const p = spielerVon(c, id), slot = sl[i];
-      return (slot !== sl[i - 1] ? `<h3 class="teil platz-${slot}">${MANNSCHAFTSTEILE[slot]} <small>${sl.filter((x) => x === slot).length} × ${POSITIONEN[slot]}</small></h3>` : "") + (p ? spielerzeile(p, slot, { passt: passt2(p) }) : `<div class="pl platz-${slot}">${kuerzel(slot)}<span class="r">unbesetzt, ${POSITIONEN[slot]} fehlt</span></div>`);
+      return (slot !== sl[i - 1] ? `<h3 class="teil platz-${slot}">${MANNSCHAFTSTEILE[slot]} <small>${sl.filter((x) => x === slot).length} × ${POSITIONEN[slot]}</small></h3>` : "") + (p ? spielerzeile(p, slot, { passt: passt2(id) }) : lueckenzeile(kennungAnPlatz(xi, i), slot, passt2(kennungAnPlatz(xi, i))));
     }).join(""), folge = Object.keys(POSITIONEN), bank = [...bn].sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos)).map((p) => {
       const aus = dis || !einsatzbereit(p);
-      return spielerzeile(p, "", { dis: aus, passt: !aus && passt2(p) });
+      return spielerzeile(p, "", { dis: aus, passt: !aus && passt2(p.id) });
     }).join("");
     return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${elf}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bank}</div></div>`;
   }
@@ -8424,9 +8438,9 @@ td[class^="s-"] {
       zustand.markiert = null;
       return;
     }
-    const x = zustand.partie && zustand.partie.bench, xi = x ? x.xi : aktuellerVerein().xi, i = xi.indexOf(zustand.markiert), j = xi.indexOf(id);
+    const x = zustand.partie && zustand.partie.bench, xi = x ? x.xi : aktuellerVerein().xi, i = platzVon(xi, zustand.markiert), j = platzVon(xi, id);
     if (i >= 0 && j >= 0) [xi[i], xi[j]] = [xi[j], xi[i]];
-    else if (i < 0 && j < 0) {
+    else if (i < 0 && j < 0 || istLuecke(zustand.markiert) || istLuecke(id)) {
       zustand.markiert = id;
       return;
     } else {
@@ -8438,7 +8452,8 @@ td[class^="s-"] {
           zustand.partie.lines.push(
             mannschaftszeile(x, "g", [
               { n: spielerVon(x.c, neu).n, pfeil: "rein" },
-              ...o ? [" ", { n: o.n, pfeil: "raus" }] : []
+              " ",
+              { n: o.n, pfeil: "raus" }
             ])
           );
         }

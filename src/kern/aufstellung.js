@@ -55,3 +55,11 @@ export function tauschPasst(a, s, b, t) {
   const richtig = (p, slot) => +(p.pos === slot);
   return richtig(a, t) + richtig(b, s) > richtig(a, s) + richtig(b, t);
 }
+
+/** Ein leerer Platz hat statt einer Spielernummer eine negative Kennung, damit man ihn antippen kann. */
+export const kennungAnPlatz = (xi, i) => xi[i] ?? -1 - i;
+
+export const istLuecke = (kennung) => kennung != null && kennung < 0;
+
+/** Platz eines Spielers oder einer Lücke in der Elf, -1 auf der Bank. */
+export const platzVon = (xi, kennung) => (istLuecke(kennung) ? -1 - kennung : xi.indexOf(kennung));
