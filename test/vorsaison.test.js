@@ -85,3 +85,24 @@ test("Ohne Vorsaison gibt es keine Markierungen, nach dem Saisonende schon", () 
   neueSaison(S);
   pruefeVorsaison(S);
 });
+
+test("PUH-Pokal: Töpfe, Heimrecht der Amateure, Sieger im UFF-Pokal", () => {
+  const amateur = (i) => VEREINE[i].liga === "amateur";
+  for (let n = 0; n < 40; n++) {
+    const S = neuesSpiel([{ n: "Anna", club: 0 }]),
+      { tab, sieger } = S.vor,
+      oben = [...tab.d1, ...tab.d2.slice(0, 14)].map((z) => z.i),
+      unten = [...tab.d2.slice(14), ...tab.d3].map((z) => z.i),
+      runde = S.eu.P.runden[0];
+    assert.equal(runde.length, 32);
+    assert.equal(runde.flatMap((p) => [p.a, p.b]).filter(amateur).length, 10);
+    for (const p of runde) {
+      assert.equal([p.a, p.b].filter((i) => oben.includes(i)).length, 1);
+      assert.equal([p.a, p.b].filter((i) => unten.includes(i) || amateur(i)).length, 1);
+      assert.ok(!amateur(p.b), "Amateure spielen zu Hause");
+    }
+    assert.ok(
+      teilnehmer(S, sieger.P === tab.d1[0].i || sieger.P === sieger.L ? "L" : "U").includes(sieger.P),
+    );
+  }
+});

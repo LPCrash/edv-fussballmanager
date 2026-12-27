@@ -11,9 +11,9 @@ import {
 } from "../oberflaeche/bausteine.js";
 import { POKALE, SPIELTEXTE } from "../datenbank/index.js";
 import {
-  RUNDEN,
   VERLAENGERUNG,
   elfmeterschiessen,
+  rundenname,
   rundennummer,
   siegerVon,
   starteEuropa,
@@ -27,6 +27,9 @@ import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { speicher, zustand } from "../oberflaeche/zustand.js";
 import { waehle, zufall, zufallszahl } from "../kern/helfer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
+
+/** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des PUH-Pokals. */
+const VIELE_PARTIEN = 30;
 
 export function anpfiff() {
   speicher.set();
@@ -123,10 +126,26 @@ export const spielminute = (n) =>
 
 const menschlich = (g) => zustand.partie.hg.includes(g);
 
+/** Verlängerung und Elfmeterschießen auf Plätzen ohne Manager: Darauf muss niemand warten. */
+function entscheideNebenan() {
+  const P = zustand.partie;
+  P.abschnitt = 2;
+  P.d.forEach((m, g) => {
+    if (m.aus) return;
+    for (let min = VERLAENGERUNG[0] + 1; min <= VERLAENGERUNG[1]; min++) spieleMinute(zustand.spiel, m, min);
+    P.sc[g] = [...m.g];
+    if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
+  });
+}
+
 /** Geht es nach dem Ende eines Abschnitts weiter? Erst Verlängerung, dann Elfmeterschießen. */
 function naechsterAbschnitt() {
   const P = zustand.partie;
   if (P.abschnitt === 0 && starteVerlaengerung(zustand.spiel, P.d)) {
+    if (!P.d.some((m, g) => !m.aus && menschlich(g))) {
+      entscheideNebenan();
+      return false;
+    }
     P.abschnitt = 1;
     [P.min, P.max] = VERLAENGERUNG;
     P.idle = "Verlängerung. Die Beine werden schwer.";
@@ -182,7 +201,11 @@ export function berechneMinute() {
       l.hu = hu;
       if (!hu && !l.sc) continue;
       if (hu) zustand.partie.q.push(l);
-      else if (zustand.partie.hg.some((i) => zustand.partie.d[i].wb === m.wb)) {
+      else if (zustand.partie.d.length > VIELE_PARTIEN) {
+        /* Bei so vielen Plätzen läuft nur die Konferenz mit, sonst käme der Ticker nicht hinterher */
+        zustand.partie.sc[g] = l.sc;
+        zustand.partie.nw = g;
+      } else if (zustand.partie.hg.some((i) => zustand.partie.d[i].wb === m.wb)) {
         zustand.partie.q.push({
           ...l,
           k: "dim",
@@ -250,11 +273,12 @@ function pokalzeile(m, elf) {
   if (!m.pokal) return "";
   const { hin, einzeln } = m.pokal,
     w = zustand.partie.end ? siegerVon(m) : null,
-    teile = [RUNDEN[rundennummer(zustand.spiel, m.wb)] + (einzeln ? "" : hin ? ", Rückspiel" : ", Hinspiel")];
+    runde = rundenname(m.wb, rundennummer(zustand.spiel, m.wb)),
+    teile = [runde + (einzeln ? "" : hin ? ", Rückspiel" : ", Hinspiel")];
   if (hin) teile.push(`Hinspiel ${hin[1]}:${hin[0]}`);
   if (elf) teile.push(`<span class="y">Elfmeterschießen ${elf.join(":")}</span>`);
   if (w === 0 || w === 1) teile.push(`<span class="g">${sicher(m.s[w].c.s)} ist weiter</span>`);
-  return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ").replace("ist weiter", RUNDEN[rundennummer(zustand.spiel, m.wb)] === "Finale" ? "holt den Pokal" : "ist weiter")}</p>`;
+  return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ").replace("ist weiter", runde === "Finale" ? "holt den Pokal" : "ist weiter")}</p>`;
 }
 
 export function zeichneSpieltag() {

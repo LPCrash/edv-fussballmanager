@@ -3,6 +3,7 @@ import { spielePokaleDurch } from "./europa.js";
 import {
   AUFSTEIGER,
   DEUTSCHE_LIGEN,
+  aufUndAbstieg,
   berechneTabelle,
   nachStaerke,
   neueLiga,
@@ -12,13 +13,22 @@ import {
 const pokalsieger = (eu) => Object.fromEntries(Object.entries(eu || {}).map(([k, e]) => [k, e.sieger]));
 
 /** Hält eine Saison fest. `tab` sind die Tabellen je Liga, `wechsel` kommt aus aufUndAbstieg. */
-export const saisonrueckblick = (season, tab, wechsel, eu) => ({
+const saisonrueckblick = (season, tab, wechsel, eu) => ({
   season,
   tab,
   auf: wechsel.flatMap((w) => w.auf),
   ab: wechsel.flatMap((w) => w.ab),
   sieger: pokalsieger(eu),
 });
+
+/** Rückblick auf die laufende, zu Ende gespielte Saison. */
+export const rueckblick = (S) =>
+  saisonrueckblick(
+    S.season,
+    Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)])),
+    aufUndAbstieg(S),
+    S.eu,
+  );
 
 /** Setzt Auf- und Absteiger auf ihre Plätze. Die Vereine tauschen nur die Zeilen, deshalb bleibt es
     die Tabelle einer wirklich gespielten Saison. */

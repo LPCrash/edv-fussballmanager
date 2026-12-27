@@ -445,6 +445,9 @@ tr.auf td {
   grid-template-columns: minmax(0, 1fr) 22px 22px 74px;
   gap: 4px;
 }
+.ko.einzel > div {
+  grid-template-columns: minmax(0, 1fr) 22px 74px;
+}
 .ko span {
   overflow: hidden;
   text-overflow: ellipsis;

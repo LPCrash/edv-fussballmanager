@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { POKALE } from "../src/datenbank/index.js";
+import { POKALE, VEREINE } from "../src/datenbank/index.js";
 import {
   aktualisiereSpielstand,
   aufUndAbstieg,
@@ -57,10 +57,15 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
       start.map((f) => f.length),
       Object.values(POKALE).map((p) => p.teilnehmer),
     );
-    assert.equal(new Set(start.flat()).size, 48, "Kein Verein spielt in beiden Pokalen");
+    const europa = ["L", "U"].flatMap((k) => spiel.eu[k].runden[0].flatMap((p) => [p.a, p.b]));
+    assert.equal(new Set(europa).size, 48, "Kein Verein spielt in beiden Europapokalen");
+    assert.equal(new Set(start[0]).size, 64);
 
     const europawochen = spieleSaison(spiel);
-    if (start.flat().includes(0)) assert.ok(europawochen >= 2, "Anna startet europäisch");
+    assert.ok(
+      europawochen >= 1 + 2 * (saison === 1 && europa.includes(0)),
+      "PUH-Pokal und, wenn Anna dabei ist, Europa",
+    );
     pruefeEndstand(spiel);
     for (const e of Object.values(spiel.eu)) assert.ok(e.sieger != null);
     const ids = spiel.clubs.flatMap((c) => c.pl.map((p) => p.id));
@@ -114,6 +119,7 @@ test("Spielstand ohne die kleineren Länder läuft samt Europapokal weiter", asy
     pokale = JSON.stringify(alt.eu);
   const spiel = aktualisiereSpielstand(alt);
   assert.equal(JSON.stringify(spiel.eu), pokale);
+  assert.equal(spiel.clubs.length, VEREINE.length);
   assert.equal(spiel.ligen.length, 12);
   spieleSaison(spiel);
   pruefeEndstand(spiel);

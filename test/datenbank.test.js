@@ -12,11 +12,14 @@ test("Zwölf Ligen mit je 18 Vereinen, dazu genug Pokalgäste", () => {
   const uff = db.LIGEN.map((l) => l.uffplaetze).filter(Boolean);
   const plaetze = uff.reduce((s, n) => s + n, 0);
   assert.ok(
-    uff.length < db.POKALE.L.teilnehmer && plaetze < db.POKALE.U.teilnehmer,
-    "Platz für Titelverteidiger",
+    uff.length < db.POKALE.L.teilnehmer && plaetze + 2 <= db.POKALE.U.teilnehmer,
+    "Platz für Titelverteidiger und PUH-Pokalsieger",
   );
   assert.ok(gaeste.length >= db.POKALE.L.teilnehmer - uff.length + db.POKALE.U.teilnehmer - plaetze);
   assert.ok(gaeste.every((v) => v.land));
+  const amateure = db.VEREINE.filter((v) => v.liga === "amateur");
+  assert.ok(amateure.length >= db.POKALE.P.teilnehmer - 54);
+  assert.ok(amateure.every((v) => v.land === "Amateure" && v.stadion > 0));
 });
 
 test("Vereine haben eindeutige id und Namen und vollständige Angaben", () => {

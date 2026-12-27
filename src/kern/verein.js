@@ -1,5 +1,5 @@
 /* Ein Verein: anlegen, Stimmung, Gehälter */
-import { KADER, NAMEN_EUROPA } from "../datenbank/index.js";
+import { KADER, NACHNAMEN, NAMEN_EUROPA } from "../datenbank/index.js";
 import { neueEingespieltheit, stammsystem } from "./eingespieltheit.js";
 import { begrenze, zufallszahl } from "./helfer.js";
 import { neuerSpieler, spielerAusDatenbank } from "./spieler.js";
@@ -36,12 +36,11 @@ export function neuerVerein(d) {
   };
 }
 
-/** Ausländische Vereine bekommen erst dann Spieler, wenn sie gegen einen Manager antreten. */
+/** Amateure und ausländische Vereine bekommen erst dann Spieler, wenn sie gegen einen Manager antreten. */
 export function sorgeFuerKader(c) {
   if (c.pl.length) return;
-  c.pl = [..."TTAAAAAAMMMMMMSSSS"].map((pos) =>
-    neuerSpieler(pos, c.base, 0, NAMEN_EUROPA[c.land] || NAMEN_EUROPA[""]),
-  );
+  const namen = c.land === "Amateure" ? NACHNAMEN : NAMEN_EUROPA[c.land] || NAMEN_EUROPA[""];
+  c.pl = [..."TTAAAAAAMMMMMMSSSS"].map((pos) => neuerSpieler(pos, c.base, 0, namen));
 }
 
 /** Stärke für Spiele, die nur im Hintergrund laufen: Schnitt der besten elf Spieler. */

@@ -1,4 +1,5 @@
-/* Europapokale: Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung, Elfmeterschießen */
+/* Pokale: OHA-, UFF- und PUH-Pokal. Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung,
+   Elfmeterschießen */
 import { LIGEN, POKALE, SPIELTEXTE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, spielerVon } from "./spieler.js";
@@ -6,16 +7,28 @@ import { mische, waehle, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { sorgeFuerKader } from "./verein.js";
 
-export const RUNDEN = ["1. Runde", "Achtelfinale", "Viertelfinale", "Halbfinale", "Finale"];
+/** Nach diesen Liga-Spieltagen wird unter der Woche gespielt: je Runde ein Spiel oder Hin- und Rückspiel.
+    PUH-Pokal und Europapokale teilen sich keinen Termin. */
+const TERMINE = {
+  P: [[1], [6], [12], [19], [26], [33]],
+  L: [
+    [8, 10],
+    [15, 17],
+    [22, 24],
+    [30, 32],
+  ],
+  U: [
+    [2, 4],
+    [8, 10],
+    [15, 17],
+    [22, 24],
+    [30, 32],
+  ],
+};
 
-/** Nach diesen Liga-Spieltagen wird unter der Woche europäisch gespielt: je Runde Hin- und Rückspiel. */
-const TERMINE = [
-  [2, 4],
-  [8, 10],
-  [15, 17],
-  [22, 24],
-  [30, 32],
-];
+/** Name der Runde `nr` (ab 0) eines Pokals. */
+export const rundenname = (k, nr) =>
+  ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
 
 /** Verlängerungsminuten laufen intern von 201 bis 230, damit sie nicht mit der Nachspielzeit kollidieren. */
 export const VERLAENGERUNG = [200, 230];
@@ -24,82 +37,118 @@ const elfmeterschiessenMaximum = 5;
 
 /* ---------- Teilnehmer und Auslosung ---------- */
 
-/** Qualifikation nach der Vorsaison (siehe vorsaison.js). Ist sie unbekannt, entscheidet die Stärke. */
-export function neueEuropasaison(S, vor) {
-  const tabellen = vor
-      ? Object.fromEntries(Object.entries(vor.tab).map(([id, t]) => [id, t.map((z) => z.i)]))
-      : Object.fromEntries(
-          S.ligen.map((l) => [l.id, [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base)]),
-        ),
-    titel = Object.fromEntries(Object.keys(POKALE).map((k) => [k, vor?.sieger[k]])),
-    dabei = new Set(),
-    gaeste = mische(VEREINE.flatMap((v, i) => (v.liga === "gast" ? [i] : [])));
+/** Wer sich sportlich für Europa qualifiziert; den Rest füllen Gäste. `tab` sind die Tabellen der
+    Vorsaison, `sieger` ihre Pokalsieger. */
+export function europafelder({ tab, sieger }) {
+  const dabei = new Set(),
+    nimm = (feld, i) => {
+      if (i == null || dabei.has(i)) return false;
+      dabei.add(i);
+      feld.push(i);
+      return true;
+    },
+    ligen = LIGEN.filter((l) => l.uffplaetze),
+    L = [],
+    U = [];
   /* Die Landesmeister zuerst, damit niemand in beiden Pokalen antritt */
+  nimm(L, sieger.L);
+  for (const l of ligen) nimm(L, tab[l.id][0].i);
+  nimm(U, sieger.U);
+  nimm(U, sieger.P);
+  for (const l of ligen) {
+    let frei = l.uffplaetze;
+    for (const { i } of tab[l.id]) if (frei && nimm(U, i)) frei--;
+  }
+  return { L, U };
+}
+
+const vereineMit = (liga) => VEREINE.flatMap((v, i) => (v.liga === liga ? [i] : []));
+
+/** Alle 54 Vereine der drei Ligen in der Reihenfolge der Vorsaison, dazu zufällige Amateurvereine. */
+function pokalfeld(tab) {
+  const profis = LIGEN.filter((l) => l.land === "Deutschland").flatMap((l) => tab[l.id].map((z) => z.i));
+  return profis.concat(mische(vereineMit("amateur")).slice(0, POKALE.P.teilnehmer - profis.length));
+}
+
+/** Lost alle Pokale aus. Es zählt die Vorsaison (siehe vorsaison.js); ist sie unbekannt, die Stärke. */
+export function neuePokalsaison(S, vor) {
+  vor ||= {
+    tab: Object.fromEntries(
+      S.ligen.map((l) => [
+        l.id,
+        l.cl.map((i) => ({ i })).sort((a, b) => S.clubs[b.i].base - S.clubs[a.i].base),
+      ]),
+    ),
+    sieger: {},
+  };
+  const felder = { P: pokalfeld(vor.tab), ...europafelder(vor) },
+    gaeste = mische(vereineMit("gast"));
   S.eu = {};
-  for (const [k, p] of Object.entries(POKALE)) {
-    const feld = [],
-      nimm = (i) => {
-        if (i == null || dabei.has(i) || feld.length >= p.teilnehmer) return false;
-        dabei.add(i);
-        feld.push(i);
-        return true;
-      };
-    nimm(titel[k]);
-    for (const l of LIGEN) {
-      const t = tabellen[l.id];
-      if (!l.uffplaetze) continue;
-      if (k === "L") nimm(t[0]);
-      else {
-        let frei = l.uffplaetze;
-        for (const i of t) if (frei && nimm(i)) frei--;
-      }
-    }
-    for (const g of gaeste) nimm(g);
+  for (const [k, feld] of Object.entries(felder)) {
+    while (feld.length < POKALE[k].teilnehmer) feld.push(gaeste.pop());
     S.eu[k] = { runden: [], sieger: null };
     losaus(S, k, feld);
   }
 }
 
-/** Lost die nächste Runde aus; zu Beginn gehen sich Vereine eines Landes aus dem Weg. */
+/** Lost die nächste Runde aus. Im PUH-Pokal trifft in der 1. Runde die obere auf die untere Hälfte des
+    Feldes, und Amateure haben immer Heimrecht. In Europa gehen sich zu Beginn Vereine eines Landes
+    aus dem Weg. */
 function losaus(S, k, feld) {
   const e = S.eu[k],
     erste = !e.runden.length,
+    amateur = (i) => VEREINE[i].liga === "amateur",
     land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
   let t;
-  for (let versuch = 0; versuch < 200; versuch++) {
+  if (k === "P") {
     t = mische(feld);
-    if (!erste || t.every((x, i) => i % 2 || land(x) !== land(t[i + 1]))) break;
-  }
+    if (erste) {
+      const oben = mische(feld.slice(0, feld.length / 2)),
+        unten = mische(feld.slice(feld.length / 2));
+      t = oben.flatMap((a, i) => mische([a, unten[i]]));
+    }
+    for (let i = 0; i < t.length; i += 2)
+      if (amateur(t[i + 1]) && !amateur(t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
+  } else
+    for (let versuch = 0; versuch < 200; versuch++) {
+      t = mische(feld);
+      if (!erste || t.every((x, i) => i % 2 || land(x) !== land(t[i + 1]))) break;
+    }
   e.runden.push(
     t.flatMap((a, i) => (i % 2 ? [] : [{ a, b: t[i + 1], hin: null, rueck: null, w: null, zus: "" }])),
   );
 }
 
-/** Nummer der laufenden Runde in RUNDEN. */
-export const rundennummer = (S, k) => POKALE[k].ersteRunde + S.eu[k].runden.length - 1;
+/** Nummer der laufenden Runde, ab 0. */
+export const rundennummer = (S, k) => S.eu[k].runden.length - 1;
 
 /* ---------- Termine ---------- */
 
-/** Pokalpartien nach dem Liga-Spieltag `rd`: { k, nr, h, a, spiel, einzeln } */
+/** Pokalpartien nach dem Liga-Spieltag `rd`: { k, nr, h, a, spiel, einzeln, neutral } */
 export function pokalpartien(S, rd = S.rd) {
-  const runde = TERMINE.findIndex((t) => t.includes(rd));
-  if (runde < 0 || !S.eu) return [];
-  const spiel = TERMINE[runde].indexOf(rd) + 1;
   return Object.keys(POKALE).flatMap((k) => {
-    const e = S.eu[k];
-    if (e.sieger != null || rundennummer(S, k) !== runde) return [];
-    const einzeln = POKALE[k].einzelfinale && runde === RUNDEN.length - 1;
-    if (einzeln && spiel === 1) return [];
+    const e = S.eu?.[k];
+    if (!e || e.sieger != null) return [];
+    const runde = rundennummer(S, k),
+      termine = TERMINE[k][runde],
+      neutral = POKALE[k].einzelfinale && runde === TERMINE[k].length - 1,
+      einzeln = neutral || !!POKALE[k].einzelspiel,
+      spiel = termine.indexOf(rd) + 1;
+    if (!spiel || (einzeln && spiel < termine.length)) return [];
     return e.runden.at(-1).map(({ a, b }, nr) => ({
       k,
       nr,
       spiel,
       einzeln,
+      neutral,
       h: spiel === 1 || einzeln ? a : b,
       a: spiel === 1 || einzeln ? b : a,
     }));
   });
 }
+
+/** Steht in dieser Woche der PUH-Pokal an und nicht Europa? */
+export const istPuhWoche = (S) => pokalpartien(S)[0]?.k === "P";
 
 const partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
 
@@ -117,13 +166,15 @@ export function naechstePartie(S, club) {
     return {
       h: p.h,
       a: p.a,
-      neutral: p.einzeln,
-      titel: `${POKALE[p.k].name}, ${RUNDEN[rundennummer(S, p.k)]}`,
-      zusatz: p.einzeln
+      neutral: p.neutral,
+      titel: `${POKALE[p.k].name}, ${rundenname(p.k, rundennummer(S, p.k))}`,
+      zusatz: p.neutral
         ? "Ein Spiel, ein Pokal. Neutraler Platz."
-        : p.spiel === 1
-          ? "Hinspiel. Auswärtstore zählen bei Gleichstand doppelt."
-          : `Rückspiel. Hinspiel aus deiner Sicht: ${(p.a === club ? hin : [hin[1], hin[0]]).join(":")}.`,
+        : p.einzeln
+          ? "Nur ein Spiel, wer verliert, ist raus."
+          : p.spiel === 1
+            ? "Hinspiel. Auswärtstore zählen bei Gleichstand doppelt."
+            : `Rückspiel. Hinspiel aus deiner Sicht: ${(p.a === club ? hin : [hin[1], hin[0]]).join(":")}.`,
     };
   }
   const l = S.ligen.find((q) => q.cl.includes(club)),
@@ -137,8 +188,8 @@ export function naechstePartie(S, club) {
 export function starteEuropa(S) {
   return pokalpartien(S).map((p) => {
     const mensch = S.hum.some((h) => h.club === p.h || h.club === p.a),
-      m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.einzeln);
-    m.neutral = p.einzeln;
+      m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.neutral);
+    m.neutral = p.neutral;
     m.pokal = { ...p, hin: p.einzeln ? null : S.eu[p.k].runden.at(-1)[p.nr].hin };
     return m;
   });
@@ -229,10 +280,11 @@ export function spieleDurch(S, d) {
   return d;
 }
 
-/** Spielt eine ganze Europapokalsaison ohne Manager im Hintergrund, von der Auslosung bis zum Finale. */
+/** Spielt eine ganze Pokalsaison ohne Manager im Hintergrund, von der Auslosung bis zum Finale. */
 export function spielePokaleDurch(S) {
-  neueEuropasaison(S);
-  for (S.rd of TERMINE.flat()) trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
+  neuePokalsaison(S);
+  for (S.rd = 1; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
+    trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
 }
 
 /* ---------- Eintragen ---------- */
@@ -272,7 +324,7 @@ export function trageEuropaEin(S, d) {
   return sieger;
 }
 
-/** Nach einem Liga-Spieltag: Europawoche ansetzen oder, wenn kein Manager spielt, im Hintergrund austragen. */
+/** Nach einem Liga-Spieltag: Pokalwoche (`europawoche`, auch für den PUH-Pokal) ansetzen oder, wenn kein Manager spielt, im Hintergrund austragen. */
 export function pruefeEuropawoche(S) {
   const partien = pokalpartien(S);
   S.europawoche = partien.some((p) => S.hum.some((h) => h.club === p.h || h.club === p.a));

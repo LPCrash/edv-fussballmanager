@@ -1,10 +1,18 @@
 {
+  "P": {
+    "name": "PUH-Pokal",
+    "kurz": "PUH-Pokal",
+    "untertitel": "Deutscher Pokal",
+    "teilnehmer": 64,
+    "einzelspiel": true,
+    "einzelfinale": true,
+    "praemien": [20, 40, 80, 150, 250, 400, 700]
+  },
   "L": {
     "name": "OHA-Pokal",
     "kurz": "OHA-Pokal",
     "untertitel": "Pokal der Landesmeister",
     "teilnehmer": 16,
-    "ersteRunde": 1,
     "einzelfinale": true,
     "praemien": [150, 250, 400, 600, 1000]
   },
@@ -12,7 +20,6 @@
     "name": "UFF-Pokal",
     "kurz": "UFF-Pokal",
     "teilnehmer": 32,
-    "ersteRunde": 0,
     "einzelfinale": false,
     "praemien": [60, 100, 160, 260, 400, 600]
   }

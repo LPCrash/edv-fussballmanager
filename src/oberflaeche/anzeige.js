@@ -10,7 +10,7 @@ import { ansicht as team } from "../bereiche/team.js";
 import { ansichtErgebnis, ansichtSaisonende, ansichtTestspiele } from "../bereiche/saison.js";
 import { SPIELTAGE } from "../kern/liga.js";
 import { planeGegner } from "../kern/beobachtung.js";
-import { naechsterDran } from "../kern/europa.js";
+import { istPuhWoche, naechsterDran } from "../kern/europa.js";
 import { WOCHEN, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
 
@@ -25,7 +25,7 @@ export const BEREICHE = {
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istPuhWoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>
@@ -55,7 +55,7 @@ export function zeichne(keep) {
       kopfzeile() +
       BEREICHE[zustand.reiter].ansicht() +
       fussleiste(
-        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? "Zum Europapokal" : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
+        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? (istPuhWoche(zustand.spiel) ? "Zum PUH-Pokal" : "Zum Europapokal") : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
       );
   }
   app.innerHTML = h;

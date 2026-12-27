@@ -5,11 +5,11 @@ import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neuerSpieler } from "./spieler.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
-import { neueEuropasaison } from "./europa.js";
+import { neuePokalsaison } from "./europa.js";
 import { nachwuchsbonus } from "./mitarbeiter.js";
 import { schnellePartie } from "./spielberechnung.js";
 import { beginneVorbereitung } from "./vorbereitung.js";
-import { erfindeVorsaison, saisonrueckblick } from "./vorsaison.js";
+import { erfindeVorsaison, rueckblick } from "./vorsaison.js";
 
 export const SPIELTAGE = 34;
 /** So viele Vereine steigen je Liga auf und ab. */
@@ -51,7 +51,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 5,
+    v: 6,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -64,7 +64,7 @@ export function neuesSpiel(hum) {
   };
   S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
   S.vor = erfindeVorsaison(S);
-  neueEuropasaison(S, S.vor);
+  neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   hum.forEach(
     (h) =>
@@ -170,12 +170,7 @@ export function neueSaison(S) {
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
   const wechsel = aufUndAbstieg(S),
     neu = new Map();
-  S.vor = saisonrueckblick(
-    S.season,
-    Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)])),
-    wechsel,
-    S.eu,
-  );
+  S.vor = rueckblick(S);
   for (const w of wechsel) {
     const oben = S.ligen.find((l) => l.id === w.oben),
       unten = S.ligen.find((l) => l.id === w.unten);
@@ -213,7 +208,7 @@ export function neueSaison(S) {
   S.ligen = S.ligen.map((l) => neueLiga(l.id, l.cl));
   S.phase = "office";
   S.turn = 0;
-  neueEuropasaison(S, S.vor);
+  neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   S.hum.forEach((h) => {
     h.bill = null;
@@ -231,16 +226,18 @@ export function neueSaison(S) {
     v3: ohne Eingespieltheit, mit Grillabend als Training.
     v4: ohne Mitarbeiter und Vorbereitung; beides fehlt in S einfach, Vorbereitung gibt es ab der
     nächsten Saison.
+    v5: ohne Amateurvereine und PUH-Pokal, der mit der nächsten Saison beginnt.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 5) return S;
+  if (!S || S.v >= 6) return S;
   if (S.v < 3) ergaenzeLigen(S);
+  else S.clubs.push(...VEREINE.slice(S.clubs.length).map(neuerVerein));
   /* Das zuletzt gespielte System gilt als Stammsystem und wächst mit den bisherigen Spieltagen. */
   for (const c of S.clubs) {
     c.eing ??= neueEingespieltheit(c.tac.f, c.pl.length ? Math.round(100 - 45 * 0.96 ** S.rd) : 75);
     if (c.tr === "grill") c.tr = "erholung";
   }
-  S.v = 5;
+  S.v = 6;
   return S;
 }
 
@@ -267,9 +264,9 @@ function ergaenzeLigen(S) {
     while (l.res.length < S.rd) spieleHintergrund(S, l);
     S.ligen.push(l);
   }
-  /* Mitten in der Saison ist es für den Europapokal zu spät, er beginnt mit der nächsten. */
+  /* Mitten in der Saison ist es für die Pokale zu spät, sie beginnen mit der nächsten. */
   if (S.v === 1) {
-    if (S.rd < 2) neueEuropasaison(S);
+    if (S.rd < 1) neuePokalsaison(S);
     else S.eu = null;
   }
 }

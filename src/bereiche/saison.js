@@ -1,7 +1,7 @@
 /* Seiten nach dem Spieltag und am Saisonende */
 import { ansicht as tabelle } from "./tabelle.js";
 import { POKALE } from "../datenbank/index.js";
-import { RUNDEN, naechsterDran, rundennummer } from "../kern/europa.js";
+import { europafelder, istPuhWoche, naechsterDran, rundenname, rundennummer } from "../kern/europa.js";
 import {
   aufUndAbstieg,
   berechneTabelle,
@@ -13,13 +13,14 @@ import {
 } from "../kern/liga.js";
 import { alsMark, fussleiste, sicher } from "../oberflaeche/bausteine.js";
 import { planeGegner } from "../kern/beobachtung.js";
+import { rueckblick } from "../kern/vorsaison.js";
 import { WOCHEN, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
 import { zustand } from "../oberflaeche/zustand.js";
 
 export function ansichtErgebnis() {
   const S = zustand.spiel,
-    titel = S.ergebnis ? "Europapokal, Endstand" : `${S.rd}. Spieltag, Endstand`;
-  return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
+    titel = S.ergebnis ? `${POKALE[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`;
+  return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? (istPuhWoche(S) ? "Zum PUH-Pokal" : "Zur Europawoche") : "Nächste Woche"}</button>`)}`;
 }
 
 function testbericht(h) {
@@ -39,7 +40,7 @@ export function ansichtTestspiele() {
   return `<div class="head"><span class="y">Vorbereitung, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? "Zweite Woche" : "Auf zum 1. Spieltag"}</button>`)}`;
 }
 
-function fazit(q, wechsel) {
+function fazit(q, wechsel, felder) {
   const S = zustand.spiel,
     k = tabellenplatz(S, q.club),
     liga = ligadaten(ligaVon(S, q.club).id),
@@ -52,13 +53,8 @@ function fazit(q, wechsel) {
           : k <= saisonziel(S, q.club)
             ? "Vorstandsziel erreicht, es gibt Schnittchen."
             : "Der Vorstand möchte „mal reden“.",
-    europa = !liga.uffplaetze
-      ? ""
-      : k === 1
-        ? ` Nächste Saison: ${POKALE.L.name}.`
-        : k <= 1 + liga.uffplaetze
-          ? ` Nächste Saison: ${POKALE.U.name}.`
-          : "";
+    pokal = Object.keys(felder).find((p) => felder[p].includes(q.club)),
+    europa = pokal ? ` Nächste Saison: ${POKALE[pokal].name}.` : "";
   return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
 }
 
@@ -68,15 +64,16 @@ export function ansichtSaisonende() {
     meister = (l) => S.clubs[berechneTabelle(S, l)[0].i],
     top = erste.cl.flatMap((i) => S.clubs[i].pl).sort((a, b) => b.g - a.g)[0],
     wechsel = aufUndAbstieg(S),
+    felder = europafelder(rueckblick(S)),
     namen = (l) => l.map((i) => sicher(S.clubs[i].s)).join(", ");
-  return `<div class="box"><h1>Meister: ${sicher(meister(erste).n)}</h1><p style="margin-top:8px">Torschützenkönig: ${sicher(top.n)} mit ${top.g} Treffern.</p>${S.hum.map((q) => fazit(q, wechsel)).join("")}</div>
+  return `<div class="box"><h1>Meister: ${sicher(meister(erste).n)}</h1><p style="margin-top:8px">Torschützenkönig: ${sicher(top.n)} mit ${top.g} Treffern.</p>${S.hum.map((q) => fazit(q, wechsel, felder)).join("")}</div>
  <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten).name}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
- <div class="box"><h2>Europa</h2>${
+ <div class="box"><h2>Pokale und Ausland</h2>${
    S.eu
      ? Object.entries(POKALE)
          .map(
            ([k, p]) =>
-             `<p>${p.name}: <span class="y">${S.eu[k].sieger == null ? RUNDEN[rundennummer(S, k)] : sicher(S.clubs[S.eu[k].sieger].n)}</span></p>`,
+             `<p>${p.name}: <span class="y">${!S.eu[k] ? "ab nächster Saison" : S.eu[k].sieger == null ? rundenname(k, rundennummer(S, k)) : sicher(S.clubs[S.eu[k].sieger].n)}</span></p>`,
          )
          .join("")
      : ""

@@ -5,7 +5,7 @@ import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zusta
 import { alsMark, balken, scoutbericht, sicher } from "../oberflaeche/bausteine.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
-import { ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
+import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
 import { naechstePartie } from "../kern/europa.js";
 import { spielerVon } from "../kern/spieler.js";
 import {
@@ -25,12 +25,14 @@ export function naechstesSpiel() {
     g = naechstePartie(zustand.spiel, i),
     hm = g.h === i,
     o = hm ? g.a : g.h,
+    c = zustand.spiel.clubs[o],
     liga = ligaVon(zustand.spiel, o),
     fremd = liga !== ligaVon(zustand.spiel, i),
     wo = liga
-      ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga.id).name} (${ligadaten(liga.id).land})` : ""}`
-      : `Meisterlich unbekannt, ${zustand.spiel.clubs[o].land}`,
-    c = zustand.spiel.clubs[o],
+      ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga.id).name}${DEUTSCHE_LIGEN.includes(liga.id) ? "" : ` (${ligadaten(liga.id).land})`}` : ""}`
+      : c.land === "Amateure"
+        ? "Amateurverein"
+        : `Meisterlich unbekannt, ${c.land}`,
     hu = zustand.spiel.hum.find((h) => h.club === o);
   return `${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p>`;
 }

@@ -1,8 +1,8 @@
-/* Tabelle: Ligen, Europapokale, letzte Ergebnisse, Torjäger */
+/* Tabelle: Ligen, Vorsaison, Pokale, letzte Ergebnisse, Torjäger */
 import { AUFSTEIGER, DEUTSCHE_LIGEN, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
 import { vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
-import { RUNDEN } from "../kern/europa.js";
+import { rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { ergebnisliste, knopfleiste, sicher } from "../oberflaeche/bausteine.js";
 
@@ -17,11 +17,11 @@ function auswahl(wb) {
     "wb",
     wb,
     LIGEN.filter((l) => !DEUTSCHE_LIGEN.includes(l.id)).map((l) => [l.id, l.land]),
-  )}</div>${knopfleiste(
+  )}</div><div class="laender">${knopfleiste(
     "wb",
     wb,
     Object.entries(POKALE).map(([k, p]) => [k, p.kurz]),
-  )}</div>`;
+  )}</div></div>`;
 }
 
 /** Trennlinien und Erklärung: Europaplätze, Aufstieg, Abstieg. */
@@ -35,7 +35,7 @@ function grenzen(id, anzahl) {
     linien[1] = "eu";
     linien[1 + uff] = "eu";
     text.push(
-      `Platz 1: ${POKALE.L.kurz}. Platz 2 ${uff > 2 ? "bis" : "und"} ${1 + uff}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`,
+      `Platz 1: ${POKALE.L.kurz}. Platz 2 ${uff > 2 ? "bis" : "und"} ${1 + uff}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.${stufe === 0 ? ` Der ${POKALE.P.kurz}-Sieger spielt im ${POKALE.U.kurz}.` : ""}`,
     );
   }
   if (stufe > 0) {
@@ -52,8 +52,9 @@ function grenzen(id, anzahl) {
 /** Zeichen für die Erfolge der Vorsaison: [Zeichen, Farbe, Erklärung] */
 const ERFOLGE = {
   meister: ["M", "y", "Meister"],
-  L: ["O", "c", POKALE.L.kurz],
-  U: ["U", "p", POKALE.U.kurz],
+  P: ["P", "c", `${POKALE.P.kurz}-Sieger`],
+  L: ["O", "", `${POKALE.L.kurz}-Sieger`],
+  U: ["U", "p", `${POKALE.U.kurz}-Sieger`],
   auf: ["▲", "g", "Aufsteiger"],
   ab: ["▼", "r", "Absteiger"],
 };
@@ -109,15 +110,17 @@ function ansichtLiga(liga) {
       .filter((a) => a[0].g)
       .sort((a, b) => b[0].g - a[0].g)
       .slice(0, 8);
-  return `<div class="cols"><div class="box"><h2>${deutsch ? daten.name : `${daten.land}: ${daten.name}`}</h2>${saisonwahl()}<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${t.map((r, i) => `<tr class="${hu.has(r.i) ? "me" : ""} ${linien[i + 1] || ""}"><td>${i + 1}</td><td>${[sicher(S.clubs[r.i].s), ...vorjahreserfolge(S, r.i).map(zeichen)].join(" ")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`).join("")}</tbody></table>${legende(t)}<p class="dim" style="margin-top:8px">${text}</p></div>
+  return `<div class="cols"><div class="box"><h2>${deutsch ? daten.name : `${daten.land}: ${daten.name}`}</h2>${saisonwahl()}<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${t.map((r, i) => `<tr class="${hu.has(r.i) ? "me" : ""} ${linien[i + 1] || ""}"><td>${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${vorjahreserfolge(S, r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`).join("")}</tbody></table>${legende(t)}<p class="dim" style="margin-top:8px">${text}</p></div>
  <div>${alt ? pokalsieger() : ""}${n && !alt ? `<div class="box"><h2>${n}. Spieltag</h2>${ergebnisliste(liga.fx[n - 1].map(([h, a], i) => ({ h, a, erg: liga.res[n - 1][i] })))}</div>` : ""}${deutsch && !alt ? `<div class="box"><h2>Torjäger</h2>${sc.length ? sc.map(([p, c]) => `<div style="display:flex;justify-content:space-between"><span>${sicher(p.n)} <span class="dim">${sicher(c.s)}</span></span><span class="y">${p.g}</span></div>`).join("") : "<p>Noch hat niemand getroffen.</p>"}</div>` : ""}</div></div>`;
 }
 
-function pokalpaarung(p, hu, einzeln) {
+function pokalpaarung(p, hu, einzeln, national) {
   const S = zustand.spiel,
+    /* Im PUH-Pokal die heutige Liga, in Europa das Land */
+    herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(S, i).id)[national ? "name" : "land"],
     zeile = (i, hin, rueck, zus) =>
-      `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(S.clubs[i].land || ligadaten(ligaVon(S, i).id).land)}</small></span><i>${hin ?? "–"}</i><i>${einzeln ? "" : (rueck ?? "–")}</i><i>${zus}</i></div>`;
-  return `<div class="ko">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
+      `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+  return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
 }
 
 function ansichtPokal(k) {
@@ -126,12 +129,11 @@ function ansichtPokal(k) {
     e = S.eu?.[k],
     hu = manager();
   if (!e)
-    return `<div class="box"><h2>${p.name}</h2><p>Der Bus ist schon weg. Europa startet mit der nächsten Saison.</p></div>`;
-  return `<div class="box"><h1>${p.name}</h1>${p.untertitel ? `<p class="c">${p.untertitel}</p>` : ""}<p style="margin-top:8px">${e.sieger != null ? `Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span>` : "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen."}</p>${S.vor?.sieger[k] != null ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[S.vor.sieger[k]].n)}</span></p>` : ""}</div><div class="cols">${e.runden
+    return `<div class="box"><h2>${p.name}</h2><p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p></div>`;
+  return `<div class="box"><h1>${p.name}</h1>${p.untertitel ? `<p class="c">${p.untertitel}</p>` : ""}<p style="margin-top:8px">${e.sieger != null ? `Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span>` : p.einzelspiel ? "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Amateure spielen immer zu Hause." : "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen."}</p>${S.vor?.sieger[k] != null ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[S.vor.sieger[k]].n)}</span></p>` : ""}</div><div class="cols">${e.runden
     .map((r, i) => {
-      const nr = p.ersteRunde + i,
-        paare = [...r].sort((x, y) => (hu.has(y.a) || hu.has(y.b)) - (hu.has(x.a) || hu.has(x.b)));
-      return `<div class="box"><h2>${RUNDEN[nr]}</h2>${paare.map((q) => pokalpaarung(q, hu, p.einzelfinale && nr === RUNDEN.length - 1)).join("")}</div>`;
+      const paare = [...r].sort((x, y) => (hu.has(y.a) || hu.has(y.b)) - (hu.has(x.a) || hu.has(x.b)));
+      return `<div class="box"><h2>${rundenname(k, i)}</h2>${paare.map((q) => pokalpaarung(q, hu, p.einzelspiel || (p.einzelfinale && rundenname(k, i) === "Finale"), k === "P")).join("")}</div>`;
     })
     .reverse()
     .join("")}</div>`;

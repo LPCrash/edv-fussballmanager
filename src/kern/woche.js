@@ -5,7 +5,7 @@ import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js"
 import { aendereStimmung, gehaelter } from "./verein.js";
 import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
-import { RUNDEN, pruefeEuropawoche, siegerVon, trageEuropaEin } from "./europa.js";
+import { rundenname, pruefeEuropawoche, siegerVon, trageEuropaEin } from "./europa.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
 
 export function zieheEreignis(S, h) {
@@ -176,7 +176,7 @@ function meldePokalsieger(S, sieger) {
     );
 }
 
-/** Bucht einen Europapokal-Abend: Einnahmen, Prämien, Stimmung, müde Beine. */
+/** Bucht einen Pokalabend: Einnahmen, Prämien, Stimmung, müde Beine. */
 export function schliesseEuropawocheAb(S, d) {
   const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
@@ -191,7 +191,8 @@ export function schliesseEuropawocheAb(S, d) {
     const w = siegerVon(m),
       pokal = POKALE[m.wb],
       nr = runden[m.wb],
-      finale = pokal.ersteRunde + nr === RUNDEN.length - 1;
+      finale = S.eu[m.wb].sieger != null,
+      national = m.wb === "P";
     m.s.forEach((x, i) => {
       if (!x.hu) return;
       const c = x.c,
@@ -199,10 +200,15 @@ export function schliesseEuropawocheAb(S, d) {
         o = m.s[1 - i].c,
         tore = m.g[i] - m.g[1 - i],
         b = [];
-      if (m.pokal.einzeln) b.push(["Anteil am Finale", 300]);
-      else if (!i) {
-        const z = zuschauer(c, 0.5 + c.fan / 160 + nr * 0.05 - (c.price - 16) * 0.03);
-        b.push([z.toLocaleString("de") + " Zuschauer", Math.round((z * c.price) / 1000)]);
+      if (m.pokal.neutral) b.push(["Anteil am Finale", 300]);
+      else if (!i || national) {
+        /* Im PUH-Pokal teilen sich beide Vereine die Einnahmen */
+        const heim = m.s[0].c,
+          z = zuschauer(heim, 0.5 + heim.fan / 160 + nr * 0.05 - (heim.price - 16) * 0.03);
+        b.push([
+          z.toLocaleString("de") + (national ? " Zuschauer, die Hälfte" : " Zuschauer"),
+          Math.round((z * heim.price) / (national ? 2000 : 1000)),
+        ]);
       }
       if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0]]);
       h.news = [schlagzeile(tore, c, o, h)];
@@ -214,14 +220,18 @@ export function schliesseEuropawocheAb(S, d) {
         h.news.push(
           finale
             ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.`
-            : `Weiter! Nächste Station: ${RUNDEN[pokal.ersteRunde + nr + 1]}. Der Busfahrer übt schon Vokabeln.`,
+            : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Ganz Fußballdeutschland sagt: Puh." : "Der Busfahrer übt schon Vokabeln."}`,
         );
       } else if (w != null) {
         aendereStimmung(c, "board", -2);
         h.news.push(
           finale
             ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut."
-            : "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch.",
+            : !national
+              ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch."
+              : o.land === "Amateure"
+                ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.`
+                : "Raus aus dem PUH-Pokal. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.",
         );
       }
       c.cash += b.reduce((q, e) => q + e[1], 0);
