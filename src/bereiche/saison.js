@@ -64,7 +64,8 @@ export function ansichtSaisonende() {
     meister = (l) => S.clubs[berechneTabelle(S, l)[0].i],
     top = erste.cl.flatMap((i) => S.clubs[i].pl).sort((a, b) => b.g - a.g)[0],
     wechsel = aufUndAbstieg(S),
-    felder = europafelder(rueckblick(S)),
+    ende = rueckblick(S),
+    felder = europafelder(ende),
     namen = (l) => l.map((i) => sicher(S.clubs[i].s)).join(", ");
   return `<div class="box"><h1>Meister: ${sicher(meister(erste).n)}</h1><p style="margin-top:8px">Torschützenkönig: ${sicher(top.n)} mit ${top.g} Treffern.</p>${S.hum.map((q) => fazit(q, wechsel, felder)).join("")}</div>
  <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten).name}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
@@ -79,7 +80,10 @@ export function ansichtSaisonende() {
      : ""
  }${S.ligen
    .filter((l) => l !== erste && ligadaten(l.id).uffplaetze)
-   .map((l) => `<p>Meister ${ligadaten(l.id).land}: ${sicher(meister(l).n)}</p>`)
+   .map(
+     (l) =>
+       `<p><span class="c">${ligadaten(l.id).land}</span>: Meister ${sicher(meister(l).s)}, Pokalsieger ${sicher(S.clubs[ende.pokal[l.id][0]].s)}</p>`,
+   )
    .join(
      "",
    )}</div></div>${tabelle()}${fussleiste('<button class="go" data-a="season">Neue Saison</button>')}`;

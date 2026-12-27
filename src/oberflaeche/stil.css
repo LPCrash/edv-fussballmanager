@@ -112,6 +112,9 @@ select {
 .p {
   color: var(--pink);
 }
+.o {
+  color: #ffb347;
+}
 .r {
   color: #ff8a8a;
 }

@@ -17,11 +17,11 @@ function auswahl(wb) {
     "wb",
     wb,
     LIGEN.filter((l) => !DEUTSCHE_LIGEN.includes(l.id)).map((l) => [l.id, l.land]),
-  )}</div><div class="laender">${knopfleiste(
+  )}</div>${knopfleiste(
     "wb",
     wb,
     Object.entries(POKALE).map(([k, p]) => [k, p.kurz]),
-  )}</div></div>`;
+  )}</div>`;
 }
 
 /** Trennlinien und Erklärung: Europaplätze, Aufstieg, Abstieg. */
@@ -35,7 +35,7 @@ function grenzen(id, anzahl) {
     linien[1] = "eu";
     linien[1 + uff] = "eu";
     text.push(
-      `Platz 1: ${POKALE.L.kurz}. Platz 2 ${uff > 2 ? "bis" : "und"} ${1 + uff}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.${stufe === 0 ? ` Der ${POKALE.P.kurz}-Sieger spielt im ${POKALE.U.kurz}.` : ""}`,
+      `Platz 1: ${POKALE.L.kurz}. ${stufe === 0 ? `${POKALE.P.kurz}-Sieger` : "Pokalsieger"}: ${POKALE.C.kurz}, ist er schon Meister, der Finalist. Platz 2 ${uff > 2 ? "bis" : "und"} ${1 + uff}: ${POKALE.U.kurz}. Wer davon schon qualifiziert ist, macht Platz für den Nächsten. Titelverteidiger sind immer dabei.`,
     );
   }
   if (stufe > 0) {
@@ -49,12 +49,16 @@ function grenzen(id, anzahl) {
   return { linien, text: text.join(" ") };
 }
 
+const pokalzeichen = (k, farbe) => [POKALE[k].kurz[0], farbe, `${POKALE[k].kurz}-Sieger`];
+
 /** Zeichen für die Erfolge der Vorsaison: [Zeichen, Farbe, Erklärung] */
 const ERFOLGE = {
   meister: ["M", "y", "Meister"],
-  P: ["P", "c", `${POKALE.P.kurz}-Sieger`],
-  L: ["O", "", `${POKALE.L.kurz}-Sieger`],
-  U: ["U", "p", `${POKALE.U.kurz}-Sieger`],
+  pokal: ["P", "c", "Pokalsieger"],
+  P: pokalzeichen("P", "c"),
+  L: pokalzeichen("L", ""),
+  C: pokalzeichen("C", "o"),
+  U: pokalzeichen("U", "p"),
   auf: ["▲", "g", "Aufsteiger"],
   ab: ["▼", "r", "Absteiger"],
 };
@@ -90,7 +94,7 @@ const pokalsieger = () => {
   return `<div class="box"><h2>Pokalsieger Saison ${S.vor.season}</h2>${Object.entries(POKALE)
     .map(
       ([k, p]) =>
-        `<p>${zeichen(k)} ${p.name}: <span class="y">${S.vor.sieger[k] == null ? "nicht ausgespielt" : sicher(S.clubs[S.vor.sieger[k]].n)}</span></p>`,
+        `<p>${zeichen(k)} ${p.name}: <span class="y">${S.vor.sieger[k] == null ? "nicht ausgespielt" : sicher(S.clubs[S.vor.sieger[k]].n)}</span>${k === "P" && S.vor.pokal?.d1 ? ` <span class="dim">(Finale gegen ${sicher(S.clubs[S.vor.pokal.d1[1]].s)})</span>` : ""}</p>`,
     )
     .join("")}</div>`;
 };

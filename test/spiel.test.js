@@ -57,8 +57,8 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
       start.map((f) => f.length),
       Object.values(POKALE).map((p) => p.teilnehmer),
     );
-    const europa = ["L", "U"].flatMap((k) => spiel.eu[k].runden[0].flatMap((p) => [p.a, p.b]));
-    assert.equal(new Set(europa).size, 48, "Kein Verein spielt in beiden Europapokalen");
+    const europa = ["L", "C", "U"].flatMap((k) => spiel.eu[k].runden[0].flatMap((p) => [p.a, p.b]));
+    assert.equal(new Set(europa).size, 64, "Kein Verein spielt in zwei Europapokalen");
     assert.equal(new Set(start[0]).size, 64);
 
     const europawochen = spieleSaison(spiel);

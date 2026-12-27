@@ -24,15 +24,17 @@ Das fertige Spiel steckt in `index.html` und läuft in jedem modernen Browser, a
 - **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Aus der 3. Liga steigt niemand ab. Drei Punkte pro Sieg.
 - **Ausland:** Erste Ligen aus England, Spanien, Italien, Frankreich, den Niederlanden, Portugal, Belgien, der Türkei und Schottland laufen im Hintergrund, nur mit Ergebnissen.
 - **OHA-Pokal (Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
-- **UFF-Pokal:** 32 Teilnehmer: PUH-Pokalsieger, Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`uffplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
-- **PUH-Pokal (deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im UFF-Pokal, falls er nicht für den OHA-Pokal qualifiziert ist.
+- **HUI-Pokal (Pokal der Pokalsieger):** 16 Teilnehmer: Pokalsieger, Titelverteidiger und Gäste. Spielt der Pokalsieger schon im OHA-Pokal, rückt der Finalist nach. Format wie im OHA-Pokal. Im Ausland laufen die Landespokale am Saisonende unsichtbar.
+- Wer für UFF-Plätze schon anderweitig qualifiziert ist, macht Platz für den Nächsten der Liga. Niemand spielt in zwei Europapokalen.
+- **UFF-Pokal:** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`uffplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
+- **PUH-Pokal (deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im HUI-Pokal.
 - Bei Gleichstand zählen in Europa Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison zählt dafür die Saison 0.
 
 Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
 
 ## Vorsaison
 
-- `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger und Pokalsieger der letzten Saison. Die Tabelle zeigt sie an und markiert die Erfolge.
+- `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Tabelle zeigt sie an und markiert die Erfolge.
 - Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
 - Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
 

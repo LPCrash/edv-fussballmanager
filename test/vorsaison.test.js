@@ -11,6 +11,7 @@ import {
   neuesSpiel,
   spieleHintergrund,
 } from "../src/kern/liga.js";
+import { neuePokalsaison } from "../src/kern/europa.js";
 import { vorjahreserfolge } from "../src/kern/vorsaison.js";
 
 const teilnehmer = (S, k) => S.eu[k].runden[0].flatMap((p) => [p.a, p.b]);
@@ -43,6 +44,21 @@ function pruefeVorsaison(S) {
     });
     if (stufe < 1) assert.ok(teilnehmer(S, "L").includes(t[0].i), "Meister im OHA-Pokal");
   }
+  /* Meister, Pokalsieger oder Finalist, dann die nächsten der Liga */
+  const [L, C, U] = ["L", "C", "U"].map((k) => teilnehmer(S, k));
+  for (const { id, uffplaetze } of LIGEN.filter((l) => l.uffplaetze)) {
+    const [erster, zweiter] = S.vor.pokal[id] || [];
+    if (erster != null) {
+      assert.notEqual(erster, zweiter);
+      if (!L.includes(erster)) assert.ok(C.includes(erster), "Pokalsieger");
+      else if (!L.includes(zweiter)) assert.ok(C.includes(zweiter), "Finalist rückt nach");
+    }
+    const rest = tab[id].map((z) => z.i).filter((i) => !L.includes(i) && !C.includes(i) && i !== sieger.U);
+    assert.deepEqual(
+      rest.filter((i) => U.includes(i)),
+      rest.slice(0, uffplaetze),
+    );
+  }
   for (const k of Object.keys(POKALE))
     if (sieger[k] != null) {
       assert.ok(vorjahreserfolge(S, sieger[k]).includes(k));
@@ -54,7 +70,7 @@ test("Saison 0 passt zu Ligen und Europapokalen der ersten Saison", () => {
   for (let n = 0; n < 40; n++) {
     const S = neuesSpiel([{ n: "Anna", club: 0 }]);
     pruefeVorsaison(S);
-    assert.ok(S.vor.sieger.L != null && S.vor.sieger.U != null);
+    assert.ok(Object.keys(POKALE).every((k) => S.vor.sieger[k] != null));
     assert.ok(teilnehmer(S, "L").includes(S.vor.sieger.L), "Titelverteidiger");
     assert.ok(S.ligen.every((l) => !l.res.length && l.cl.every((i) => VEREINE[i].liga === l.id)));
   }
@@ -86,11 +102,11 @@ test("Ohne Vorsaison gibt es keine Markierungen, nach dem Saisonende schon", () 
   pruefeVorsaison(S);
 });
 
-test("PUH-Pokal: Töpfe, Heimrecht der Amateure, Sieger im UFF-Pokal", () => {
+test("PUH-Pokal: Töpfe, Heimrecht der Amateure", () => {
   const amateur = (i) => VEREINE[i].liga === "amateur";
   for (let n = 0; n < 40; n++) {
     const S = neuesSpiel([{ n: "Anna", club: 0 }]),
-      { tab, sieger } = S.vor,
+      { tab } = S.vor,
       oben = [...tab.d1, ...tab.d2.slice(0, 14)].map((z) => z.i),
       unten = [...tab.d2.slice(14), ...tab.d3].map((z) => z.i),
       runde = S.eu.P.runden[0];
@@ -101,8 +117,16 @@ test("PUH-Pokal: Töpfe, Heimrecht der Amateure, Sieger im UFF-Pokal", () => {
       assert.equal([p.a, p.b].filter((i) => unten.includes(i) || amateur(i)).length, 1);
       assert.ok(!amateur(p.b), "Amateure spielen zu Hause");
     }
-    assert.ok(
-      teilnehmer(S, sieger.P === tab.d1[0].i || sieger.P === sieger.L ? "L" : "U").includes(sieger.P),
-    );
+  }
+});
+
+test("Titelverteidiger aus Gastländern spielen nur in einem Europapokal", () => {
+  const S = neuesSpiel([{ n: "Anna", club: 0 }]),
+    gaeste = VEREINE.flatMap((v, i) => (v.liga === "gast" ? [i] : []));
+  for (let n = 0; n < 50; n++) {
+    [S.vor.sieger.L, S.vor.sieger.C, S.vor.sieger.U] = gaeste.slice(n % 14);
+    neuePokalsaison(S, S.vor);
+    assert.equal(new Set(["L", "C", "U"].flatMap((k) => teilnehmer(S, k))).size, 64);
+    for (const k of ["L", "C", "U"]) assert.ok(teilnehmer(S, k).includes(S.vor.sieger[k]));
   }
 });

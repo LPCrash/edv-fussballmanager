@@ -5,7 +5,7 @@ import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js"
 import { aendereStimmung, gehaelter } from "./verein.js";
 import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
-import { rundenname, pruefeEuropawoche, siegerVon, trageEuropaEin } from "./europa.js";
+import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
 
 export function zieheEreignis(S, h) {
@@ -164,6 +164,7 @@ export function schliesseSpieltagAb(S, day) {
   S.rd++;
   S.turn = 0;
   S.phase = S.rd >= SPIELTAGE ? "end" : "result";
+  if (S.phase === "end") S.auslandspokal = spieleAuslandspokale(S);
   S.ergebnis = null;
   S.hum.forEach((h) => zieheEreignis(S, h));
   meldePokalsieger(S, pruefeEuropawoche(S));

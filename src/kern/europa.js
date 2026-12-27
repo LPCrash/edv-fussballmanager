@@ -1,4 +1,4 @@
-/* Pokale: OHA-, UFF- und PUH-Pokal. Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung,
+/* Pokale: PUH-Pokal und die drei Europapokale. Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung,
    Elfmeterschießen */
 import { LIGEN, POKALE, SPIELTEXTE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
@@ -7,23 +7,21 @@ import { mische, waehle, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { sorgeFuerKader } from "./verein.js";
 
+const EUROPA = [
+  [2, 4],
+  [8, 10],
+  [15, 17],
+  [22, 24],
+  [30, 32],
+];
+
 /** Nach diesen Liga-Spieltagen wird unter der Woche gespielt: je Runde ein Spiel oder Hin- und Rückspiel.
     PUH-Pokal und Europapokale teilen sich keinen Termin. */
 const TERMINE = {
   P: [[1], [6], [12], [19], [26], [33]],
-  L: [
-    [8, 10],
-    [15, 17],
-    [22, 24],
-    [30, 32],
-  ],
-  U: [
-    [2, 4],
-    [8, 10],
-    [15, 17],
-    [22, 24],
-    [30, 32],
-  ],
+  L: EUROPA.slice(1),
+  C: EUROPA.slice(1),
+  U: EUROPA,
 };
 
 /** Name der Runde `nr` (ab 0) eines Pokals. */
@@ -38,8 +36,9 @@ const elfmeterschiessenMaximum = 5;
 /* ---------- Teilnehmer und Auslosung ---------- */
 
 /** Wer sich sportlich für Europa qualifiziert; den Rest füllen Gäste. `tab` sind die Tabellen der
-    Vorsaison, `sieger` ihre Pokalsieger. */
-export function europafelder({ tab, sieger }) {
+    Vorsaison, `sieger` ihre Pokalsieger, `pokal` je Land Sieger und Finalist des Landespokals.
+    Titelverteidiger sind immer dabei. Niemand spielt in zwei Europapokalen, der wichtigere geht vor. */
+export function europafelder({ tab, sieger, pokal = {} }) {
   const dabei = new Set(),
     nimm = (feld, i) => {
       if (i == null || dabei.has(i)) return false;
@@ -49,17 +48,23 @@ export function europafelder({ tab, sieger }) {
     },
     ligen = LIGEN.filter((l) => l.uffplaetze),
     L = [],
+    C = [],
     U = [];
-  /* Die Landesmeister zuerst, damit niemand in beiden Pokalen antritt */
   nimm(L, sieger.L);
   for (const l of ligen) nimm(L, tab[l.id][0].i);
+  nimm(C, sieger.C);
+  /* Spielt der Pokalsieger schon bei den Meistern, rückt der Finalist nach */
+  for (const l of ligen)
+    nimm(
+      C,
+      pokal[l.id]?.find((i) => !L.includes(i)),
+    );
   nimm(U, sieger.U);
-  nimm(U, sieger.P);
   for (const l of ligen) {
     let frei = l.uffplaetze;
     for (const { i } of tab[l.id]) if (frei && nimm(U, i)) frei--;
   }
-  return { L, U };
+  return { L, C, U };
 }
 
 const vereineMit = (liga) => VEREINE.flatMap((v, i) => (v.liga === liga ? [i] : []));
@@ -81,8 +86,13 @@ export function neuePokalsaison(S, vor) {
     ),
     sieger: {},
   };
+  /* Ohne bekannte Pokalsieger vertreten die nächststärksten Vereine ihr Land */
+  vor.pokal ||= Object.fromEntries(
+    Object.entries(vor.tab).map(([id, t]) => [id, t.slice(1, 3).map((z) => z.i)]),
+  );
   const felder = { P: pokalfeld(vor.tab), ...europafelder(vor) },
-    gaeste = mische(vereineMit("gast"));
+    /* Auch ein Gast kann Titelverteidiger sein und ist dann schon dabei */
+    gaeste = mische(vereineMit("gast")).filter((i) => !Object.values(felder).flat().includes(i));
   S.eu = {};
   for (const [k, feld] of Object.entries(felder)) {
     while (feld.length < POKALE[k].teilnehmer) feld.push(gaeste.pop());
@@ -285,6 +295,35 @@ export function spielePokaleDurch(S) {
   neuePokalsaison(S);
   for (S.rd = 1; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
     trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
+}
+
+/** [Sieger, Finalist] des PUH-Pokals, solange er nicht entschieden ist undefined. */
+export function puhFinale(eu) {
+  const e = eu?.P;
+  if (e?.sieger == null) return undefined;
+  const { a, b } = e.runden.at(-1)[0];
+  return e.sieger === a ? [a, b] : [b, a];
+}
+
+/** Die Landespokale im Ausland laufen in einem Rutsch ohne Anzeige, mit 16 der 18 Erstligisten.
+    Liefert je Liga [Sieger, Finalist]. */
+export function spieleAuslandspokale(S) {
+  return Object.fromEntries(
+    LIGEN.filter((l) => l.land !== "Deutschland").map(({ id }) => {
+      let feld = mische(S.ligen.find((l) => l.id === id).cl).slice(0, 16);
+      for (;;) {
+        const d = [];
+        for (let i = 0; i < feld.length; i += 2)
+          d.push({
+            ...schnellePartie(S, id, feld[i], feld[i + 1], feld.length === 2),
+            pokal: { spiel: 1, einzeln: true },
+          });
+        const sieger = spieleDurch(S, d).map((m) => m.s[siegerVon(m)].ci);
+        if (sieger.length === 1) return [id, [sieger[0], feld.find((i) => i !== sieger[0])]];
+        feld = sieger;
+      }
+    }),
+  );
 }
 
 /* ---------- Eintragen ---------- */

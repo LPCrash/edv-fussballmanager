@@ -16,6 +16,14 @@
     "einzelfinale": true,
     "praemien": [150, 250, 400, 600, 1000]
   },
+  "C": {
+    "name": "HUI-Pokal",
+    "kurz": "HUI-Pokal",
+    "untertitel": "Pokal der Pokalsieger",
+    "teilnehmer": 16,
+    "einzelfinale": true,
+    "praemien": [120, 200, 320, 500, 800]
+  },
   "U": {
     "name": "UFF-Pokal",
     "kurz": "UFF-Pokal",

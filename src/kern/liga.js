@@ -171,6 +171,7 @@ export function neueSaison(S) {
   const wechsel = aufUndAbstieg(S),
     neu = new Map();
   S.vor = rueckblick(S);
+  delete S.auslandspokal;
   for (const w of wechsel) {
     const oben = S.ligen.find((l) => l.id === w.oben),
       unten = S.ligen.find((l) => l.id === w.unten);

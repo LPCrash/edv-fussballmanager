@@ -1,5 +1,5 @@
 /* Vorsaison: Abschlusstabellen, Meister, Pokalsieger, Auf- und Absteiger der letzten Saison */
-import { spielePokaleDurch } from "./europa.js";
+import { puhFinale, spieleAuslandspokale, spielePokaleDurch } from "./europa.js";
 import {
   AUFSTEIGER,
   DEUTSCHE_LIGEN,
@@ -12,13 +12,15 @@ import {
 
 const pokalsieger = (eu) => Object.fromEntries(Object.entries(eu || {}).map(([k, e]) => [k, e.sieger]));
 
-/** Hält eine Saison fest. `tab` sind die Tabellen je Liga, `wechsel` kommt aus aufUndAbstieg. */
-const saisonrueckblick = (season, tab, wechsel, eu) => ({
+/** Hält eine Saison fest. `tab` sind die Tabellen je Liga, `wechsel` kommt aus aufUndAbstieg.
+    `pokal` nennt je erster Liga Sieger und Finalist des Landespokals. */
+const saisonrueckblick = (season, tab, wechsel, eu, ausland) => ({
   season,
   tab,
   auf: wechsel.flatMap((w) => w.auf),
   ab: wechsel.flatMap((w) => w.ab),
   sieger: pokalsieger(eu),
+  pokal: { d1: puhFinale(eu), ...ausland },
 });
 
 /** Rückblick auf die laufende, zu Ende gespielte Saison. */
@@ -28,6 +30,7 @@ export const rueckblick = (S) =>
     Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)])),
     aufUndAbstieg(S),
     S.eu,
+    (S.auslandspokal ??= spieleAuslandspokale(S)),
   );
 
 /** Setzt Auf- und Absteiger auf ihre Plätze. Die Vereine tauschen nur die Zeilen, deshalb bleibt es
@@ -73,10 +76,11 @@ export function erfindeVorsaison(S) {
     );
   }
   spielePokaleDurch(damals);
-  return saisonrueckblick(S.season - 1, tab, wechsel, damals.eu);
+  return saisonrueckblick(S.season - 1, tab, wechsel, damals.eu, spieleAuslandspokale(damals));
 }
 
-/** Was ein Verein in der Vorsaison erreicht hat: "meister", "auf", "ab" und die Kürzel der Pokale.
+/** Was ein Verein in der Vorsaison erreicht hat: "meister", "pokal" (Landespokal im Ausland), "auf",
+    "ab" und die Kürzel der Pokale.
     Als Meister zählt nur, wer eine erste Liga gewonnen hat. */
 export function vorjahreserfolge(S, i) {
   const v = S.vor;
@@ -85,6 +89,7 @@ export function vorjahreserfolge(S, i) {
     ...(Object.entries(v.tab).some(([id, t]) => DEUTSCHE_LIGEN.indexOf(id) < 1 && t[0].i === i)
       ? ["meister"]
       : []),
+    ...(Object.entries(v.pokal || {}).some(([id, p]) => id !== "d1" && p[0] === i) ? ["pokal"] : []),
     ...Object.keys(v.sieger).filter((k) => v.sieger[k] === i),
     ...(v.auf.includes(i) ? ["auf"] : []),
     ...(v.ab.includes(i) ? ["ab"] : []),
