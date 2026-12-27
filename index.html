@@ -1640,18 +1640,18 @@ tr.auf td {
 
   // src/datenbank/ligen.json
   var ligen_default = [
-    { id: "d1", name: "1. Liga", land: "Deutschland", duselplaetze: 4, nachfrage: 1, geld: 1 },
+    { id: "d1", name: "1. Liga", land: "Deutschland", uffplaetze: 4, nachfrage: 1, geld: 1 },
     { id: "d2", name: "2. Liga", land: "Deutschland", nachfrage: 0.9, geld: 0.7 },
     { id: "d3", name: "3. Liga", land: "Deutschland", nachfrage: 0.85, geld: 0.5 },
-    { id: "en", name: "Teatime League", land: "England", duselplaetze: 4 },
-    { id: "es", name: "Liga Siesta", land: "Spanien", duselplaetze: 4 },
-    { id: "it", name: "Serie Espresso", land: "Italien", duselplaetze: 4 },
-    { id: "fr", name: "Ligue Baguette", land: "Frankreich", duselplaetze: 4 },
-    { id: "nl", name: "Grachten-Liga", land: "Niederlande", duselplaetze: 2 },
-    { id: "pt", name: "Liga Fado", land: "Portugal", duselplaetze: 2 },
-    { id: "be", name: "Fritten-Liga", land: "Belgien", duselplaetze: 2 },
-    { id: "tr", name: "Süper Döner Ligi", land: "Türkei", duselplaetze: 2 },
-    { id: "sc", name: "Dudelsack Premier", land: "Schottland", duselplaetze: 2 }
+    { id: "en", name: "Teatime League", land: "England", uffplaetze: 4 },
+    { id: "es", name: "Liga Siesta", land: "Spanien", uffplaetze: 4 },
+    { id: "it", name: "Serie Espresso", land: "Italien", uffplaetze: 4 },
+    { id: "fr", name: "Ligue Baguette", land: "Frankreich", uffplaetze: 4 },
+    { id: "nl", name: "Grachten-Liga", land: "Niederlande", uffplaetze: 2 },
+    { id: "pt", name: "Liga Fado", land: "Portugal", uffplaetze: 2 },
+    { id: "be", name: "Fritten-Liga", land: "Belgien", uffplaetze: 2 },
+    { id: "tr", name: "Süper Döner Ligi", land: "Türkei", uffplaetze: 2 },
+    { id: "sc", name: "Dudelsack Premier", land: "Schottland", uffplaetze: 2 }
   ];
 
   // src/datenbank/nachnamen.json
@@ -1781,16 +1781,17 @@ tr.auf td {
   // src/datenbank/pokale.json
   var pokale_default = {
     L: {
-      name: "Pott der Landesmeister",
-      kurz: "Landesmeister",
+      name: "OHA-Pokal",
+      kurz: "OHA-Pokal",
+      untertitel: "Pokal der Landesmeister",
       teilnehmer: 16,
       ersteRunde: 1,
       einzelfinale: true,
       praemien: [150, 250, 400, 600, 1e3]
     },
     U: {
-      name: "Europa-Dusel-Pokal",
-      kurz: "Dusel-Pokal",
+      name: "UFF-Pokal",
+      kurz: "UFF-Pokal",
       teilnehmer: 32,
       ersteRunde: 0,
       einzelfinale: false,
@@ -2716,10 +2717,10 @@ tr.auf td {
       nimm(titel[k]);
       for (const l of ligen_default) {
         const t = tabellen[l.id];
-        if (!l.duselplaetze) continue;
+        if (!l.uffplaetze) continue;
         if (k === "L") nimm(t[0]);
         else {
-          let frei = l.duselplaetze;
+          let frei = l.uffplaetze;
           for (const i of t) if (frei && nimm(i)) frei--;
         }
       }
@@ -3973,12 +3974,12 @@ tr.auf td {
     )}</div>`;
   }
   function grenzen(id, anzahl) {
-    const stufe = DEUTSCHE_LIGEN.indexOf(id), dusel = ligadaten(id).duselplaetze, ab = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1, linien = {}, text = ["Drei Punkte pro Sieg."];
-    if (dusel) {
+    const stufe = DEUTSCHE_LIGEN.indexOf(id), uff = ligadaten(id).uffplaetze, ab = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1, linien = {}, text = ["Drei Punkte pro Sieg."];
+    if (uff) {
       linien[1] = "eu";
-      linien[1 + dusel] = "eu";
+      linien[1 + uff] = "eu";
       text.push(
-        `Platz 1: ${pokale_default.L.kurz}. Platz 2 ${dusel > 2 ? "bis" : "und"} ${1 + dusel}: ${pokale_default.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`
+        `Platz 1: ${pokale_default.L.kurz}. Platz 2 ${uff > 2 ? "bis" : "und"} ${1 + uff}: ${pokale_default.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`
       );
     }
     if (stufe > 0) {
@@ -4004,7 +4005,7 @@ tr.auf td {
     const S = zustand.spiel, p = pokale_default[k], e = S.eu?.[k], hu = manager();
     if (!e)
       return `<div class="box"><h2>${p.name}</h2><p>Der Bus ist schon weg. Europa startet mit der nächsten Saison.</p></div>`;
-    return `<div class="box"><h1>${p.name}</h1><p style="margin-top:8px">${e.sieger != null ? `Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span>` : "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen."}</p></div><div class="cols">${e.runden.map((r, i) => {
+    return `<div class="box"><h1>${p.name}</h1>${p.untertitel ? `<p class="c">${p.untertitel}</p>` : ""}<p style="margin-top:8px">${e.sieger != null ? `Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span>` : "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen."}</p></div><div class="cols">${e.runden.map((r, i) => {
       const nr = p.ersteRunde + i, paare = [...r].sort((x, y) => (hu.has(y.a) || hu.has(y.b)) - (hu.has(x.a) || hu.has(x.b)));
       return `<div class="box"><h2>${RUNDEN[nr]}</h2>${paare.map((q) => pokalpaarung(q, hu, p.einzelfinale && nr === RUNDEN.length - 1)).join("")}</div>`;
     }).reverse().join("")}</div>`;
@@ -4064,7 +4065,7 @@ tr.auf td {
     return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${ansicht4(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
   }
   function fazit(q, wechsel) {
-    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga = ligadaten(ligaVon(S, q.club).id), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : wechsel.some((w) => w.ab.includes(q.club)) ? "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", europa = !liga.duselplaetze ? "" : k === 1 ? ` Nächste Saison: ${pokale_default.L.name}.` : k <= 1 + liga.duselplaetze ? ` Nächste Saison: ${pokale_default.U.name}.` : "";
+    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga = ligadaten(ligaVon(S, q.club).id), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : wechsel.some((w) => w.ab.includes(q.club)) ? "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", europa = !liga.uffplaetze ? "" : k === 1 ? ` Nächste Saison: ${pokale_default.L.name}.` : k <= 1 + liga.uffplaetze ? ` Nächste Saison: ${pokale_default.U.name}.` : "";
     return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
   }
   function ansichtSaisonende() {
@@ -4073,7 +4074,7 @@ tr.auf td {
  <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten).name}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
  <div class="box"><h2>Europa</h2>${S.eu ? Object.entries(pokale_default).map(
       ([k, p]) => `<p>${p.name}: <span class="y">${S.eu[k].sieger == null ? RUNDEN[rundennummer(S, k)] : sicher(S.clubs[S.eu[k].sieger].n)}</span></p>`
-    ).join("") : ""}${S.ligen.filter((l) => l !== erste && ligadaten(l.id).duselplaetze).map((l) => `<p>Meister ${ligadaten(l.id).land}: ${sicher(meister(l).n)}</p>`).join(
+    ).join("") : ""}${S.ligen.filter((l) => l !== erste && ligadaten(l.id).uffplaetze).map((l) => `<p>Meister ${ligadaten(l.id).land}: ${sicher(meister(l).n)}</p>`).join(
       ""
     )}</div></div>${ansicht4()}${fussleiste('<button class="go" data-a="season">Neue Saison</button>')}`;
   }

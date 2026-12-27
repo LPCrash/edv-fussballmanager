@@ -26,15 +26,15 @@ function auswahl(wb) {
 /** Trennlinien und Erklärung: Europaplätze, Aufstieg, Abstieg. */
 function grenzen(id, anzahl) {
   const stufe = DEUTSCHE_LIGEN.indexOf(id),
-    dusel = ligadaten(id).duselplaetze,
+    uff = ligadaten(id).uffplaetze,
     ab = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1,
     linien = {},
     text = ["Drei Punkte pro Sieg."];
-  if (dusel) {
+  if (uff) {
     linien[1] = "eu";
-    linien[1 + dusel] = "eu";
+    linien[1 + uff] = "eu";
     text.push(
-      `Platz 1: ${POKALE.L.kurz}. Platz 2 ${dusel > 2 ? "bis" : "und"} ${1 + dusel}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`,
+      `Platz 1: ${POKALE.L.kurz}. Platz 2 ${uff > 2 ? "bis" : "und"} ${1 + uff}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`,
     );
   }
   if (stufe > 0) {
@@ -80,7 +80,7 @@ function ansichtPokal(k) {
     hu = manager();
   if (!e)
     return `<div class="box"><h2>${p.name}</h2><p>Der Bus ist schon weg. Europa startet mit der nächsten Saison.</p></div>`;
-  return `<div class="box"><h1>${p.name}</h1><p style="margin-top:8px">${e.sieger != null ? `Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span>` : "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen."}</p></div><div class="cols">${e.runden
+  return `<div class="box"><h1>${p.name}</h1>${p.untertitel ? `<p class="c">${p.untertitel}</p>` : ""}<p style="margin-top:8px">${e.sieger != null ? `Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span>` : "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen."}</p></div><div class="cols">${e.runden
     .map((r, i) => {
       const nr = p.ersteRunde + i,
         paare = [...r].sort((x, y) => (hu.has(y.a) || hu.has(y.b)) - (hu.has(x.a) || hu.has(x.b)));

@@ -47,10 +47,10 @@ export function neueEuropasaison(S, endstand) {
     nimm(titel[k]);
     for (const l of LIGEN) {
       const t = tabellen[l.id];
-      if (!l.duselplaetze) continue;
+      if (!l.uffplaetze) continue;
       if (k === "L") nimm(t[0]);
       else {
-        let frei = l.duselplaetze;
+        let frei = l.uffplaetze;
         for (const i of t) if (frei && nimm(i)) frei--;
       }
     }

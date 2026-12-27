@@ -33,11 +33,11 @@ function fazit(q, wechsel) {
           : k <= saisonziel(S, q.club)
             ? "Vorstandsziel erreicht, es gibt Schnittchen."
             : "Der Vorstand möchte „mal reden“.",
-    europa = !liga.duselplaetze
+    europa = !liga.uffplaetze
       ? ""
       : k === 1
         ? ` Nächste Saison: ${POKALE.L.name}.`
-        : k <= 1 + liga.duselplaetze
+        : k <= 1 + liga.uffplaetze
           ? ` Nächste Saison: ${POKALE.U.name}.`
           : "";
   return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
@@ -62,7 +62,7 @@ export function ansichtSaisonende() {
          .join("")
      : ""
  }${S.ligen
-   .filter((l) => l !== erste && ligadaten(l.id).duselplaetze)
+   .filter((l) => l !== erste && ligadaten(l.id).uffplaetze)
    .map((l) => `<p>Meister ${ligadaten(l.id).land}: ${sicher(meister(l).n)}</p>`)
    .join(
      "",

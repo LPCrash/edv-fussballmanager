@@ -9,13 +9,13 @@ const deutsch = (v) => ["d1", "d2", "d3"].includes(v.liga);
 test("Zwölf Ligen mit je 18 Vereinen, dazu genug Pokalgäste", () => {
   for (const l of db.LIGEN) assert.equal(db.VEREINE.filter((v) => v.liga === l.id).length, 18, l.id);
   const gaeste = db.VEREINE.filter((v) => v.liga === "gast");
-  const dusel = db.LIGEN.map((l) => l.duselplaetze).filter(Boolean);
-  const plaetze = dusel.reduce((s, n) => s + n, 0);
+  const uff = db.LIGEN.map((l) => l.uffplaetze).filter(Boolean);
+  const plaetze = uff.reduce((s, n) => s + n, 0);
   assert.ok(
-    dusel.length < db.POKALE.L.teilnehmer && plaetze < db.POKALE.U.teilnehmer,
+    uff.length < db.POKALE.L.teilnehmer && plaetze < db.POKALE.U.teilnehmer,
     "Platz für Titelverteidiger",
   );
-  assert.ok(gaeste.length >= db.POKALE.L.teilnehmer - dusel.length + db.POKALE.U.teilnehmer - plaetze);
+  assert.ok(gaeste.length >= db.POKALE.L.teilnehmer - uff.length + db.POKALE.U.teilnehmer - plaetze);
   assert.ok(gaeste.every((v) => v.land));
 });
 

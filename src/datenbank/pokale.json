@@ -1,15 +1,16 @@
 {
   "L": {
-    "name": "Pott der Landesmeister",
-    "kurz": "Landesmeister",
+    "name": "OHA-Pokal",
+    "kurz": "OHA-Pokal",
+    "untertitel": "Pokal der Landesmeister",
     "teilnehmer": 16,
     "ersteRunde": 1,
     "einzelfinale": true,
     "praemien": [150, 250, 400, 600, 1000]
   },
   "U": {
-    "name": "Europa-Dusel-Pokal",
-    "kurz": "Dusel-Pokal",
+    "name": "UFF-Pokal",
+    "kurz": "UFF-Pokal",
     "teilnehmer": 32,
     "ersteRunde": 0,
     "einzelfinale": false,
