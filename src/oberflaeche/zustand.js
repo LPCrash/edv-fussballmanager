@@ -11,7 +11,7 @@ export const zustand = {
   wettbewerb: null,
   /** Reiter einer Liga: "tabelle", "vor", "spieltag" oder "tore" */
   tabellenteil: "tabelle",
-  /** Erklärung zur Tabelle sichtbar */
+  /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
   hilfe: false,
   /** Von Hand auf- und zugeklappte Pokalrunden */
   runden: {},

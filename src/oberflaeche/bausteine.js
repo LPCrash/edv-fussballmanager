@@ -57,8 +57,14 @@ export function spielerzeile(p, slot, dis) {
 export const listenkopf = (t) =>
   `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
 
+/** Knopf „?“, der die Erklärung einer Seite auf- und zuklappt. */
+export const hilfeknopf = () =>
+  `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
+
+const HILFE_ELF = `<div class="hilfe"><p>TW Torwart, AB Abwehr, MF Mittelfeld, ST Sturm: Das hat der Spieler gelernt.</p><p><span class="c">Türkis</span>: Er spielt auf seiner Position. Auf der Bank ist sie immer türkis.</p><p><span class="r">Rot</span>: Er steht auf der falschen Position und ist deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+
 export function aufstellungsliste(xi, sl, c, bn, dis) {
-  return `<div class="cols"><div class="box"><h2>Die Elf</h2>${listenkopf("")}${xi
+  return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${xi
     .map((id, i) => {
       const p = spielerVon(c, id);
       return (

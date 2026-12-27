@@ -679,6 +679,9 @@ h2 small {
   margin: 0;
   text-align: center;
 }
+.blatt.links h2 {
+  text-align: left;
+}
 .blatt small {
   display: block;
   font-size: 17px;
@@ -696,6 +699,9 @@ h2 small {
   background: #000;
   padding: 10px;
   margin-bottom: 10px;
+}
+.hilfe p + p {
+  margin-top: 4px;
 }
 .legende {
   margin-bottom: 6px;

@@ -553,6 +553,7 @@ export const aktionen = {
     clearTimeout(zustand.partie.tm);
   },
   back() {
+    zustand.hilfe = false;
     zustand.partie.bench = null;
     zustand.partie.note = "";
     zustand.markiert = null;

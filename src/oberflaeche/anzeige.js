@@ -76,6 +76,7 @@ export const aktionen = {
   done() {
     zustand.markiert = null;
     zustand.posten = null;
+    zustand.hilfe = false;
     if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
     zustand.bereit = false;
     zustand.reiter = "buero";

@@ -4,7 +4,7 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { europafelder, rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
-import { ergebnisliste, sicher } from "../oberflaeche/bausteine.js";
+import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 
 const manager = () => new Map(zustand.spiel.hum.map((h) => [h.club, h.n]));
 
@@ -48,7 +48,7 @@ function kopf(k) {
     "gruppe",
     g,
     Object.entries(GRUPPEN).map(([id, { name }]) => [id, name]),
-  )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button></div>`;
+  )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${hilfeknopf()}</div>`;
 }
 
 /* ---------- Zeichen und Farbstreifen ---------- */

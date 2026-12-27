@@ -685,6 +685,9 @@ h2 small {
   margin: 0;
   text-align: center;
 }
+.blatt.links h2 {
+  text-align: left;
+}
 .blatt small {
   display: block;
   font-size: 17px;
@@ -702,6 +705,9 @@ h2 small {
   background: #000;
   padding: 10px;
   margin-bottom: 10px;
+}
+.hilfe p + p {
+  margin-top: 4px;
 }
 .legende {
   margin-bottom: 6px;
@@ -4868,7 +4874,7 @@ td[class^="s-"] {
     wettbewerb: null,
     /** Reiter einer Liga: "tabelle", "vor", "spieltag" oder "tore" */
     tabellenteil: "tabelle",
-    /** Erklärung zur Tabelle sichtbar */
+    /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
     hilfe: false,
     /** Von Hand auf- und zugeklappte Pokalrunden */
     runden: {},
@@ -4957,8 +4963,10 @@ td[class^="s-"] {
     return `<button class="pl ${zustand.markiert === p.id ? "sel" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}><span class="${slot && slot !== p.pos ? "r" : "c"}">${POSITIONEN[p.pos]}</span><span>${sicher(p.n)}<small>${st}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
   }
   var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+  var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
+  var HILFE_ELF = `<div class="hilfe"><p>TW Torwart, AB Abwehr, MF Mittelfeld, ST Sturm: Das hat der Spieler gelernt.</p><p><span class="c">Türkis</span>: Er spielt auf seiner Position. Auf der Bank ist sie immer türkis.</p><p><span class="r">Rot</span>: Er steht auf der falschen Position und ist deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function aufstellungsliste(xi, sl, c, bn, dis) {
-    return `<div class="cols"><div class="box"><h2>Die Elf</h2>${listenkopf("")}${xi.map((id, i) => {
+    return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${xi.map((id, i) => {
       const p = spielerVon(c, id);
       return (i && sl[i] !== sl[i - 1] ? '<div style="height:8px"></div>' : "") + (p ? spielerzeile(p, sl[i]) : `<div class="pl r"><span>${POSITIONEN[sl[i]]}</span><span>unbesetzt</span></div>`);
     }).join(
@@ -5444,6 +5452,7 @@ td[class^="s-"] {
       clearTimeout(zustand.partie.tm);
     },
     back() {
+      zustand.hilfe = false;
       zustand.partie.bench = null;
       zustand.partie.note = "";
       zustand.markiert = null;
@@ -5655,7 +5664,7 @@ td[class^="s-"] {
       "gruppe",
       g,
       Object.entries(GRUPPEN).map(([id, { name: name2 }]) => [id, name2])
-    )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button></div>`;
+    )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${hilfeknopf()}</div>`;
   }
   var pokalzeichen = (k, farbe) => [pokale_default[k].kurz[0], farbe, `${pokale_default[k].kurz}-Sieger`];
   var ERFOLGE = {
@@ -6065,6 +6074,7 @@ td[class^="s-"] {
     done() {
       zustand.markiert = null;
       zustand.posten = null;
+      zustand.hilfe = false;
       if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
       zustand.bereit = false;
       zustand.reiter = "buero";
