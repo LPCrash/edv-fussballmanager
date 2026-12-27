@@ -45,12 +45,26 @@
     "{d} klärt im letzten Moment!",
     "{b} stolpert über den eigenen Fuß. Weiter geht es."
   ],
-  "jubel": [
-    "Die Kurve von {v} bebt, irgendwo fliegt ein Bier.",
-    "{a} rutscht auf den Knien zur Eckfahne. Und darüber hinaus.",
-    "{a} verschwindet unter einer Spielertraube.",
-    "Der Stadionsprecher überschlägt sich.",
-    "{k} schimpft mit dem Pfosten."
+  "jubelheim": [
+    "Das Stadion bebt, irgendwo fliegt ein Bier.",
+    "{a} rutscht auf den Knien zur Eckfahne. Das Stadion tobt.",
+    "Der Stadionsprecher überschlägt sich. Der Gästeblock schweigt.",
+    "Alles hüpft, nur der Gästeblock sucht schon den Bus.",
+    "{k} schimpft mit dem Pfosten, die Heimfans singen."
+  ],
+  "jubelgast": [
+    "Nur der Gästeblock hüpft. Ringsum lange Gesichter.",
+    "Der Gästeblock tobt, der Rest starrt in die Bratwurst.",
+    "{a} jubelt vor dem Gästeblock. Sonst ist es still.",
+    "Stille im Stadion. Nur aus dem Gästeblock fliegt ein Bier.",
+    "Der Stadionsprecher nuschelt den Torschützen: {a}.",
+    "{k} schimpft mit dem Pfosten. Die Heimfans gleich mit."
+  ],
+  "jubelneutral": [
+    "Die Kurve von {v} bebt, gegenüber ist es still.",
+    "{a} rutscht zur Eckfahne. Das halbe Stadion tobt.",
+    "Die eine Hälfte singt, die andere starrt in die Bratwurst.",
+    "Bei {v} fliegt Bier, bei {g} fließen Tränen."
   ],
   "schuss": [
     "{b} steckt durch auf {a} …",
@@ -81,7 +95,7 @@
   ],
   "nix": [
     "{k} fischt das Ding aus dem Winkel!",
-    "Ans Außennetz! Die halbe Tribüne hat schon gejubelt.",
+    "Ans Außennetz! Die Fans von {v} haben schon gejubelt.",
     "Drüber. Ein Zuschauer in Reihe 28 hat jetzt einen Ball.",
     "{k} hält. Und schaut, als wäre das nichts.",
     "Vorbei! {a} beschwert sich beim Rasen.",

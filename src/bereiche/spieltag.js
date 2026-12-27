@@ -291,6 +291,18 @@ const seiteVon = (l) => (l.hu && l.ci != null ? zustand.partie.d[l.g].s.findInde
 /** Gehört die Zeile zur Mannschaft eines Managers? */
 const eigene = (l) => zustand.partie.d[l.g].s.some((x) => x.hu && x.ci === l.ci);
 
+/** Die Ränge nach einem Tor für Seite `s`: vor allem Heimfans und ein kleiner Gästeblock,
+    auf neutralem Platz halb und halb. Nur die Fans des Torschützen reißen die Arme hoch. */
+function raenge(g, s) {
+  const P = zustand.partie;
+  return `<div class="raenge" aria-hidden="true">${(P.d[g].neutral ? [3, 3] : [5, 2])
+    .map((n, i) => {
+      const fans = Array(n).fill(i === s ? "\\o/" : ":-(");
+      return `<span style="${trikotfarben(P.trikots[g][i])}">${fans.join(" ")}</span>`;
+    })
+    .join("")}</div>`;
+}
+
 /** Das große Feld: oben der Absender, darunter der Text der Szene. */
 function szene(l) {
   const P = zustand.partie;
@@ -320,7 +332,9 @@ function szene(l) {
   return feld(
     ruhig ? "" : "s" + l.st,
     `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : "greift an"}`,
-    `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken}</div>${text}`,
+    l.calm
+      ? text + raenge(l.g, s)
+      : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken}</div>${text}`,
   );
 }
 

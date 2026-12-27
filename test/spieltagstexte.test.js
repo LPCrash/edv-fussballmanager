@@ -44,3 +44,22 @@ test("Jeder Name in den Texten steht bei der richtigen Mannschaft", () => {
   }
   assert.ok(namen > 300);
 });
+
+test("Nach einem Tor jubelt die richtige Seite des Stadions", () => {
+  const spiel = neuesSpiel([{ n: "Anna", club: 0 }]),
+    gesehen = new Set();
+  for (let runde = 0; runde < 40; runde++)
+    for (const neutral of [false, true]) {
+      const m = starteSpieltag(spiel).find((q) => q.s.some((x) => x.hu));
+      m.neutral = neutral;
+      for (let min = 1; min <= 90; min++)
+        for (const l of spieleMinute(spiel, m, min).filter((q) => q.calm)) {
+          const sorte = neutral ? "jubelneutral" : l.ci === m.s[1].ci ? "jubelgast" : "jubelheim",
+            muster = SPIELTEXTE[sorte].map((t) => t.split(/{\w}/).filter(Boolean));
+          assert.ok(muster.some((teile) => teile.every((t) => l.t.includes(t))), `${sorte}: ${l.t}`);
+          gesehen.add(sorte);
+        }
+      for (const c of spiel.clubs) for (const p of c.pl) Object.assign(p, { inj: 0, sus: 0, red: 0, fit: 100 });
+    }
+  assert.equal(gesehen.size, 3);
+});

@@ -260,7 +260,7 @@ export function spieleMinute(S, m, min) {
           }),
         );
         say(
-          "jubel",
+          m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim",
           o,
           "",
           0,

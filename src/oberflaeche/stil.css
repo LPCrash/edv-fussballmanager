@@ -382,6 +382,20 @@ tr.me td {
   background: #e8e8f4;
   color: #000;
 }
+/* Fans auf den Rängen, links Heim, rechts der Gästeblock */
+.raenge {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.raenge span {
+  padding: 1px 6px;
+  white-space: nowrap;
+  background: var(--fl);
+  color: var(--sc);
+  outline: 1px solid var(--sc);
+}
 #sz .big {
   font-size: clamp(58px, 19vw, 92px);
   line-height: 0.85;
