@@ -2894,6 +2894,8 @@ td[class^="s-"] {
       gelb: "Gelb {a}",
       rot: "ROT {a}",
       verl: "Verletzt: {a}",
+      rotwechsel: "Neu: {b} für {a}",
+      rotruecken: "{a} rückt um",
       umkurz: "Stellt um: Kurzpass",
       umflug: "Stellt um: Flügelspiel",
       umkonter: "Stellt um: Konter",
@@ -3986,6 +3988,14 @@ td[class^="s-"] {
     ],
     umlang: [
       "{v} stellt um: Ab jetzt lang und weit. Köpfe einziehen!"
+    ],
+    rotwechsel: [
+      "{v} stellt nach dem Platzverweis um: {b} kommt, {a} muss dafür runter.",
+      "{v} stopft das Loch: {b} zieht die Jacke aus, {a} zieht sie an."
+    ],
+    rotruecken: [
+      "{v} sortiert sich zu zehnt neu. {a} hilft jetzt woanders aus.",
+      "{v} verschiebt das Loch: {a} bekommt einen neuen Arbeitsplatz."
     ],
     umvor: [
       "{v} wirft alles nach vorn. Hinten ist jetzt Platz für Konter."
@@ -5742,11 +5752,13 @@ td[class^="s-"] {
   function ergaenzeElf(c) {
     if (c.xi.length !== 11) return c.xi = besteElf(c);
     const sl = positionenIn(c.tac.f);
-    c.xi = c.xi.map((id, i) => {
-      if (einsatzbereit(spielerVon(c, id))) return id;
-      const q = c.pl.filter((p) => einsatzbereit(p) && !c.xi.includes(p.id)).sort((a, b) => effektiveStaerke(b, sl[i]) - effektiveStaerke(a, sl[i]))[0];
-      return q ? q.id : null;
+    const xi = c.xi.map((id, i) => einsatzbereit(spielerVon(c, id)) && c.xi.indexOf(id) === i ? id : null);
+    xi.forEach((id, i) => {
+      if (id != null) return;
+      const q = c.pl.filter((p) => einsatzbereit(p) && !xi.includes(p.id)).sort((a, b) => effektiveStaerke(b, sl[i]) - effektiveStaerke(a, sl[i]))[0];
+      if (q) xi[i] = q.id;
     });
+    c.xi = xi;
   }
   var elfStaerke = (c) => {
     const s = positionenIn(c.tac.f);
@@ -6187,6 +6199,8 @@ td[class^="s-"] {
     return tore;
   }
   var starteSpieltag = (S) => S.ligen.filter((l) => ligen_default.find((d) => d.id === l.id).land === "Deutschland").flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
+  var LOCH = 0.65;
+  var loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
   function mannschaftswerte(x, y) {
     const v = {
       T: 0,
@@ -6204,7 +6218,7 @@ td[class^="s-"] {
     const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
     return {
       T: Math.max(0.6, v.T) * k,
-      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4) * k,
+      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4 * loecher(x)) * k,
       M: Math.max(0.6, v.M / 4) * k,
       A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k
     };
@@ -6396,7 +6410,8 @@ td[class^="s-"] {
         const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 ? h : waehle(pool);
         if (a) {
           if (zufall() < 0.07 || x.yel.includes(a.id) && zufall() < 0.5) {
-            x.xi[x.xi.indexOf(a.id)] = null;
+            const frei = x.xi.indexOf(a.id);
+            x.xi[frei] = null;
             x.off.push(a.id);
             a.red = 1;
             say(
@@ -6406,6 +6421,8 @@ td[class^="s-"] {
               },
               "r"
             );
+            const um = !x.hu && ordneNachRot(x, y, frei);
+            if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
           } else if (!x.yel.includes(a.id)) {
             x.yel.push(a.id);
             a.yel++;
@@ -6460,6 +6477,27 @@ td[class^="s-"] {
     x.on.push(id);
     x.played.add(id);
     x.subs--;
+  }
+  var WECHSEL_LOHNT = 0.03;
+  function ordnung(x, y) {
+    const w = mannschaftswerte(x, y);
+    return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
+  }
+  function ordneNachRot(x, y, i) {
+    const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
+    let best = { wert: x.sl[i] === "T" ? -Infinity : wert(x.xi) };
+    x.xi.forEach((id, j) => {
+      if (id == null || x.sl[j] === "T") return;
+      for (const rein of [null, neuer || null]) {
+        const w = wert(elfMit(j, rein ? rein.id : id)) - (rein ? WECHSEL_LOHNT : 0);
+        if (w > best.wert + 1e-9) best = { wert: w, j, rein };
+      }
+    });
+    if (best.j == null) return;
+    const a = spielerVon(x.c, x.xi[best.j]);
+    x.xi = elfMit(best.j, a.id);
+    if (best.rein) wechsle(x, i, best.rein.id);
+    return { a, rein: best.rein };
   }
   function wechsleAutomatisch(x) {
     x.xi.forEach((id, i) => {

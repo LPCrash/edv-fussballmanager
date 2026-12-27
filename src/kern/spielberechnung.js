@@ -111,6 +111,11 @@ export const starteSpieltag = (S) =>
     .filter((l) => LIGEN.find((d) => d.id === l.id).land === "Deutschland")
     .flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
 
+/** Sicherheit hinten je leerem Platz in der Abwehr. Ohne diesen Abzug wäre ein fehlender Verteidiger
+    harmloser als ein fehlender Stürmer, und Umstellen nach Rot lohnte sich nie. */
+const LOCH = 0.65;
+const loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
+
 /** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen; `y` ist der Gegner. */
 export function mannschaftswerte(x, y) {
   const v = {
@@ -135,7 +140,7 @@ export function mannschaftswerte(x, y) {
     planwirkung(x.tac, x.ziel);
   return {
     T: Math.max(0.6, v.T) * k,
-    D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4) * k,
+    D: Math.max(0.6, ((v.A + 0.35 * v.M) / 5.4) * loecher(x)) * k,
     M: Math.max(0.6, v.M / 4) * k,
     A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k,
   };
@@ -410,7 +415,8 @@ export function spieleMinute(S, m, min) {
         a = h && zufall() < 0.35 ? h : waehle(pool);
       if (a) {
         if (zufall() < 0.07 || (x.yel.includes(a.id) && zufall() < 0.5)) {
-          x.xi[x.xi.indexOf(a.id)] = null;
+          const frei = x.xi.indexOf(a.id);
+          x.xi[frei] = null;
           x.off.push(a.id);
           a.red = 1;
           say(
@@ -420,6 +426,8 @@ export function spieleMinute(S, m, min) {
             },
             "r",
           );
+          const um = !x.hu && ordneNachRot(x, y, frei);
+          if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
         } else if (!x.yel.includes(a.id)) {
           x.yel.push(a.id);
           a.yel++;
@@ -481,6 +489,41 @@ export function wechsle(x, i, id) {
   x.on.push(id);
   x.played.add(id);
   x.subs--;
+}
+
+/** So viel muss ein Wechsel nach Roter Karte bringen, sonst sparen Computervereine ihn auf. */
+const WECHSEL_LOHNT = 0.03;
+
+/** Wie gut die Elf gegen `y` steht: eigene Torgefahr und Sicherheit hinten, gewichtet wie in
+    `spieleMinute`. Nur zum Vergleich zweier Aufstellungen. */
+function ordnung(x, y) {
+  const w = mannschaftswerte(x, y);
+  return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
+}
+
+/** Computervereine schieben die neue Lücke auf Platz `i` dorthin, wo sie am wenigsten wehtut.
+    Es gelten die Regeln der Trainerbank: Ein Feldspieler rückt in die Lücke, wahlweise wird er dort
+    gleich ausgewechselt. Liefert { a, rein } oder nichts, wenn alles bleibt. */
+export function ordneNachRot(x, y, i) {
+  const neuer =
+      x.subs > 0 &&
+      bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0],
+    elfMit = (j, id) => x.xi.map((alt, k) => (k === i ? id : k === j ? null : alt)),
+    wert = (xi) => ordnung({ ...x, xi }, y);
+  /* Ins Tor muss immer jemand */
+  let best = { wert: x.sl[i] === "T" ? -Infinity : wert(x.xi) };
+  x.xi.forEach((id, j) => {
+    if (id == null || x.sl[j] === "T") return;
+    for (const rein of [null, neuer || null]) {
+      const w = wert(elfMit(j, rein ? rein.id : id)) - (rein ? WECHSEL_LOHNT : 0);
+      if (w > best.wert + 1e-9) best = { wert: w, j, rein };
+    }
+  });
+  if (best.j == null) return;
+  const a = spielerVon(x.c, x.xi[best.j]);
+  x.xi = elfMit(best.j, a.id);
+  if (best.rein) wechsle(x, i, best.rein.id);
+  return { a, rein: best.rein };
 }
 
 export function wechsleAutomatisch(x) {

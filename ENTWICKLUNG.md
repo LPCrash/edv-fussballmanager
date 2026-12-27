@@ -40,6 +40,8 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Jede Position hat eine feste Farbe (`--pos` in `stil.css`): Tor weiß, Abwehr blau, Mittelfeld grün, Sturm gelb. Überschrift und Streifen zeigen, was der Platz verlangt, das Kürzel, was der Spieler gelernt hat. Rot bleibt für Fehler, und zu jeder Farbe gehört ein Text.
 - Nach dem ersten Antippen steht „passt“ bei jedem Tausch, der jemanden auf seine gelernte Position bringt (`tauschPasst` in `src/kern/aufstellung.js`).
 - Nach einer Roten Karte bleibt der Platz leer. Die Lücke lässt sich auf der Trainerbank wie ein Spieler antippen und mit jedem aus der Elf tauschen, das kostet keinen Wechsel. Von der Bank darf sie niemand füllen. Beispiel: Rot für einen Verteidiger, Lücke in den Sturm schieben, den Stürmer auf dem Abwehrplatz gegen einen Verteidiger auswechseln.
+- Computervereine machen das nach denselben Regeln sofort selbst (`ordneNachRot` in `src/kern/spielberechnung.js`) und wechseln dabei, wenn es sich lohnt. Gegen einen Manager steht es im Ticker.
+- Jeder leere Platz in der Abwehr kostet hinten zusätzlich 35 % (`LOCH`). Laut Simulation bringen Lücke hinten und Lücke im Sturm dadurch etwa gleich viele Punkte: hinten offen heißt mehr Tore auf beiden Seiten, vorn offen weniger. Ein Loch im Mittelfeld ist am schlechtesten.
 
 ## Training und Eingespieltheit
 

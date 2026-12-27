@@ -195,6 +195,14 @@
   "umlang": [
     "{v} stellt um: Ab jetzt lang und weit. Köpfe einziehen!"
   ],
+  "rotwechsel": [
+    "{v} stellt nach dem Platzverweis um: {b} kommt, {a} muss dafür runter.",
+    "{v} stopft das Loch: {b} zieht die Jacke aus, {a} zieht sie an."
+  ],
+  "rotruecken": [
+    "{v} sortiert sich zu zehnt neu. {a} hilft jetzt woanders aus.",
+    "{v} verschiebt das Loch: {a} bekommt einen neuen Arbeitsplatz."
+  ],
   "umvor": [
     "{v} wirft alles nach vorn. Hinten ist jetzt Platz für Konter."
   ],

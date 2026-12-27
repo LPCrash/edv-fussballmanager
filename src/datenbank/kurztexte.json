@@ -22,6 +22,8 @@
     "gelb": "Gelb {a}",
     "rot": "ROT {a}",
     "verl": "Verletzt: {a}",
+    "rotwechsel": "Neu: {b} für {a}",
+    "rotruecken": "{a} rückt um",
     "umkurz": "Stellt um: Kurzpass",
     "umflug": "Stellt um: Flügelspiel",
     "umkonter": "Stellt um: Konter",

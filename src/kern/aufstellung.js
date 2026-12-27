@@ -25,13 +25,17 @@ export function besteElf(c) {
 export function ergaenzeElf(c) {
   if (c.xi.length !== 11) return (c.xi = besteElf(c));
   const sl = positionenIn(c.tac.f);
-  c.xi = c.xi.map((id, i) => {
-    if (einsatzbereit(spielerVon(c, id))) return id;
+  /* Ältere Spielstände können einen Spieler doppelt enthalten, dann zählt nur sein erster Platz */
+  const xi = c.xi.map((id, i) => (einsatzbereit(spielerVon(c, id)) && c.xi.indexOf(id) === i ? id : null));
+  /* Platz für Platz, damit derselbe Ersatzmann nicht zwei Lücken füllt */
+  xi.forEach((id, i) => {
+    if (id != null) return;
     const q = c.pl
-      .filter((p) => einsatzbereit(p) && !c.xi.includes(p.id))
+      .filter((p) => einsatzbereit(p) && !xi.includes(p.id))
       .sort((a, b) => effektiveStaerke(b, sl[i]) - effektiveStaerke(a, sl[i]))[0];
-    return q ? q.id : null;
+    if (q) xi[i] = q.id;
   });
+  c.xi = xi;
 }
 
 export const elfStaerke = (c) => {
