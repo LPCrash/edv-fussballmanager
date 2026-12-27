@@ -19,7 +19,7 @@ import {
   zugangVerboten,
 } from "./kader.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, ligaVon, ligadaten } from "./liga.js";
-import { neuerSpieler, spielerVon } from "./spieler.js";
+import { gehaltVon, neuerSpieler, spielerVon } from "./spieler.js";
 import { aendereStimmung, vereinsstaerke } from "./verein.js";
 import { vergissSpieler } from "./ereignisse.js";
 
@@ -382,7 +382,7 @@ export function verkaufe(S, h, nr) {
   return true;
 }
 
-export const abfindungFuer = (p) => Math.max(5, Math.round(p.s * p.s * 0.35 * ABFINDUNG_WOCHEN));
+export const abfindungFuer = (p) => Math.max(5, Math.round(gehaltVon(p) * ABFINDUNG_WOCHEN));
 
 /** Ablösefrei ziehen lassen: kostet eine Abfindung, spart das Gehalt. */
 export function lasseZiehen(S, h, id) {

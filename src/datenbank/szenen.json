@@ -641,6 +641,11 @@
       "Darauf hat {v} gewartet! {h} gewinnt den Ball …",
       "Die Falle schnappt zu! {v} hat den Ball und läuft …",
       "{h} holt den Ball, und bei {v} wissen alle, wohin …"
+    ],
+    "abwurf": [
+      "{t} wirft den Ball bis zur Mittellinie. {v} rennt schon …",
+      "Abwurf {t}, der Ball fliegt und fliegt. {v} ist auf und davon …",
+      "{t} braucht keinen Abschlag. Ein Wurf, und {v} kontert …"
     ]
   },
   "wendungen": {
@@ -1008,6 +1013,67 @@
     "platt": {
       "nix": [
         "{a} kommt nicht mehr ran. Der Tank ist leer."
+      ]
+    },
+    "glas": {
+      "mom": [
+        "{a} streichelt den Ball. Bitte jetzt nicht umknicken …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft wunderschön, und nichts hat geknackt!"
+      ]
+    },
+    "schlitzohr": {
+      "mom": [
+        "{a} hat schon wieder diesen Blick …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} grinst, {d} sucht noch den Ball."
+      ]
+    },
+    "urgestein": {
+      "mom": [
+        "{a} war schon hier, als das Stadion noch Wiese war …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft! Der Zeugwart weint, die beiden kennen sich ewig."
+      ]
+    },
+    "allrounder": {
+      "mom": [
+        "{a} spielt heute hier. Morgen fährt er vielleicht den Bus …"
+      ]
+    },
+    "flankengott": {
+      "mom": [
+        "Diese Flanke von {b} gehört ins Museum …"
+      ],
+      "tor": [
+        "TOR für {v}! {b} flankt aufs Haar genau, {a} nickt nur noch."
+      ]
+    },
+    "strafraum": {
+      "mom": [
+        "{k} fährt die Arme aus. Beide …"
+      ],
+      "nix": [
+        "{k} pflückt den Ball aus der Luft wie einen Apfel."
+      ]
+    },
+    "katze": {
+      "mom": [
+        "{k} duckt sich zum Sprung und schnurrt …"
+      ],
+      "nix": [
+        "{k} fischt den Ball mit der Pfote aus der Ecke!"
+      ]
+    },
+    "fliege": {
+      "mom": [
+        "{k} winkt noch schnell der Kurve zu …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, {k} fängt eine Fliege."
       ]
     }
   }

@@ -3,7 +3,7 @@ import { KADER, NACHNAMEN, NAMEN_EUROPA } from "../datenbank/index.js";
 import { neueEingespieltheit, stammsystem } from "./eingespieltheit.js";
 import { begrenze, zufallszahl } from "./helfer.js";
 import { stammspielweise } from "./spielweise.js";
-import { spielerAusDatenbank, zufallskader } from "./spieler.js";
+import { gehaltVon, spielerAusDatenbank, zufallskader } from "./spieler.js";
 
 export function neuerVerein(d) {
   const pl = (KADER[d.id] || []).map(spielerAusDatenbank),
@@ -58,4 +58,4 @@ export const aendereAlle = (c, k, v) =>
 
 export const aendereStimmung = (c, k, v) => (c[k] = begrenze(c[k] + v, 0, 100));
 
-export const gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + p.s * p.s, 0) * 0.35);
+export const gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + gehaltVon(p), 0));

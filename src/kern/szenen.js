@@ -34,6 +34,8 @@ const RUHE = 150;
 /** Szenen aus dem Spiel heraus, die mit jedem allgemeinen Aufbau beginnen können. */
 const OFFEN = new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
 
+const KOPFBALL = Object.keys(HAEUFIGKEIT.kopf.lang);
+
 /** Zieht einen Schlüssel aus { schluessel: gewicht }. */
 function ziehe(gewichte) {
   let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
@@ -54,10 +56,12 @@ export const waehleWendung = (szene) =>
   );
 
 /** Alle Lagen, die gerade zutreffen, als Schlüssel aus `lagen` in szenen.json. `stand` sind die Tore
-    vor der Szene aus Sicht von `x`, `a` ist der Schütze. */
-export function lagenVon({ x, y, stand: [e, g], min, pokal, a, szene }) {
+    vor der Szene aus Sicht von `x`, `a` ist der Schütze, `b` sein Mitspieler, `k` der Torwart. */
+export function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene }) {
   const d = e - g,
     verl = min > VERLAENGERUNG[0],
+    kopfball = KOPFBALL.includes(szene),
+    ausDemSpiel = !SZENEN.szenen[szene].standard,
     leute = (q) => q.xi.filter((id) => id != null).length;
   return Object.entries({
     frueh: min <= 6,
@@ -80,11 +84,19 @@ export function lagenVon({ x, y, stand: [e, g], min, pokal, a, szene }) {
     diva: a?.t === "diva",
     joker: !!a && x.on.includes(a.id),
     heiss: a?.t === "heiss",
-    lunge: a?.t === "lunge" && !SZENEN.szenen[szene].standard,
+    lunge: a?.t === "lunge" && ausDemSpiel,
     chef: a?.t === "chef",
-    kopfstark: a?.t === "kopf" && ["flanke", "ecke", "halbfeld", "einwurf"].includes(szene),
+    kopfstark: a?.t === "kopf" && kopfball,
     freistossgott: a?.t === "frei" && szene === "frei",
-    platt: a?.fit < 50 && !SZENEN.szenen[szene].standard,
+    platt: a?.fit < 50 && ausDemSpiel,
+    glas: a?.t === "glas",
+    schlitzohr: a?.t === "ohr",
+    urgestein: a?.t === "stein",
+    allrounder: a?.t === "all",
+    flankengott: b?.t === "flanke" && kopfball,
+    strafraum: k?.t === "raum" && kopfball,
+    katze: k?.t === "katze" && !kopfball,
+    fliege: k?.t === "fliege",
   })
     .filter(([, gilt]) => gilt)
     .map(([k]) => k);
@@ -137,6 +149,9 @@ export function waehleScheinangriff(tac) {
   const szene = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
   return { szene, mitChance: !!SZENEN.szenen[szene].standard || zufall() < 0.5 };
 }
+
+/** Vorlage für einen Konter, den der eigene Torwart einleitet. */
+export const abwurftext = (sichtbar) => waehleFrisch(SZENEN.umschalten.abwurf, sichtbar);
 
 /** Vorlage für den Moment, in dem `x` den Ball gewinnt. */
 export function umschalttext(x, y, mitChance, sichtbar) {

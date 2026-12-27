@@ -1,11 +1,11 @@
 /* Markt: Spieler kaufen, verkaufen, mit anderen Managern handeln, Meldungen */
 import { TRANSFERS } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, knopfleiste, kuerzel, sicher, spielerangaben } from "../oberflaeche/bausteine.js";
+import { alsMark, knopfleiste, kuerzel, sicher, spielerangaben, wirkungstext } from "../oberflaeche/bausteine.js";
 import { VERLUST_STAMM, VERLUST_ZUGANG } from "../kern/eingespieltheit.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { SPIELTAGE } from "../kern/liga.js";
-import { MANNSCHAFTSTEILE, POSITIONEN, spielerVon } from "../kern/spieler.js";
+import { MANNSCHAFTSTEILE, POSITIONEN, gehaltVon, spielerVon } from "../kern/spieler.js";
 import {
   ZUGAENGE_MAX,
   abfindungFuer,
@@ -40,7 +40,7 @@ import {
 
 const staerke = (p) => p.s.toFixed(1).replace(".", ",");
 
-const gehalt = (p) => alsMark(Math.max(1, p.s * p.s * 0.35));
+const gehalt = (p) => alsMark(Math.max(1, gehaltVon(p)));
 
 const nachPosition = (a, b) => "TAMS".indexOf(a.pos) - "TAMS".indexOf(b.pos) || b.s - a.s;
 
@@ -58,7 +58,7 @@ const kopf = (betrag) =>
 
 /** Marktwert und Gehalt, für jede Akte gleich. */
 const steckbrief = (p) =>
-  `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>`;
+  `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>${wirkungstext(p)}`;
 
 /** Wo der Neue im eigenen Kader stünde. */
 function vergleich(p) {

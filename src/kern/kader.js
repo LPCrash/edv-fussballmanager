@@ -14,7 +14,22 @@ const WERT = 350,
   WERT_JE_PUNKT = 0.86;
 /** Faktor nach Alter: Talente kosten Aufschlag, ab 30 geht es bergab. */
 const ALTER = { 18: 1.5, 21: 1.35, 24: 1.1, 27: 1, 29: 0.85, 31: 0.6, 33: 0.32, 35: 0.12 };
-const EIGENSCHAFT = { glas: 0.85, tod: 0.85, diva: 0.95, chef: 1.1, frei: 1.1, kil: 1.05, joker: 1.05, kopf: 1.05 };
+const EIGENSCHAFT = {
+  glas: 0.95,
+  chef: 1.1,
+  frei: 1.1,
+  flanke: 1.1,
+  kil: 1.05,
+  raum: 1.05,
+  katze: 1.05,
+  wurf: 1.05,
+  joker: 1.05,
+  kopf: 1.05,
+  abr: 1.05,
+  ohr: 1.05,
+  all: 1.05,
+  stein: 1.05,
+};
 
 function altersfaktor(age) {
   const stufen = Object.keys(ALTER).map(Number);

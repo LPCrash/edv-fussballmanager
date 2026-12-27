@@ -2,7 +2,14 @@
 import { EIGENSCHAFTEN, SPIELWEISEN } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
-import { MANNSCHAFTSTEILE, POSITIONEN, einsatzbereit, spielerVon, talentVon } from "../kern/spieler.js";
+import {
+  MANNSCHAFTSTEILE,
+  POSITIONEN,
+  einsatzbereit,
+  kannPosition,
+  spielerVon,
+  talentVon,
+} from "../kern/spieler.js";
 import { aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
@@ -50,6 +57,10 @@ export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i
 export const balken = (n, v) =>
   `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
 
+/** Name einer Eigenschaft und was sie bewirkt. */
+export const wirkungstext = (p) =>
+  p.t ? `<p><span class="c">${EIGENSCHAFTEN[p.t].name}:</span> ${EIGENSCHAFTEN[p.t].wirkung}</p>` : "";
+
 export const talentsterne = (n) => `<span class="y">${"★".repeat(n)}</span>${"☆".repeat(3 - n)}`;
 
 /** Zeile unter Name und Alter: Ausfall, Eigenschaft und Tore, leer wenn es nichts gibt. */
@@ -76,7 +87,11 @@ export const kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
 export function spielerzeile(p, slot, { dis, passt } = {}) {
   const hinweise = [
-    slot && slot !== p.pos ? `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
+    slot && slot !== p.pos
+      ? kannPosition(p, slot)
+        ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
+        : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
+      : "",
     spielerangaben(p),
   ]
     .filter(Boolean)
@@ -91,7 +106,7 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {
@@ -113,12 +128,14 @@ export function tauschhinweis(xi, sl, c, bn, dis) {
   const slot = sl[platzVon(xi, k)];
   if (istLuecke(k))
     return `Lücke: ${kuerzel(slot)}. Tippe an, wer aus der Elf dorthin rücken soll. Die Lücke wandert auf seinen Platz.`;
-  const passt = passendZu(xi, sl, c),
+  const { t } = spielerVon(c, k),
+    wirkung = t ? `<span class="c">${EIGENSCHAFTEN[t].name}: ${EIGENSCHAFTEN[t].wirkung}</span><br>` : "",
+    passt = passendZu(xi, sl, c),
     da = [
       ...xi.map((_, i) => kennungAnPlatz(xi, i)),
       ...(dis ? [] : bn.filter(einsatzbereit).map((p) => p.id)),
     ].some(passt);
-  return `${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(spielerVon(c, k).n)} spielt ${kuerzel(spielerVon(c, k).pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
+  return `${wirkung}${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(spielerVon(c, k).n)} spielt ${kuerzel(spielerVon(c, k).pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
 }
 
 /** Leerer Platz in der Elf, antippbar wie ein Spieler. */

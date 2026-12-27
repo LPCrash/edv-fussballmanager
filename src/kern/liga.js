@@ -4,7 +4,7 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neueJugend } from "./jugend.js";
-import { neuerSpieler, sommerwachstum } from "./spieler.js";
+import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
 import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
@@ -147,11 +147,15 @@ export function aufUndAbstieg(S) {
   }));
 }
 
+/** Wer ab 30 noch keine Eigenschaft hat, wird mit dieser Chance im Sommer zum Vereinsurgestein. */
+const URGESTEIN = 0.06;
+
 /** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
     damit die Ligen über viele Jahre ihr Niveau behalten. */
 function altereKader(c, manager) {
   const nachwuchs = manager ? nachwuchsbonus(manager) : 0;
-  const neue = [];
+  const neue = [],
+    lehrmeister = c.pl.some((p) => p.t === "stein");
   c.pl = c.pl.map((p) => {
     p.age++;
     if (p.age > 35) {
@@ -160,10 +164,12 @@ function altereKader(c, manager) {
       return q;
     }
     p.s = +begrenze(
-      p.s + (p.age < 24 ? sommerwachstum(p) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
+      p.s + (p.age < 24 ? sommerwachstum(p, lehrmeister) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
       1.5,
       9.9,
     ).toFixed(1);
+    /* Sonst stürben die Urgesteine mit den Jahren aus */
+    if (!p.t && p.age >= URGESTEIN_AB && zufall() < URGESTEIN) p.t = "stein";
     Object.assign(p, {
       form: zufallszahl(-1, 1),
       fit: zufallszahl(88, 100),

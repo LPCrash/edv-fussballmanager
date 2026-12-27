@@ -1,5 +1,5 @@
 /* Spielberechnung: alle Partien laufen Minute für Minute parallel */
-import { LIGEN } from "../datenbank/index.js";
+import { LIGEN, POKALE } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
@@ -7,8 +7,21 @@ import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte
 import { planwirkung } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
 import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirkung } from "./spielweise.js";
+import {
+  ABWURF_KONTER,
+  ELFMETERKILLER,
+  SCHWALBE,
+  TOD_LEGT_AUF,
+  eigenschaftenChancen,
+  eigenschaftenVon,
+  elfmeterZuschlag,
+  spielerMit,
+  trefferfaktor,
+  zuschlag,
+} from "./eigenschaften.js";
 import { fuelle, spieltext } from "./spieltexte.js";
 import {
+  abwurftext,
   istEigentor,
   kippt,
   lagenVon,
@@ -20,6 +33,7 @@ import {
   waehleWendung,
   wendungstext,
 } from "./szenen.js";
+import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
 
@@ -65,6 +79,28 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
   };
 }
 
+/** Gegen so viele Vereine von oben in der Tabelle ist jedes Spiel ein großes. */
+const SPITZE = 3;
+
+/** Großes Spiel für den Gegner von `club`? Im Pokal immer, in der Liga gegen die Spitze. */
+const istGross = (S, wb, club) => {
+  if (POKALE[wb]) return true;
+  const l = S.ligen?.find((q) => q.id === wb);
+  return !!l && tabellenspitze(S, l).includes(club);
+};
+
+/** Die Spitze einer Liga, je Spieltag nur einmal berechnet. */
+const spitzen = new WeakMap();
+function tabellenspitze(S, l) {
+  const alt = spitzen.get(l);
+  if (alt?.n === l.res.length) return alt.spitze;
+  const spitze = berechneTabelle(S, l)
+    .slice(0, SPITZE)
+    .map((z) => z.i);
+  spitzen.set(l, { n: l.res.length, spitze });
+  return spitze;
+}
+
 /** Eine Partie mit echten Spielern. `wb` ist die Liga oder der Pokal. */
 export function neuePartie(S, wb, h, a) {
   const plan = (club, gegner) => {
@@ -73,9 +109,12 @@ export function neuePartie(S, wb, h, a) {
     },
     ph = plan(h, a),
     pa = plan(a, h);
+  const s = [mannschaftAmSpieltag(S, h, a, pa, ph?.s), mannschaftAmSpieltag(S, a, h, ph, pa?.s)];
+  s[0].gross = istGross(S, wb, a);
+  s[1].gross = istGross(S, wb, h);
   return {
     wb,
-    s: [mannschaftAmSpieltag(S, h, a, pa, ph?.s), mannschaftAmSpieltag(S, a, h, ph, pa?.s)],
+    s,
     g: [0, 0],
     ball: 50,
     sc: [],
@@ -116,6 +155,9 @@ export const starteSpieltag = (S) =>
 const LOCH = 0.65;
 const loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
 
+/** Beitrag jedes Mannschaftsteils zum Angriff. */
+const VORN = { T: 0, A: 0.1, M: 0.35, S: 1 };
+
 /** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen; `y` ist der Gegner. */
 export function mannschaftswerte(x, y) {
   const v = {
@@ -124,11 +166,15 @@ export function mannschaftswerte(x, y) {
     M: 0,
     S: 0,
   };
-  let chef = 0;
+  let chef = 0,
+    hintenGeblieben = 0;
   x.xi.forEach((id, i) => {
     const p = spielerVon(x.c, id);
     if (!p) return;
-    v[x.sl[i]] += effektiveStaerke(p, x.sl[i]) + (p.t === "joker" && x.on.includes(id) ? 1.8 : 0);
+    const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p);
+    v[x.sl[i]] += e;
+    /* Was ein Abräumer sonst zum Angriff beitrüge */
+    if (p.t === "abr") hintenGeblieben += e * VORN[x.sl[i]];
     if (p.t === "chef") chef = 1;
   });
   const k =
@@ -142,15 +188,15 @@ export function mannschaftswerte(x, y) {
     T: Math.max(0.6, v.T) * k,
     D: Math.max(0.6, ((v.A + 0.35 * v.M) / 5.4) * loecher(x)) * k,
     M: Math.max(0.6, v.M / 4) * k,
-    A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k,
+    A: Math.max(0.4, (VORN.S * v.S + VORN.M * v.M + VORN.A * v.A - hintenGeblieben) / 3.8) * k,
   };
 }
 
-/** Alle, die zum Abschluss kommen können, Stürmer entsprechend öfter. */
+/** Alle, die zum Abschluss kommen können, Stürmer entsprechend öfter und Abräumer nie. */
 const angreifer = (x) =>
   x.xi.flatMap((id, j) => {
     const p = spielerVon(x.c, id);
-    return p ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
+    return p && p.t !== "abr" ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
   });
 
 /** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
@@ -174,6 +220,7 @@ export function spieleMinute(S, m, min) {
       });
   const out = [],
     r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])),
+    eig = m.s.map(eigenschaftenVon),
     sichtbar = m.s.some((x) => x.hu);
   for (const i of [0, 1]) {
     const x = m.s[i],
@@ -193,7 +240,7 @@ export function spieleMinute(S, m, min) {
       const { szene, mitChance } = waehleScheinangriff(y.tac),
         h = verteidiger(x, [o.a, o.b]),
         t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
-        lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, szene }),
+        lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, b, k: spielerVon(x.c, x.xi[0]), szene }),
         zeige = (schritt, ex) =>
           melde(
             fuelle(
@@ -237,6 +284,7 @@ export function spieleMinute(S, m, min) {
       0.057 *
       (r[i].M / r[1 - i].M) ** 0.7 *
       chancenfaktor(x, y) *
+      eigenschaftenChancen(eig[i], eig[1 - i]) *
       (ruf?.chancen || 1) *
       (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
@@ -246,7 +294,8 @@ export function spieleMinute(S, m, min) {
       let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a,
         k = spielerVon(y.c, y.xi[0]),
-        z = zufall() - 0.14,
+        z = zufall() - 0.14 - elfmeterZuschlag(eig[i]),
+        konter = weise.konter + (eig[i].wurf ? ABWURF_KONTER : 0),
         ty =
           z < -0.09
             ? "elfer"
@@ -254,33 +303,40 @@ export function spieleMinute(S, m, min) {
               ? "frei"
               : z < weise.kopf
                 ? "kopf"
-                : z < weise.kopf + weise.konter
+                : z < weise.kopf + konter
                   ? "konter"
                   : "schuss";
       if (ty === "frei") {
-        const q = x.xi.map((d) => spielerVon(x.c, d)).find((p) => p && p.t === "frei");
+        const q = spielerMit(x, "frei");
         if (q === b) b = a;
         if (q) a = q;
       }
       if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
         a = pool.find((p) => p !== b && p.t === "kopf") || a;
+      /* Wer gern auflegt, flankt oder fällt, ist der Mitspieler in der Szene */
+      const helfer = {
+        kopf: spielerMit(x, "flanke", a),
+        elfer: spielerMit(x, "ohr", a),
+        frei: null,
+      }[ty];
+      if (helfer) b = helfer;
+      else if (ty !== "frei" && ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
       let pg =
         0.223 *
         weise.treffer *
         (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
         (0.6 + (0.4 * effektiveStaerke(a, "")) / Math.max(3, x.c.base));
-      if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k && k.t === "kil" ? 0.3 : 0);
-      if (ty === "frei") pg *= a.t === "frei" ? 1.8 : 0.6;
-      if (ty === "kopf" && a.t === "kopf") pg *= 1.6;
+      if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER : 0);
+      pg *= trefferfaktor(ty, a, b, k);
       if (ty === "konter") pg *= 1.25;
       if (x.c.schuss && ty !== "elfer") pg *= 1.2;
-      if (a.t === "tod") pg *= 0.7;
       const o = {
         a: a.n,
         b: b.n,
         k: k ? k.n : "der Aushilfstorwart",
         d: verteidiger(y),
+        t: spielerVon(x.c, x.xi[0])?.n,
       };
       const z1 = (st, w, e) => ({
           st,
@@ -290,13 +346,13 @@ export function spieleMinute(S, m, min) {
         }),
         el = ty === "elfer",
         szene = waehleSzene(ty, x.tac.sw),
-        lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene }),
+        lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene }),
         zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex),
         text = (schritt) => szenentext(szene, schritt, lagen, sichtbar);
       const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
       if (!gekippt)
         zeige(
-          text("auf"),
+          ty === "konter" && eig[i].wurf && zufall() < 0.5 ? abwurftext(sichtbar) : text("auf"),
           "",
           0,
           z1(1, 1700, {
@@ -408,6 +464,12 @@ export function spieleMinute(S, m, min) {
           });
         }
       }
+    }
+    const ohr = eig[i].ohr && zufall() < SCHWALBE && spielerMit(x, "ohr");
+    if (ohr && !x.yel.includes(ohr.id)) {
+      x.yel.push(ohr.id);
+      ohr.yel++;
+      say("schwalbe", { a: ohr.n }, "y");
     }
     if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),

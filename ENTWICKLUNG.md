@@ -43,6 +43,15 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Computervereine machen das nach denselben Regeln sofort selbst (`ordneNachRot` in `src/kern/spielberechnung.js`) und wechseln dabei, wenn es sich lohnt. Gegen einen Manager steht es im Ticker.
 - Jeder leere Platz in der Abwehr kostet hinten zusätzlich 35 % (`LOCH`). Laut Simulation bringen Lücke hinten und Lücke im Sturm dadurch etwa gleich viele Punkte: hinten offen heißt mehr Tore auf beiden Seiten, vorn offen weniger. Ein Loch im Mittelfeld ist am schlechtesten.
 
+## Eigenschaften der Spieler
+
+- Etwa vier von zehn Spielern haben eine Eigenschaft, nie mehr als eine. Name, Positionen und Erklärung stehen in `eigenschaften.json`, Werte und Wirkung im Spiel in `src/kern/eigenschaften.js`. Allrounder (`kannPosition`), Gläserne Knochen (`effektiveStaerke`) und Vereinsurgestein (`gehaltVon`, `sommerwachstum`) stehen in `spieler.js`.
+- **Regel:** Keine Eigenschaft ist nur schlecht. Wer einen Nachteil hat, bekommt auch eine starke Seite.
+- **Großes Spiel** für die Diva: jedes Pokalspiel und in der Liga jeder Gegner, der gerade auf Platz 1 bis 3 steht.
+- **Heißsporn und Abräumer** senken die Zahl der gegnerischen Chancen, zusammen höchstens um 20 %.
+- **Vereinsurgestein** wird man erst ab 30. Jeden Sommer trifft es 6 % der älteren Spieler ohne Eigenschaft, sonst stürbe die Sorte aus. Mehrere im Kader zählen beim Lernen nicht doppelt.
+- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Eigenschaft hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Eigenschaften liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
+
 ## Training und Eingespieltheit
 
 - Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.

@@ -1,6 +1,6 @@
 /* Formation und Aufstellung */
 import { FORMATIONEN } from "../datenbank/index.js";
-import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
+import { effektiveStaerke, einsatzbereit, kannPosition, spielerVon } from "./spieler.js";
 
 export const positionenIn = (f) => [
   "T",
@@ -54,9 +54,9 @@ export const elfStaerke = (c) => {
     Ein Platz ist leer, wenn der Spieler auf der Bank sitzt. */
 export function tauschPasst(a, s, b, t) {
   if (!s && !t) return false;
-  if (!s) return a.pos === t;
-  if (!t) return b.pos === s;
-  const richtig = (p, slot) => +(p.pos === slot);
+  if (!s) return kannPosition(a, t);
+  if (!t) return kannPosition(b, s);
+  const richtig = (p, slot) => +kannPosition(p, slot);
   return richtig(a, t) + richtig(b, s) > richtig(a, s) + richtig(b, t);
 }
 

@@ -1,6 +1,7 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
 import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
 import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
+import { PUBLIKUM } from "./eigenschaften.js";
 import { aendereStimmung } from "./verein.js";
 import {
   bucheAbrechnung,
@@ -101,9 +102,11 @@ export function schliesseSpieltagAb(S, day) {
         zielErreicht = rk <= saisonziel(S, x.ci),
         b = [];
       if (!i) {
+        const liebling = c.pl.some((p) => p.t === "fliege" && x.played.has(p.id));
+        if (liebling) aendereStimmung(c, "fan", PUBLIKUM.fan);
         const z = zuschauer(
           c,
-          (0.35 + c.fan / 140 + (19 - rk) / 60) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
+          (0.35 + c.fan / 140 + (19 - rk) / 60 + (liebling ? PUBLIKUM.andrang : 0)) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
         );
         b.push(...heimspielzeilen(S, h, z));
       }

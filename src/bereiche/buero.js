@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
+import { MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, balken, kuerzel, scoutbericht, sicher, talentsterne } from "../oberflaeche/bausteine.js";
+import { alsMark, balken, kuerzel, scoutbericht, sicher, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
@@ -18,7 +18,7 @@ import {
 } from "../kern/mitarbeiter.js";
 import { schickeWeg, uebernimm } from "../kern/jugend.js";
 import { zugangVerboten } from "../kern/kader.js";
-import { MANNSCHAFTSTEILE } from "../kern/spieler.js";
+import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
 import { testgegner } from "../kern/vorbereitung.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
@@ -96,7 +96,7 @@ function jugend() {
         nein = zugangVerboten(c, p),
         eigene = c.pl.filter((q) => q.pos === p.pos),
         besser = eigene.filter((q) => q.s < p.s).length;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre${p.t ? `, ${EIGENSCHAFTEN[p.t].name}` : ""}</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ${talentsterne(p.tal)}</span></p><p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(a.urteil)}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene.length} Spieler` : `noch schwächer als deine ${eigene.length} Spieler`}. Gehalt ${alsMark(Math.max(1, p.s * p.s * 0.35))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ${talentsterne(p.tal)}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(a.urteil)}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene.length} Spieler` : `noch schwächer als deine ${eigene.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
     })
     .join("")}${offen ? '<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Entscheide dich bis zum 1. Spieltag.</p>' : ""}</div>`;
 }

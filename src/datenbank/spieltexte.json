@@ -222,5 +222,10 @@
   "jubelneutraleigen": [
     "Die Fans von {v} singen den Namen {d}. So war das nicht gedacht.",
     "Halb jubelt, halb grummelt. {d} zupft am Rasen."
+  ],
+  "schwalbe": [
+    "{a} fällt ohne Gegner. Gelb für die Schwalbe, Applaus vom Turmspringer.",
+    "Schwalbe! {a} sieht Gelb. Haltungsnote 5,9, Glaubwürdigkeit 0,3.",
+    "{a} hebt ab, der Schiri hebt Gelb. Der nächste Gegner stand drei Meter weg."
   ]
 }

@@ -1,42 +1,97 @@
 {
   "kil": {
     "name": "Elfmeterkiller",
-    "positionen": "T"
+    "positionen": "T",
+    "wirkung": "Hält deutlich mehr Elfmeter, auch im Elfmeterschießen."
   },
   "kopf": {
     "name": "Kopfballungeheuer",
-    "positionen": "AMS"
+    "positionen": "AMS",
+    "wirkung": "Trifft per Kopf viel häufiger."
   },
   "diva": {
     "name": "Diva",
-    "positionen": "MS"
+    "positionen": "MS",
+    "wirkung": "Dreht im Pokal und gegen die ersten drei der Tabelle auf. Die Form schwankt doppelt so stark."
   },
   "heiss": {
     "name": "Heißsporn",
-    "positionen": "AM"
+    "positionen": "AM",
+    "wirkung": "Gewinnt Zweikämpfe, der Gegner hat weniger Chancen. Sieht aber öfter Karten."
   },
   "joker": {
     "name": "Joker",
-    "positionen": "MS"
+    "positionen": "MS",
+    "wirkung": "Nach der Einwechslung deutlich stärker."
   },
   "lunge": {
     "name": "Pferdelunge",
-    "positionen": "AM"
+    "positionen": "AM",
+    "wirkung": "Wird nur etwa halb so schnell müde."
   },
   "glas": {
     "name": "Gläserne Knochen",
-    "positionen": "AMS"
+    "positionen": "AMS",
+    "wirkung": "Mit mindestens 80 % Fitness ein Edeltechniker und deutlich stärker. Verletzt sich aber öfter."
   },
   "frei": {
     "name": "Freistoßgott",
-    "positionen": "MS"
+    "positionen": "MS",
+    "wirkung": "Schießt die Freistöße und trifft dabei dreimal so oft."
   },
   "chef": {
     "name": "Führungsspieler",
-    "positionen": "AM"
+    "positionen": "AM",
+    "wirkung": "Macht die ganze Elf 2 % stärker. Mehrere zählen nicht doppelt."
   },
   "tod": {
     "name": "Chancentod",
-    "positionen": "S"
+    "positionen": "S",
+    "wirkung": "Schafft Chancen und legt anderen auf. Selbst trifft er seltener, auch vom Elfmeterpunkt."
+  },
+  "raum": {
+    "name": "Strafraumkönig",
+    "positionen": "T",
+    "wirkung": "Pflückt Flanken und Ecken weg. Kopfbälle des Gegners sind seltener drin."
+  },
+  "katze": {
+    "name": "Katze auf der Linie",
+    "positionen": "T",
+    "wirkung": "Hält mehr Schüsse, ist bei Kopfbällen aber schwächer."
+  },
+  "wurf": {
+    "name": "Abwurfriese",
+    "positionen": "T",
+    "wirkung": "Leitet mit weiten Abwürfen mehr eigene Konter ein."
+  },
+  "fliege": {
+    "name": "Fliegenfänger",
+    "positionen": "T",
+    "wirkung": "Lockt mehr Zuschauer ins Stadion und hebt die Laune der Fans. Greift aber ab und zu daneben."
+  },
+  "abr": {
+    "name": "Abräumer",
+    "positionen": "A",
+    "wirkung": "Gewinnt fast jeden Zweikampf, der Gegner hat weniger Chancen. Nach vorn kommt von ihm nichts."
+  },
+  "flanke": {
+    "name": "Flankengott",
+    "positionen": "AM",
+    "wirkung": "Macht Kopfbälle der Mitspieler gefährlicher. Ideal neben einem Kopfballungeheuer."
+  },
+  "ohr": {
+    "name": "Schlitzohr",
+    "positionen": "S",
+    "wirkung": "Holt Elfmeter heraus. Sieht aber manchmal Gelb für eine Schwalbe."
+  },
+  "all": {
+    "name": "Allrounder",
+    "positionen": "AMS",
+    "wirkung": "Spielt in Abwehr, Mittelfeld und Sturm ohne Abzug."
+  },
+  "stein": {
+    "name": "Vereinsurgestein",
+    "positionen": "TAMS",
+    "wirkung": "Verlangt 30 % weniger Gehalt. Spieler unter 24 lernen im Sommer mehr dazu."
   }
 }

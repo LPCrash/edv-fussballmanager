@@ -20,6 +20,7 @@
   "torarten": ["Konter", "Freistoß", "Elfmeter"],
   "ereignisse": {
     "gelb": "Gelb {a}",
+    "schwalbe": "Gelb {a}, Schwalbe",
     "rot": "ROT {a}",
     "verl": "Verletzt: {a}",
     "rotwechsel": "Neu: {b} für {a}",

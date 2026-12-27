@@ -1024,43 +1024,98 @@ td[class^="s-"] {
   var eigenschaften_default = {
     kil: {
       name: "Elfmeterkiller",
-      positionen: "T"
+      positionen: "T",
+      wirkung: "Hält deutlich mehr Elfmeter, auch im Elfmeterschießen."
     },
     kopf: {
       name: "Kopfballungeheuer",
-      positionen: "AMS"
+      positionen: "AMS",
+      wirkung: "Trifft per Kopf viel häufiger."
     },
     diva: {
       name: "Diva",
-      positionen: "MS"
+      positionen: "MS",
+      wirkung: "Dreht im Pokal und gegen die ersten drei der Tabelle auf. Die Form schwankt doppelt so stark."
     },
     heiss: {
       name: "Heißsporn",
-      positionen: "AM"
+      positionen: "AM",
+      wirkung: "Gewinnt Zweikämpfe, der Gegner hat weniger Chancen. Sieht aber öfter Karten."
     },
     joker: {
       name: "Joker",
-      positionen: "MS"
+      positionen: "MS",
+      wirkung: "Nach der Einwechslung deutlich stärker."
     },
     lunge: {
       name: "Pferdelunge",
-      positionen: "AM"
+      positionen: "AM",
+      wirkung: "Wird nur etwa halb so schnell müde."
     },
     glas: {
       name: "Gläserne Knochen",
-      positionen: "AMS"
+      positionen: "AMS",
+      wirkung: "Mit mindestens 80 % Fitness ein Edeltechniker und deutlich stärker. Verletzt sich aber öfter."
     },
     frei: {
       name: "Freistoßgott",
-      positionen: "MS"
+      positionen: "MS",
+      wirkung: "Schießt die Freistöße und trifft dabei dreimal so oft."
     },
     chef: {
       name: "Führungsspieler",
-      positionen: "AM"
+      positionen: "AM",
+      wirkung: "Macht die ganze Elf 2 % stärker. Mehrere zählen nicht doppelt."
     },
     tod: {
       name: "Chancentod",
-      positionen: "S"
+      positionen: "S",
+      wirkung: "Schafft Chancen und legt anderen auf. Selbst trifft er seltener, auch vom Elfmeterpunkt."
+    },
+    raum: {
+      name: "Strafraumkönig",
+      positionen: "T",
+      wirkung: "Pflückt Flanken und Ecken weg. Kopfbälle des Gegners sind seltener drin."
+    },
+    katze: {
+      name: "Katze auf der Linie",
+      positionen: "T",
+      wirkung: "Hält mehr Schüsse, ist bei Kopfbällen aber schwächer."
+    },
+    wurf: {
+      name: "Abwurfriese",
+      positionen: "T",
+      wirkung: "Leitet mit weiten Abwürfen mehr eigene Konter ein."
+    },
+    fliege: {
+      name: "Fliegenfänger",
+      positionen: "T",
+      wirkung: "Lockt mehr Zuschauer ins Stadion und hebt die Laune der Fans. Greift aber ab und zu daneben."
+    },
+    abr: {
+      name: "Abräumer",
+      positionen: "A",
+      wirkung: "Gewinnt fast jeden Zweikampf, der Gegner hat weniger Chancen. Nach vorn kommt von ihm nichts."
+    },
+    flanke: {
+      name: "Flankengott",
+      positionen: "AM",
+      wirkung: "Macht Kopfbälle der Mitspieler gefährlicher. Ideal neben einem Kopfballungeheuer."
+    },
+    ohr: {
+      name: "Schlitzohr",
+      positionen: "S",
+      wirkung: "Holt Elfmeter heraus. Sieht aber manchmal Gelb für eine Schwalbe."
+    },
+    all: {
+      name: "Allrounder",
+      positionen: "AMS",
+      wirkung: "Spielt in Abwehr, Mittelfeld und Sturm ohne Abzug."
+    },
+    stein: {
+      name: "Vereinsurgestein",
+      positionen: "TAMS",
+      wirkung: "Verlangt 30 % weniger Gehalt. Spieler unter 24 lernen im Sommer mehr dazu."
     }
   };
 
@@ -1789,7 +1844,7 @@ td[class^="s-"] {
   var spieler_default = {
     weissbierhausen: [
       { name: "U. Feddersen", pos: "T", alter: 23, staerke: 7.4, eigenschaft: "" },
-      { name: "B. Hammer", pos: "T", alter: 32, staerke: 8.9, eigenschaft: "kil" },
+      { name: "B. Hammer", pos: "T", alter: 32, staerke: 8.9, eigenschaft: "raum" },
       { name: "S. Hagen", pos: "A", alter: 22, staerke: 8.4, eigenschaft: "" },
       { name: "A. Bauer", pos: "A", alter: 22, staerke: 7.1, eigenschaft: "" },
       { name: "L. Lang", pos: "A", alter: 28, staerke: 6.4, eigenschaft: "" },
@@ -1799,16 +1854,16 @@ td[class^="s-"] {
       { name: "D. Pohl", pos: "M", alter: 34, staerke: 7.2, eigenschaft: "" },
       { name: "M. Kunze", pos: "M", alter: 21, staerke: 8.4, eigenschaft: "" },
       { name: "G. Kowalke", pos: "M", alter: 28, staerke: 8.3, eigenschaft: "" },
-      { name: "R. Brandl", pos: "M", alter: 29, staerke: 8, eigenschaft: "chef" },
+      { name: "R. Brandl", pos: "M", alter: 29, staerke: 8, eigenschaft: "all" },
       { name: "D. Winter", pos: "M", alter: 18, staerke: 8.2, eigenschaft: "" },
       { name: "S. Rettich", pos: "M", alter: 21, staerke: 7.1, eigenschaft: "frei" },
       { name: "B. Wuttke", pos: "S", alter: 21, staerke: 8.4, eigenschaft: "" },
       { name: "N. Hinrichs", pos: "S", alter: 26, staerke: 9.1, eigenschaft: "" },
-      { name: "W. Dragic", pos: "S", alter: 26, staerke: 8.3, eigenschaft: "joker" },
+      { name: "W. Dragic", pos: "S", alter: 26, staerke: 8.3, eigenschaft: "ohr" },
       { name: "N. Blum", pos: "S", alter: 28, staerke: 7.8, eigenschaft: "joker" }
     ],
     kohlenbruch: [
-      { name: "R. Rettich", pos: "T", alter: 25, staerke: 7.8, eigenschaft: "kil" },
+      { name: "R. Rettich", pos: "T", alter: 25, staerke: 7.8, eigenschaft: "katze" },
       { name: "P. Nielsen", pos: "T", alter: 20, staerke: 8.1, eigenschaft: "" },
       { name: "N. Kessler", pos: "A", alter: 32, staerke: 8.2, eigenschaft: "" },
       { name: "K. Maurer", pos: "A", alter: 27, staerke: 6.5, eigenschaft: "heiss" },
@@ -1821,7 +1876,7 @@ td[class^="s-"] {
       { name: "G. Thoma", pos: "M", alter: 26, staerke: 9, eigenschaft: "" },
       { name: "S. Feddersen", pos: "M", alter: 31, staerke: 7.6, eigenschaft: "" },
       { name: "D. Rübsam", pos: "M", alter: 33, staerke: 8.4, eigenschaft: "" },
-      { name: "P. Kowalke", pos: "M", alter: 32, staerke: 6.9, eigenschaft: "chef" },
+      { name: "P. Kowalke", pos: "M", alter: 32, staerke: 6.9, eigenschaft: "stein" },
       { name: "L. Falk", pos: "S", alter: 18, staerke: 8.3, eigenschaft: "frei" },
       { name: "T. Vogt", pos: "S", alter: 23, staerke: 8.3, eigenschaft: "" },
       { name: "B. Stein", pos: "S", alter: 18, staerke: 6.9, eigenschaft: "tod" },
@@ -1845,7 +1900,7 @@ td[class^="s-"] {
       { name: "J. Hammer", pos: "S", alter: 29, staerke: 7, eigenschaft: "" },
       { name: "U. Falk", pos: "S", alter: 29, staerke: 8.1, eigenschaft: "tod" },
       { name: "M. Nielsen", pos: "S", alter: 23, staerke: 8.1, eigenschaft: "" },
-      { name: "A. Hagen", pos: "S", alter: 34, staerke: 7, eigenschaft: "glas" }
+      { name: "A. Hagen", pos: "S", alter: 34, staerke: 7, eigenschaft: "all" }
     ],
     teufelsgraetsch: [
       { name: "K. Fuchs", pos: "T", alter: 20, staerke: 7.9, eigenschaft: "" },
@@ -1869,10 +1924,10 @@ td[class^="s-"] {
     ],
     spaetzlingen: [
       { name: "A. Lorenz", pos: "T", alter: 18, staerke: 7.5, eigenschaft: "kil" },
-      { name: "H. Feddersen", pos: "T", alter: 19, staerke: 7.3, eigenschaft: "kil" },
+      { name: "H. Feddersen", pos: "T", alter: 19, staerke: 7.3, eigenschaft: "fliege" },
       { name: "E. Becker", pos: "A", alter: 18, staerke: 6.9, eigenschaft: "" },
       { name: "T. Hammer", pos: "A", alter: 28, staerke: 6.4, eigenschaft: "" },
-      { name: "P. Rübsam", pos: "A", alter: 33, staerke: 7.4, eigenschaft: "chef" },
+      { name: "P. Rübsam", pos: "A", alter: 33, staerke: 7.4, eigenschaft: "stein" },
       { name: "B. Vogt", pos: "A", alter: 25, staerke: 5.6, eigenschaft: "" },
       { name: "B. Janssen", pos: "A", alter: 33, staerke: 5.9, eigenschaft: "chef" },
       { name: "F. Ziegler", pos: "A", alter: 23, staerke: 7, eigenschaft: "" },
@@ -1884,12 +1939,12 @@ td[class^="s-"] {
       { name: "F. Wendt", pos: "M", alter: 24, staerke: 5.4, eigenschaft: "" },
       { name: "A. Köhler", pos: "S", alter: 24, staerke: 8.3, eigenschaft: "" },
       { name: "T. Hagen", pos: "S", alter: 19, staerke: 7.5, eigenschaft: "" },
-      { name: "F. Kranz", pos: "S", alter: 25, staerke: 7.1, eigenschaft: "kopf" },
+      { name: "F. Kranz", pos: "S", alter: 25, staerke: 7.1, eigenschaft: "ohr" },
       { name: "U. Krause", pos: "S", alter: 21, staerke: 6.3, eigenschaft: "kopf" }
     ],
     pfostenfurt: [
       { name: "U. Diallo", pos: "T", alter: 34, staerke: 6.8, eigenschaft: "" },
-      { name: "T. Reuter", pos: "T", alter: 21, staerke: 7, eigenschaft: "kil" },
+      { name: "T. Reuter", pos: "T", alter: 21, staerke: 7, eigenschaft: "katze" },
       { name: "C. Brandl", pos: "A", alter: 22, staerke: 7.5, eigenschaft: "" },
       { name: "M. Ziegler", pos: "A", alter: 24, staerke: 6.5, eigenschaft: "" },
       { name: "B. Adler", pos: "A", alter: 20, staerke: 7.2, eigenschaft: "chef" },
@@ -1903,21 +1958,21 @@ td[class^="s-"] {
       { name: "D. Becker", pos: "M", alter: 18, staerke: 7.1, eigenschaft: "" },
       { name: "B. Schimmel", pos: "M", alter: 18, staerke: 5.8, eigenschaft: "" },
       { name: "D. Stolpe", pos: "S", alter: 29, staerke: 6.6, eigenschaft: "" },
-      { name: "W. Ritter", pos: "S", alter: 32, staerke: 5.8, eigenschaft: "joker" },
+      { name: "W. Ritter", pos: "S", alter: 32, staerke: 5.8, eigenschaft: "stein" },
       { name: "B. Hecht", pos: "S", alter: 26, staerke: 6.7, eigenschaft: "" },
       { name: "E. Petersen", pos: "S", alter: 26, staerke: 4.8, eigenschaft: "" }
     ],
     nullnummer: [
-      { name: "G. Alber", pos: "T", alter: 22, staerke: 6.9, eigenschaft: "kil" },
+      { name: "G. Alber", pos: "T", alter: 22, staerke: 6.9, eigenschaft: "raum" },
       { name: "L. Kowalke", pos: "T", alter: 18, staerke: 8.2, eigenschaft: "" },
       { name: "F. Hecht", pos: "A", alter: 30, staerke: 7.6, eigenschaft: "" },
-      { name: "T. Nielsen", pos: "A", alter: 33, staerke: 6, eigenschaft: "lunge" },
-      { name: "M. Okoro", pos: "A", alter: 26, staerke: 5.3, eigenschaft: "heiss" },
+      { name: "T. Nielsen", pos: "A", alter: 33, staerke: 6, eigenschaft: "all" },
+      { name: "M. Okoro", pos: "A", alter: 26, staerke: 5.3, eigenschaft: "flanke" },
       { name: "H. Pohl", pos: "A", alter: 22, staerke: 6, eigenschaft: "" },
-      { name: "J. Mertens", pos: "A", alter: 30, staerke: 5.5, eigenschaft: "heiss" },
-      { name: "M. Winter", pos: "A", alter: 33, staerke: 6.1, eigenschaft: "lunge" },
+      { name: "J. Mertens", pos: "A", alter: 30, staerke: 5.5, eigenschaft: "abr" },
+      { name: "M. Winter", pos: "A", alter: 33, staerke: 6.1, eigenschaft: "stein" },
       { name: "J. Silva", pos: "M", alter: 23, staerke: 7, eigenschaft: "" },
-      { name: "E. Thoma", pos: "M", alter: 33, staerke: 6.7, eigenschaft: "glas" },
+      { name: "E. Thoma", pos: "M", alter: 33, staerke: 6.7, eigenschaft: "stein" },
       { name: "A. Rademacher", pos: "M", alter: 22, staerke: 6.8, eigenschaft: "kopf" },
       { name: "M. Lorenz", pos: "M", alter: 31, staerke: 6.5, eigenschaft: "" },
       { name: "K. Berger", pos: "M", alter: 24, staerke: 7, eigenschaft: "" },
@@ -1948,7 +2003,7 @@ td[class^="s-"] {
       { name: "L. Schnabel", pos: "S", alter: 33, staerke: 5.6, eigenschaft: "" }
     ],
     elbgraetsche: [
-      { name: "K. Novak", pos: "T", alter: 31, staerke: 6.5, eigenschaft: "kil" },
+      { name: "K. Novak", pos: "T", alter: 31, staerke: 6.5, eigenschaft: "stein" },
       { name: "B. Diallo", pos: "T", alter: 28, staerke: 7.1, eigenschaft: "" },
       { name: "S. Tietz", pos: "A", alter: 27, staerke: 5, eigenschaft: "" },
       { name: "T. Lorenz", pos: "A", alter: 29, staerke: 5.6, eigenschaft: "" },
@@ -1958,7 +2013,7 @@ td[class^="s-"] {
       { name: "N. Wuttke", pos: "A", alter: 26, staerke: 5.2, eigenschaft: "" },
       { name: "D. Blum", pos: "M", alter: 32, staerke: 5.5, eigenschaft: "" },
       { name: "M. Dietz", pos: "M", alter: 26, staerke: 5.2, eigenschaft: "frei" },
-      { name: "W. Brandl", pos: "M", alter: 18, staerke: 7.9, eigenschaft: "chef" },
+      { name: "W. Brandl", pos: "M", alter: 18, staerke: 7.9, eigenschaft: "flanke" },
       { name: "S. Pfeffer", pos: "M", alter: 24, staerke: 6.6, eigenschaft: "" },
       { name: "F. Thoma", pos: "M", alter: 31, staerke: 6.5, eigenschaft: "" },
       { name: "U. Albrecht", pos: "M", alter: 22, staerke: 5.4, eigenschaft: "" },
@@ -1974,9 +2029,9 @@ td[class^="s-"] {
       { name: "B. Feddersen", pos: "A", alter: 20, staerke: 6, eigenschaft: "chef" },
       { name: "A. Mertens", pos: "A", alter: 25, staerke: 5.5, eigenschaft: "" },
       { name: "G. Hecht", pos: "A", alter: 23, staerke: 6.4, eigenschaft: "" },
-      { name: "T. Krause", pos: "A", alter: 29, staerke: 6.7, eigenschaft: "heiss" },
+      { name: "T. Krause", pos: "A", alter: 29, staerke: 6.7, eigenschaft: "abr" },
       { name: "C. Quast", pos: "A", alter: 29, staerke: 5.6, eigenschaft: "" },
-      { name: "U. Pohl", pos: "M", alter: 24, staerke: 7.2, eigenschaft: "chef" },
+      { name: "U. Pohl", pos: "M", alter: 24, staerke: 7.2, eigenschaft: "all" },
       { name: "T. Wendt", pos: "M", alter: 33, staerke: 5.5, eigenschaft: "" },
       { name: "S. Novak", pos: "M", alter: 34, staerke: 6.7, eigenschaft: "" },
       { name: "R. Reuter", pos: "M", alter: 31, staerke: 5.4, eigenschaft: "diva" },
@@ -1984,7 +2039,7 @@ td[class^="s-"] {
       { name: "K. Hagen", pos: "M", alter: 22, staerke: 6.3, eigenschaft: "" },
       { name: "N. Stein", pos: "S", alter: 31, staerke: 5.7, eigenschaft: "frei" },
       { name: "F. Kaminski", pos: "S", alter: 19, staerke: 7, eigenschaft: "glas" },
-      { name: "H. Blum", pos: "S", alter: 21, staerke: 6.2, eigenschaft: "joker" },
+      { name: "H. Blum", pos: "S", alter: 21, staerke: 6.2, eigenschaft: "ohr" },
       { name: "E. Rübsam", pos: "S", alter: 26, staerke: 5.6, eigenschaft: "" }
     ],
     ziegenbock: [
@@ -1995,7 +2050,7 @@ td[class^="s-"] {
       { name: "G. Nielsen", pos: "A", alter: 21, staerke: 6.4, eigenschaft: "" },
       { name: "E. Fuchs", pos: "A", alter: 21, staerke: 7.1, eigenschaft: "kopf" },
       { name: "K. Bauer", pos: "A", alter: 27, staerke: 6.2, eigenschaft: "" },
-      { name: "C. Rademacher", pos: "A", alter: 24, staerke: 4.4, eigenschaft: "lunge" },
+      { name: "C. Rademacher", pos: "A", alter: 24, staerke: 4.4, eigenschaft: "flanke" },
       { name: "F. Huber", pos: "M", alter: 31, staerke: 6.7, eigenschaft: "joker" },
       { name: "M. Wirtz", pos: "M", alter: 25, staerke: 5.9, eigenschaft: "kopf" },
       { name: "W. Brömmel", pos: "M", alter: 34, staerke: 5.3, eigenschaft: "" },
@@ -2005,15 +2060,15 @@ td[class^="s-"] {
       { name: "W. Stolpe", pos: "S", alter: 22, staerke: 5.8, eigenschaft: "diva" },
       { name: "K. Thoma", pos: "S", alter: 33, staerke: 5.3, eigenschaft: "glas" },
       { name: "C. Kaminski", pos: "S", alter: 19, staerke: 6.6, eigenschaft: "" },
-      { name: "A. Tiedemann", pos: "S", alter: 23, staerke: 5.6, eigenschaft: "kopf" }
+      { name: "A. Tiedemann", pos: "S", alter: 23, staerke: 5.6, eigenschaft: "all" }
     ],
     grantelhausen: [
       { name: "R. Barsch", pos: "T", alter: 31, staerke: 5.6, eigenschaft: "" },
       { name: "W. Thoma", pos: "T", alter: 21, staerke: 6.6, eigenschaft: "" },
-      { name: "M. Meinert", pos: "A", alter: 27, staerke: 5.2, eigenschaft: "lunge" },
+      { name: "M. Meinert", pos: "A", alter: 27, staerke: 5.2, eigenschaft: "all" },
       { name: "R. Rossi", pos: "A", alter: 21, staerke: 5.8, eigenschaft: "" },
       { name: "B. Rettich", pos: "A", alter: 18, staerke: 5.7, eigenschaft: "lunge" },
-      { name: "H. Engel", pos: "A", alter: 23, staerke: 5.9, eigenschaft: "chef" },
+      { name: "H. Engel", pos: "A", alter: 23, staerke: 5.9, eigenschaft: "abr" },
       { name: "F. Winter", pos: "A", alter: 18, staerke: 5.7, eigenschaft: "lunge" },
       { name: "M. Petersen", pos: "A", alter: 34, staerke: 5.4, eigenschaft: "" },
       { name: "L. Weber", pos: "M", alter: 26, staerke: 6.3, eigenschaft: "" },
@@ -2028,16 +2083,16 @@ td[class^="s-"] {
       { name: "M. Özkan", pos: "S", alter: 26, staerke: 4.4, eigenschaft: "" }
     ],
     schwarzwaldheim: [
-      { name: "P. Hinrichs", pos: "T", alter: 29, staerke: 6, eigenschaft: "kil" },
-      { name: "E. Mertens", pos: "T", alter: 31, staerke: 5.8, eigenschaft: "kil" },
+      { name: "P. Hinrichs", pos: "T", alter: 29, staerke: 6, eigenschaft: "wurf" },
+      { name: "E. Mertens", pos: "T", alter: 31, staerke: 5.8, eigenschaft: "stein" },
       { name: "P. Lindner", pos: "A", alter: 27, staerke: 6.2, eigenschaft: "" },
-      { name: "D. Thoma", pos: "A", alter: 32, staerke: 6.5, eigenschaft: "glas" },
+      { name: "D. Thoma", pos: "A", alter: 32, staerke: 6.5, eigenschaft: "flanke" },
       { name: "K. Adler", pos: "A", alter: 27, staerke: 4.9, eigenschaft: "glas" },
-      { name: "L. Grube", pos: "A", alter: 28, staerke: 6.8, eigenschaft: "lunge" },
+      { name: "L. Grube", pos: "A", alter: 28, staerke: 6.8, eigenschaft: "abr" },
       { name: "L. Rossi", pos: "A", alter: 33, staerke: 6, eigenschaft: "lunge" },
       { name: "N. Fuchs", pos: "A", alter: 18, staerke: 4.5, eigenschaft: "" },
       { name: "D. Huber", pos: "M", alter: 20, staerke: 7, eigenschaft: "kopf" },
-      { name: "R. Berger", pos: "M", alter: 30, staerke: 6.5, eigenschaft: "glas" },
+      { name: "R. Berger", pos: "M", alter: 30, staerke: 6.5, eigenschaft: "all" },
       { name: "D. Brandl", pos: "M", alter: 24, staerke: 5.7, eigenschaft: "" },
       { name: "J. Kowalke", pos: "M", alter: 27, staerke: 4.9, eigenschaft: "diva" },
       { name: "T. Engel", pos: "M", alter: 33, staerke: 5.5, eigenschaft: "" },
@@ -2048,7 +2103,7 @@ td[class^="s-"] {
       { name: "E. Wuttke", pos: "S", alter: 19, staerke: 3.2, eigenschaft: "frei" }
     ],
     bratwurstberg: [
-      { name: "P. Grube", pos: "T", alter: 32, staerke: 5.6, eigenschaft: "kil" },
+      { name: "P. Grube", pos: "T", alter: 32, staerke: 5.6, eigenschaft: "stein" },
       { name: "E. Brandl", pos: "T", alter: 19, staerke: 6, eigenschaft: "" },
       { name: "W. Lorenz", pos: "A", alter: 18, staerke: 5.8, eigenschaft: "" },
       { name: "U. Weber", pos: "A", alter: 23, staerke: 5.5, eigenschaft: "" },
@@ -2064,26 +2119,26 @@ td[class^="s-"] {
       { name: "N. Özkan", pos: "M", alter: 31, staerke: 3.9, eigenschaft: "" },
       { name: "C. Okoro", pos: "S", alter: 22, staerke: 5.7, eigenschaft: "" },
       { name: "T. Seidel", pos: "S", alter: 26, staerke: 6.4, eigenschaft: "" },
-      { name: "U. Kranz", pos: "S", alter: 25, staerke: 6.3, eigenschaft: "joker" },
-      { name: "S. Drews", pos: "S", alter: 30, staerke: 3.7, eigenschaft: "joker" }
+      { name: "U. Kranz", pos: "S", alter: 25, staerke: 6.3, eigenschaft: "ohr" },
+      { name: "S. Drews", pos: "S", alter: 30, staerke: 3.7, eigenschaft: "all" }
     ],
     hupfingen: [
       { name: "R. Wendt", pos: "T", alter: 18, staerke: 5.3, eigenschaft: "" },
       { name: "L. Ilic", pos: "T", alter: 19, staerke: 5.8, eigenschaft: "kil" },
       { name: "P. Petrovic", pos: "A", alter: 27, staerke: 4.4, eigenschaft: "" },
-      { name: "B. Jankowski", pos: "A", alter: 20, staerke: 5.4, eigenschaft: "chef" },
+      { name: "B. Jankowski", pos: "A", alter: 20, staerke: 5.4, eigenschaft: "flanke" },
       { name: "W. Hollerbach", pos: "A", alter: 33, staerke: 5.9, eigenschaft: "lunge" },
       { name: "R. Yıldırım", pos: "A", alter: 22, staerke: 5.7, eigenschaft: "" },
-      { name: "T. Adler", pos: "A", alter: 33, staerke: 5.1, eigenschaft: "chef" },
+      { name: "T. Adler", pos: "A", alter: 33, staerke: 5.1, eigenschaft: "stein" },
       { name: "G. Ulbrich", pos: "A", alter: 19, staerke: 4.4, eigenschaft: "" },
       { name: "P. Moosbach", pos: "M", alter: 31, staerke: 6.4, eigenschaft: "heiss" },
       { name: "C. Meinert", pos: "M", alter: 26, staerke: 5.4, eigenschaft: "" },
       { name: "C. Brömmel", pos: "M", alter: 34, staerke: 5.9, eigenschaft: "glas" },
       { name: "R. Demir", pos: "M", alter: 20, staerke: 5.2, eigenschaft: "" },
-      { name: "L. Zorn", pos: "M", alter: 24, staerke: 4.6, eigenschaft: "kopf" },
+      { name: "L. Zorn", pos: "M", alter: 24, staerke: 4.6, eigenschaft: "all" },
       { name: "J. Thoma", pos: "M", alter: 29, staerke: 5.9, eigenschaft: "heiss" },
       { name: "G. Lamprecht", pos: "S", alter: 28, staerke: 7, eigenschaft: "" },
-      { name: "S. Schröder", pos: "S", alter: 32, staerke: 4.8, eigenschaft: "kopf" },
+      { name: "S. Schröder", pos: "S", alter: 32, staerke: 4.8, eigenschaft: "stein" },
       { name: "K. Rübsam", pos: "S", alter: 22, staerke: 5.4, eigenschaft: "" },
       { name: "R. Ritter", pos: "S", alter: 27, staerke: 4.5, eigenschaft: "glas" }
     ],
@@ -2091,7 +2146,7 @@ td[class^="s-"] {
       { name: "R. Krause", pos: "T", alter: 26, staerke: 5.1, eigenschaft: "" },
       { name: "J. Adler", pos: "T", alter: 29, staerke: 5.1, eigenschaft: "kil" },
       { name: "P. Köhler", pos: "A", alter: 26, staerke: 6.3, eigenschaft: "chef" },
-      { name: "W. Santos", pos: "A", alter: 30, staerke: 5.8, eigenschaft: "heiss" },
+      { name: "W. Santos", pos: "A", alter: 30, staerke: 5.8, eigenschaft: "stein" },
       { name: "G. Sommer", pos: "A", alter: 19, staerke: 4.9, eigenschaft: "glas" },
       { name: "B. Becker", pos: "A", alter: 26, staerke: 5.1, eigenschaft: "" },
       { name: "P. Falk", pos: "A", alter: 21, staerke: 5, eigenschaft: "" },
@@ -2102,7 +2157,7 @@ td[class^="s-"] {
       { name: "F. Hammer", pos: "M", alter: 22, staerke: 5.6, eigenschaft: "" },
       { name: "G. Grube", pos: "M", alter: 32, staerke: 5.9, eigenschaft: "lunge" },
       { name: "W. Hecht", pos: "M", alter: 22, staerke: 4.4, eigenschaft: "" },
-      { name: "B. Lang", pos: "S", alter: 32, staerke: 4.9, eigenschaft: "kopf" },
+      { name: "B. Lang", pos: "S", alter: 32, staerke: 4.9, eigenschaft: "all" },
       { name: "U. Schnabel", pos: "S", alter: 23, staerke: 5, eigenschaft: "" },
       { name: "H. Knoll", pos: "S", alter: 25, staerke: 4.2, eigenschaft: "" },
       { name: "K. Engel", pos: "S", alter: 22, staerke: 4.3, eigenschaft: "" }
@@ -2111,7 +2166,7 @@ td[class^="s-"] {
       { name: "R. Janssen", pos: "T", alter: 22, staerke: 4.9, eigenschaft: "" },
       { name: "J. Fuchs", pos: "T", alter: 27, staerke: 4.5, eigenschaft: "" },
       { name: "E. Hecht", pos: "A", alter: 34, staerke: 4.8, eigenschaft: "" },
-      { name: "T. Maurer", pos: "A", alter: 28, staerke: 5.1, eigenschaft: "glas" },
+      { name: "T. Maurer", pos: "A", alter: 28, staerke: 5.1, eigenschaft: "abr" },
       { name: "N. Tietz", pos: "A", alter: 24, staerke: 4.1, eigenschaft: "kopf" },
       { name: "U. Berger", pos: "A", alter: 22, staerke: 6.1, eigenschaft: "glas" },
       { name: "A. Lang", pos: "A", alter: 20, staerke: 4.6, eigenschaft: "" },
@@ -2121,7 +2176,7 @@ td[class^="s-"] {
       { name: "B. Lindner", pos: "M", alter: 32, staerke: 5.2, eigenschaft: "" },
       { name: "C. Huber", pos: "M", alter: 23, staerke: 6, eigenschaft: "" },
       { name: "G. Novak", pos: "M", alter: 24, staerke: 5.3, eigenschaft: "" },
-      { name: "S. Silva", pos: "M", alter: 24, staerke: 2.8, eigenschaft: "lunge" },
+      { name: "S. Silva", pos: "M", alter: 24, staerke: 2.8, eigenschaft: "all" },
       { name: "B. Marek", pos: "S", alter: 18, staerke: 5.4, eigenschaft: "" },
       { name: "J. Rübsam", pos: "S", alter: 22, staerke: 5.5, eigenschaft: "" },
       { name: "W. Becker", pos: "S", alter: 21, staerke: 4.4, eigenschaft: "" },
@@ -2129,19 +2184,19 @@ td[class^="s-"] {
     ],
     maschwiese: [
       { name: "R. Seidel", pos: "T", alter: 20, staerke: 4.7, eigenschaft: "" },
-      { name: "M. Schnabel", pos: "T", alter: 23, staerke: 3.8, eigenschaft: "kil" },
+      { name: "M. Schnabel", pos: "T", alter: 23, staerke: 3.8, eigenschaft: "katze" },
       { name: "G. Barsch", pos: "A", alter: 23, staerke: 3.7, eigenschaft: "kopf" },
       { name: "L. Kunze", pos: "A", alter: 23, staerke: 3.2, eigenschaft: "lunge" },
-      { name: "C. Knoll", pos: "A", alter: 19, staerke: 5.2, eigenschaft: "kopf" },
+      { name: "C. Knoll", pos: "A", alter: 19, staerke: 5.2, eigenschaft: "flanke" },
       { name: "C. Yilmaz", pos: "A", alter: 24, staerke: 3.5, eigenschaft: "" },
       { name: "D. Wuttke", pos: "A", alter: 20, staerke: 5.4, eigenschaft: "kopf" },
-      { name: "J. Brandl", pos: "A", alter: 26, staerke: 5, eigenschaft: "glas" },
+      { name: "J. Brandl", pos: "A", alter: 26, staerke: 5, eigenschaft: "all" },
       { name: "E. Drews", pos: "M", alter: 20, staerke: 5.2, eigenschaft: "kopf" },
       { name: "F. Pohl", pos: "M", alter: 32, staerke: 6, eigenschaft: "" },
       { name: "T. Okoro", pos: "M", alter: 26, staerke: 6.4, eigenschaft: "kopf" },
       { name: "C. Bauer", pos: "M", alter: 33, staerke: 5.7, eigenschaft: "" },
       { name: "L. Köhler", pos: "M", alter: 34, staerke: 4.9, eigenschaft: "" },
-      { name: "M. Weber", pos: "M", alter: 34, staerke: 5, eigenschaft: "chef" },
+      { name: "M. Weber", pos: "M", alter: 34, staerke: 5, eigenschaft: "stein" },
       { name: "M. Stein", pos: "S", alter: 22, staerke: 5.5, eigenschaft: "" },
       { name: "E. Huber", pos: "S", alter: 31, staerke: 5, eigenschaft: "" },
       { name: "H. Maurer", pos: "S", alter: 26, staerke: 3.9, eigenschaft: "" },
@@ -2151,34 +2206,34 @@ td[class^="s-"] {
       { name: "K. Albrecht", pos: "T", alter: 25, staerke: 5.7, eigenschaft: "" },
       { name: "F. Seidel", pos: "T", alter: 29, staerke: 5.8, eigenschaft: "" },
       { name: "E. Zorn", pos: "A", alter: 20, staerke: 6.1, eigenschaft: "" },
-      { name: "S. Klöbner", pos: "A", alter: 23, staerke: 5, eigenschaft: "chef" },
+      { name: "S. Klöbner", pos: "A", alter: 23, staerke: 5, eigenschaft: "abr" },
       { name: "T. Dragic", pos: "A", alter: 27, staerke: 6.6, eigenschaft: "" },
       { name: "H. Bauer", pos: "A", alter: 33, staerke: 5.2, eigenschaft: "" },
       { name: "H. Diallo", pos: "A", alter: 24, staerke: 5.8, eigenschaft: "kopf" },
       { name: "T. Kunze", pos: "A", alter: 20, staerke: 5.3, eigenschaft: "heiss" },
       { name: "G. Huber", pos: "M", alter: 26, staerke: 6.5, eigenschaft: "" },
       { name: "M. Kranz", pos: "M", alter: 22, staerke: 7.1, eigenschaft: "" },
-      { name: "R. Lang", pos: "M", alter: 32, staerke: 5.4, eigenschaft: "glas" },
+      { name: "R. Lang", pos: "M", alter: 32, staerke: 5.4, eigenschaft: "stein" },
       { name: "K. Knoll", pos: "M", alter: 20, staerke: 5.1, eigenschaft: "" },
       { name: "R. Nielsen", pos: "M", alter: 29, staerke: 5.9, eigenschaft: "" },
-      { name: "F. Weber", pos: "M", alter: 34, staerke: 4.8, eigenschaft: "diva" },
+      { name: "F. Weber", pos: "M", alter: 34, staerke: 4.8, eigenschaft: "all" },
       { name: "G. Köhler", pos: "S", alter: 27, staerke: 5, eigenschaft: "" },
       { name: "M. Feddersen", pos: "S", alter: 26, staerke: 5.8, eigenschaft: "" },
       { name: "N. Czerny", pos: "S", alter: 34, staerke: 5.1, eigenschaft: "" },
       { name: "D. Kowalke", pos: "S", alter: 23, staerke: 5.2, eigenschaft: "frei" }
     ],
     zebrastreif: [
-      { name: "W. Schnabel", pos: "T", alter: 19, staerke: 4.8, eigenschaft: "kil" },
-      { name: "J. Lamprecht", pos: "T", alter: 18, staerke: 5.1, eigenschaft: "kil" },
+      { name: "W. Schnabel", pos: "T", alter: 19, staerke: 4.8, eigenschaft: "raum" },
+      { name: "J. Lamprecht", pos: "T", alter: 18, staerke: 5.1, eigenschaft: "fliege" },
       { name: "P. Bauer", pos: "A", alter: 32, staerke: 3.5, eigenschaft: "" },
       { name: "L. Alber", pos: "A", alter: 33, staerke: 5, eigenschaft: "" },
       { name: "N. Marek", pos: "A", alter: 28, staerke: 5.8, eigenschaft: "" },
       { name: "L. Rademacher", pos: "A", alter: 26, staerke: 5.6, eigenschaft: "" },
       { name: "H. Dietz", pos: "A", alter: 32, staerke: 6.2, eigenschaft: "" },
-      { name: "E. Trautmann", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "glas" },
+      { name: "E. Trautmann", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "all" },
       { name: "J. Schlotter", pos: "M", alter: 20, staerke: 6.2, eigenschaft: "" },
       { name: "C. Dragic", pos: "M", alter: 20, staerke: 6, eigenschaft: "kopf" },
-      { name: "H. Grube", pos: "M", alter: 25, staerke: 4.7, eigenschaft: "lunge" },
+      { name: "H. Grube", pos: "M", alter: 25, staerke: 4.7, eigenschaft: "flanke" },
       { name: "G. Ilic", pos: "M", alter: 23, staerke: 4.6, eigenschaft: "" },
       { name: "L. Adler", pos: "M", alter: 23, staerke: 5.1, eigenschaft: "" },
       { name: "B. Moosbach", pos: "M", alter: 19, staerke: 5.2, eigenschaft: "chef" },
@@ -2189,37 +2244,37 @@ td[class^="s-"] {
     ],
     fischkutter: [
       { name: "D. Eckert", pos: "T", alter: 22, staerke: 4.3, eigenschaft: "" },
-      { name: "A. Meinert", pos: "T", alter: 24, staerke: 6.3, eigenschaft: "kil" },
+      { name: "A. Meinert", pos: "T", alter: 24, staerke: 6.3, eigenschaft: "raum" },
       { name: "M. Dragic", pos: "A", alter: 26, staerke: 4.6, eigenschaft: "" },
-      { name: "C. Hartung", pos: "A", alter: 23, staerke: 5.3, eigenschaft: "glas" },
+      { name: "C. Hartung", pos: "A", alter: 23, staerke: 5.3, eigenschaft: "flanke" },
       { name: "S. Engel", pos: "A", alter: 20, staerke: 4.1, eigenschaft: "heiss" },
       { name: "A. Zöllner", pos: "A", alter: 25, staerke: 5.7, eigenschaft: "" },
       { name: "H. Lüders", pos: "A", alter: 19, staerke: 5.3, eigenschaft: "heiss" },
-      { name: "L. Hecht", pos: "A", alter: 27, staerke: 5.1, eigenschaft: "chef" },
+      { name: "L. Hecht", pos: "A", alter: 27, staerke: 5.1, eigenschaft: "all" },
       { name: "R. Iversen", pos: "M", alter: 27, staerke: 6, eigenschaft: "chef" },
       { name: "S. Blum", pos: "M", alter: 22, staerke: 6.3, eigenschaft: "" },
       { name: "P. Maurer", pos: "M", alter: 26, staerke: 5.5, eigenschaft: "" },
       { name: "H. Demir", pos: "M", alter: 32, staerke: 4.9, eigenschaft: "" },
       { name: "C. Schimmel", pos: "M", alter: 31, staerke: 5.6, eigenschaft: "" },
       { name: "C. Janssen", pos: "M", alter: 25, staerke: 6, eigenschaft: "heiss" },
-      { name: "U. Ulbrich", pos: "S", alter: 25, staerke: 4.7, eigenschaft: "kopf" },
-      { name: "E. Yilmaz", pos: "S", alter: 34, staerke: 4.8, eigenschaft: "diva" },
+      { name: "U. Ulbrich", pos: "S", alter: 25, staerke: 4.7, eigenschaft: "ohr" },
+      { name: "E. Yilmaz", pos: "S", alter: 34, staerke: 4.8, eigenschaft: "stein" },
       { name: "G. Quast", pos: "S", alter: 25, staerke: 4.4, eigenschaft: "" },
       { name: "H. Vollmer", pos: "S", alter: 33, staerke: 5.4, eigenschaft: "" }
     ],
     abseitsen: [
-      { name: "F. Kunze", pos: "T", alter: 32, staerke: 6, eigenschaft: "kil" },
+      { name: "F. Kunze", pos: "T", alter: 32, staerke: 6, eigenschaft: "stein" },
       { name: "H. Nagel", pos: "T", alter: 29, staerke: 5.9, eigenschaft: "" },
       { name: "M. Ulbrich", pos: "A", alter: 23, staerke: 4.5, eigenschaft: "" },
       { name: "R. Kaminski", pos: "A", alter: 27, staerke: 3.8, eigenschaft: "chef" },
       { name: "F. Kugler", pos: "A", alter: 19, staerke: 5.4, eigenschaft: "lunge" },
       { name: "J. Rettich", pos: "A", alter: 32, staerke: 5.7, eigenschaft: "" },
-      { name: "T. Lindner", pos: "A", alter: 21, staerke: 5.9, eigenschaft: "heiss" },
+      { name: "T. Lindner", pos: "A", alter: 21, staerke: 5.9, eigenschaft: "flanke" },
       { name: "T. Falk", pos: "A", alter: 19, staerke: 4.5, eigenschaft: "" },
       { name: "D. Jankowski", pos: "M", alter: 18, staerke: 4.3, eigenschaft: "" },
       { name: "M. Hammer", pos: "M", alter: 21, staerke: 5.2, eigenschaft: "glas" },
       { name: "K. Drews", pos: "M", alter: 23, staerke: 5.4, eigenschaft: "" },
-      { name: "P. Fuchs", pos: "M", alter: 28, staerke: 4.3, eigenschaft: "kopf" },
+      { name: "P. Fuchs", pos: "M", alter: 28, staerke: 4.3, eigenschaft: "all" },
       { name: "D. Diallo", pos: "M", alter: 24, staerke: 6.2, eigenschaft: "" },
       { name: "M. Maurer", pos: "M", alter: 33, staerke: 4.1, eigenschaft: "frei" },
       { name: "N. Popescu", pos: "S", alter: 18, staerke: 5, eigenschaft: "" },
@@ -2232,7 +2287,7 @@ td[class^="s-"] {
       { name: "U. Hartung", pos: "T", alter: 22, staerke: 4.9, eigenschaft: "" },
       { name: "B. Czerny", pos: "A", alter: 18, staerke: 4.4, eigenschaft: "" },
       { name: "C. Adler", pos: "A", alter: 28, staerke: 5.3, eigenschaft: "" },
-      { name: "T. Ziegler", pos: "A", alter: 24, staerke: 4, eigenschaft: "heiss" },
+      { name: "T. Ziegler", pos: "A", alter: 24, staerke: 4, eigenschaft: "all" },
       { name: "B. Blum", pos: "A", alter: 34, staerke: 4.8, eigenschaft: "" },
       { name: "B. Oppermann", pos: "A", alter: 29, staerke: 5.8, eigenschaft: "" },
       { name: "S. Berger", pos: "A", alter: 27, staerke: 4.3, eigenschaft: "" },
@@ -2245,11 +2300,11 @@ td[class^="s-"] {
       { name: "U. Rettich", pos: "S", alter: 27, staerke: 4.8, eigenschaft: "joker" },
       { name: "E. Brömmel", pos: "S", alter: 23, staerke: 6.2, eigenschaft: "" },
       { name: "N. Ritter", pos: "S", alter: 32, staerke: 6.1, eigenschaft: "" },
-      { name: "N. Schnabel", pos: "S", alter: 30, staerke: 4.9, eigenschaft: "diva" }
+      { name: "N. Schnabel", pos: "S", alter: 30, staerke: 4.9, eigenschaft: "stein" }
     ],
     samtkragen: [
       { name: "A. Santos", pos: "T", alter: 21, staerke: 4.5, eigenschaft: "" },
-      { name: "N. Krause", pos: "T", alter: 29, staerke: 5, eigenschaft: "kil" },
+      { name: "N. Krause", pos: "T", alter: 29, staerke: 5, eigenschaft: "fliege" },
       { name: "J. Dietz", pos: "A", alter: 21, staerke: 4.2, eigenschaft: "" },
       { name: "D. Rettich", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "glas" },
       { name: "S. Zorn", pos: "A", alter: 19, staerke: 5.4, eigenschaft: "" },
@@ -2261,22 +2316,22 @@ td[class^="s-"] {
       { name: "C. Göbel", pos: "M", alter: 33, staerke: 5.5, eigenschaft: "" },
       { name: "H. Özkan", pos: "M", alter: 34, staerke: 4.6, eigenschaft: "heiss" },
       { name: "M. Oppermann", pos: "M", alter: 27, staerke: 3.6, eigenschaft: "frei" },
-      { name: "N. Hecht", pos: "M", alter: 32, staerke: 6.2, eigenschaft: "glas" },
+      { name: "N. Hecht", pos: "M", alter: 32, staerke: 6.2, eigenschaft: "stein" },
       { name: "C. Ostermann", pos: "S", alter: 34, staerke: 4.9, eigenschaft: "frei" },
       { name: "T. Kessler", pos: "S", alter: 18, staerke: 4.6, eigenschaft: "" },
       { name: "R. Brömmel", pos: "S", alter: 31, staerke: 6.3, eigenschaft: "" },
       { name: "U. Zöllner", pos: "S", alter: 32, staerke: 5.4, eigenschaft: "" }
     ],
     fliessband: [
-      { name: "S. Kugler", pos: "T", alter: 29, staerke: 5.3, eigenschaft: "kil" },
+      { name: "S. Kugler", pos: "T", alter: 29, staerke: 5.3, eigenschaft: "fliege" },
       { name: "F. Adler", pos: "T", alter: 22, staerke: 3.9, eigenschaft: "" },
       { name: "M. Drews", pos: "A", alter: 33, staerke: 6, eigenschaft: "heiss" },
       { name: "L. Kessler", pos: "A", alter: 23, staerke: 5.7, eigenschaft: "" },
-      { name: "G. Hagen", pos: "A", alter: 29, staerke: 4.3, eigenschaft: "kopf" },
+      { name: "G. Hagen", pos: "A", alter: 29, staerke: 4.3, eigenschaft: "all" },
       { name: "B. Dragic", pos: "A", alter: 29, staerke: 4.7, eigenschaft: "" },
       { name: "U. Klöbner", pos: "A", alter: 26, staerke: 3.6, eigenschaft: "" },
-      { name: "K. Reuter", pos: "A", alter: 30, staerke: 6.2, eigenschaft: "chef" },
-      { name: "N. Iversen", pos: "M", alter: 27, staerke: 4.7, eigenschaft: "kopf" },
+      { name: "K. Reuter", pos: "A", alter: 30, staerke: 6.2, eigenschaft: "stein" },
+      { name: "N. Iversen", pos: "M", alter: 27, staerke: 4.7, eigenschaft: "flanke" },
       { name: "S. Hammer", pos: "M", alter: 21, staerke: 5.7, eigenschaft: "" },
       { name: "U. Lindner", pos: "M", alter: 22, staerke: 5.6, eigenschaft: "glas" },
       { name: "G. Mertens", pos: "M", alter: 32, staerke: 4.1, eigenschaft: "kopf" },
@@ -2294,30 +2349,30 @@ td[class^="s-"] {
       { name: "R. Vollmer", pos: "A", alter: 27, staerke: 6.4, eigenschaft: "" },
       { name: "R. Kugler", pos: "A", alter: 19, staerke: 4.2, eigenschaft: "" },
       { name: "N. Trautmann", pos: "A", alter: 32, staerke: 4.8, eigenschaft: "" },
-      { name: "T. Oppermann", pos: "A", alter: 28, staerke: 3.8, eigenschaft: "heiss" },
+      { name: "T. Oppermann", pos: "A", alter: 28, staerke: 3.8, eigenschaft: "all" },
       { name: "E. Winter", pos: "A", alter: 26, staerke: 4.7, eigenschaft: "" },
       { name: "L. Popescu", pos: "M", alter: 34, staerke: 5.5, eigenschaft: "" },
       { name: "W. Huber", pos: "M", alter: 18, staerke: 3.8, eigenschaft: "frei" },
-      { name: "R. Nagel", pos: "M", alter: 22, staerke: 5, eigenschaft: "chef" },
+      { name: "R. Nagel", pos: "M", alter: 22, staerke: 5, eigenschaft: "flanke" },
       { name: "A. Gruber", pos: "M", alter: 34, staerke: 3.8, eigenschaft: "" },
       { name: "N. Ilic", pos: "M", alter: 24, staerke: 4.4, eigenschaft: "" },
       { name: "D. Klöbner", pos: "M", alter: 25, staerke: 5.5, eigenschaft: "" },
-      { name: "E. Ulbrich", pos: "S", alter: 32, staerke: 5.1, eigenschaft: "glas" },
+      { name: "E. Ulbrich", pos: "S", alter: 32, staerke: 5.1, eigenschaft: "stein" },
       { name: "K. Zorn", pos: "S", alter: 24, staerke: 4.4, eigenschaft: "joker" },
       { name: "J. Hinrichs", pos: "S", alter: 28, staerke: 5.7, eigenschaft: "kopf" },
       { name: "R. Petrovic", pos: "S", alter: 18, staerke: 5.7, eigenschaft: "" }
     ],
     schienbein: [
-      { name: "L. Petersen", pos: "T", alter: 20, staerke: 5.6, eigenschaft: "kil" },
+      { name: "L. Petersen", pos: "T", alter: 20, staerke: 5.6, eigenschaft: "wurf" },
       { name: "H. Reuter", pos: "T", alter: 30, staerke: 5, eigenschaft: "" },
       { name: "B. Okoro", pos: "A", alter: 19, staerke: 5.1, eigenschaft: "" },
-      { name: "T. Brunner", pos: "A", alter: 28, staerke: 4.5, eigenschaft: "kopf" },
-      { name: "W. Hartung", pos: "A", alter: 24, staerke: 4.7, eigenschaft: "chef" },
+      { name: "T. Brunner", pos: "A", alter: 28, staerke: 4.5, eigenschaft: "flanke" },
+      { name: "W. Hartung", pos: "A", alter: 24, staerke: 4.7, eigenschaft: "abr" },
       { name: "K. Vollmer", pos: "A", alter: 19, staerke: 4.7, eigenschaft: "" },
       { name: "U. Bauer", pos: "A", alter: 29, staerke: 3.6, eigenschaft: "" },
       { name: "M. Albrecht", pos: "A", alter: 28, staerke: 5.1, eigenschaft: "chef" },
       { name: "E. Barsch", pos: "M", alter: 20, staerke: 5.8, eigenschaft: "chef" },
-      { name: "S. Ritter", pos: "M", alter: 28, staerke: 4.2, eigenschaft: "lunge" },
+      { name: "S. Ritter", pos: "M", alter: 28, staerke: 4.2, eigenschaft: "all" },
       { name: "F. Göbel", pos: "M", alter: 22, staerke: 4.1, eigenschaft: "" },
       { name: "M. Kugler", pos: "M", alter: 34, staerke: 5.1, eigenschaft: "" },
       { name: "A. Oppermann", pos: "M", alter: 34, staerke: 4.5, eigenschaft: "" },
@@ -2328,16 +2383,16 @@ td[class^="s-"] {
       { name: "W. Ostermann", pos: "S", alter: 24, staerke: 4.3, eigenschaft: "" }
     ],
     schwenkbraten: [
-      { name: "R. Schnabel", pos: "T", alter: 21, staerke: 3.8, eigenschaft: "kil" },
+      { name: "R. Schnabel", pos: "T", alter: 21, staerke: 3.8, eigenschaft: "wurf" },
       { name: "C. Demir", pos: "T", alter: 26, staerke: 4.3, eigenschaft: "kil" },
       { name: "P. Wuttke", pos: "A", alter: 20, staerke: 5.2, eigenschaft: "" },
       { name: "M. Eckert", pos: "A", alter: 20, staerke: 5.1, eigenschaft: "" },
       { name: "B. Sommer", pos: "A", alter: 22, staerke: 4.7, eigenschaft: "" },
       { name: "N. Hartung", pos: "A", alter: 21, staerke: 3.4, eigenschaft: "" },
       { name: "D. Iversen", pos: "A", alter: 34, staerke: 4.8, eigenschaft: "" },
-      { name: "P. Nowotny", pos: "A", alter: 31, staerke: 4.6, eigenschaft: "glas" },
+      { name: "P. Nowotny", pos: "A", alter: 31, staerke: 4.6, eigenschaft: "stein" },
       { name: "D. Oppermann", pos: "M", alter: 33, staerke: 4.2, eigenschaft: "" },
-      { name: "K. Zöllner", pos: "M", alter: 34, staerke: 5.3, eigenschaft: "chef" },
+      { name: "K. Zöllner", pos: "M", alter: 34, staerke: 5.3, eigenschaft: "all" },
       { name: "F. Lindner", pos: "M", alter: 20, staerke: 4.9, eigenschaft: "" },
       { name: "S. Paulsen", pos: "M", alter: 29, staerke: 5.2, eigenschaft: "" },
       { name: "N. Kunze", pos: "M", alter: 23, staerke: 4, eigenschaft: "glas" },
@@ -2351,7 +2406,7 @@ td[class^="s-"] {
       { name: "N. Schlotter", pos: "T", alter: 33, staerke: 4.8, eigenschaft: "" },
       { name: "H. Eckert", pos: "T", alter: 32, staerke: 5.5, eigenschaft: "" },
       { name: "C. Berger", pos: "A", alter: 19, staerke: 5.1, eigenschaft: "lunge" },
-      { name: "G. Pfeffer", pos: "A", alter: 32, staerke: 5.4, eigenschaft: "lunge" },
+      { name: "G. Pfeffer", pos: "A", alter: 32, staerke: 5.4, eigenschaft: "stein" },
       { name: "A. Lamprecht", pos: "A", alter: 20, staerke: 2.8, eigenschaft: "" },
       { name: "W. Iversen", pos: "A", alter: 32, staerke: 5, eigenschaft: "" },
       { name: "N. Fiedler", pos: "A", alter: 21, staerke: 5.5, eigenschaft: "" },
@@ -2360,9 +2415,9 @@ td[class^="s-"] {
       { name: "B. Schnabel", pos: "M", alter: 18, staerke: 5, eigenschaft: "heiss" },
       { name: "K. Nagel", pos: "M", alter: 25, staerke: 3.8, eigenschaft: "" },
       { name: "L. Ostermann", pos: "M", alter: 28, staerke: 4.5, eigenschaft: "" },
-      { name: "C. Wendt", pos: "M", alter: 26, staerke: 3.6, eigenschaft: "kopf" },
+      { name: "C. Wendt", pos: "M", alter: 26, staerke: 3.6, eigenschaft: "flanke" },
       { name: "S. Jankowski", pos: "M", alter: 32, staerke: 4.5, eigenschaft: "" },
-      { name: "F. Alber", pos: "S", alter: 19, staerke: 4.6, eigenschaft: "kopf" },
+      { name: "F. Alber", pos: "S", alter: 19, staerke: 4.6, eigenschaft: "all" },
       { name: "E. Dragic", pos: "S", alter: 24, staerke: 4.6, eigenschaft: "tod" },
       { name: "C. Sommer", pos: "S", alter: 30, staerke: 4.8, eigenschaft: "" },
       { name: "J. Drews", pos: "S", alter: 19, staerke: 4.5, eigenschaft: "" }
@@ -2374,18 +2429,18 @@ td[class^="s-"] {
       { name: "G. Nowotny", pos: "A", alter: 27, staerke: 5, eigenschaft: "" },
       { name: "W. Tietz", pos: "A", alter: 27, staerke: 4.7, eigenschaft: "" },
       { name: "F. Schimmel", pos: "A", alter: 28, staerke: 4.7, eigenschaft: "" },
-      { name: "F. Meinert", pos: "A", alter: 18, staerke: 5.1, eigenschaft: "lunge" },
+      { name: "F. Meinert", pos: "A", alter: 18, staerke: 5.1, eigenschaft: "abr" },
       { name: "W. Dietz", pos: "A", alter: 33, staerke: 4.5, eigenschaft: "" },
       { name: "P. Yıldırım", pos: "M", alter: 30, staerke: 3.4, eigenschaft: "" },
       { name: "R. Hartung", pos: "M", alter: 31, staerke: 4.7, eigenschaft: "" },
       { name: "C. Fuchs", pos: "M", alter: 20, staerke: 3.5, eigenschaft: "" },
-      { name: "L. Kaminski", pos: "M", alter: 30, staerke: 4.3, eigenschaft: "chef" },
+      { name: "L. Kaminski", pos: "M", alter: 30, staerke: 4.3, eigenschaft: "stein" },
       { name: "T. Knoll", pos: "M", alter: 30, staerke: 5.1, eigenschaft: "glas" },
       { name: "T. Eckert", pos: "M", alter: 31, staerke: 4.5, eigenschaft: "" },
       { name: "S. Lüders", pos: "S", alter: 31, staerke: 3.8, eigenschaft: "" },
-      { name: "G. Falk", pos: "S", alter: 21, staerke: 3.6, eigenschaft: "kopf" },
+      { name: "G. Falk", pos: "S", alter: 21, staerke: 3.6, eigenschaft: "ohr" },
       { name: "K. Stolpe", pos: "S", alter: 29, staerke: 5.3, eigenschaft: "tod" },
-      { name: "A. Kugler", pos: "S", alter: 32, staerke: 5.3, eigenschaft: "frei" }
+      { name: "A. Kugler", pos: "S", alter: 32, staerke: 5.3, eigenschaft: "all" }
     ],
     elfmeterdingen: [
       { name: "G. Winter", pos: "T", alter: 29, staerke: 5.1, eigenschaft: "" },
@@ -2394,13 +2449,13 @@ td[class^="s-"] {
       { name: "M. Dorn", pos: "A", alter: 26, staerke: 3, eigenschaft: "glas" },
       { name: "N. Silva", pos: "A", alter: 21, staerke: 3.9, eigenschaft: "chef" },
       { name: "W. Zorn", pos: "A", alter: 21, staerke: 4.9, eigenschaft: "heiss" },
-      { name: "W. Yıldırım", pos: "A", alter: 28, staerke: 4.1, eigenschaft: "heiss" },
+      { name: "W. Yıldırım", pos: "A", alter: 28, staerke: 4.1, eigenschaft: "abr" },
       { name: "R. Paulsen", pos: "A", alter: 30, staerke: 4.5, eigenschaft: "" },
-      { name: "P. Popescu", pos: "M", alter: 30, staerke: 4.1, eigenschaft: "kopf" },
+      { name: "P. Popescu", pos: "M", alter: 30, staerke: 4.1, eigenschaft: "stein" },
       { name: "G. Iversen", pos: "M", alter: 27, staerke: 4.3, eigenschaft: "" },
       { name: "B. Weber", pos: "M", alter: 24, staerke: 4.8, eigenschaft: "diva" },
       { name: "W. Albrecht", pos: "M", alter: 29, staerke: 5.9, eigenschaft: "" },
-      { name: "E. Schnabel", pos: "M", alter: 19, staerke: 5.1, eigenschaft: "chef" },
+      { name: "E. Schnabel", pos: "M", alter: 19, staerke: 5.1, eigenschaft: "flanke" },
       { name: "A. Schröder", pos: "M", alter: 19, staerke: 4.5, eigenschaft: "" },
       { name: "J. Engel", pos: "S", alter: 31, staerke: 4.6, eigenschaft: "" },
       { name: "N. Klöbner", pos: "S", alter: 21, staerke: 4.2, eigenschaft: "" },
@@ -2415,7 +2470,7 @@ td[class^="s-"] {
       { name: "D. Knoll", pos: "A", alter: 29, staerke: 4.2, eigenschaft: "" },
       { name: "U. Stein", pos: "A", alter: 29, staerke: 4.4, eigenschaft: "" },
       { name: "W. Rademacher", pos: "A", alter: 32, staerke: 3.9, eigenschaft: "" },
-      { name: "N. Okoro", pos: "A", alter: 22, staerke: 4.3, eigenschaft: "heiss" },
+      { name: "N. Okoro", pos: "A", alter: 22, staerke: 4.3, eigenschaft: "abr" },
       { name: "A. Schimmel", pos: "M", alter: 22, staerke: 5.4, eigenschaft: "glas" },
       { name: "E. Hollerbach", pos: "M", alter: 32, staerke: 5.5, eigenschaft: "lunge" },
       { name: "S. Brunner", pos: "M", alter: 20, staerke: 4.4, eigenschaft: "" },
@@ -2429,7 +2484,7 @@ td[class^="s-"] {
     ],
     kellerkind: [
       { name: "W. Marek", pos: "T", alter: 20, staerke: 4.5, eigenschaft: "" },
-      { name: "A. Sommer", pos: "T", alter: 33, staerke: 3.9, eigenschaft: "kil" },
+      { name: "A. Sommer", pos: "T", alter: 33, staerke: 3.9, eigenschaft: "raum" },
       { name: "F. Yıldırım", pos: "A", alter: 18, staerke: 3.4, eigenschaft: "" },
       { name: "T. Feddersen", pos: "A", alter: 24, staerke: 4, eigenschaft: "lunge" },
       { name: "J. Tiedemann", pos: "A", alter: 34, staerke: 4.1, eigenschaft: "kopf" },
@@ -2440,7 +2495,7 @@ td[class^="s-"] {
       { name: "U. Trautmann", pos: "M", alter: 30, staerke: 3.9, eigenschaft: "" },
       { name: "T. Hollerbach", pos: "M", alter: 31, staerke: 4.2, eigenschaft: "" },
       { name: "W. Yilmaz", pos: "M", alter: 22, staerke: 5.7, eigenschaft: "" },
-      { name: "A. Nagel", pos: "M", alter: 18, staerke: 5.1, eigenschaft: "kopf" },
+      { name: "A. Nagel", pos: "M", alter: 18, staerke: 5.1, eigenschaft: "flanke" },
       { name: "K. Paulsen", pos: "M", alter: 23, staerke: 5, eigenschaft: "joker" },
       { name: "P. Okoro", pos: "S", alter: 25, staerke: 3.4, eigenschaft: "" },
       { name: "P. Schimmel", pos: "S", alter: 22, staerke: 3.8, eigenschaft: "" },
@@ -2450,10 +2505,10 @@ td[class^="s-"] {
     gummistiefel: [
       { name: "G. Fiedler", pos: "T", alter: 33, staerke: 5, eigenschaft: "" },
       { name: "J. Vollmer", pos: "T", alter: 29, staerke: 5.2, eigenschaft: "" },
-      { name: "B. Tiedemann", pos: "A", alter: 22, staerke: 4.4, eigenschaft: "glas" },
+      { name: "B. Tiedemann", pos: "A", alter: 22, staerke: 4.4, eigenschaft: "all" },
       { name: "K. Brunner", pos: "A", alter: 23, staerke: 4.1, eigenschaft: "" },
       { name: "G. Okoro", pos: "A", alter: 29, staerke: 5, eigenschaft: "heiss" },
-      { name: "H. Jankowski", pos: "A", alter: 24, staerke: 3.8, eigenschaft: "chef" },
+      { name: "H. Jankowski", pos: "A", alter: 24, staerke: 3.8, eigenschaft: "flanke" },
       { name: "M. Wendt", pos: "A", alter: 22, staerke: 3.1, eigenschaft: "" },
       { name: "W. Vogt", pos: "A", alter: 27, staerke: 3.9, eigenschaft: "glas" },
       { name: "R. Drews", pos: "M", alter: 19, staerke: 3.6, eigenschaft: "diva" },
@@ -2462,24 +2517,24 @@ td[class^="s-"] {
       { name: "J. Huber", pos: "M", alter: 33, staerke: 3.6, eigenschaft: "" },
       { name: "F. Hagen", pos: "M", alter: 21, staerke: 3, eigenschaft: "chef" },
       { name: "H. Stolpe", pos: "M", alter: 28, staerke: 4.1, eigenschaft: "" },
-      { name: "F. Moosbach", pos: "S", alter: 29, staerke: 5.4, eigenschaft: "joker" },
-      { name: "P. Lorenz", pos: "S", alter: 31, staerke: 3.6, eigenschaft: "joker" },
+      { name: "F. Moosbach", pos: "S", alter: 29, staerke: 5.4, eigenschaft: "ohr" },
+      { name: "P. Lorenz", pos: "S", alter: 31, staerke: 3.6, eigenschaft: "stein" },
       { name: "H. Ilic", pos: "S", alter: 23, staerke: 4, eigenschaft: "joker" },
       { name: "U. Nagel", pos: "S", alter: 18, staerke: 4.9, eigenschaft: "" }
     ],
     gruenkohl: [
-      { name: "B. Kowalke", pos: "T", alter: 26, staerke: 4.2, eigenschaft: "kil" },
-      { name: "B. Brömmel", pos: "T", alter: 31, staerke: 4.5, eigenschaft: "kil" },
+      { name: "B. Kowalke", pos: "T", alter: 26, staerke: 4.2, eigenschaft: "raum" },
+      { name: "B. Brömmel", pos: "T", alter: 31, staerke: 4.5, eigenschaft: "stein" },
       { name: "B. Wirtz", pos: "A", alter: 19, staerke: 2.7, eigenschaft: "" },
       { name: "W. Feddersen", pos: "A", alter: 28, staerke: 4.1, eigenschaft: "lunge" },
       { name: "U. Novak", pos: "A", alter: 21, staerke: 5.2, eigenschaft: "glas" },
       { name: "D. Silva", pos: "A", alter: 25, staerke: 2.8, eigenschaft: "kopf" },
-      { name: "L. Vogt", pos: "A", alter: 28, staerke: 4.4, eigenschaft: "chef" },
+      { name: "L. Vogt", pos: "A", alter: 28, staerke: 4.4, eigenschaft: "abr" },
       { name: "K. Schlotter", pos: "A", alter: 31, staerke: 3.1, eigenschaft: "" },
-      { name: "E. Schröder", pos: "M", alter: 28, staerke: 3.7, eigenschaft: "glas" },
+      { name: "E. Schröder", pos: "M", alter: 28, staerke: 3.7, eigenschaft: "all" },
       { name: "R. Marek", pos: "M", alter: 20, staerke: 3.3, eigenschaft: "chef" },
       { name: "R. Popescu", pos: "M", alter: 30, staerke: 4.4, eigenschaft: "" },
-      { name: "H. Lamprecht", pos: "M", alter: 21, staerke: 5, eigenschaft: "glas" },
+      { name: "H. Lamprecht", pos: "M", alter: 21, staerke: 5, eigenschaft: "flanke" },
       { name: "L. Hollerbach", pos: "M", alter: 28, staerke: 4.7, eigenschaft: "" },
       { name: "T. Becker", pos: "M", alter: 20, staerke: 3.2, eigenschaft: "" },
       { name: "E. Kunze", pos: "S", alter: 31, staerke: 4.5, eigenschaft: "" },
@@ -2508,12 +2563,12 @@ td[class^="s-"] {
       { name: "S. Özkan", pos: "S", alter: 33, staerke: 4.9, eigenschaft: "" }
     ],
     zwietracht: [
-      { name: "P. Lamprecht", pos: "T", alter: 33, staerke: 4.8, eigenschaft: "kil" },
+      { name: "P. Lamprecht", pos: "T", alter: 33, staerke: 4.8, eigenschaft: "raum" },
       { name: "B. Mertens", pos: "T", alter: 33, staerke: 5.9, eigenschaft: "" },
       { name: "T. Schlotter", pos: "A", alter: 22, staerke: 4.2, eigenschaft: "" },
       { name: "M. Barsch", pos: "A", alter: 18, staerke: 3.9, eigenschaft: "" },
       { name: "A. Hollerbach", pos: "A", alter: 19, staerke: 5, eigenschaft: "" },
-      { name: "D. Hecht", pos: "A", alter: 26, staerke: 4, eigenschaft: "chef" },
+      { name: "D. Hecht", pos: "A", alter: 26, staerke: 4, eigenschaft: "all" },
       { name: "M. Novak", pos: "A", alter: 24, staerke: 5.4, eigenschaft: "" },
       { name: "L. Rettich", pos: "A", alter: 22, staerke: 3.2, eigenschaft: "" },
       { name: "W. Dorn", pos: "M", alter: 21, staerke: 4.6, eigenschaft: "" },
@@ -2529,18 +2584,18 @@ td[class^="s-"] {
     ],
     kurzschluss: [
       { name: "S. Popescu", pos: "T", alter: 30, staerke: 5.7, eigenschaft: "" },
-      { name: "F. Yilmaz", pos: "T", alter: 32, staerke: 3.3, eigenschaft: "kil" },
+      { name: "F. Yilmaz", pos: "T", alter: 32, staerke: 3.3, eigenschaft: "fliege" },
       { name: "H. Nielsen", pos: "A", alter: 21, staerke: 3.1, eigenschaft: "heiss" },
       { name: "H. Schlotter", pos: "A", alter: 21, staerke: 2.8, eigenschaft: "" },
       { name: "S. Ostermann", pos: "A", alter: 29, staerke: 4.7, eigenschaft: "" },
-      { name: "F. Hinrichs", pos: "A", alter: 31, staerke: 4.7, eigenschaft: "kopf" },
+      { name: "F. Hinrichs", pos: "A", alter: 31, staerke: 4.7, eigenschaft: "all" },
       { name: "G. Eckert", pos: "A", alter: 32, staerke: 4.5, eigenschaft: "" },
       { name: "K. Trautmann", pos: "A", alter: 33, staerke: 3.6, eigenschaft: "" },
       { name: "C. Wuttke", pos: "M", alter: 24, staerke: 4.7, eigenschaft: "glas" },
       { name: "T. Dorn", pos: "M", alter: 33, staerke: 5.3, eigenschaft: "" },
       { name: "T. Rübsam", pos: "M", alter: 27, staerke: 4.4, eigenschaft: "" },
-      { name: "L. Tietz", pos: "M", alter: 25, staerke: 4.6, eigenschaft: "glas" },
-      { name: "W. Rettich", pos: "M", alter: 33, staerke: 3.7, eigenschaft: "glas" },
+      { name: "L. Tietz", pos: "M", alter: 25, staerke: 4.6, eigenschaft: "flanke" },
+      { name: "W. Rettich", pos: "M", alter: 33, staerke: 3.7, eigenschaft: "stein" },
       { name: "S. Gruber", pos: "M", alter: 24, staerke: 2.9, eigenschaft: "" },
       { name: "M. Lamprecht", pos: "S", alter: 22, staerke: 3.2, eigenschaft: "tod" },
       { name: "T. Nowotny", pos: "S", alter: 20, staerke: 4.3, eigenschaft: "" },
@@ -2562,7 +2617,7 @@ td[class^="s-"] {
       { name: "W. Nagel", pos: "M", alter: 18, staerke: 4.5, eigenschaft: "lunge" },
       { name: "L. Vollmer", pos: "M", alter: 28, staerke: 4.6, eigenschaft: "" },
       { name: "C. Nowotny", pos: "M", alter: 28, staerke: 4.6, eigenschaft: "" },
-      { name: "F. Jankowski", pos: "S", alter: 32, staerke: 4.5, eigenschaft: "joker" },
+      { name: "F. Jankowski", pos: "S", alter: 32, staerke: 4.5, eigenschaft: "stein" },
       { name: "K. Petersen", pos: "S", alter: 27, staerke: 4.4, eigenschaft: "" },
       { name: "E. Falk", pos: "S", alter: 24, staerke: 4.2, eigenschaft: "" },
       { name: "C. Maurer", pos: "S", alter: 18, staerke: 2.7, eigenschaft: "diva" }
@@ -2570,11 +2625,11 @@ td[class^="s-"] {
     printenberg: [
       { name: "D. Yilmaz", pos: "T", alter: 28, staerke: 3.1, eigenschaft: "" },
       { name: "A. Ziegler", pos: "T", alter: 25, staerke: 4.4, eigenschaft: "" },
-      { name: "A. Iversen", pos: "A", alter: 21, staerke: 3.5, eigenschaft: "chef" },
+      { name: "A. Iversen", pos: "A", alter: 21, staerke: 3.5, eigenschaft: "flanke" },
       { name: "U. Lorenz", pos: "A", alter: 24, staerke: 4.1, eigenschaft: "kopf" },
       { name: "W. Czerny", pos: "A", alter: 32, staerke: 4.2, eigenschaft: "" },
       { name: "K. Hollerbach", pos: "A", alter: 22, staerke: 4.5, eigenschaft: "chef" },
-      { name: "C. Dietz", pos: "A", alter: 21, staerke: 4.3, eigenschaft: "lunge" },
+      { name: "C. Dietz", pos: "A", alter: 21, staerke: 4.3, eigenschaft: "abr" },
       { name: "M. Schlotter", pos: "A", alter: 26, staerke: 3.4, eigenschaft: "heiss" },
       { name: "E. Jankowski", pos: "M", alter: 28, staerke: 3.6, eigenschaft: "" },
       { name: "M. Schröder", pos: "M", alter: 27, staerke: 4.5, eigenschaft: "" },
@@ -2582,13 +2637,13 @@ td[class^="s-"] {
       { name: "G. Marek", pos: "M", alter: 26, staerke: 4.5, eigenschaft: "heiss" },
       { name: "L. Okoro", pos: "M", alter: 18, staerke: 5.2, eigenschaft: "frei" },
       { name: "J. Ulbrich", pos: "M", alter: 34, staerke: 2.4, eigenschaft: "" },
-      { name: "W. Weber", pos: "S", alter: 32, staerke: 4.9, eigenschaft: "joker" },
+      { name: "W. Weber", pos: "S", alter: 32, staerke: 4.9, eigenschaft: "stein" },
       { name: "P. Kugler", pos: "S", alter: 22, staerke: 4.3, eigenschaft: "" },
       { name: "E. Nagel", pos: "S", alter: 32, staerke: 3.7, eigenschaft: "" },
       { name: "R. Engel", pos: "S", alter: 32, staerke: 4.2, eigenschaft: "" }
     ],
     rolltreppe: [
-      { name: "P. Blum", pos: "T", alter: 26, staerke: 3.9, eigenschaft: "kil" },
+      { name: "P. Blum", pos: "T", alter: 26, staerke: 3.9, eigenschaft: "wurf" },
       { name: "R. Thoma", pos: "T", alter: 30, staerke: 4.2, eigenschaft: "" },
       { name: "K. Gruber", pos: "A", alter: 30, staerke: 4.6, eigenschaft: "glas" },
       { name: "H. Winter", pos: "A", alter: 18, staerke: 3.1, eigenschaft: "heiss" },
@@ -2598,32 +2653,32 @@ td[class^="s-"] {
       { name: "W. Vollmer", pos: "A", alter: 25, staerke: 3.8, eigenschaft: "kopf" },
       { name: "J. Ilic", pos: "M", alter: 19, staerke: 3.3, eigenschaft: "" },
       { name: "S. Stolpe", pos: "M", alter: 30, staerke: 4.2, eigenschaft: "" },
-      { name: "F. Rossi", pos: "M", alter: 30, staerke: 2.6, eigenschaft: "kopf" },
+      { name: "F. Rossi", pos: "M", alter: 30, staerke: 2.6, eigenschaft: "stein" },
       { name: "C. Trautmann", pos: "M", alter: 28, staerke: 3, eigenschaft: "" },
       { name: "E. Rettich", pos: "M", alter: 24, staerke: 4.1, eigenschaft: "chef" },
       { name: "B. Brunner", pos: "M", alter: 34, staerke: 3.2, eigenschaft: "" },
       { name: "F. Rübsam", pos: "S", alter: 34, staerke: 3.9, eigenschaft: "" },
-      { name: "T. Hinrichs", pos: "S", alter: 27, staerke: 4.1, eigenschaft: "frei" },
+      { name: "T. Hinrichs", pos: "S", alter: 27, staerke: 4.1, eigenschaft: "all" },
       { name: "W. Moosbach", pos: "S", alter: 32, staerke: 4.6, eigenschaft: "" },
       { name: "S. Lang", pos: "S", alter: 20, staerke: 4.4, eigenschaft: "tod" }
     ],
     pudelnass: [
-      { name: "L. Rübsam", pos: "T", alter: 23, staerke: 3.8, eigenschaft: "kil" },
+      { name: "L. Rübsam", pos: "T", alter: 23, staerke: 3.8, eigenschaft: "katze" },
       { name: "N. Petersen", pos: "T", alter: 30, staerke: 3.3, eigenschaft: "" },
       { name: "F. Albrecht", pos: "A", alter: 20, staerke: 4.7, eigenschaft: "" },
       { name: "D. Lindner", pos: "A", alter: 21, staerke: 3.4, eigenschaft: "" },
       { name: "F. Dorn", pos: "A", alter: 19, staerke: 5.4, eigenschaft: "" },
       { name: "B. Hagen", pos: "A", alter: 20, staerke: 4.6, eigenschaft: "" },
-      { name: "C. Vogt", pos: "A", alter: 29, staerke: 4.8, eigenschaft: "kopf" },
+      { name: "C. Vogt", pos: "A", alter: 29, staerke: 4.8, eigenschaft: "flanke" },
       { name: "D. Gruber", pos: "A", alter: 31, staerke: 3.3, eigenschaft: "glas" },
-      { name: "A. Grube", pos: "M", alter: 31, staerke: 3.2, eigenschaft: "glas" },
+      { name: "A. Grube", pos: "M", alter: 31, staerke: 3.2, eigenschaft: "stein" },
       { name: "F. Barsch", pos: "M", alter: 24, staerke: 2.8, eigenschaft: "" },
       { name: "F. Schröder", pos: "M", alter: 31, staerke: 3.5, eigenschaft: "" },
       { name: "M. Hartung", pos: "M", alter: 32, staerke: 3, eigenschaft: "lunge" },
       { name: "S. Moosbach", pos: "M", alter: 20, staerke: 3.3, eigenschaft: "frei" },
       { name: "R. Lamprecht", pos: "M", alter: 33, staerke: 4.4, eigenschaft: "" },
       { name: "M. Tietz", pos: "S", alter: 27, staerke: 4.1, eigenschaft: "joker" },
-      { name: "U. Seidel", pos: "S", alter: 33, staerke: 4.1, eigenschaft: "frei" },
+      { name: "U. Seidel", pos: "S", alter: 33, staerke: 4.1, eigenschaft: "ohr" },
       { name: "F. Petrovic", pos: "S", alter: 31, staerke: 4, eigenschaft: "" },
       { name: "E. Pfeffer", pos: "S", alter: 25, staerke: 4.7, eigenschaft: "" }
     ],
@@ -2635,7 +2690,7 @@ td[class^="s-"] {
       { name: "U. Schimmel", pos: "A", alter: 26, staerke: 3.6, eigenschaft: "" },
       { name: "N. Hollerbach", pos: "A", alter: 24, staerke: 3.5, eigenschaft: "" },
       { name: "B. Alber", pos: "A", alter: 21, staerke: 3.8, eigenschaft: "" },
-      { name: "J. Klöbner", pos: "A", alter: 22, staerke: 3.4, eigenschaft: "kopf" },
+      { name: "J. Klöbner", pos: "A", alter: 22, staerke: 3.4, eigenschaft: "all" },
       { name: "J. Göbel", pos: "M", alter: 33, staerke: 3.9, eigenschaft: "" },
       { name: "H. Albrecht", pos: "M", alter: 19, staerke: 4.3, eigenschaft: "" },
       { name: "S. Dietz", pos: "M", alter: 33, staerke: 3.8, eigenschaft: "" },
@@ -2648,13 +2703,13 @@ td[class^="s-"] {
       { name: "A. Ilic", pos: "S", alter: 24, staerke: 3.2, eigenschaft: "" }
     ],
     lilalaune: [
-      { name: "T. Alber", pos: "T", alter: 26, staerke: 4.2, eigenschaft: "kil" },
-      { name: "A. Wuttke", pos: "T", alter: 33, staerke: 3.4, eigenschaft: "kil" },
-      { name: "G. Rettich", pos: "A", alter: 24, staerke: 4.4, eigenschaft: "heiss" },
+      { name: "T. Alber", pos: "T", alter: 26, staerke: 4.2, eigenschaft: "wurf" },
+      { name: "A. Wuttke", pos: "T", alter: 33, staerke: 3.4, eigenschaft: "katze" },
+      { name: "G. Rettich", pos: "A", alter: 24, staerke: 4.4, eigenschaft: "abr" },
       { name: "R. Kranz", pos: "A", alter: 25, staerke: 4.2, eigenschaft: "" },
       { name: "N. Hagen", pos: "A", alter: 21, staerke: 2.6, eigenschaft: "" },
       { name: "P. Novak", pos: "A", alter: 24, staerke: 5.1, eigenschaft: "" },
-      { name: "W. Fuchs", pos: "A", alter: 30, staerke: 2.9, eigenschaft: "chef" },
+      { name: "W. Fuchs", pos: "A", alter: 30, staerke: 2.9, eigenschaft: "stein" },
       { name: "E. Okoro", pos: "A", alter: 27, staerke: 3.6, eigenschaft: "" },
       { name: "E. Kowalke", pos: "M", alter: 21, staerke: 4, eigenschaft: "" },
       { name: "F. Vollmer", pos: "M", alter: 27, staerke: 5.1, eigenschaft: "" },
@@ -2668,16 +2723,16 @@ td[class^="s-"] {
       { name: "F. Gruber", pos: "S", alter: 27, staerke: 3.9, eigenschaft: "diva" }
     ],
     fernglas: [
-      { name: "K. Kaminski", pos: "T", alter: 29, staerke: 3.7, eigenschaft: "kil" },
+      { name: "K. Kaminski", pos: "T", alter: 29, staerke: 3.7, eigenschaft: "fliege" },
       { name: "W. Silva", pos: "T", alter: 23, staerke: 3.5, eigenschaft: "kil" },
       { name: "M. Brandl", pos: "A", alter: 25, staerke: 4, eigenschaft: "glas" },
       { name: "R. Ostermann", pos: "A", alter: 29, staerke: 5.1, eigenschaft: "" },
       { name: "H. Vogt", pos: "A", alter: 26, staerke: 3.7, eigenschaft: "" },
       { name: "M. Becker", pos: "A", alter: 22, staerke: 4.1, eigenschaft: "" },
-      { name: "T. Novak", pos: "A", alter: 33, staerke: 3.4, eigenschaft: "heiss" },
+      { name: "T. Novak", pos: "A", alter: 33, staerke: 3.4, eigenschaft: "stein" },
       { name: "P. Marek", pos: "A", alter: 24, staerke: 3.7, eigenschaft: "" },
       { name: "S. Kunze", pos: "M", alter: 25, staerke: 4.8, eigenschaft: "chef" },
-      { name: "N. Dorn", pos: "M", alter: 28, staerke: 3.7, eigenschaft: "diva" },
+      { name: "N. Dorn", pos: "M", alter: 28, staerke: 3.7, eigenschaft: "flanke" },
       { name: "B. Wendt", pos: "M", alter: 18, staerke: 3.9, eigenschaft: "" },
       { name: "S. Nowotny", pos: "M", alter: 31, staerke: 2.6, eigenschaft: "joker" },
       { name: "J. Gruber", pos: "M", alter: 33, staerke: 3.3, eigenschaft: "kopf" },
@@ -2688,14 +2743,14 @@ td[class^="s-"] {
       { name: "E. Bauer", pos: "S", alter: 25, staerke: 4.4, eigenschaft: "" }
     ],
     lederwaren: [
-      { name: "E. Eckert", pos: "T", alter: 33, staerke: 3.8, eigenschaft: "kil" },
-      { name: "P. Albrecht", pos: "T", alter: 20, staerke: 3.5, eigenschaft: "kil" },
+      { name: "E. Eckert", pos: "T", alter: 33, staerke: 3.8, eigenschaft: "stein" },
+      { name: "P. Albrecht", pos: "T", alter: 20, staerke: 3.5, eigenschaft: "katze" },
       { name: "G. Fuchs", pos: "A", alter: 33, staerke: 2.2, eigenschaft: "" },
       { name: "C. Silva", pos: "A", alter: 31, staerke: 4, eigenschaft: "" },
       { name: "J. Lorenz", pos: "A", alter: 29, staerke: 3, eigenschaft: "" },
       { name: "H. Hartung", pos: "A", alter: 25, staerke: 3, eigenschaft: "kopf" },
       { name: "E. Oppermann", pos: "A", alter: 28, staerke: 3.6, eigenschaft: "" },
-      { name: "C. Hollerbach", pos: "A", alter: 34, staerke: 3.4, eigenschaft: "lunge" },
+      { name: "C. Hollerbach", pos: "A", alter: 34, staerke: 3.4, eigenschaft: "flanke" },
       { name: "T. Lamprecht", pos: "M", alter: 23, staerke: 3.5, eigenschaft: "heiss" },
       { name: "D. Schlotter", pos: "M", alter: 25, staerke: 4.7, eigenschaft: "diva" },
       { name: "R. Czerny", pos: "M", alter: 19, staerke: 5, eigenschaft: "diva" },
@@ -2703,12 +2758,12 @@ td[class^="s-"] {
       { name: "D. Zorn", pos: "M", alter: 23, staerke: 4.5, eigenschaft: "kopf" },
       { name: "F. Stolpe", pos: "M", alter: 21, staerke: 4, eigenschaft: "glas" },
       { name: "E. Santos", pos: "S", alter: 28, staerke: 3.9, eigenschaft: "" },
-      { name: "F. Stein", pos: "S", alter: 29, staerke: 3.8, eigenschaft: "tod" },
+      { name: "F. Stein", pos: "S", alter: 29, staerke: 3.8, eigenschaft: "all" },
       { name: "B. Zöllner", pos: "S", alter: 34, staerke: 4, eigenschaft: "" },
       { name: "C. Özkan", pos: "S", alter: 21, staerke: 3.1, eigenschaft: "kopf" }
     ],
     herkules: [
-      { name: "A. Becker", pos: "T", alter: 26, staerke: 3.1, eigenschaft: "kil" },
+      { name: "A. Becker", pos: "T", alter: 26, staerke: 3.1, eigenschaft: "wurf" },
       { name: "F. Kessler", pos: "T", alter: 21, staerke: 2.9, eigenschaft: "kil" },
       { name: "N. Tiedemann", pos: "A", alter: 24, staerke: 2.7, eigenschaft: "" },
       { name: "D. Lang", pos: "A", alter: 20, staerke: 3.1, eigenschaft: "" },
@@ -2717,7 +2772,7 @@ td[class^="s-"] {
       { name: "P. Ritter", pos: "A", alter: 32, staerke: 4, eigenschaft: "" },
       { name: "W. Quast", pos: "A", alter: 20, staerke: 3.7, eigenschaft: "" },
       { name: "U. Marek", pos: "M", alter: 30, staerke: 3.6, eigenschaft: "" },
-      { name: "L. Brömmel", pos: "M", alter: 21, staerke: 3.7, eigenschaft: "diva" },
+      { name: "L. Brömmel", pos: "M", alter: 21, staerke: 3.7, eigenschaft: "all" },
       { name: "G. Janssen", pos: "M", alter: 33, staerke: 4.4, eigenschaft: "joker" },
       { name: "E. Silva", pos: "M", alter: 30, staerke: 2.6, eigenschaft: "" },
       { name: "J. Blum", pos: "M", alter: 28, staerke: 3.6, eigenschaft: "heiss" },
@@ -2733,7 +2788,7 @@ td[class^="s-"] {
       { name: "P. Quast", pos: "A", alter: 28, staerke: 3.7, eigenschaft: "" },
       { name: "M. Hinrichs", pos: "A", alter: 27, staerke: 4.4, eigenschaft: "" },
       { name: "H. Fiedler", pos: "A", alter: 28, staerke: 4, eigenschaft: "chef" },
-      { name: "H. Huber", pos: "A", alter: 33, staerke: 4, eigenschaft: "chef" },
+      { name: "H. Huber", pos: "A", alter: 33, staerke: 4, eigenschaft: "stein" },
       { name: "M. Silva", pos: "A", alter: 18, staerke: 3, eigenschaft: "" },
       { name: "E. Lamprecht", pos: "A", alter: 32, staerke: 3.6, eigenschaft: "" },
       { name: "P. Barsch", pos: "M", alter: 31, staerke: 4.4, eigenschaft: "" },
@@ -2748,7 +2803,7 @@ td[class^="s-"] {
       { name: "A. Alber", pos: "S", alter: 19, staerke: 3.7, eigenschaft: "" }
     ],
     marzipan: [
-      { name: "H. Mertens", pos: "T", alter: 31, staerke: 2.7, eigenschaft: "kil" },
+      { name: "H. Mertens", pos: "T", alter: 31, staerke: 2.7, eigenschaft: "stein" },
       { name: "J. Janssen", pos: "T", alter: 31, staerke: 4.4, eigenschaft: "" },
       { name: "E. Dorn", pos: "A", alter: 28, staerke: 3.2, eigenschaft: "glas" },
       { name: "R. Brunner", pos: "A", alter: 22, staerke: 3.6, eigenschaft: "" },
@@ -2762,7 +2817,7 @@ td[class^="s-"] {
       { name: "D. Stein", pos: "M", alter: 25, staerke: 2.8, eigenschaft: "" },
       { name: "H. Seidel", pos: "M", alter: 20, staerke: 3, eigenschaft: "" },
       { name: "P. Meinert", pos: "M", alter: 25, staerke: 4.8, eigenschaft: "" },
-      { name: "H. Petrovic", pos: "S", alter: 32, staerke: 3.7, eigenschaft: "diva" },
+      { name: "H. Petrovic", pos: "S", alter: 32, staerke: 3.7, eigenschaft: "stein" },
       { name: "K. Wirtz", pos: "S", alter: 20, staerke: 3.9, eigenschaft: "" },
       { name: "W. Falk", pos: "S", alter: 31, staerke: 3, eigenschaft: "glas" },
       { name: "A. Ulbrich", pos: "S", alter: 25, staerke: 4, eigenschaft: "" }
@@ -2772,10 +2827,10 @@ td[class^="s-"] {
       { name: "R. Adler", pos: "T", alter: 30, staerke: 3.7, eigenschaft: "" },
       { name: "E. Marek", pos: "A", alter: 25, staerke: 3, eigenschaft: "lunge" },
       { name: "R. Diallo", pos: "A", alter: 24, staerke: 4.7, eigenschaft: "" },
-      { name: "K. Hartung", pos: "A", alter: 28, staerke: 3.3, eigenschaft: "kopf" },
+      { name: "K. Hartung", pos: "A", alter: 28, staerke: 3.3, eigenschaft: "abr" },
       { name: "P. Tiedemann", pos: "A", alter: 26, staerke: 2.8, eigenschaft: "" },
       { name: "L. Paulsen", pos: "A", alter: 22, staerke: 4.3, eigenschaft: "chef" },
-      { name: "C. Kessler", pos: "A", alter: 25, staerke: 3.7, eigenschaft: "heiss" },
+      { name: "C. Kessler", pos: "A", alter: 25, staerke: 3.7, eigenschaft: "all" },
       { name: "T. Pfeffer", pos: "M", alter: 19, staerke: 3.8, eigenschaft: "" },
       { name: "P. Becker", pos: "M", alter: 21, staerke: 3.4, eigenschaft: "" },
       { name: "P. Ziegler", pos: "M", alter: 28, staerke: 2.7, eigenschaft: "" },
@@ -2785,19 +2840,19 @@ td[class^="s-"] {
       { name: "S. Quast", pos: "S", alter: 25, staerke: 4.3, eigenschaft: "" },
       { name: "M. Fiedler", pos: "S", alter: 21, staerke: 2.2, eigenschaft: "" },
       { name: "G. Tietz", pos: "S", alter: 22, staerke: 4, eigenschaft: "frei" },
-      { name: "N. Drews", pos: "S", alter: 23, staerke: 2.7, eigenschaft: "joker" }
+      { name: "N. Drews", pos: "S", alter: 23, staerke: 2.7, eigenschaft: "ohr" }
     ],
     zapfenstreich: [
-      { name: "A. Krause", pos: "T", alter: 21, staerke: 4.6, eigenschaft: "kil" },
+      { name: "A. Krause", pos: "T", alter: 21, staerke: 4.6, eigenschaft: "katze" },
       { name: "F. Paulsen", pos: "T", alter: 26, staerke: 3.5, eigenschaft: "" },
-      { name: "C. Eckert", pos: "A", alter: 24, staerke: 3.7, eigenschaft: "heiss" },
+      { name: "C. Eckert", pos: "A", alter: 24, staerke: 3.7, eigenschaft: "flanke" },
       { name: "P. Dietz", pos: "A", alter: 21, staerke: 5.1, eigenschaft: "" },
       { name: "D. Ulbrich", pos: "A", alter: 34, staerke: 2.9, eigenschaft: "" },
       { name: "C. Ritter", pos: "A", alter: 32, staerke: 4.4, eigenschaft: "" },
-      { name: "E. Yıldırım", pos: "A", alter: 33, staerke: 4.2, eigenschaft: "chef" },
+      { name: "E. Yıldırım", pos: "A", alter: 33, staerke: 4.2, eigenschaft: "stein" },
       { name: "P. Zöllner", pos: "A", alter: 19, staerke: 2.8, eigenschaft: "" },
       { name: "G. Demir", pos: "M", alter: 34, staerke: 3.5, eigenschaft: "" },
-      { name: "T. Huber", pos: "M", alter: 32, staerke: 2.4, eigenschaft: "chef" },
+      { name: "T. Huber", pos: "M", alter: 32, staerke: 2.4, eigenschaft: "stein" },
       { name: "B. Meinert", pos: "M", alter: 19, staerke: 3.6, eigenschaft: "" },
       { name: "B. Stolpe", pos: "M", alter: 29, staerke: 2.7, eigenschaft: "" },
       { name: "R. Kowalke", pos: "M", alter: 26, staerke: 3.9, eigenschaft: "chef" },
@@ -2805,13 +2860,13 @@ td[class^="s-"] {
       { name: "K. Nowotny", pos: "S", alter: 34, staerke: 4.1, eigenschaft: "" },
       { name: "J. Grube", pos: "S", alter: 18, staerke: 2.7, eigenschaft: "joker" },
       { name: "U. Pfeffer", pos: "S", alter: 28, staerke: 3, eigenschaft: "" },
-      { name: "U. Ilic", pos: "S", alter: 29, staerke: 2.4, eigenschaft: "kopf" }
+      { name: "U. Ilic", pos: "S", alter: 29, staerke: 2.4, eigenschaft: "all" }
     ],
     halbkugel: [
       { name: "J. Wendt", pos: "T", alter: 34, staerke: 1.6, eigenschaft: "" },
       { name: "J. Kunze", pos: "T", alter: 23, staerke: 3.3, eigenschaft: "" },
       { name: "R. Ziegler", pos: "A", alter: 20, staerke: 4.2, eigenschaft: "" },
-      { name: "T. Pohl", pos: "A", alter: 34, staerke: 3.2, eigenschaft: "lunge" },
+      { name: "T. Pohl", pos: "A", alter: 34, staerke: 3.2, eigenschaft: "stein" },
       { name: "C. Zöllner", pos: "A", alter: 28, staerke: 2.6, eigenschaft: "" },
       { name: "S. Brandl", pos: "A", alter: 24, staerke: 1.9, eigenschaft: "" },
       { name: "W. Nielsen", pos: "A", alter: 32, staerke: 4.1, eigenschaft: "" },
@@ -2829,13 +2884,13 @@ td[class^="s-"] {
     ],
     ackerfurt: [
       { name: "T. Klöbner", pos: "T", alter: 28, staerke: 3.6, eigenschaft: "" },
-      { name: "G. Pohl", pos: "T", alter: 26, staerke: 3.7, eigenschaft: "kil" },
+      { name: "G. Pohl", pos: "T", alter: 26, staerke: 3.7, eigenschaft: "wurf" },
       { name: "C. Kunze", pos: "A", alter: 24, staerke: 3.2, eigenschaft: "" },
-      { name: "J. Paulsen", pos: "A", alter: 21, staerke: 3.1, eigenschaft: "lunge" },
+      { name: "J. Paulsen", pos: "A", alter: 21, staerke: 3.1, eigenschaft: "flanke" },
       { name: "S. Sommer", pos: "A", alter: 27, staerke: 3.9, eigenschaft: "" },
-      { name: "H. Berger", pos: "A", alter: 19, staerke: 1.9, eigenschaft: "chef" },
+      { name: "H. Berger", pos: "A", alter: 19, staerke: 1.9, eigenschaft: "all" },
       { name: "T. Marek", pos: "A", alter: 23, staerke: 4, eigenschaft: "" },
-      { name: "T. Silva", pos: "A", alter: 33, staerke: 2.6, eigenschaft: "lunge" },
+      { name: "T. Silva", pos: "A", alter: 33, staerke: 2.6, eigenschaft: "stein" },
       { name: "A. Yıldırım", pos: "M", alter: 27, staerke: 2.1, eigenschaft: "lunge" },
       { name: "P. Hartung", pos: "M", alter: 21, staerke: 3.8, eigenschaft: "" },
       { name: "C. Lüders", pos: "M", alter: 18, staerke: 3.7, eigenschaft: "chef" },
@@ -2848,18 +2903,18 @@ td[class^="s-"] {
       { name: "T. Mertens", pos: "S", alter: 29, staerke: 3.2, eigenschaft: "" }
     ],
     schachtmatt: [
-      { name: "D. Quast", pos: "T", alter: 21, staerke: 3.7, eigenschaft: "kil" },
+      { name: "D. Quast", pos: "T", alter: 21, staerke: 3.7, eigenschaft: "fliege" },
       { name: "C. Lorenz", pos: "T", alter: 24, staerke: 3, eigenschaft: "" },
       { name: "L. Wendt", pos: "A", alter: 20, staerke: 3.1, eigenschaft: "" },
       { name: "C. Tietz", pos: "A", alter: 25, staerke: 4.2, eigenschaft: "" },
       { name: "H. Oppermann", pos: "A", alter: 22, staerke: 2.7, eigenschaft: "" },
       { name: "A. Petersen", pos: "A", alter: 26, staerke: 3.2, eigenschaft: "" },
-      { name: "C. Lamprecht", pos: "A", alter: 31, staerke: 3.1, eigenschaft: "chef" },
+      { name: "C. Lamprecht", pos: "A", alter: 31, staerke: 3.1, eigenschaft: "stein" },
       { name: "T. Schröder", pos: "A", alter: 33, staerke: 3.8, eigenschaft: "" },
       { name: "R. Stein", pos: "M", alter: 31, staerke: 1.5, eigenschaft: "" },
       { name: "H. Weber", pos: "M", alter: 34, staerke: 3.1, eigenschaft: "heiss" },
       { name: "L. Göbel", pos: "M", alter: 25, staerke: 2.4, eigenschaft: "lunge" },
-      { name: "P. Alber", pos: "M", alter: 27, staerke: 2.4, eigenschaft: "chef" },
+      { name: "P. Alber", pos: "M", alter: 27, staerke: 2.4, eigenschaft: "flanke" },
       { name: "F. Marek", pos: "M", alter: 19, staerke: 4.3, eigenschaft: "" },
       { name: "L. Yıldırım", pos: "M", alter: 28, staerke: 2.8, eigenschaft: "" },
       { name: "B. Engel", pos: "S", alter: 28, staerke: 4.2, eigenschaft: "" },
@@ -2892,6 +2947,7 @@ td[class^="s-"] {
     torarten: ["Konter", "Freistoß", "Elfmeter"],
     ereignisse: {
       gelb: "Gelb {a}",
+      schwalbe: "Gelb {a}, Schwalbe",
       rot: "ROT {a}",
       verl: "Verletzt: {a}",
       rotwechsel: "Neu: {b} für {a}",
@@ -4016,6 +4072,11 @@ td[class^="s-"] {
     jubelneutraleigen: [
       "Die Fans von {v} singen den Namen {d}. So war das nicht gedacht.",
       "Halb jubelt, halb grummelt. {d} zupft am Rasen."
+    ],
+    schwalbe: [
+      "{a} fällt ohne Gegner. Gelb für die Schwalbe, Applaus vom Turmspringer.",
+      "Schwalbe! {a} sieht Gelb. Haltungsnote 5,9, Glaubwürdigkeit 0,3.",
+      "{a} hebt ab, der Schiri hebt Gelb. Der nächste Gegner stand drei Meter weg."
     ]
   };
 
@@ -4782,6 +4843,11 @@ td[class^="s-"] {
         "Darauf hat {v} gewartet! {h} gewinnt den Ball …",
         "Die Falle schnappt zu! {v} hat den Ball und läuft …",
         "{h} holt den Ball, und bei {v} wissen alle, wohin …"
+      ],
+      abwurf: [
+        "{t} wirft den Ball bis zur Mittellinie. {v} rennt schon …",
+        "Abwurf {t}, der Ball fliegt und fliegt. {v} ist auf und davon …",
+        "{t} braucht keinen Abschlag. Ein Wurf, und {v} kontert …"
       ]
     },
     wendungen: {
@@ -5149,6 +5215,67 @@ td[class^="s-"] {
       platt: {
         nix: [
           "{a} kommt nicht mehr ran. Der Tank ist leer."
+        ]
+      },
+      glas: {
+        mom: [
+          "{a} streichelt den Ball. Bitte jetzt nicht umknicken …"
+        ],
+        tor: [
+          "TOR für {v}! {a} trifft wunderschön, und nichts hat geknackt!"
+        ]
+      },
+      schlitzohr: {
+        mom: [
+          "{a} hat schon wieder diesen Blick …"
+        ],
+        tor: [
+          "TOR für {v}! {a} grinst, {d} sucht noch den Ball."
+        ]
+      },
+      urgestein: {
+        mom: [
+          "{a} war schon hier, als das Stadion noch Wiese war …"
+        ],
+        tor: [
+          "TOR für {v}! {a} trifft! Der Zeugwart weint, die beiden kennen sich ewig."
+        ]
+      },
+      allrounder: {
+        mom: [
+          "{a} spielt heute hier. Morgen fährt er vielleicht den Bus …"
+        ]
+      },
+      flankengott: {
+        mom: [
+          "Diese Flanke von {b} gehört ins Museum …"
+        ],
+        tor: [
+          "TOR für {v}! {b} flankt aufs Haar genau, {a} nickt nur noch."
+        ]
+      },
+      strafraum: {
+        mom: [
+          "{k} fährt die Arme aus. Beide …"
+        ],
+        nix: [
+          "{k} pflückt den Ball aus der Luft wie einen Apfel."
+        ]
+      },
+      katze: {
+        mom: [
+          "{k} duckt sich zum Sprung und schnurrt …"
+        ],
+        nix: [
+          "{k} fischt den Ball mit der Pfote aus der Ecke!"
+        ]
+      },
+      fliege: {
+        mom: [
+          "{k} winkt noch schnell der Kurve zu …"
+        ],
+        tor: [
+          "TOR für {v}! {a} trifft, {k} fängt eine Fliege."
         ]
       }
     }
@@ -5683,14 +5810,18 @@ td[class^="s-"] {
     S: "Sturm"
   };
   var nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
+  var URGESTEIN_AB = 30;
   function neuerSpieler(pos, base, age, namen = nachnamen_default, kader = []) {
-    const ts = Object.keys(eigenschaften_default).filter((k) => eigenschaften_default[k].positionen.includes(pos));
+    age ||= zufallszahl(18, 34);
+    const ts = Object.keys(eigenschaften_default).filter(
+      (k) => eigenschaften_default[k].positionen.includes(pos) && (k !== "stein" || age >= URGESTEIN_AB)
+    );
     const vergeben = new Set(kader.map(nachname)), frei = namen.filter((n) => !vergeben.has(n));
     return {
       id: neueId(),
       n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(frei.length ? frei : namen),
       pos,
-      age: age || zufallszahl(18, 34),
+      age,
       s: +begrenze(base + (zufall() + zufall() - 1) * 1.8, 1.5, 9.9).toFixed(1),
       form: zufallszahl(-1, 1),
       fit: zufallszahl(82, 100),
@@ -5721,14 +5852,20 @@ td[class^="s-"] {
   var spielerVon = (c, id) => c.pl.find((p) => p.id === id);
   var einsatzbereit = (p) => p && !p.inj && !p.sus;
   var TALENT_WACHSTUM = { 1: [0, 0.15], 2: [0, 0.3], 3: [0.2, 0.6] };
-  function sommerwachstum(p) {
+  var LEHRMEISTER = 0.1;
+  function sommerwachstum(p, lehrmeister) {
     const [a, b] = TALENT_WACHSTUM[p.tal || 2];
-    return a + zufall() * (b - a);
+    return a + zufall() * (b - a) + (lehrmeister ? LEHRMEISTER : 0);
   }
+  var gehaltVon = (p) => p.s * p.s * 0.35 * (p.t === "stein" ? 0.7 : 1);
+  var kannPosition = (p, slot) => slot === p.pos || p.t === "all" && slot !== "T" && p.pos !== "T";
+  var EDELTECHNIKER = 1;
+  var TOPFIT = 80;
   var talentVon = (p) => p.age < 24 && p.tal || 0;
   function effektiveStaerke(p, slot) {
     let e = p.s + p.form * 0.35 + (p.fit - 85) / 22;
-    if (slot && slot !== p.pos) e -= slot === "T" || p.pos === "T" ? 4 : 1.6;
+    if (p.t === "glas" && p.fit >= TOPFIT) e += EDELTECHNIKER;
+    if (slot && !kannPosition(p, slot)) e -= slot === "T" || p.pos === "T" ? 4 : 1.6;
     if (p.inj) e -= 3;
     return Math.max(0.5, e);
   }
@@ -5769,9 +5906,9 @@ td[class^="s-"] {
   };
   function tauschPasst(a, s, b, t) {
     if (!s && !t) return false;
-    if (!s) return a.pos === t;
-    if (!t) return b.pos === s;
-    const richtig = (p, slot) => +(p.pos === slot);
+    if (!s) return kannPosition(a, t);
+    if (!t) return kannPosition(b, s);
+    const richtig = (p, slot) => +kannPosition(p, slot);
     return richtig(a, t) + richtig(b, s) > richtig(a, s) + richtig(b, t);
   }
   var kennungAnPlatz = (xi, i) => xi[i] ?? -1 - i;
@@ -5950,7 +6087,7 @@ td[class^="s-"] {
   }
   var aendereAlle = (c, k, v) => c.pl.forEach((p) => p[k] = k === "fit" ? begrenze(p.fit + v, 30, 100) : begrenze(p.form + v, -3, 3));
   var aendereStimmung = (c, k, v) => c[k] = begrenze(c[k] + v, 0, 100);
-  var gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + p.s * p.s, 0) * 0.35);
+  var gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + gehaltVon(p), 0));
 
   // src/kern/rufe.js
   var RUFE_PRO_SPIEL = 3;
@@ -6033,6 +6170,49 @@ td[class^="s-"] {
   }
   var stimmwirkung = (x) => 1 + (x.ruf?.kraft || 0) + (x.rede?.kraft || 0);
 
+  // src/kern/eigenschaften.js
+  var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
+  var ZWEIKAMPF_GRENZE = 0.8;
+  var BELEBT = { tod: 1.05, wurf: 1.05 };
+  var ABWURF_KONTER = 0.08;
+  var ELFMETER = 0.025;
+  var SCHWALBE = 15e-4;
+  var TORWART = { raum: [0.68, 1], katze: [1.2, 0.86], fliege: [1.04, 1.04] };
+  var ELFMETERKILLER = 0.3;
+  var TOD_SCHUSS = 0.7;
+  var TOD_VORLAGE = 1.12;
+  var TOD_LEGT_AUF = 0.5;
+  var KOPFBALL = 1.6;
+  var FLANKE = 1.3;
+  var FREISTOSS = [0.6, 1.8];
+  var JOKER = 1.8;
+  var DIVA = 2;
+  var PUBLIKUM = { andrang: 0.06, fan: 1 };
+  function eigenschaftenVon(x) {
+    const da = {};
+    for (const id of x.xi) {
+      const t = id != null && spielerVon(x.c, id)?.t;
+      if (t) da[t] = (da[t] || 0) + 1;
+    }
+    return da;
+  }
+  var spielerMit = (x, t, ausser) => x.xi.map((id) => spielerVon(x.c, id)).find((p) => p && p.t === t && p !== ausser);
+  var zuschlag = (x, p) => p.t === "joker" && x.on.includes(p.id) ? JOKER : p.t === "diva" && x.gross ? DIVA : 0;
+  var eigenschaftenChancen = (da, dort) => (da.tod ? BELEBT.tod : 1) * (da.wurf ? BELEBT.wurf : 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
+  var elfmeterZuschlag = (da) => da.ohr ? ELFMETER : 0;
+  function trefferfaktor(art, a, b, k) {
+    let f = a.t === "tod" ? TOD_SCHUSS : 1;
+    if (art === "elfer") return f;
+    f *= TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
+    if (art === "frei") return f * FREISTOSS[+(a.t === "frei")];
+    if (b !== a && b.t === "tod") f *= TOD_VORLAGE;
+    if (art === "kopf") {
+      if (a.t === "kopf") f *= KOPFBALL;
+      if (b !== a && b.t === "flanke") f *= FLANKE;
+    }
+    return f;
+  }
+
   // src/kern/spielzeit.js
   var VERLAENGERUNG = [200, 230];
 
@@ -6058,6 +6238,7 @@ td[class^="s-"] {
   var LAGE = 0.3;
   var RUHE = 150;
   var OFFEN = /* @__PURE__ */ new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
+  var KOPFBALL2 = Object.keys(HAEUFIGKEIT.kopf.lang);
   function ziehe(gewichte) {
     let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
     return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
@@ -6068,8 +6249,8 @@ td[class^="s-"] {
       Object.entries(szenen_default.wendungen).filter(([k]) => !szenen_default.szenen[szene2].ohne?.includes(k)).map(([k, w]) => [k, w.gewicht])
     )
   );
-  function lagenVon({ x, y, stand: [e, g], min, pokal, a, szene: szene2 }) {
-    const d = e - g, verl = min > VERLAENGERUNG[0], leute = (q) => q.xi.filter((id) => id != null).length;
+  function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene: szene2 }) {
+    const d = e - g, verl = min > VERLAENGERUNG[0], kopfball = KOPFBALL2.includes(szene2), ausDemSpiel = !szenen_default.szenen[szene2].standard, leute = (q) => q.xi.filter((id) => id != null).length;
     return Object.entries({
       frueh: min <= 6,
       spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
@@ -6091,16 +6272,24 @@ td[class^="s-"] {
       diva: a?.t === "diva",
       joker: !!a && x.on.includes(a.id),
       heiss: a?.t === "heiss",
-      lunge: a?.t === "lunge" && !szenen_default.szenen[szene2].standard,
+      lunge: a?.t === "lunge" && ausDemSpiel,
       chef: a?.t === "chef",
-      kopfstark: a?.t === "kopf" && ["flanke", "ecke", "halbfeld", "einwurf"].includes(szene2),
+      kopfstark: a?.t === "kopf" && kopfball,
       freistossgott: a?.t === "frei" && szene2 === "frei",
-      platt: a?.fit < 50 && !szenen_default.szenen[szene2].standard
-    }).filter(([, gilt]) => gilt).map(([k]) => k);
+      platt: a?.fit < 50 && ausDemSpiel,
+      glas: a?.t === "glas",
+      schlitzohr: a?.t === "ohr",
+      urgestein: a?.t === "stein",
+      allrounder: a?.t === "all",
+      flankengott: b?.t === "flanke" && kopfball,
+      strafraum: k?.t === "raum" && kopfball,
+      katze: k?.t === "katze" && !kopfball,
+      fliege: k?.t === "fliege"
+    }).filter(([, gilt]) => gilt).map(([k2]) => k2);
   }
-  var ELFMETER = { mom: "momelf", nix: "elfnix" };
+  var ELFMETER2 = { mom: "momelf", nix: "elfnix" };
   function szenentext(szene2, schritt, lagen, sichtbar) {
-    const s = szenen_default.szenen[szene2], eigene2 = s[schritt] || szene2 === "elfer" && spieltexte_default[ELFMETER[schritt]] || [], allgemeine = szene2 === "elfer" || s.aus && schritt === "aus" ? [] : szenen_default.alle[schritt] || [];
+    const s = szenen_default.szenen[szene2], eigene2 = s[schritt] || szene2 === "elfer" && spieltexte_default[ELFMETER2[schritt]] || [], allgemeine = szene2 === "elfer" || s.aus && schritt === "aus" ? [] : szenen_default.alle[schritt] || [];
     const lageErlaubt = schritt === "auf" ? OFFEN.has(szene2) : szene2 !== "elfer";
     if (lageErlaubt && zufall() < LAGE) {
       const passend = lagen.flatMap((k) => szenen_default.lagen[k][schritt] || []).filter((t) => !sichtbar || !neulich(t, RUHE));
@@ -6120,655 +6309,13 @@ td[class^="s-"] {
     const szene2 = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
     return { szene: szene2, mitChance: !!szenen_default.szenen[szene2].standard || zufall() < 0.5 };
   }
+  var abwurftext = (sichtbar) => waehleFrisch(szenen_default.umschalten.abwurf, sichtbar);
   function umschalttext(x, y, mitChance, sichtbar) {
     const u = szenen_default.umschalten, taktik = [...y.tac.aus > 0 ? u.allevor : [], ...x.tac.sw === "konter" ? u.lauer : []];
     return waehleFrisch(
       taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
       sichtbar
     );
-  }
-
-  // src/kern/spielberechnung.js
-  function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
-    const c = S.clubs[ci], hu = S.hum.some((h) => h.club === ci);
-    let plan = null;
-    sorgeFuerKader(c);
-    if (hu) ergaenzeElf(c);
-    else {
-      plan = geplant || planDesComputers(S, ci, gegner);
-      c.tac.f = plan.f;
-      c.tac.aus = 0;
-      c.xi = besteElf(c);
-    }
-    return {
-      ci,
-      c,
-      hu,
-      xi: [...c.xi],
-      sl: positionenIn(c.tac.f),
-      tac: {
-        ...c.tac,
-        ...plan && { aus: plan.aus, sw: plan.sw }
-      },
-      /** Ausrichtung, zu der ein Computerverein bei Gleichstand zurückkehrt */
-      plan: plan ? plan.aus : 0,
-      eing: eingespieltheit(c),
-      ziel,
-      subs: 3,
-      off: [],
-      on: [],
-      /** Übrige Rufe, wie oft schon welcher, der gerade wirkende Ruf und die Ansprache */
-      rufe: RUFE_PRO_SPIEL,
-      gerufen: {},
-      ruf: null,
-      rede: null,
-      shots: 0,
-      yel: [],
-      played: new Set(c.xi)
-    };
-  }
-  function neuePartie(S, wb, h, a) {
-    const plan = (club, gegner) => {
-      const g = S.hum.find((q) => q.club === club)?.geg;
-      return g?.ci === gegner ? g : void 0;
-    }, ph = plan(h, a), pa = plan(a, h);
-    return {
-      wb,
-      s: [mannschaftAmSpieltag(S, h, a, pa, ph?.s), mannschaftAmSpieltag(S, a, h, ph, pa?.s)],
-      g: [0, 0],
-      ball: 50,
-      sc: []
-    };
-  }
-  var schnellePartie = (S, wb, h, a, neutral) => ({
-    wb,
-    neutral,
-    schnell: true,
-    s: [h, a].map((ci) => ({ ci, c: S.clubs[ci], hu: false })),
-    g: [0, 0],
-    ball: 50,
-    sc: [],
-    tore: schnelleTore(S, h, a, neutral, 1, 90)
-  });
-  function schnelleTore(S, h, a, neutral, von, bis) {
-    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2, tore = [];
-    for (let min = von; min <= bis; min++)
-      [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
-        if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
-      });
-    return tore;
-  }
-  var starteSpieltag = (S) => S.ligen.filter((l) => ligen_default.find((d) => d.id === l.id).land === "Deutschland").flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
-  var LOCH = 0.65;
-  var loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
-  function mannschaftswerte(x, y) {
-    const v = {
-      T: 0,
-      A: 0,
-      M: 0,
-      S: 0
-    };
-    let chef = 0;
-    x.xi.forEach((id, i) => {
-      const p = spielerVon(x.c, id);
-      if (!p) return;
-      v[x.sl[i]] += effektiveStaerke(p, x.sl[i]) + (p.t === "joker" && x.on.includes(id) ? 1.8 : 0);
-      if (p.t === "chef") chef = 1;
-    });
-    const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
-    return {
-      T: Math.max(0.6, v.T) * k,
-      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4 * loecher(x)) * k,
-      M: Math.max(0.6, v.M / 4) * k,
-      A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k
-    };
-  }
-  var angreifer = (x) => x.xi.flatMap((id, j) => {
-    const p = spielerVon(x.c, id);
-    return p ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
-  });
-  function verteidiger(x, ohne = []) {
-    const feld2 = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld2.filter((p) => p.pos === "A");
-    return waehle(abwehr.length ? abwehr : feld2)?.n || "Der Zeugwart";
-  }
-  function spieleMinute(S, m, min) {
-    if (m.schnell)
-      return m.tore.filter((t) => t[0] === min).map(([, i]) => {
-        m.g[i]++;
-        return { min, sc: [...m.g] };
-      });
-    const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), sichtbar = m.s.some((x) => x.hu);
-    for (const i of [0, 1]) {
-      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
-      const schuesse = () => m.s.map((q) => q.shots);
-      const scheinangriff = (o) => {
-        const pool = angreifer(y), a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
-        if (!b) return false;
-        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac), h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (schritt, ex) => melde2(
-          fuelle(
-            szenentext(szene2, schritt, lagen, sichtbar),
-            { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
-            1 - i
-          ),
-          "",
-          0,
-          { ci: y.ci, ...ex }
-        );
-        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42 });
-        if (mitChance) {
-          y.shots++;
-          zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
-        }
-        melde2(
-          fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
-          "",
-          0,
-          {
-            st: 1,
-            w: 2100,
-            ball: 50,
-            konter: true,
-            /* Die vergebene Chance davor gehört dem Gegner */
-            kurz: mitChance && { ci: y.ci, ...kurzeAbwehr(szene2, { a: a.n }, 1 - i) }
-          }
-        );
-        return true;
-      };
-      const weise = spielweise(x.tac), ruf = x.ruf;
-      verhalle(x, min);
-      if (!x.hu && min === 70) {
-        const neu = reagiere(x, y, m.g[i] - m.g[1 - i]);
-        if (y.hu) for (const k of neu) say(k, {});
-        wechsleAutomatisch(x);
-      }
-      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * (ruf?.chancen || 1) * (i || m.neutral ? 1 : 1.18);
-      if (zufall() < pc) {
-        m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
-        const pool = angreifer(x);
-        if (!pool.length) continue;
-        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14, ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + weise.konter ? "konter" : "schuss";
-        if (ty === "frei") {
-          const q = x.xi.map((d) => spielerVon(x.c, d)).find((p) => p && p.t === "frei");
-          if (q === b) b = a;
-          if (q) a = q;
-        }
-        if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
-          a = pool.find((p) => p !== b && p.t === "kopf") || a;
-        let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 * (0.6 + 0.4 * effektiveStaerke(a, "") / Math.max(3, x.c.base));
-        if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k && k.t === "kil" ? 0.3 : 0);
-        if (ty === "frei") pg *= a.t === "frei" ? 1.8 : 0.6;
-        if (ty === "kopf" && a.t === "kopf") pg *= 1.6;
-        if (ty === "konter") pg *= 1.25;
-        if (x.c.schuss && ty !== "elfer") pg *= 1.2;
-        if (a.t === "tod") pg *= 0.7;
-        const o = {
-          a: a.n,
-          b: b.n,
-          k: k ? k.n : "der Aushilfstorwart",
-          d: verteidiger(y)
-        };
-        const z1 = (st, w, e) => ({
-          st,
-          w,
-          ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
-          ...e
-        }), el = ty === "elfer", szene2 = waehleSzene(ty, x.tac.sw), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
-        const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
-        if (!gekippt)
-          zeige(
-            text("auf"),
-            "",
-            0,
-            z1(1, 1700, {})
-          );
-        x.shots++;
-        zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
-        zeige(
-          text("mom"),
-          "",
-          0,
-          z1(3, el ? 2600 : 1700, {
-            konter: gekippt
-          })
-        );
-        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, ausgang2 = (schritt) => wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt);
-        if (wendung)
-          zeige(
-            wendungstext(wendung, "text", sichtbar),
-            "",
-            0,
-            z1(4, 1900, {
-              konter: gekippt
-            })
-          );
-        if (zufall() < begrenze(pg, 0.04, 0.92)) {
-          m.g[i]++;
-          const eigentor = istEigentor(wendung), wer = eigentor ? o.d : a.n;
-          if (!m.pokal && !eigentor) a.g++;
-          m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
-          const df = m.g[i] - m.g[1 - i];
-          zeige(
-            ausgang2("tor"),
-            "tor",
-            [...m.g],
-            z1(4, 3600, {
-              who: wer,
-              eigentor,
-              kurz: kurzesTor(szene2, eigentor, o, i),
-              lab: (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") + (!df ? "Der Ausgleich" : df === 1 ? "Die Führung" : df === -1 ? "Der Anschluss" : df < 0 ? "Ergebniskosmetik" : df === 2 ? "Zwei Tore Vorsprung" : "Jetzt wird es ein Torfestival")
-            })
-          );
-          say(
-            (m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim") + (eigentor ? "eigen" : ""),
-            o,
-            "",
-            0,
-            z1(4, 2100, {
-              calm: 1
-            })
-          );
-        } else {
-          const vorlage = ausgang2("nix");
-          zeige(
-            vorlage,
-            "",
-            0,
-            z1(4, 2100, {
-              end: 1,
-              kurz: kurzeChance(szene2, wendung, vorlage, o, i),
-              konter: gekippt
-            })
-          );
-        }
-      } else if (x.hu || y.hu) {
-        if (zufall() < 0.03 * r[i].M / r[1 - i].M) {
-          const f = x.xi.slice(1).map((d) => spielerVon(x.c, d)).filter(Boolean), k = spielerVon(y.c, y.xi[0]);
-          if (f.length > 1) {
-            const b = waehle(f), a = waehle(f.filter((p) => p !== b));
-            const o = {
-              a: a.n,
-              b: b.n,
-              d: verteidiger(y),
-              k: k ? k.n : "Der Aushilfstorwart"
-            };
-            const szene2 = waehleFehlalarm(x.tac), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene: szene2 }), zeige = (schritt, ex) => melde2(fuelle(szenentext(szene2, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
-            zeige("auf", {
-              st: 1,
-              w: 1700,
-              ball: i ? 40 : 60
-            });
-            zeige("aus", {
-              st: 1,
-              w: 1500,
-              ball: i ? 28 : 72,
-              end: 1
-            });
-          }
-        }
-      }
-      if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
-        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 ? h : waehle(pool);
-        if (a) {
-          if (zufall() < 0.07 || x.yel.includes(a.id) && zufall() < 0.5) {
-            const frei = x.xi.indexOf(a.id);
-            x.xi[frei] = null;
-            x.off.push(a.id);
-            a.red = 1;
-            say(
-              "rot",
-              {
-                a: a.n
-              },
-              "r"
-            );
-            const um = !x.hu && ordneNachRot(x, y, frei);
-            if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
-          } else if (!x.yel.includes(a.id)) {
-            x.yel.push(a.id);
-            a.yel++;
-            say(
-              "gelb",
-              {
-                a: a.n
-              },
-              "y"
-            );
-          }
-        }
-      }
-      if (zufall() < 22e-4 * (1 + 0.6 * y.tac.ein)) {
-        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
-        let a = waehle(pool);
-        const g = pool.find((p) => p.t === "glas");
-        if (g && zufall() < 0.3) a = g;
-        if (a) {
-          a.inj = zufallszahl(1, 5);
-          a.nu = 1;
-          say(
-            "verl",
-            {
-              a: a.n
-            },
-            "r"
-          );
-          if (x.hu) out[out.length - 1].stop = x;
-          else wechsleAutomatisch(x);
-        }
-      }
-      for (const id of x.xi) {
-        const p = spielerVon(x.c, id);
-        if (p)
-          p.fit = Math.max(
-            30,
-            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * (p.t === "lunge" ? 0.55 : 1) * (p.pos === "T" ? 0.3 : 1)
-          );
-      }
-    }
-    if (!out.length)
-      m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);
-    return out;
-  }
-  function bankspieler(x) {
-    return x.c.pl.filter((p) => einsatzbereit(p) && !x.xi.includes(p.id) && !x.off.includes(p.id));
-  }
-  function wechsle(x, i, id) {
-    x.off.push(x.xi[i]);
-    x.xi[i] = id;
-    x.on.push(id);
-    x.played.add(id);
-    x.subs--;
-  }
-  var WECHSEL_LOHNT = 0.03;
-  function ordnung(x, y) {
-    const w = mannschaftswerte(x, y);
-    return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
-  }
-  function ordneNachRot(x, y, i) {
-    const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
-    let best = { wert: x.sl[i] === "T" ? -Infinity : wert(x.xi) };
-    x.xi.forEach((id, j) => {
-      if (id == null || x.sl[j] === "T") return;
-      for (const rein of [null, neuer || null]) {
-        const w = wert(elfMit(j, rein ? rein.id : id)) - (rein ? WECHSEL_LOHNT : 0);
-        if (w > best.wert + 1e-9) best = { wert: w, j, rein };
-      }
-    });
-    if (best.j == null) return;
-    const a = spielerVon(x.c, x.xi[best.j]);
-    x.xi = elfMit(best.j, a.id);
-    if (best.rein) wechsle(x, i, best.rein.id);
-    return { a, rein: best.rein };
-  }
-  function wechsleAutomatisch(x) {
-    x.xi.forEach((id, i) => {
-      const p = spielerVon(x.c, id);
-      if (!p || !x.subs) return;
-      const q = bankspieler(x).filter((b) => b.pos === "T" === (x.sl[i] === "T")).sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
-      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
-        wechsle(x, i, q.id);
-    });
-  }
-
-  // src/kern/europa.js
-  var EUROPA = [
-    [2, 4],
-    [8, 10],
-    [15, 17],
-    [22, 24],
-    [30, 32]
-  ];
-  var TERMINE = {
-    P: [[1], [6], [12], [19], [26], [33]],
-    L: EUROPA.slice(1),
-    C: EUROPA.slice(1),
-    U: EUROPA
-  };
-  var rundenname = (k, nr) => ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
-  var elfmeterschiessenMaximum = 5;
-  function europafelder({ tab, sieger, pokal = {} }) {
-    const dabei = /* @__PURE__ */ new Set(), nimm = (feld2, i) => {
-      if (i == null || dabei.has(i)) return false;
-      dabei.add(i);
-      feld2.push(i);
-      return true;
-    }, ligen = ligen_default.filter((l) => l.uffplaetze), L = [], C = [], U = [];
-    nimm(L, sieger.L);
-    for (const l of ligen) nimm(L, tab[l.id][0].i);
-    nimm(C, sieger.C);
-    for (const l of ligen)
-      nimm(
-        C,
-        pokal[l.id]?.find((i) => !L.includes(i))
-      );
-    nimm(U, sieger.U);
-    for (const l of ligen) {
-      let frei = l.uffplaetze;
-      for (const { i } of tab[l.id]) if (frei && nimm(U, i)) frei--;
-    }
-    return { L, C, U };
-  }
-  var vereineMit = (liga3) => vereine_default.flatMap((v, i) => v.liga === liga3 ? [i] : []);
-  function pokalfeld(tab) {
-    const profis = ligen_default.filter((l) => l.land === "Deutschland").flatMap((l) => tab[l.id].map((z) => z.i));
-    return profis.concat(mische(vereineMit("amateur")).slice(0, pokale_default.P.teilnehmer - profis.length));
-  }
-  function neuePokalsaison(S, vor) {
-    vor ||= {
-      tab: Object.fromEntries(
-        S.ligen.map((l) => [
-          l.id,
-          l.cl.map((i) => ({ i })).sort((a, b) => S.clubs[b.i].base - S.clubs[a.i].base)
-        ])
-      ),
-      sieger: {}
-    };
-    vor.pokal ||= Object.fromEntries(
-      Object.entries(vor.tab).map(([id, t]) => [id, t.slice(1, 3).map((z) => z.i)])
-    );
-    const felder = { P: pokalfeld(vor.tab), ...europafelder(vor) }, gaeste = mische(vereineMit("gast")).filter((i) => !Object.values(felder).flat().includes(i));
-    S.eu = {};
-    for (const [k, feld2] of Object.entries(felder)) {
-      while (feld2.length < pokale_default[k].teilnehmer) feld2.push(gaeste.pop());
-      S.eu[k] = { runden: [], sieger: null };
-      losaus(S, k, feld2);
-    }
-  }
-  function losaus(S, k, feld2) {
-    const e = S.eu[k], erste = !e.runden.length, amateur = (i) => vereine_default[i].liga === "amateur", land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
-    let t;
-    if (k === "P") {
-      t = mische(feld2);
-      if (erste) {
-        const oben = mische(feld2.slice(0, feld2.length / 2)), unten = mische(feld2.slice(feld2.length / 2));
-        t = oben.flatMap((a, i) => mische([a, unten[i]]));
-      }
-      for (let i = 0; i < t.length; i += 2)
-        if (amateur(t[i + 1]) && !amateur(t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
-    } else
-      for (let versuch = 0; versuch < 200; versuch++) {
-        t = mische(feld2);
-        if (!erste || t.every((x, i) => i % 2 || land(x) !== land(t[i + 1]))) break;
-      }
-    e.runden.push(
-      t.flatMap((a, i) => i % 2 ? [] : [{ a, b: t[i + 1], hin: null, rueck: null, w: null, zus: "" }])
-    );
-  }
-  var rundennummer = (S, k) => S.eu[k].runden.length - 1;
-  function pokalpartien(S, rd = S.rd) {
-    return Object.keys(pokale_default).flatMap((k) => {
-      const e = S.eu?.[k];
-      if (!e || e.sieger != null) return [];
-      const runde = rundennummer(S, k), termine = TERMINE[k][runde], neutral = pokale_default[k].einzelfinale && runde === TERMINE[k].length - 1, einzeln = neutral || !!pokale_default[k].einzelspiel, spiel = termine.indexOf(rd) + 1;
-      if (!spiel || einzeln && spiel < termine.length) return [];
-      return e.runden.at(-1).map(({ a, b }, nr) => ({
-        k,
-        nr,
-        spiel,
-        einzeln,
-        neutral,
-        h: spiel === 1 || einzeln ? a : b,
-        a: spiel === 1 || einzeln ? b : a
-      }));
-    });
-  }
-  var istPuhWoche = (S) => pokalpartien(S)[0]?.k === "P";
-  var partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
-  var istDran = (S, h) => !S.europawoche || !!partieVon(S, h.club);
-  var naechsterDran = (S, ab) => S.hum.findIndex((h, i) => i >= ab && istDran(S, h));
-  function naechstePartie(S, club) {
-    if (S.europawoche) {
-      const p = partieVon(S, club), { hin } = S.eu[p.k].runden.at(-1)[p.nr];
-      return {
-        h: p.h,
-        a: p.a,
-        neutral: p.neutral,
-        titel: `${pokale_default[p.k].name}, ${rundenname(p.k, rundennummer(S, p.k))}`,
-        zusatz: p.neutral ? "Ein Spiel, ein Pokal. Neutraler Platz." : p.einzeln ? "Nur ein Spiel, wer verliert, ist raus." : p.spiel === 1 ? "Hinspiel. Auswärtstore zählen bei Gleichstand doppelt." : `Rückspiel. Hinspiel aus deiner Sicht: ${(p.a === club ? hin : [hin[1], hin[0]]).join(":")}.`
-      };
-    }
-    const l = S.ligen.find((q) => q.cl.includes(club)), [h, a] = l.fx[S.rd].find((f) => f.includes(club));
-    return { h, a, titel: "", zusatz: "" };
-  }
-  function starteEuropa(S) {
-    return pokalpartien(S).map((p) => {
-      const mensch = S.hum.some((h) => h.club === p.h || h.club === p.a), m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.neutral);
-      m.neutral = p.neutral;
-      m.pokal = { ...p, hin: p.einzeln ? null : S.eu[p.k].runden.at(-1)[p.nr].hin };
-      return m;
-    });
-  }
-  function siegerVon(m) {
-    if (!m.pokal || m.pokal.spiel === 1 && !m.pokal.einzeln) return null;
-    if (m.elf) return m.elf[0] > m.elf[1] ? 0 : 1;
-    const hin = m.pokal.hin || [0, 0], d = m.g[0] + hin[1] - (m.g[1] + hin[0]) || (m.pokal.hin ? hin[1] - m.g[1] : 0);
-    return d > 0 ? 0 : d < 0 ? 1 : -1;
-  }
-  function starteVerlaengerung(S, d) {
-    const offen = d.filter((m) => siegerVon(m) === -1);
-    for (const m of d) m.aus = !offen.includes(m);
-    for (const m of offen) {
-      m.nv = true;
-      if (m.schnell)
-        m.tore = schnelleTore(S, m.s[0].ci, m.s[1].ci, m.neutral, VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
-    }
-    return offen.length > 0;
-  }
-  function elfmeterschiessen(m, min) {
-    const zeilen = [], stand = [0, 0], schuetzen = m.s.map(
-      (x) => m.schnell ? [] : x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean).sort((a, b) => effektiveStaerke(b, "") - effektiveStaerke(a, ""))
-    ), sichtbar = m.s.some((x) => x.hu), entschieden = (n, i) => {
-      if (n >= elfmeterschiessenMaximum) return i === 1 && stand[0] !== stand[1];
-      const rest = [elfmeterschiessenMaximum - n - 1, elfmeterschiessenMaximum - n - (i ? 1 : 0)];
-      return stand[0] > stand[1] + rest[1] || stand[1] > stand[0] + rest[0];
-    };
-    for (let n = 0, fertig = false; !fertig; n++)
-      for (let i = 0; i < 2 && !fertig; i++) {
-        const x = m.s[i], y = m.s[1 - i];
-        let quote = 0.75, o;
-        if (!m.schnell) {
-          const a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null, k = spielerVon(y.c, y.xi[0]);
-          quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 : 0) - (a?.t === "tod" ? 0.15 : 0);
-          o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
-        }
-        const drin = zufall() < quote;
-        if (drin) stand[i]++;
-        fertig = entschieden(n, i);
-        if (m.schnell) continue;
-        zeilen.push(
-          { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, ...spieltext("momelf", o, i, sichtbar) },
-          {
-            min,
-            ci: x.ci,
-            k: drin ? "y" : "",
-            w: 2e3,
-            ball: i ? 5 : 95,
-            ...spieltext(drin ? "elfdrin" : "elfnix", o, i, sichtbar),
-            kurz: kurzesEreignis(drin ? "elfdrin" : "elfnix", o, i),
-            es: [...stand],
-            drin
-          }
-        );
-      }
-    m.elf = stand;
-    return zeilen;
-  }
-  function spieleDurch(S, d) {
-    const laufe = (von, bis) => {
-      for (let min = von; min <= bis; min++) for (const m of d) if (!m.aus) spieleMinute(S, m, min);
-    };
-    laufe(1, 90);
-    if (starteVerlaengerung(S, d)) laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
-    for (const m of d) if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
-    return d;
-  }
-  function spielePokaleDurch(S) {
-    neuePokalsaison(S);
-    for (S.rd = 1; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
-      trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
-  }
-  function puhFinale(eu) {
-    const e = eu?.P;
-    if (e?.sieger == null) return void 0;
-    const { a, b } = e.runden.at(-1)[0];
-    return e.sieger === a ? [a, b] : [b, a];
-  }
-  function spieleAuslandspokale(S) {
-    return Object.fromEntries(
-      ligen_default.filter((l) => l.land !== "Deutschland").map(({ id }) => {
-        let feld2 = mische(S.ligen.find((l) => l.id === id).cl).slice(0, 16);
-        for (; ; ) {
-          const d = [];
-          for (let i = 0; i < feld2.length; i += 2)
-            d.push({
-              ...schnellePartie(S, id, feld2[i], feld2[i + 1], feld2.length === 2),
-              pokal: { spiel: 1, einzeln: true }
-            });
-          const sieger = spieleDurch(S, d).map((m) => m.s[siegerVon(m)].ci);
-          if (sieger.length === 1) return [id, [sieger[0], feld2.find((i) => i !== sieger[0])]];
-          feld2 = sieger;
-        }
-      })
-    );
-  }
-  function trageEuropaEin(S, d) {
-    const sieger = [];
-    for (const m of d) {
-      const p = S.eu[m.wb].runden.at(-1)[m.pokal.nr], w = siegerVon(m);
-      p[m.pokal.spiel === 1 || m.pokal.einzeln ? "hin" : "rueck"] = [...m.g];
-      if (w == null) continue;
-      p.w = m.s[w].ci;
-      const hin = m.pokal.hin;
-      p.zus = m.elf ? `${(m.s[0].ci === p.a ? m.elf : [m.elf[1], m.elf[0]]).join(":")} n.E.` : m.nv ? "n.V." : hin && m.g[0] + hin[1] === m.g[1] + hin[0] ? "Ausw." : "";
-    }
-    for (const k of new Set(d.map((m) => m.wb))) {
-      const r = S.eu[k].runden.at(-1);
-      if (r.some((p) => p.w == null)) continue;
-      if (r.length > 1)
-        losaus(
-          S,
-          k,
-          r.map((p) => p.w)
-        );
-      else {
-        S.eu[k].sieger = r[0].w;
-        sieger.push([k, r[0].w]);
-      }
-    }
-    return sieger;
-  }
-  function pruefeEuropawoche(S) {
-    const partien = pokalpartien(S);
-    S.europawoche = partien.some((p) => S.hum.some((h) => h.club === p.h || h.club === p.a));
-    if (S.europawoche) {
-      for (const p of partien)
-        if (S.hum.some((h) => h.club === p.h || h.club === p.a))
-          for (const c of [S.clubs[p.h], S.clubs[p.a]]) {
-            sorgeFuerKader(c);
-            if (!c.xi.length) c.xi = besteElf(c);
-          }
-      return [];
-    }
-    return partien.length ? trageEuropaEin(S, spieleDurch(S, starteEuropa(S))) : [];
   }
 
   // src/kern/kader.js
@@ -6779,7 +6326,22 @@ td[class^="s-"] {
   var WERT = 350;
   var WERT_JE_PUNKT = 0.86;
   var ALTER = { 18: 1.5, 21: 1.35, 24: 1.1, 27: 1, 29: 0.85, 31: 0.6, 33: 0.32, 35: 0.12 };
-  var EIGENSCHAFT = { glas: 0.85, tod: 0.85, diva: 0.95, chef: 1.1, frei: 1.1, kil: 1.05, joker: 1.05, kopf: 1.05 };
+  var EIGENSCHAFT = {
+    glas: 0.95,
+    chef: 1.1,
+    frei: 1.1,
+    flanke: 1.1,
+    kil: 1.05,
+    raum: 1.05,
+    katze: 1.05,
+    wurf: 1.05,
+    joker: 1.05,
+    kopf: 1.05,
+    abr: 1.05,
+    ohr: 1.05,
+    all: 1.05,
+    stein: 1.05
+  };
   function altersfaktor(age) {
     const stufen = Object.keys(ALTER).map(Number);
     if (age <= stufen[0]) return ALTER[stufen[0]];
@@ -6841,57 +6403,6 @@ td[class^="s-"] {
     c.xi = besteElf(c);
   }
 
-  // src/kern/jugend.js
-  var ZWEI = 0.5;
-  var ABSTAND = 1.7;
-  var STREUUNG = 0.6;
-  var MANNSCHAFT = 0.25;
-  var JUGENDLEITER = 1 / 3;
-  var TALENT = { 1: [0.35, 0.3], 2: [0.45, 0], 3: [0.2, -0.3] };
-  function wuerfleTalent() {
-    let w = zufall();
-    for (const [tal, [chance]] of Object.entries(TALENT)) if ((w -= chance) < 0) return +tal;
-    return 2;
-  }
-  function positionen(c) {
-    const platz = (pos) => anzahl(c, pos) < JE_POSITION[pos][1], wahl = mische([..."AMS"]);
-    wahl.splice(zufall() < 0.4 ? zufallszahl(0, 1) : 3, 0, "T");
-    return wahl.sort((a, b) => platz(b) - platz(a));
-  }
-  function neueJugend(S, h) {
-    frischeIds(S);
-    const c = S.clubs[h.club], niveau = (c.base + 0.4) * (1 - MANNSCHAFT) + vereinsstaerke(c) * MANNSCHAFT - ABSTAND + nachwuchsbonus(h) * JUGENDLEITER, urteile = {};
-    h.jugend = [];
-    for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
-      const tal = wuerfleTalent(), p = neuerSpieler(pos, 5, zufallszahl(17, 18), void 0, [...c.pl, ...h.jugend.map((a) => a.p)]);
-      p.s = +begrenze(niveau + TALENT[tal][1] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
-      p.tal = tal;
-      urteile[tal] ??= mische(jugend_default.talent[tal]);
-      h.jugend.push({ p, auf: waehle(jugend_default.auf[pos]), urteil: urteile[tal].pop() });
-    }
-    h.news.push(
-      h.jugend.length > 1 ? "Zwei aus der eigenen Jugend hoffen auf einen Profivertrag. Sie warten vor dem Büro." : "Einer aus der eigenen Jugend hofft auf einen Profivertrag. Er wartet vor dem Büro."
-    );
-  }
-  var meldung = (art, p) => waehle(jugend_default[art]).replace("{n}", p.n);
-  function uebernimm(S, h, nr) {
-    const a = h.jugend?.[nr], c = S.clubs[h.club];
-    if (!a || a.done || zugangVerboten(c, a.p)) return;
-    frischeIds(S);
-    nimmAuf(c, a.p);
-    a.p.lehre = S.season;
-    ergaenzeElf(c);
-    h.jugend[nr] = { done: meldung("ja", a.p) };
-  }
-  function schickeWeg(h, nr) {
-    const a = h.jugend?.[nr];
-    if (a && !a.done) h.jugend[nr] = { done: meldung("nein", a.p) };
-  }
-  function schliesseJugend(h) {
-    for (const a of h.jugend || []) if (!a.done) h.news.push(meldung("zuspaet", a.p));
-    delete h.jugend;
-  }
-
   // src/kern/finanzen.js
   var ANGEBOTE = 3;
   var SPANNE = 0.08;
@@ -6903,7 +6414,7 @@ td[class^="s-"] {
   var KIOSK = 1;
   var KIOSK_LAUNE = 2;
   var BETRIEB = 5;
-  var MANNSCHAFT2 = 0.35;
+  var MANNSCHAFT = 0.35;
   var POSTEN = {
     eintritt: "Eintritt",
     tv: "Fernsehen",
@@ -7011,7 +6522,7 @@ td[class^="s-"] {
     if (sp.ziel && S.rd === SPIELTAGE - 1 && zielErreicht)
       zeilen.push(["Erfolgsprämie vom Sponsor", sp.ziel, "sponsor"]);
     zeilen.push([POSTEN.gehalt, -gehaelter(c), "gehalt"]);
-    if (sieg) zeilen.push(["Siegprämie fürs Team", -Math.round(gehaelter(c) * MANNSCHAFT2), "praemie"]);
+    if (sieg) zeilen.push(["Siegprämie fürs Team", -Math.round(gehaelter(c) * MANNSCHAFT), "praemie"]);
     return zeilen;
   }
   function uebernimmVertraege(S) {
@@ -7031,6 +6542,116 @@ td[class^="s-"] {
       if (!S.clubs[h.club].sp) h.angebote = sponsorenangebote(S, h.club);
       neueBandenrunde(S, h);
     }
+  }
+
+  // src/kern/mitarbeiter.js
+  var CO_LERNEN = [0, 0.03, 0.05, 0.08];
+  var CO_VERLERNEN = [1, 0.8, 0.6, 0.4];
+  var CO_FORM = [0, 0.03, 0.06, 0.1];
+  var PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75];
+  var PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8];
+  var JUGEND_TALENT = [0, 0.05, 0.08, 0.12];
+  var JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
+  var SCOUT_TREFFER = [0, 0.7, 0.85, 1];
+  var MACKE = 0.08;
+  var ABFINDUNG_WOCHEN = 2;
+  var ANGEBOTE2 = 3;
+  var person = (id) => mitarbeiter_default.personen.find((p) => p.id === id);
+  var mitarbeiterAuf = (h, posten) => person(h.mit?.[posten]);
+  var koennen = (h, posten) => mitarbeiterAuf(h, posten)?.koennen || 0;
+  var wochengehalt = (S, h, p) => Math.round(p.gehalt * ligadaten(ligaVon(S, h.club).id).geld);
+  var personalkosten = (S, h) => Object.keys(mitarbeiter_default.posten).reduce((s, k) => {
+    const p = mitarbeiterAuf(h, k);
+    return s + (p ? wochengehalt(S, h, p) : 0);
+  }, 0);
+  var abfindung = (S, h, p) => ABFINDUNG_WOCHEN * wochengehalt(S, h, p);
+  function bewerber(S, posten) {
+    const alle = mitarbeiter_default.personen.filter((p) => p.posten === posten), ab = (S.season - 1) % alle.length;
+    return [...alle.slice(ab), ...alle.slice(0, ab)].filter((p) => !S.hum.some((h) => h.mit?.[posten] === p.id)).slice(0, ANGEBOTE2);
+  }
+  function stelleEin(S, h, id) {
+    const p = person(id);
+    if (!p || mitarbeiterAuf(h, p.posten) || !bewerber(S, p.posten).includes(p)) return;
+    h.mit = { ...h.mit, [p.posten]: id };
+  }
+  function entlasse(S, h, posten) {
+    const p = mitarbeiterAuf(h, posten);
+    if (!p) return;
+    buche(S, h, "personal", -abfindung(S, h, p));
+    delete h.mit[posten];
+  }
+  var trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
+  var verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
+  var nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
+  function arbeite(h, c) {
+    const physio = koennen(h, "physio"), form = CO_FORM[koennen(h, "co")], talent = JUGEND_TALENT[koennen(h, "jugend")];
+    lerne(c, c.tac.f, CO_LERNEN[koennen(h, "co")]);
+    for (const p of c.pl) {
+      aendereForm(p, form);
+      p.fit = begrenze(p.fit + PHYSIO_FITNESS[physio], 30, 100);
+      if (p.inj && !p.nu && zufall() < PHYSIO_HEILUNG[physio]) p.inj--;
+      if (p.age < 24 && zufall() < talent) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
+    }
+  }
+  function macke(S, h) {
+    const team = Object.keys(mitarbeiter_default.posten).map((k) => mitarbeiterAuf(h, k)).filter(Boolean);
+    if (zufall() >= MACKE * team.length) return null;
+    const p = waehle(team), c = S.clubs[h.club], w = p.macke.wirkung;
+    if (w.geld) buche(S, h, "sonst", Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld));
+    for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
+    for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
+    return p.macke.meldung.replace("{n}", p.name);
+  }
+
+  // src/kern/jugend.js
+  var ZWEI = 0.5;
+  var ABSTAND = 1.7;
+  var STREUUNG = 0.6;
+  var MANNSCHAFT2 = 0.25;
+  var JUGENDLEITER = 1 / 3;
+  var TALENT = { 1: [0.35, 0.3], 2: [0.45, 0], 3: [0.2, -0.3] };
+  function wuerfleTalent() {
+    let w = zufall();
+    for (const [tal, [chance]] of Object.entries(TALENT)) if ((w -= chance) < 0) return +tal;
+    return 2;
+  }
+  function positionen(c) {
+    const platz = (pos) => anzahl(c, pos) < JE_POSITION[pos][1], wahl = mische([..."AMS"]);
+    wahl.splice(zufall() < 0.4 ? zufallszahl(0, 1) : 3, 0, "T");
+    return wahl.sort((a, b) => platz(b) - platz(a));
+  }
+  function neueJugend(S, h) {
+    frischeIds(S);
+    const c = S.clubs[h.club], niveau = (c.base + 0.4) * (1 - MANNSCHAFT2) + vereinsstaerke(c) * MANNSCHAFT2 - ABSTAND + nachwuchsbonus(h) * JUGENDLEITER, urteile = {};
+    h.jugend = [];
+    for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
+      const tal = wuerfleTalent(), p = neuerSpieler(pos, 5, zufallszahl(17, 18), void 0, [...c.pl, ...h.jugend.map((a) => a.p)]);
+      p.s = +begrenze(niveau + TALENT[tal][1] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
+      p.tal = tal;
+      urteile[tal] ??= mische(jugend_default.talent[tal]);
+      h.jugend.push({ p, auf: waehle(jugend_default.auf[pos]), urteil: urteile[tal].pop() });
+    }
+    h.news.push(
+      h.jugend.length > 1 ? "Zwei aus der eigenen Jugend hoffen auf einen Profivertrag. Sie warten vor dem Büro." : "Einer aus der eigenen Jugend hofft auf einen Profivertrag. Er wartet vor dem Büro."
+    );
+  }
+  var meldung = (art, p) => waehle(jugend_default[art]).replace("{n}", p.n);
+  function uebernimm(S, h, nr) {
+    const a = h.jugend?.[nr], c = S.clubs[h.club];
+    if (!a || a.done || zugangVerboten(c, a.p)) return;
+    frischeIds(S);
+    nimmAuf(c, a.p);
+    a.p.lehre = S.season;
+    ergaenzeElf(c);
+    h.jugend[nr] = { done: meldung("ja", a.p) };
+  }
+  function schickeWeg(h, nr) {
+    const a = h.jugend?.[nr];
+    if (a && !a.done) h.jugend[nr] = { done: meldung("nein", a.p) };
+  }
+  function schliesseJugend(h) {
+    for (const a of h.jugend || []) if (!a.done) h.news.push(meldung("zuspaet", a.p));
+    delete h.jugend;
   }
 
   // src/kern/ereignisse.js
@@ -7238,7 +6859,7 @@ td[class^="s-"] {
   var ANGEBOT_ANRUF = [1, 1.2];
   var SPIELRAUM = 0.15;
   var ANRUF = 0.3;
-  var ABFINDUNG_WOCHEN = 4;
+  var ABFINDUNG_WOCHEN2 = 4;
   var COMPUTERWECHSEL = 4;
   var MELDUNGEN = 14;
   var zwischen = ([a, b]) => a + zufall() * (b - a);
@@ -7460,7 +7081,7 @@ td[class^="s-"] {
     for (const q of S.hum) if (q !== h) q.news.push(text);
     return true;
   }
-  var abfindungFuer = (p) => Math.max(5, Math.round(p.s * p.s * 0.35 * ABFINDUNG_WOCHEN));
+  var abfindungFuer = (p) => Math.max(5, Math.round(gehaltVon(p) * ABFINDUNG_WOCHEN2));
   function lasseZiehen(S, h, id) {
     const c = verein(S, h), p = spielerVon(c, id);
     if (!p || !marktOffen(S) || abgangVerboten(c, p)) return false;
@@ -7655,9 +7276,11 @@ td[class^="s-"] {
         if (!x.hu) return;
         const tb = tabellen[m.wb], h = S.hum.find((q) => q.club === x.ci), rk = tb.findIndex((q) => q.i === x.ci) + 1, zielErreicht = rk <= saisonziel(S, x.ci), b = [];
         if (!i) {
+          const liebling = c.pl.some((p) => p.t === "fliege" && x.played.has(p.id));
+          if (liebling) aendereStimmung(c, "fan", PUBLIKUM.fan);
           const z = zuschauer(
             c,
-            (0.35 + c.fan / 140 + (19 - rk) / 60) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
+            (0.35 + c.fan / 140 + (19 - rk) / 60 + (liebling ? PUBLIKUM.andrang : 0)) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
           );
           b.push(...heimspielzeilen(S, h, z));
         }
@@ -8053,9 +7676,10 @@ td[class^="s-"] {
       auf: unten.slice(0, AUFSTEIGER)
     }));
   }
+  var URGESTEIN = 0.06;
   function altereKader(c, manager2) {
     const nachwuchs = manager2 ? nachwuchsbonus(manager2) : 0;
-    const neue = [];
+    const neue = [], lehrmeister = c.pl.some((p) => p.t === "stein");
     c.pl = c.pl.map((p) => {
       p.age++;
       if (p.age > 35) {
@@ -8064,10 +7688,11 @@ td[class^="s-"] {
         return q;
       }
       p.s = +begrenze(
-        p.s + (p.age < 24 ? sommerwachstum(p) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
+        p.s + (p.age < 24 ? sommerwachstum(p, lehrmeister) : p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5),
         1.5,
         9.9
       ).toFixed(1);
+      if (!p.t && p.age >= URGESTEIN_AB && zufall() < URGESTEIN) p.t = "stein";
       Object.assign(p, {
         form: zufallszahl(-1, 1),
         fit: zufallszahl(88, 100),
@@ -8180,63 +7805,679 @@ td[class^="s-"] {
     }
   }
 
-  // src/kern/mitarbeiter.js
-  var CO_LERNEN = [0, 0.03, 0.05, 0.08];
-  var CO_VERLERNEN = [1, 0.8, 0.6, 0.4];
-  var CO_FORM = [0, 0.03, 0.06, 0.1];
-  var PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75];
-  var PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8];
-  var JUGEND_TALENT = [0, 0.05, 0.08, 0.12];
-  var JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
-  var SCOUT_TREFFER = [0, 0.7, 0.85, 1];
-  var MACKE = 0.08;
-  var ABFINDUNG_WOCHEN2 = 2;
-  var ANGEBOTE2 = 3;
-  var person = (id) => mitarbeiter_default.personen.find((p) => p.id === id);
-  var mitarbeiterAuf = (h, posten) => person(h.mit?.[posten]);
-  var koennen = (h, posten) => mitarbeiterAuf(h, posten)?.koennen || 0;
-  var wochengehalt = (S, h, p) => Math.round(p.gehalt * ligadaten(ligaVon(S, h.club).id).geld);
-  var personalkosten = (S, h) => Object.keys(mitarbeiter_default.posten).reduce((s, k) => {
-    const p = mitarbeiterAuf(h, k);
-    return s + (p ? wochengehalt(S, h, p) : 0);
-  }, 0);
-  var abfindung = (S, h, p) => ABFINDUNG_WOCHEN2 * wochengehalt(S, h, p);
-  function bewerber(S, posten) {
-    const alle = mitarbeiter_default.personen.filter((p) => p.posten === posten), ab = (S.season - 1) % alle.length;
-    return [...alle.slice(ab), ...alle.slice(0, ab)].filter((p) => !S.hum.some((h) => h.mit?.[posten] === p.id)).slice(0, ANGEBOTE2);
+  // src/kern/spielberechnung.js
+  function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
+    const c = S.clubs[ci], hu = S.hum.some((h) => h.club === ci);
+    let plan = null;
+    sorgeFuerKader(c);
+    if (hu) ergaenzeElf(c);
+    else {
+      plan = geplant || planDesComputers(S, ci, gegner);
+      c.tac.f = plan.f;
+      c.tac.aus = 0;
+      c.xi = besteElf(c);
+    }
+    return {
+      ci,
+      c,
+      hu,
+      xi: [...c.xi],
+      sl: positionenIn(c.tac.f),
+      tac: {
+        ...c.tac,
+        ...plan && { aus: plan.aus, sw: plan.sw }
+      },
+      /** Ausrichtung, zu der ein Computerverein bei Gleichstand zurückkehrt */
+      plan: plan ? plan.aus : 0,
+      eing: eingespieltheit(c),
+      ziel,
+      subs: 3,
+      off: [],
+      on: [],
+      /** Übrige Rufe, wie oft schon welcher, der gerade wirkende Ruf und die Ansprache */
+      rufe: RUFE_PRO_SPIEL,
+      gerufen: {},
+      ruf: null,
+      rede: null,
+      shots: 0,
+      yel: [],
+      played: new Set(c.xi)
+    };
   }
-  function stelleEin(S, h, id) {
-    const p = person(id);
-    if (!p || mitarbeiterAuf(h, p.posten) || !bewerber(S, p.posten).includes(p)) return;
-    h.mit = { ...h.mit, [p.posten]: id };
+  var SPITZE = 3;
+  var istGross = (S, wb, club) => {
+    if (pokale_default[wb]) return true;
+    const l = S.ligen?.find((q) => q.id === wb);
+    return !!l && tabellenspitze(S, l).includes(club);
+  };
+  var spitzen = /* @__PURE__ */ new WeakMap();
+  function tabellenspitze(S, l) {
+    const alt = spitzen.get(l);
+    if (alt?.n === l.res.length) return alt.spitze;
+    const spitze = berechneTabelle(S, l).slice(0, SPITZE).map((z) => z.i);
+    spitzen.set(l, { n: l.res.length, spitze });
+    return spitze;
   }
-  function entlasse(S, h, posten) {
-    const p = mitarbeiterAuf(h, posten);
-    if (!p) return;
-    buche(S, h, "personal", -abfindung(S, h, p));
-    delete h.mit[posten];
+  function neuePartie(S, wb, h, a) {
+    const plan = (club, gegner) => {
+      const g = S.hum.find((q) => q.club === club)?.geg;
+      return g?.ci === gegner ? g : void 0;
+    }, ph = plan(h, a), pa = plan(a, h);
+    const s = [mannschaftAmSpieltag(S, h, a, pa, ph?.s), mannschaftAmSpieltag(S, a, h, ph, pa?.s)];
+    s[0].gross = istGross(S, wb, a);
+    s[1].gross = istGross(S, wb, h);
+    return {
+      wb,
+      s,
+      g: [0, 0],
+      ball: 50,
+      sc: []
+    };
   }
-  var trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
-  var verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
-  var nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
-  function arbeite(h, c) {
-    const physio = koennen(h, "physio"), form = CO_FORM[koennen(h, "co")], talent = JUGEND_TALENT[koennen(h, "jugend")];
-    lerne(c, c.tac.f, CO_LERNEN[koennen(h, "co")]);
-    for (const p of c.pl) {
-      aendereForm(p, form);
-      p.fit = begrenze(p.fit + PHYSIO_FITNESS[physio], 30, 100);
-      if (p.inj && !p.nu && zufall() < PHYSIO_HEILUNG[physio]) p.inj--;
-      if (p.age < 24 && zufall() < talent) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
+  var schnellePartie = (S, wb, h, a, neutral) => ({
+    wb,
+    neutral,
+    schnell: true,
+    s: [h, a].map((ci) => ({ ci, c: S.clubs[ci], hu: false })),
+    g: [0, 0],
+    ball: 50,
+    sc: [],
+    tore: schnelleTore(S, h, a, neutral, 1, 90)
+  });
+  function schnelleTore(S, h, a, neutral, von, bis) {
+    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2, tore = [];
+    for (let min = von; min <= bis; min++)
+      [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
+        if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
+      });
+    return tore;
+  }
+  var starteSpieltag = (S) => S.ligen.filter((l) => ligen_default.find((d) => d.id === l.id).land === "Deutschland").flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
+  var LOCH = 0.65;
+  var loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
+  var VORN2 = { T: 0, A: 0.1, M: 0.35, S: 1 };
+  function mannschaftswerte(x, y) {
+    const v = {
+      T: 0,
+      A: 0,
+      M: 0,
+      S: 0
+    };
+    let chef = 0, hintenGeblieben = 0;
+    x.xi.forEach((id, i) => {
+      const p = spielerVon(x.c, id);
+      if (!p) return;
+      const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p);
+      v[x.sl[i]] += e;
+      if (p.t === "abr") hintenGeblieben += e * VORN2[x.sl[i]];
+      if (p.t === "chef") chef = 1;
+    });
+    const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
+    return {
+      T: Math.max(0.6, v.T) * k,
+      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4 * loecher(x)) * k,
+      M: Math.max(0.6, v.M / 4) * k,
+      A: Math.max(0.4, (VORN2.S * v.S + VORN2.M * v.M + VORN2.A * v.A - hintenGeblieben) / 3.8) * k
+    };
+  }
+  var angreifer = (x) => x.xi.flatMap((id, j) => {
+    const p = spielerVon(x.c, id);
+    return p && p.t !== "abr" ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
+  });
+  function verteidiger(x, ohne = []) {
+    const feld2 = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld2.filter((p) => p.pos === "A");
+    return waehle(abwehr.length ? abwehr : feld2)?.n || "Der Zeugwart";
+  }
+  function spieleMinute(S, m, min) {
+    if (m.schnell)
+      return m.tore.filter((t) => t[0] === min).map(([, i]) => {
+        m.g[i]++;
+        return { min, sc: [...m.g] };
+      });
+    const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), eig = m.s.map(eigenschaftenVon), sichtbar = m.s.some((x) => x.hu);
+    for (const i of [0, 1]) {
+      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
+      const schuesse = () => m.s.map((q) => q.shots);
+      const scheinangriff = (o) => {
+        const pool = angreifer(y), a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
+        if (!b) return false;
+        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac), h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, b, k: spielerVon(x.c, x.xi[0]), szene: szene2 }), zeige = (schritt, ex) => melde2(
+          fuelle(
+            szenentext(szene2, schritt, lagen, sichtbar),
+            { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
+            1 - i
+          ),
+          "",
+          0,
+          { ci: y.ci, ...ex }
+        );
+        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42 });
+        if (mitChance) {
+          y.shots++;
+          zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
+        }
+        melde2(
+          fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
+          "",
+          0,
+          {
+            st: 1,
+            w: 2100,
+            ball: 50,
+            konter: true,
+            /* Die vergebene Chance davor gehört dem Gegner */
+            kurz: mitChance && { ci: y.ci, ...kurzeAbwehr(szene2, { a: a.n }, 1 - i) }
+          }
+        );
+        return true;
+      };
+      const weise = spielweise(x.tac), ruf = x.ruf;
+      verhalle(x, min);
+      if (!x.hu && min === 70) {
+        const neu = reagiere(x, y, m.g[i] - m.g[1 - i]);
+        if (y.hu) for (const k of neu) say(k, {});
+        wechsleAutomatisch(x);
+      }
+      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * (ruf?.chancen || 1) * (i || m.neutral ? 1 : 1.18);
+      if (zufall() < pc) {
+        m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
+        const pool = angreifer(x);
+        if (!pool.length) continue;
+        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]), konter = weise.konter + (eig[i].wurf ? ABWURF_KONTER : 0), ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
+        if (ty === "frei") {
+          const q = spielerMit(x, "frei");
+          if (q === b) b = a;
+          if (q) a = q;
+        }
+        if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
+          a = pool.find((p) => p !== b && p.t === "kopf") || a;
+        const helfer = {
+          kopf: spielerMit(x, "flanke", a),
+          elfer: spielerMit(x, "ohr", a),
+          frei: null
+        }[ty];
+        if (helfer) b = helfer;
+        else if (ty !== "frei" && ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
+        let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 * (0.6 + 0.4 * effektiveStaerke(a, "") / Math.max(3, x.c.base));
+        if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER : 0);
+        pg *= trefferfaktor(ty, a, b, k);
+        if (ty === "konter") pg *= 1.25;
+        if (x.c.schuss && ty !== "elfer") pg *= 1.2;
+        const o = {
+          a: a.n,
+          b: b.n,
+          k: k ? k.n : "der Aushilfstorwart",
+          d: verteidiger(y),
+          t: spielerVon(x.c, x.xi[0])?.n
+        };
+        const z1 = (st, w, e) => ({
+          st,
+          w,
+          ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
+          ...e
+        }), el = ty === "elfer", szene2 = waehleSzene(ty, x.tac.sw), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
+        const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
+        if (!gekippt)
+          zeige(
+            ty === "konter" && eig[i].wurf && zufall() < 0.5 ? abwurftext(sichtbar) : text("auf"),
+            "",
+            0,
+            z1(1, 1700, {})
+          );
+        x.shots++;
+        zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
+        zeige(
+          text("mom"),
+          "",
+          0,
+          z1(3, el ? 2600 : 1700, {
+            konter: gekippt
+          })
+        );
+        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, ausgang2 = (schritt) => wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt);
+        if (wendung)
+          zeige(
+            wendungstext(wendung, "text", sichtbar),
+            "",
+            0,
+            z1(4, 1900, {
+              konter: gekippt
+            })
+          );
+        if (zufall() < begrenze(pg, 0.04, 0.92)) {
+          m.g[i]++;
+          const eigentor = istEigentor(wendung), wer = eigentor ? o.d : a.n;
+          if (!m.pokal && !eigentor) a.g++;
+          m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
+          const df = m.g[i] - m.g[1 - i];
+          zeige(
+            ausgang2("tor"),
+            "tor",
+            [...m.g],
+            z1(4, 3600, {
+              who: wer,
+              eigentor,
+              kurz: kurzesTor(szene2, eigentor, o, i),
+              lab: (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") + (!df ? "Der Ausgleich" : df === 1 ? "Die Führung" : df === -1 ? "Der Anschluss" : df < 0 ? "Ergebniskosmetik" : df === 2 ? "Zwei Tore Vorsprung" : "Jetzt wird es ein Torfestival")
+            })
+          );
+          say(
+            (m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim") + (eigentor ? "eigen" : ""),
+            o,
+            "",
+            0,
+            z1(4, 2100, {
+              calm: 1
+            })
+          );
+        } else {
+          const vorlage = ausgang2("nix");
+          zeige(
+            vorlage,
+            "",
+            0,
+            z1(4, 2100, {
+              end: 1,
+              kurz: kurzeChance(szene2, wendung, vorlage, o, i),
+              konter: gekippt
+            })
+          );
+        }
+      } else if (x.hu || y.hu) {
+        if (zufall() < 0.03 * r[i].M / r[1 - i].M) {
+          const f = x.xi.slice(1).map((d) => spielerVon(x.c, d)).filter(Boolean), k = spielerVon(y.c, y.xi[0]);
+          if (f.length > 1) {
+            const b = waehle(f), a = waehle(f.filter((p) => p !== b));
+            const o = {
+              a: a.n,
+              b: b.n,
+              d: verteidiger(y),
+              k: k ? k.n : "Der Aushilfstorwart"
+            };
+            const szene2 = waehleFehlalarm(x.tac), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene: szene2 }), zeige = (schritt, ex) => melde2(fuelle(szenentext(szene2, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
+            zeige("auf", {
+              st: 1,
+              w: 1700,
+              ball: i ? 40 : 60
+            });
+            zeige("aus", {
+              st: 1,
+              w: 1500,
+              ball: i ? 28 : 72,
+              end: 1
+            });
+          }
+        }
+      }
+      const ohr = eig[i].ohr && zufall() < SCHWALBE && spielerMit(x, "ohr");
+      if (ohr && !x.yel.includes(ohr.id)) {
+        x.yel.push(ohr.id);
+        ohr.yel++;
+        say("schwalbe", { a: ohr.n }, "y");
+      }
+      if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
+        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 ? h : waehle(pool);
+        if (a) {
+          if (zufall() < 0.07 || x.yel.includes(a.id) && zufall() < 0.5) {
+            const frei = x.xi.indexOf(a.id);
+            x.xi[frei] = null;
+            x.off.push(a.id);
+            a.red = 1;
+            say(
+              "rot",
+              {
+                a: a.n
+              },
+              "r"
+            );
+            const um = !x.hu && ordneNachRot(x, y, frei);
+            if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
+          } else if (!x.yel.includes(a.id)) {
+            x.yel.push(a.id);
+            a.yel++;
+            say(
+              "gelb",
+              {
+                a: a.n
+              },
+              "y"
+            );
+          }
+        }
+      }
+      if (zufall() < 22e-4 * (1 + 0.6 * y.tac.ein)) {
+        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
+        let a = waehle(pool);
+        const g = pool.find((p) => p.t === "glas");
+        if (g && zufall() < 0.3) a = g;
+        if (a) {
+          a.inj = zufallszahl(1, 5);
+          a.nu = 1;
+          say(
+            "verl",
+            {
+              a: a.n
+            },
+            "r"
+          );
+          if (x.hu) out[out.length - 1].stop = x;
+          else wechsleAutomatisch(x);
+        }
+      }
+      for (const id of x.xi) {
+        const p = spielerVon(x.c, id);
+        if (p)
+          p.fit = Math.max(
+            30,
+            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * (p.t === "lunge" ? 0.55 : 1) * (p.pos === "T" ? 0.3 : 1)
+          );
+      }
+    }
+    if (!out.length)
+      m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);
+    return out;
+  }
+  function bankspieler(x) {
+    return x.c.pl.filter((p) => einsatzbereit(p) && !x.xi.includes(p.id) && !x.off.includes(p.id));
+  }
+  function wechsle(x, i, id) {
+    x.off.push(x.xi[i]);
+    x.xi[i] = id;
+    x.on.push(id);
+    x.played.add(id);
+    x.subs--;
+  }
+  var WECHSEL_LOHNT = 0.03;
+  function ordnung(x, y) {
+    const w = mannschaftswerte(x, y);
+    return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
+  }
+  function ordneNachRot(x, y, i) {
+    const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
+    let best = { wert: x.sl[i] === "T" ? -Infinity : wert(x.xi) };
+    x.xi.forEach((id, j) => {
+      if (id == null || x.sl[j] === "T") return;
+      for (const rein of [null, neuer || null]) {
+        const w = wert(elfMit(j, rein ? rein.id : id)) - (rein ? WECHSEL_LOHNT : 0);
+        if (w > best.wert + 1e-9) best = { wert: w, j, rein };
+      }
+    });
+    if (best.j == null) return;
+    const a = spielerVon(x.c, x.xi[best.j]);
+    x.xi = elfMit(best.j, a.id);
+    if (best.rein) wechsle(x, i, best.rein.id);
+    return { a, rein: best.rein };
+  }
+  function wechsleAutomatisch(x) {
+    x.xi.forEach((id, i) => {
+      const p = spielerVon(x.c, id);
+      if (!p || !x.subs) return;
+      const q = bankspieler(x).filter((b) => b.pos === "T" === (x.sl[i] === "T")).sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
+      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
+        wechsle(x, i, q.id);
+    });
+  }
+
+  // src/kern/europa.js
+  var EUROPA = [
+    [2, 4],
+    [8, 10],
+    [15, 17],
+    [22, 24],
+    [30, 32]
+  ];
+  var TERMINE = {
+    P: [[1], [6], [12], [19], [26], [33]],
+    L: EUROPA.slice(1),
+    C: EUROPA.slice(1),
+    U: EUROPA
+  };
+  var rundenname = (k, nr) => ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
+  var elfmeterschiessenMaximum = 5;
+  function europafelder({ tab, sieger, pokal = {} }) {
+    const dabei = /* @__PURE__ */ new Set(), nimm = (feld2, i) => {
+      if (i == null || dabei.has(i)) return false;
+      dabei.add(i);
+      feld2.push(i);
+      return true;
+    }, ligen = ligen_default.filter((l) => l.uffplaetze), L = [], C = [], U = [];
+    nimm(L, sieger.L);
+    for (const l of ligen) nimm(L, tab[l.id][0].i);
+    nimm(C, sieger.C);
+    for (const l of ligen)
+      nimm(
+        C,
+        pokal[l.id]?.find((i) => !L.includes(i))
+      );
+    nimm(U, sieger.U);
+    for (const l of ligen) {
+      let frei = l.uffplaetze;
+      for (const { i } of tab[l.id]) if (frei && nimm(U, i)) frei--;
+    }
+    return { L, C, U };
+  }
+  var vereineMit = (liga3) => vereine_default.flatMap((v, i) => v.liga === liga3 ? [i] : []);
+  function pokalfeld(tab) {
+    const profis = ligen_default.filter((l) => l.land === "Deutschland").flatMap((l) => tab[l.id].map((z) => z.i));
+    return profis.concat(mische(vereineMit("amateur")).slice(0, pokale_default.P.teilnehmer - profis.length));
+  }
+  function neuePokalsaison(S, vor) {
+    vor ||= {
+      tab: Object.fromEntries(
+        S.ligen.map((l) => [
+          l.id,
+          l.cl.map((i) => ({ i })).sort((a, b) => S.clubs[b.i].base - S.clubs[a.i].base)
+        ])
+      ),
+      sieger: {}
+    };
+    vor.pokal ||= Object.fromEntries(
+      Object.entries(vor.tab).map(([id, t]) => [id, t.slice(1, 3).map((z) => z.i)])
+    );
+    const felder = { P: pokalfeld(vor.tab), ...europafelder(vor) }, gaeste = mische(vereineMit("gast")).filter((i) => !Object.values(felder).flat().includes(i));
+    S.eu = {};
+    for (const [k, feld2] of Object.entries(felder)) {
+      while (feld2.length < pokale_default[k].teilnehmer) feld2.push(gaeste.pop());
+      S.eu[k] = { runden: [], sieger: null };
+      losaus(S, k, feld2);
     }
   }
-  function macke(S, h) {
-    const team = Object.keys(mitarbeiter_default.posten).map((k) => mitarbeiterAuf(h, k)).filter(Boolean);
-    if (zufall() >= MACKE * team.length) return null;
-    const p = waehle(team), c = S.clubs[h.club], w = p.macke.wirkung;
-    if (w.geld) buche(S, h, "sonst", Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld));
-    for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
-    for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
-    return p.macke.meldung.replace("{n}", p.name);
+  function losaus(S, k, feld2) {
+    const e = S.eu[k], erste = !e.runden.length, amateur = (i) => vereine_default[i].liga === "amateur", land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
+    let t;
+    if (k === "P") {
+      t = mische(feld2);
+      if (erste) {
+        const oben = mische(feld2.slice(0, feld2.length / 2)), unten = mische(feld2.slice(feld2.length / 2));
+        t = oben.flatMap((a, i) => mische([a, unten[i]]));
+      }
+      for (let i = 0; i < t.length; i += 2)
+        if (amateur(t[i + 1]) && !amateur(t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
+    } else
+      for (let versuch = 0; versuch < 200; versuch++) {
+        t = mische(feld2);
+        if (!erste || t.every((x, i) => i % 2 || land(x) !== land(t[i + 1]))) break;
+      }
+    e.runden.push(
+      t.flatMap((a, i) => i % 2 ? [] : [{ a, b: t[i + 1], hin: null, rueck: null, w: null, zus: "" }])
+    );
+  }
+  var rundennummer = (S, k) => S.eu[k].runden.length - 1;
+  function pokalpartien(S, rd = S.rd) {
+    return Object.keys(pokale_default).flatMap((k) => {
+      const e = S.eu?.[k];
+      if (!e || e.sieger != null) return [];
+      const runde = rundennummer(S, k), termine = TERMINE[k][runde], neutral = pokale_default[k].einzelfinale && runde === TERMINE[k].length - 1, einzeln = neutral || !!pokale_default[k].einzelspiel, spiel = termine.indexOf(rd) + 1;
+      if (!spiel || einzeln && spiel < termine.length) return [];
+      return e.runden.at(-1).map(({ a, b }, nr) => ({
+        k,
+        nr,
+        spiel,
+        einzeln,
+        neutral,
+        h: spiel === 1 || einzeln ? a : b,
+        a: spiel === 1 || einzeln ? b : a
+      }));
+    });
+  }
+  var istPuhWoche = (S) => pokalpartien(S)[0]?.k === "P";
+  var partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
+  var istDran = (S, h) => !S.europawoche || !!partieVon(S, h.club);
+  var naechsterDran = (S, ab) => S.hum.findIndex((h, i) => i >= ab && istDran(S, h));
+  function naechstePartie(S, club) {
+    if (S.europawoche) {
+      const p = partieVon(S, club), { hin } = S.eu[p.k].runden.at(-1)[p.nr];
+      return {
+        h: p.h,
+        a: p.a,
+        neutral: p.neutral,
+        titel: `${pokale_default[p.k].name}, ${rundenname(p.k, rundennummer(S, p.k))}`,
+        zusatz: p.neutral ? "Ein Spiel, ein Pokal. Neutraler Platz." : p.einzeln ? "Nur ein Spiel, wer verliert, ist raus." : p.spiel === 1 ? "Hinspiel. Auswärtstore zählen bei Gleichstand doppelt." : `Rückspiel. Hinspiel aus deiner Sicht: ${(p.a === club ? hin : [hin[1], hin[0]]).join(":")}.`
+      };
+    }
+    const l = S.ligen.find((q) => q.cl.includes(club)), [h, a] = l.fx[S.rd].find((f) => f.includes(club));
+    return { h, a, titel: "", zusatz: "" };
+  }
+  function starteEuropa(S) {
+    return pokalpartien(S).map((p) => {
+      const mensch = S.hum.some((h) => h.club === p.h || h.club === p.a), m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.neutral);
+      m.neutral = p.neutral;
+      m.pokal = { ...p, hin: p.einzeln ? null : S.eu[p.k].runden.at(-1)[p.nr].hin };
+      return m;
+    });
+  }
+  function siegerVon(m) {
+    if (!m.pokal || m.pokal.spiel === 1 && !m.pokal.einzeln) return null;
+    if (m.elf) return m.elf[0] > m.elf[1] ? 0 : 1;
+    const hin = m.pokal.hin || [0, 0], d = m.g[0] + hin[1] - (m.g[1] + hin[0]) || (m.pokal.hin ? hin[1] - m.g[1] : 0);
+    return d > 0 ? 0 : d < 0 ? 1 : -1;
+  }
+  function starteVerlaengerung(S, d) {
+    const offen = d.filter((m) => siegerVon(m) === -1);
+    for (const m of d) m.aus = !offen.includes(m);
+    for (const m of offen) {
+      m.nv = true;
+      if (m.schnell)
+        m.tore = schnelleTore(S, m.s[0].ci, m.s[1].ci, m.neutral, VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+    }
+    return offen.length > 0;
+  }
+  function elfmeterschiessen(m, min) {
+    const zeilen = [], stand = [0, 0], schuetzen = m.s.map(
+      (x) => m.schnell ? [] : x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean).sort((a, b) => effektiveStaerke(b, "") - effektiveStaerke(a, ""))
+    ), sichtbar = m.s.some((x) => x.hu), entschieden = (n, i) => {
+      if (n >= elfmeterschiessenMaximum) return i === 1 && stand[0] !== stand[1];
+      const rest = [elfmeterschiessenMaximum - n - 1, elfmeterschiessenMaximum - n - (i ? 1 : 0)];
+      return stand[0] > stand[1] + rest[1] || stand[1] > stand[0] + rest[0];
+    };
+    for (let n = 0, fertig = false; !fertig; n++)
+      for (let i = 0; i < 2 && !fertig; i++) {
+        const x = m.s[i], y = m.s[1 - i];
+        let quote = 0.75, o;
+        if (!m.schnell) {
+          const a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null, k = spielerVon(y.c, y.xi[0]);
+          quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 : 0) - (a?.t === "tod" ? 0.15 : 0);
+          o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
+        }
+        const drin = zufall() < quote;
+        if (drin) stand[i]++;
+        fertig = entschieden(n, i);
+        if (m.schnell) continue;
+        zeilen.push(
+          { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, ...spieltext("momelf", o, i, sichtbar) },
+          {
+            min,
+            ci: x.ci,
+            k: drin ? "y" : "",
+            w: 2e3,
+            ball: i ? 5 : 95,
+            ...spieltext(drin ? "elfdrin" : "elfnix", o, i, sichtbar),
+            kurz: kurzesEreignis(drin ? "elfdrin" : "elfnix", o, i),
+            es: [...stand],
+            drin
+          }
+        );
+      }
+    m.elf = stand;
+    return zeilen;
+  }
+  function spieleDurch(S, d) {
+    const laufe = (von, bis) => {
+      for (let min = von; min <= bis; min++) for (const m of d) if (!m.aus) spieleMinute(S, m, min);
+    };
+    laufe(1, 90);
+    if (starteVerlaengerung(S, d)) laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+    for (const m of d) if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
+    return d;
+  }
+  function spielePokaleDurch(S) {
+    neuePokalsaison(S);
+    for (S.rd = 1; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
+      trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
+  }
+  function puhFinale(eu) {
+    const e = eu?.P;
+    if (e?.sieger == null) return void 0;
+    const { a, b } = e.runden.at(-1)[0];
+    return e.sieger === a ? [a, b] : [b, a];
+  }
+  function spieleAuslandspokale(S) {
+    return Object.fromEntries(
+      ligen_default.filter((l) => l.land !== "Deutschland").map(({ id }) => {
+        let feld2 = mische(S.ligen.find((l) => l.id === id).cl).slice(0, 16);
+        for (; ; ) {
+          const d = [];
+          for (let i = 0; i < feld2.length; i += 2)
+            d.push({
+              ...schnellePartie(S, id, feld2[i], feld2[i + 1], feld2.length === 2),
+              pokal: { spiel: 1, einzeln: true }
+            });
+          const sieger = spieleDurch(S, d).map((m) => m.s[siegerVon(m)].ci);
+          if (sieger.length === 1) return [id, [sieger[0], feld2.find((i) => i !== sieger[0])]];
+          feld2 = sieger;
+        }
+      })
+    );
+  }
+  function trageEuropaEin(S, d) {
+    const sieger = [];
+    for (const m of d) {
+      const p = S.eu[m.wb].runden.at(-1)[m.pokal.nr], w = siegerVon(m);
+      p[m.pokal.spiel === 1 || m.pokal.einzeln ? "hin" : "rueck"] = [...m.g];
+      if (w == null) continue;
+      p.w = m.s[w].ci;
+      const hin = m.pokal.hin;
+      p.zus = m.elf ? `${(m.s[0].ci === p.a ? m.elf : [m.elf[1], m.elf[0]]).join(":")} n.E.` : m.nv ? "n.V." : hin && m.g[0] + hin[1] === m.g[1] + hin[0] ? "Ausw." : "";
+    }
+    for (const k of new Set(d.map((m) => m.wb))) {
+      const r = S.eu[k].runden.at(-1);
+      if (r.some((p) => p.w == null)) continue;
+      if (r.length > 1)
+        losaus(
+          S,
+          k,
+          r.map((p) => p.w)
+        );
+      else {
+        S.eu[k].sieger = r[0].w;
+        sieger.push([k, r[0].w]);
+      }
+    }
+    return sieger;
+  }
+  function pruefeEuropawoche(S) {
+    const partien = pokalpartien(S);
+    S.europawoche = partien.some((p) => S.hum.some((h) => h.club === p.h || h.club === p.a));
+    if (S.europawoche) {
+      for (const p of partien)
+        if (S.hum.some((h) => h.club === p.h || h.club === p.a))
+          for (const c of [S.clubs[p.h], S.clubs[p.a]]) {
+            sorgeFuerKader(c);
+            if (!c.xi.length) c.xi = besteElf(c);
+          }
+      return [];
+    }
+    return partien.length ? trageEuropaEin(S, spieleDurch(S, starteEuropa(S))) : [];
   }
 
   // src/kern/beobachtung.js
@@ -8378,6 +8619,7 @@ td[class^="s-"] {
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
+  var wirkungstext = (p) => p.t ? `<p><span class="c">${eigenschaften_default[p.t].name}:</span> ${eigenschaften_default[p.t].wirkung}</p>` : "";
   var talentsterne = (n) => `<span class="y">${"★".repeat(n)}</span>${"☆".repeat(3 - n)}`;
   function spielerangaben(p) {
     const ausfall = p.inj ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>` : p.sus ? `<span class="r">gesperrt, ${p.sus} Sp.</span>` : "";
@@ -8391,14 +8633,14 @@ td[class^="s-"] {
   var kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
   function spielerzeile(p, slot, { dis, passt: passt2 } = {}) {
     const hinweise = [
-      slot && slot !== p.pos ? `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
+      slot && slot !== p.pos ? kannPosition(p, slot) ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>` : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
       spielerangaben(p)
     ].filter(Boolean).join(" ");
     return `<button class="pl ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre${passt2 ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
   }
   var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
     const m = zustand.markiert, platz = (k) => sl[platzVon(xi, k)], wer = (k) => istLuecke(k) ? { pos: null } : spielerVon(c, k);
     return (k) => {
@@ -8413,11 +8655,11 @@ td[class^="s-"] {
     const slot = sl[platzVon(xi, k)];
     if (istLuecke(k))
       return `Lücke: ${kuerzel(slot)}. Tippe an, wer aus der Elf dorthin rücken soll. Die Lücke wandert auf seinen Platz.`;
-    const passt2 = passendZu(xi, sl, c), da = [
+    const { t } = spielerVon(c, k), wirkung2 = t ? `<span class="c">${eigenschaften_default[t].name}: ${eigenschaften_default[t].wirkung}</span><br>` : "", passt2 = passendZu(xi, sl, c), da = [
       ...xi.map((_, i) => kennungAnPlatz(xi, i)),
       ...dis ? [] : bn.filter(einsatzbereit).map((p) => p.id)
     ].some(passt2);
-    return `${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(spielerVon(c, k).n)} spielt ${kuerzel(spielerVon(c, k).pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
+    return `${wirkung2}${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(spielerVon(c, k).n)} spielt ${kuerzel(spielerVon(c, k).pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
   }
   var lueckenzeile = (kennung, slot, passt2) => `<button class="pl platz-${slot} ${zustand.markiert === kennung ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${kennung}">${kuerzel(slot)}<span><span class="r">unbesetzt, ${POSITIONEN[slot]} fehlt</span>${passt2 ? ' <span class="passend">passt</span>' : ""}<small>Lücke verschieben</small></span></button>`;
   function aufstellungsliste(xi, sl, c, bn, dis) {
@@ -9034,7 +9276,7 @@ td[class^="s-"] {
 
   // src/bereiche/markt.js
   var staerke = (p) => p.s.toFixed(1).replace(".", ",");
-  var gehalt = (p) => alsMark(Math.max(1, p.s * p.s * 0.35));
+  var gehalt = (p) => alsMark(Math.max(1, gehaltVon(p)));
   var nachPosition = (a, b) => "TAMS".indexOf(a.pos) - "TAMS".indexOf(b.pos) || b.s - a.s;
   var absatz = (text, klasse = "") => text ? `<p class="${klasse}">${text}</p>` : "";
   function zeile(p, schluessel, betrag2, zusatz, detail) {
@@ -9042,7 +9284,7 @@ td[class^="s-"] {
     return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${angaben}</small></span><i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
   }
   var kopf = (betrag2) => `<div class="pl handel hd"><span></span><span></span><i title="Stärke">St</i><i>${betrag2}</i></div>`;
-  var steckbrief = (p) => `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>`;
+  var steckbrief = (p) => `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>${wirkungstext(p)}`;
   function vergleich(p) {
     const eigene2 = aktuellerVerein().pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
     return absatz(
@@ -9281,7 +9523,7 @@ td[class^="s-"] {
     return `<div class="box"><h2>Aus der eigenen Jugend</h2>${h.jugend.map((a, i) => {
       if (a.done) return `<div class="akte"><p class="g">${sicher(a.done)}</p></div>`;
       const { p } = a, nein = zugangVerboten(c, p), eigene2 = c.pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre${p.t ? `, ${eigenschaften_default[p.t].name}` : ""}</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ${talentsterne(p.tal)}</span></p><p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(a.urteil)}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, p.s * p.s * 0.35))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ${talentsterne(p.tal)}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(a.urteil)}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
     }).join("")}${offen ? '<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Entscheide dich bis zum 1. Spieltag.</p>' : ""}</div>`;
   }
   function ansicht2() {
@@ -9597,7 +9839,7 @@ td[class^="s-"] {
   };
 
   // src/bereiche/team.js
-  function wirkungstext(wert) {
+  function wirkungstext2(wert) {
     const w = (wirkung(wert) - 1) * 100;
     return (w < 0 ? "−" : "+") + Math.abs(w).toFixed(1).replace(".", ",") + " % Stärke";
   }
@@ -9609,7 +9851,7 @@ td[class^="s-"] {
       "form",
       c.tac.f,
       Object.keys(formationen_default).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`])
-    )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+    )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext2(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,
