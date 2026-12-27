@@ -1,0 +1,82 @@
+/* Vorsaison: Abschlusstabellen, Meister, Pokalsieger, Auf- und Absteiger der letzten Saison */
+import { spielePokaleDurch } from "./europa.js";
+import {
+  AUFSTEIGER,
+  DEUTSCHE_LIGEN,
+  berechneTabelle,
+  nachStaerke,
+  neueLiga,
+  spieleHintergrund,
+} from "./liga.js";
+
+const pokalsieger = (eu) => Object.fromEntries(Object.entries(eu || {}).map(([k, e]) => [k, e.sieger]));
+
+/** Hält eine Saison fest. `tab` sind die Tabellen je Liga, `wechsel` kommt aus aufUndAbstieg. */
+export const saisonrueckblick = (season, tab, wechsel, eu) => ({
+  season,
+  tab,
+  auf: wechsel.flatMap((w) => w.auf),
+  ab: wechsel.flatMap((w) => w.ab),
+  sieger: pokalsieger(eu),
+});
+
+/** Setzt Auf- und Absteiger auf ihre Plätze. Die Vereine tauschen nur die Zeilen, deshalb bleibt es
+    die Tabelle einer wirklich gespielten Saison. */
+function ordne(tabelle, auf, ab) {
+  const mitte = tabelle.map((t) => t.i).filter((i) => !auf.includes(i) && !ab.includes(i)),
+    gruppe = (g) => tabelle.map((t) => t.i).filter((i) => g.includes(i)),
+    folge = [...gruppe(auf), ...mitte, ...gruppe(ab)];
+  return tabelle.map((t, k) => ({ ...t, i: folge[k] }));
+}
+
+/** Saison 0 für ein neues Spiel. Sie wird rückwärts aufgebaut: Die schwächsten Vereine einer Liga sind
+    gerade aufgestiegen, die stärksten der Liga darunter gerade abgestiegen. So führt die Saison 0 genau
+    zu den Ligen der Saison 1. Gespielt wird sie im Hintergrund, bei jedem neuen Spiel anders. */
+export function erfindeVorsaison(S) {
+  const deutsch = DEUTSCHE_LIGEN.map((id) => S.ligen.find((l) => l.id === id)),
+    reihen = deutsch.map((l) => nachStaerke(S, l)),
+    wechsel = deutsch.slice(1).map((unten, k) => ({
+      oben: deutsch[k].id,
+      unten: unten.id,
+      auf: reihen[k].slice(-AUFSTEIGER),
+      ab: reihen[k + 1].slice(0, AUFSTEIGER),
+    })),
+    /* Dieselben Vereine und Kader, aber die Ligen von damals */
+    damals = {
+      clubs: S.clubs,
+      hum: [],
+      eu: null,
+      ligen: S.ligen.map((l) => {
+        const rauf = wechsel.find((w) => w.unten === l.id),
+          runter = wechsel.find((w) => w.oben === l.id),
+          weg = [...(rauf?.ab || []), ...(runter?.auf || [])];
+        return neueLiga(l.id, l.cl.filter((i) => !weg.includes(i)).concat(rauf?.auf || [], runter?.ab || []));
+      }),
+    },
+    tab = {};
+  for (const l of damals.ligen) {
+    while (l.res.length < l.fx.length) spieleHintergrund(damals, l);
+    tab[l.id] = ordne(
+      berechneTabelle(damals, l),
+      wechsel.find((w) => w.unten === l.id)?.auf || [],
+      wechsel.find((w) => w.oben === l.id)?.ab || [],
+    );
+  }
+  spielePokaleDurch(damals);
+  return saisonrueckblick(S.season - 1, tab, wechsel, damals.eu);
+}
+
+/** Was ein Verein in der Vorsaison erreicht hat: "meister", "auf", "ab" und die Kürzel der Pokale.
+    Als Meister zählt nur, wer eine erste Liga gewonnen hat. */
+export function vorjahreserfolge(S, i) {
+  const v = S.vor;
+  if (!v) return [];
+  return [
+    ...(Object.entries(v.tab).some(([id, t]) => DEUTSCHE_LIGEN.indexOf(id) < 1 && t[0].i === i)
+      ? ["meister"]
+      : []),
+    ...Object.keys(v.sieger).filter((k) => v.sieger[k] === i),
+    ...(v.auf.includes(i) ? ["auf"] : []),
+    ...(v.ab.includes(i) ? ["ab"] : []),
+  ];
+}

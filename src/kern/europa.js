@@ -24,14 +24,14 @@ const elfmeterschiessenMaximum = 5;
 
 /* ---------- Teilnehmer und Auslosung ---------- */
 
-/** Qualifikation nach dem Endstand der Vorsaison, in der ersten Saison nach Stärke. */
-export function neueEuropasaison(S, endstand) {
-  const tabellen =
-      endstand ||
-      Object.fromEntries(
-        S.ligen.map((l) => [l.id, [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base)]),
-      ),
-    titel = Object.fromEntries(Object.keys(POKALE).map((k) => [k, S.eu?.[k].sieger])),
+/** Qualifikation nach der Vorsaison (siehe vorsaison.js). Ist sie unbekannt, entscheidet die Stärke. */
+export function neueEuropasaison(S, vor) {
+  const tabellen = vor
+      ? Object.fromEntries(Object.entries(vor.tab).map(([id, t]) => [id, t.map((z) => z.i)]))
+      : Object.fromEntries(
+          S.ligen.map((l) => [l.id, [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base)]),
+        ),
+    titel = Object.fromEntries(Object.keys(POKALE).map((k) => [k, vor?.sieger[k]])),
     dabei = new Set(),
     gaeste = mische(VEREINE.flatMap((v, i) => (v.liga === "gast" ? [i] : [])));
   /* Die Landesmeister zuerst, damit niemand in beiden Pokalen antritt */
@@ -227,6 +227,12 @@ export function spieleDurch(S, d) {
   if (starteVerlaengerung(S, d)) laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
   for (const m of d) if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
   return d;
+}
+
+/** Spielt eine ganze Europapokalsaison ohne Manager im Hintergrund, von der Auslosung bis zum Finale. */
+export function spielePokaleDurch(S) {
+  neueEuropasaison(S);
+  for (S.rd of TERMINE.flat()) trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
 }
 
 /* ---------- Eintragen ---------- */

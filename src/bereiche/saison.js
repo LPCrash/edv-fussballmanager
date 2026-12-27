@@ -92,6 +92,7 @@ function insBuero() {
   zustand.bereit = false;
   zustand.reiter = "buero";
   zustand.wettbewerb = null;
+  zustand.vorsaison = false;
 }
 
 export const aktionen = {

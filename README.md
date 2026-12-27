@@ -25,9 +25,15 @@ Das fertige Spiel steckt in `index.html` und läuft in jedem modernen Browser, a
 - **Ausland:** Erste Ligen aus England, Spanien, Italien, Frankreich, den Niederlanden, Portugal, Belgien, der Türkei und Schottland laufen im Hintergrund, nur mit Ergebnissen.
 - **OHA-Pokal (Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
 - **UFF-Pokal:** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`uffplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
-- Bei Gleichstand zählen Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison entscheidet die Stärke über die Teilnahme.
+- Bei Gleichstand zählen Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison zählt dafür die Saison 0.
 
 Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
+
+## Vorsaison
+
+- `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger und Pokalsieger der letzten Saison. Die Tabelle zeigt sie an und markiert die Erfolge.
+- Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
+- Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
 
 ## Training und Eingespieltheit
 

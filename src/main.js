@@ -28,6 +28,7 @@ const OHNE_SPRUNG = [
   "pl",
   "bau",
   "wb",
+  "vorsaison",
   "posten",
   "einstellen",
   "entlassen",

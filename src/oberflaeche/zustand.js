@@ -9,6 +9,8 @@ export const zustand = {
   reiter: "buero",
   /** Gewählte Tabelle: Liga oder Pokal, null für die eigene Liga */
   wettbewerb: null,
+  /** Tabelle der Vorsaison statt der laufenden Saison */
+  vorsaison: false,
   markiert: null,
   /** Aufgeklappter Mitarbeiterposten im Büro */
   posten: null,

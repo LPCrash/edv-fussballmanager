@@ -67,6 +67,7 @@ export const aktionen = {
   tab(v) {
     zustand.reiter = v;
     zustand.wettbewerb = null;
+    zustand.vorsaison = false;
     zustand.markiert = null;
   },
   ready() {

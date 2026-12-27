@@ -498,3 +498,15 @@ tr.auf td {
 .bewerber small {
   color: var(--dim);
 }
+.erfolg {
+  font-weight: 400;
+  background: #000;
+  padding: 0 4px;
+}
+.legende {
+  margin-top: 8px;
+}
+.legende span {
+  white-space: nowrap;
+  margin-right: 6px;
+}

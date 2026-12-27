@@ -9,6 +9,7 @@ import { neueEuropasaison } from "./europa.js";
 import { nachwuchsbonus } from "./mitarbeiter.js";
 import { schnellePartie } from "./spielberechnung.js";
 import { beginneVorbereitung } from "./vorbereitung.js";
+import { erfindeVorsaison, saisonrueckblick } from "./vorsaison.js";
 
 export const SPIELTAGE = 34;
 /** So viele Vereine steigen je Liga auf und ab. */
@@ -62,7 +63,8 @@ export function neuesSpiel(hum) {
     log: [],
   };
   S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
-  neueEuropasaison(S);
+  S.vor = erfindeVorsaison(S);
+  neueEuropasaison(S, S.vor);
   beginneVorbereitung(S);
   hum.forEach(
     (h) =>
@@ -75,7 +77,8 @@ export function neuesSpiel(hum) {
   return S;
 }
 
-const nachStaerke = (S, l) => [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base);
+/** Vereinsnummern einer Liga, die stärksten zuerst. */
+export const nachStaerke = (S, l) => [...l.cl].sort((a, b) => S.clubs[b].base - S.clubs[a].base);
 
 /** Platz, den der Vorstand erwartet: höchstens der letzte Nichtabstiegsplatz. */
 export const saisonziel = (S, i) => Math.min(15, nachStaerke(S, ligaVon(S, i)).indexOf(i) + 2);
@@ -165,9 +168,14 @@ function altereKader(c, manager) {
 
 export function neueSaison(S) {
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
-  const endstand = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l).map((t) => t.i)])),
-    wechsel = aufUndAbstieg(S),
+  const wechsel = aufUndAbstieg(S),
     neu = new Map();
+  S.vor = saisonrueckblick(
+    S.season,
+    Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)])),
+    wechsel,
+    S.eu,
+  );
   for (const w of wechsel) {
     const oben = S.ligen.find((l) => l.id === w.oben),
       unten = S.ligen.find((l) => l.id === w.unten);
@@ -205,7 +213,7 @@ export function neueSaison(S) {
   S.ligen = S.ligen.map((l) => neueLiga(l.id, l.cl));
   S.phase = "office";
   S.turn = 0;
-  neueEuropasaison(S, endstand);
+  neueEuropasaison(S, S.vor);
   beginneVorbereitung(S);
   S.hum.forEach((h) => {
     h.bill = null;
@@ -222,7 +230,8 @@ export function neueSaison(S) {
     v1: nur die 1. Liga. v2: ohne Niederlande, Portugal, Belgien, Türkei und Schottland.
     v3: ohne Eingespieltheit, mit Grillabend als Training.
     v4: ohne Mitarbeiter und Vorbereitung; beides fehlt in S einfach, Vorbereitung gibt es ab der
-    nächsten Saison. */
+    nächsten Saison.
+    Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
   if (!S || S.v >= 5) return S;
   if (S.v < 3) ergaenzeLigen(S);

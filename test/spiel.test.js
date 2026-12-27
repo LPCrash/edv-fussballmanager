@@ -60,7 +60,7 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
     assert.equal(new Set(start.flat()).size, 48, "Kein Verein spielt in beiden Pokalen");
 
     const europawochen = spieleSaison(spiel);
-    if (saison === 1) assert.ok(europawochen >= 2, "Der stärkste Verein startet europäisch");
+    if (start.flat().includes(0)) assert.ok(europawochen >= 2, "Anna startet europäisch");
     pruefeEndstand(spiel);
     for (const e of Object.values(spiel.eu)) assert.ok(e.sieger != null);
     const ids = spiel.clubs.flatMap((c) => c.pl.map((p) => p.id));
