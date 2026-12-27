@@ -23,7 +23,7 @@
     { "name": "R. Rettich", "pos": "T", "alter": 25, "staerke": 7.8, "eigenschaft": "katze" },
     { "name": "P. Nielsen", "pos": "T", "alter": 20, "staerke": 8.1, "eigenschaft": "" },
     { "name": "N. Kessler", "pos": "A", "alter": 32, "staerke": 8.2, "eigenschaft": "" },
-    { "name": "K. Maurer", "pos": "A", "alter": 27, "staerke": 6.5, "eigenschaft": "heiss" },
+    { "name": "K. Maurer", "pos": "A", "alter": 27, "staerke": 6.5, "eigenschaft": "turbo" },
     { "name": "L. Diallo", "pos": "A", "alter": 20, "staerke": 8.4, "eigenschaft": "" },
     { "name": "G. Zorn", "pos": "A", "alter": 24, "staerke": 7.8, "eigenschaft": "chef" },
     { "name": "R. Weber", "pos": "A", "alter": 18, "staerke": 6.4, "eigenschaft": "" },
@@ -36,8 +36,8 @@
     { "name": "P. Kowalke", "pos": "M", "alter": 32, "staerke": 6.9, "eigenschaft": "stein" },
     { "name": "L. Falk", "pos": "S", "alter": 18, "staerke": 8.3, "eigenschaft": "frei" },
     { "name": "T. Vogt", "pos": "S", "alter": 23, "staerke": 8.3, "eigenschaft": "" },
-    { "name": "B. Stein", "pos": "S", "alter": 18, "staerke": 6.9, "eigenschaft": "tod" },
-    { "name": "K. Sommer", "pos": "S", "alter": 23, "staerke": 5.8, "eigenschaft": "joker" }
+    { "name": "B. Stein", "pos": "S", "alter": 18, "staerke": 6.9, "eigenschaft": "knips" },
+    { "name": "K. Sommer", "pos": "S", "alter": 23, "staerke": 5.8, "eigenschaft": "zauber" }
   ],
   "duenenkamp": [
     { "name": "R. Alber", "pos": "T", "alter": 25, "staerke": 7.4, "eigenschaft": "" },
@@ -88,7 +88,7 @@
     { "name": "B. Vogt", "pos": "A", "alter": 25, "staerke": 5.6, "eigenschaft": "" },
     { "name": "B. Janssen", "pos": "A", "alter": 33, "staerke": 5.9, "eigenschaft": "chef" },
     { "name": "F. Ziegler", "pos": "A", "alter": 23, "staerke": 7.0, "eigenschaft": "" },
-    { "name": "N. Santos", "pos": "M", "alter": 29, "staerke": 7.8, "eigenschaft": "kopf" },
+    { "name": "N. Santos", "pos": "M", "alter": 29, "staerke": 7.8, "eigenschaft": "zauber" },
     { "name": "U. Lang", "pos": "M", "alter": 21, "staerke": 6.9, "eigenschaft": "glas" },
     { "name": "G. Klöbner", "pos": "M", "alter": 25, "staerke": 6.6, "eigenschaft": "" },
     { "name": "B. Yilmaz", "pos": "M", "alter": 33, "staerke": 8.9, "eigenschaft": "" },
@@ -96,8 +96,8 @@
     { "name": "F. Wendt", "pos": "M", "alter": 24, "staerke": 5.4, "eigenschaft": "" },
     { "name": "A. Köhler", "pos": "S", "alter": 24, "staerke": 8.3, "eigenschaft": "" },
     { "name": "T. Hagen", "pos": "S", "alter": 19, "staerke": 7.5, "eigenschaft": "" },
-    { "name": "F. Kranz", "pos": "S", "alter": 25, "staerke": 7.1, "eigenschaft": "ohr" },
-    { "name": "U. Krause", "pos": "S", "alter": 21, "staerke": 6.3, "eigenschaft": "kopf" }
+    { "name": "F. Kranz", "pos": "S", "alter": 25, "staerke": 7.1, "eigenschaft": "turbo" },
+    { "name": "U. Krause", "pos": "S", "alter": 21, "staerke": 6.3, "eigenschaft": "turbo" }
   ],
   "pfostenfurt": [
     { "name": "U. Diallo", "pos": "T", "alter": 34, "staerke": 6.8, "eigenschaft": "" },
@@ -115,7 +115,7 @@
     { "name": "D. Becker", "pos": "M", "alter": 18, "staerke": 7.1, "eigenschaft": "" },
     { "name": "B. Schimmel", "pos": "M", "alter": 18, "staerke": 5.8, "eigenschaft": "" },
     { "name": "D. Stolpe", "pos": "S", "alter": 29, "staerke": 6.6, "eigenschaft": "" },
-    { "name": "W. Ritter", "pos": "S", "alter": 32, "staerke": 5.8, "eigenschaft": "stein" },
+    { "name": "W. Ritter", "pos": "S", "alter": 32, "staerke": 5.8, "eigenschaft": "knips" },
     { "name": "B. Hecht", "pos": "S", "alter": 26, "staerke": 6.7, "eigenschaft": "" },
     { "name": "E. Petersen", "pos": "S", "alter": 26, "staerke": 4.8, "eigenschaft": "" }
   ],
@@ -123,8 +123,8 @@
     { "name": "G. Alber", "pos": "T", "alter": 22, "staerke": 6.9, "eigenschaft": "raum" },
     { "name": "L. Kowalke", "pos": "T", "alter": 18, "staerke": 8.2, "eigenschaft": "" },
     { "name": "F. Hecht", "pos": "A", "alter": 30, "staerke": 7.6, "eigenschaft": "" },
-    { "name": "T. Nielsen", "pos": "A", "alter": 33, "staerke": 6.0, "eigenschaft": "all" },
-    { "name": "M. Okoro", "pos": "A", "alter": 26, "staerke": 5.3, "eigenschaft": "flanke" },
+    { "name": "T. Nielsen", "pos": "A", "alter": 33, "staerke": 6.0, "eigenschaft": "eis" },
+    { "name": "M. Okoro", "pos": "A", "alter": 26, "staerke": 5.3, "eigenschaft": "eis" },
     { "name": "H. Pohl", "pos": "A", "alter": 22, "staerke": 6.0, "eigenschaft": "" },
     { "name": "J. Mertens", "pos": "A", "alter": 30, "staerke": 5.5, "eigenschaft": "abr" },
     { "name": "M. Winter", "pos": "A", "alter": 33, "staerke": 6.1, "eigenschaft": "stein" },
@@ -136,7 +136,7 @@
     { "name": "E. Seidel", "pos": "M", "alter": 31, "staerke": 5.6, "eigenschaft": "" },
     { "name": "T. Weber", "pos": "S", "alter": 30, "staerke": 6.7, "eigenschaft": "frei" },
     { "name": "F. Ritter", "pos": "S", "alter": 18, "staerke": 7.3, "eigenschaft": "" },
-    { "name": "C. Hagen", "pos": "S", "alter": 32, "staerke": 5.3, "eigenschaft": "kopf" },
+    { "name": "C. Hagen", "pos": "S", "alter": 32, "staerke": 5.3, "eigenschaft": "knips" },
     { "name": "W. Sommer", "pos": "S", "alter": 25, "staerke": 6.6, "eigenschaft": "glas" }
   ],
   "fohlenbach": [
@@ -155,7 +155,7 @@
     { "name": "E. Adler", "pos": "M", "alter": 24, "staerke": 6.6, "eigenschaft": "" },
     { "name": "C. Hammer", "pos": "M", "alter": 25, "staerke": 5.4, "eigenschaft": "" },
     { "name": "M. Hagen", "pos": "S", "alter": 31, "staerke": 6.1, "eigenschaft": "" },
-    { "name": "D. Alber", "pos": "S", "alter": 24, "staerke": 5.8, "eigenschaft": "tod" },
+    { "name": "D. Alber", "pos": "S", "alter": 24, "staerke": 5.8, "eigenschaft": "knips" },
     { "name": "D. Köhler", "pos": "S", "alter": 19, "staerke": 6.0, "eigenschaft": "" },
     { "name": "L. Schnabel", "pos": "S", "alter": 33, "staerke": 5.6, "eigenschaft": "" }
   ],
@@ -182,7 +182,7 @@
   "wildpark": [
     { "name": "K. Schimmel", "pos": "T", "alter": 18, "staerke": 7.1, "eigenschaft": "" },
     { "name": "J. Winter", "pos": "T", "alter": 22, "staerke": 6.6, "eigenschaft": "" },
-    { "name": "B. Thoma", "pos": "A", "alter": 28, "staerke": 6.9, "eigenschaft": "lunge" },
+    { "name": "B. Thoma", "pos": "A", "alter": 28, "staerke": 6.9, "eigenschaft": "turbo" },
     { "name": "B. Feddersen", "pos": "A", "alter": 20, "staerke": 6.0, "eigenschaft": "chef" },
     { "name": "A. Mertens", "pos": "A", "alter": 25, "staerke": 5.5, "eigenschaft": "" },
     { "name": "G. Hecht", "pos": "A", "alter": 23, "staerke": 6.4, "eigenschaft": "" },
@@ -194,9 +194,9 @@
     { "name": "R. Reuter", "pos": "M", "alter": 31, "staerke": 5.4, "eigenschaft": "diva" },
     { "name": "N. Dragic", "pos": "M", "alter": 24, "staerke": 5.8, "eigenschaft": "chef" },
     { "name": "K. Hagen", "pos": "M", "alter": 22, "staerke": 6.3, "eigenschaft": "" },
-    { "name": "N. Stein", "pos": "S", "alter": 31, "staerke": 5.7, "eigenschaft": "frei" },
+    { "name": "N. Stein", "pos": "S", "alter": 31, "staerke": 5.7, "eigenschaft": "zauber" },
     { "name": "F. Kaminski", "pos": "S", "alter": 19, "staerke": 7.0, "eigenschaft": "glas" },
-    { "name": "H. Blum", "pos": "S", "alter": 21, "staerke": 6.2, "eigenschaft": "ohr" },
+    { "name": "H. Blum", "pos": "S", "alter": 21, "staerke": 6.2, "eigenschaft": "eis" },
     { "name": "E. Rübsam", "pos": "S", "alter": 26, "staerke": 5.6, "eigenschaft": "" }
   ],
   "ziegenbock": [
@@ -207,7 +207,7 @@
     { "name": "G. Nielsen", "pos": "A", "alter": 21, "staerke": 6.4, "eigenschaft": "" },
     { "name": "E. Fuchs", "pos": "A", "alter": 21, "staerke": 7.1, "eigenschaft": "kopf" },
     { "name": "K. Bauer", "pos": "A", "alter": 27, "staerke": 6.2, "eigenschaft": "" },
-    { "name": "C. Rademacher", "pos": "A", "alter": 24, "staerke": 4.4, "eigenschaft": "flanke" },
+    { "name": "C. Rademacher", "pos": "A", "alter": 24, "staerke": 4.4, "eigenschaft": "turbo" },
     { "name": "F. Huber", "pos": "M", "alter": 31, "staerke": 6.7, "eigenschaft": "joker" },
     { "name": "M. Wirtz", "pos": "M", "alter": 25, "staerke": 5.9, "eigenschaft": "kopf" },
     { "name": "W. Brömmel", "pos": "M", "alter": 34, "staerke": 5.3, "eigenschaft": "" },
@@ -217,7 +217,7 @@
     { "name": "W. Stolpe", "pos": "S", "alter": 22, "staerke": 5.8, "eigenschaft": "diva" },
     { "name": "K. Thoma", "pos": "S", "alter": 33, "staerke": 5.3, "eigenschaft": "glas" },
     { "name": "C. Kaminski", "pos": "S", "alter": 19, "staerke": 6.6, "eigenschaft": "" },
-    { "name": "A. Tiedemann", "pos": "S", "alter": 23, "staerke": 5.6, "eigenschaft": "all" }
+    { "name": "A. Tiedemann", "pos": "S", "alter": 23, "staerke": 5.6, "eigenschaft": "knips" }
   ],
   "grantelhausen": [
     { "name": "R. Barsch", "pos": "T", "alter": 31, "staerke": 5.6, "eigenschaft": "" },
@@ -234,7 +234,7 @@
     { "name": "R. Blum", "pos": "M", "alter": 32, "staerke": 5.9, "eigenschaft": "" },
     { "name": "T. Kaminski", "pos": "M", "alter": 27, "staerke": 6.1, "eigenschaft": "" },
     { "name": "E. Kranz", "pos": "M", "alter": 33, "staerke": 4.8, "eigenschaft": "" },
-    { "name": "C. Hinrichs", "pos": "S", "alter": 21, "staerke": 5.8, "eigenschaft": "kopf" },
+    { "name": "C. Hinrichs", "pos": "S", "alter": 21, "staerke": 5.8, "eigenschaft": "knips" },
     { "name": "S. Lindner", "pos": "S", "alter": 19, "staerke": 5.9, "eigenschaft": "" },
     { "name": "G. Wuttke", "pos": "S", "alter": 26, "staerke": 6.9, "eigenschaft": "kopf" },
     { "name": "M. Özkan", "pos": "S", "alter": 26, "staerke": 4.4, "eigenschaft": "" }
@@ -249,7 +249,7 @@
     { "name": "L. Rossi", "pos": "A", "alter": 33, "staerke": 6.0, "eigenschaft": "lunge" },
     { "name": "N. Fuchs", "pos": "A", "alter": 18, "staerke": 4.5, "eigenschaft": "" },
     { "name": "D. Huber", "pos": "M", "alter": 20, "staerke": 7.0, "eigenschaft": "kopf" },
-    { "name": "R. Berger", "pos": "M", "alter": 30, "staerke": 6.5, "eigenschaft": "all" },
+    { "name": "R. Berger", "pos": "M", "alter": 30, "staerke": 6.5, "eigenschaft": "zauber" },
     { "name": "D. Brandl", "pos": "M", "alter": 24, "staerke": 5.7, "eigenschaft": "" },
     { "name": "J. Kowalke", "pos": "M", "alter": 27, "staerke": 4.9, "eigenschaft": "diva" },
     { "name": "T. Engel", "pos": "M", "alter": 33, "staerke": 5.5, "eigenschaft": "" },
@@ -257,7 +257,7 @@
     { "name": "U. Stolpe", "pos": "S", "alter": 25, "staerke": 6.8, "eigenschaft": "" },
     { "name": "L. Winter", "pos": "S", "alter": 27, "staerke": 5.8, "eigenschaft": "" },
     { "name": "J. Seidel", "pos": "S", "alter": 18, "staerke": 6.5, "eigenschaft": "" },
-    { "name": "E. Wuttke", "pos": "S", "alter": 19, "staerke": 3.2, "eigenschaft": "frei" }
+    { "name": "E. Wuttke", "pos": "S", "alter": 19, "staerke": 3.2, "eigenschaft": "eis" }
   ],
   "bratwurstberg": [
     { "name": "P. Grube", "pos": "T", "alter": 32, "staerke": 5.6, "eigenschaft": "stein" },
@@ -284,7 +284,7 @@
     { "name": "L. Ilic", "pos": "T", "alter": 19, "staerke": 5.8, "eigenschaft": "kil" },
     { "name": "P. Petrovic", "pos": "A", "alter": 27, "staerke": 4.4, "eigenschaft": "" },
     { "name": "B. Jankowski", "pos": "A", "alter": 20, "staerke": 5.4, "eigenschaft": "flanke" },
-    { "name": "W. Hollerbach", "pos": "A", "alter": 33, "staerke": 5.9, "eigenschaft": "lunge" },
+    { "name": "W. Hollerbach", "pos": "A", "alter": 33, "staerke": 5.9, "eigenschaft": "eis" },
     { "name": "R. Yıldırım", "pos": "A", "alter": 22, "staerke": 5.7, "eigenschaft": "" },
     { "name": "T. Adler", "pos": "A", "alter": 33, "staerke": 5.1, "eigenschaft": "stein" },
     { "name": "G. Ulbrich", "pos": "A", "alter": 19, "staerke": 4.4, "eigenschaft": "" },
@@ -297,13 +297,13 @@
     { "name": "G. Lamprecht", "pos": "S", "alter": 28, "staerke": 7.0, "eigenschaft": "" },
     { "name": "S. Schröder", "pos": "S", "alter": 32, "staerke": 4.8, "eigenschaft": "stein" },
     { "name": "K. Rübsam", "pos": "S", "alter": 22, "staerke": 5.4, "eigenschaft": "" },
-    { "name": "R. Ritter", "pos": "S", "alter": 27, "staerke": 4.5, "eigenschaft": "glas" }
+    { "name": "R. Ritter", "pos": "S", "alter": 27, "staerke": 4.5, "eigenschaft": "knips" }
   ],
   "stollenschuh": [
     { "name": "R. Krause", "pos": "T", "alter": 26, "staerke": 5.1, "eigenschaft": "" },
     { "name": "J. Adler", "pos": "T", "alter": 29, "staerke": 5.1, "eigenschaft": "kil" },
     { "name": "P. Köhler", "pos": "A", "alter": 26, "staerke": 6.3, "eigenschaft": "chef" },
-    { "name": "W. Santos", "pos": "A", "alter": 30, "staerke": 5.8, "eigenschaft": "stein" },
+    { "name": "W. Santos", "pos": "A", "alter": 30, "staerke": 5.8, "eigenschaft": "eis" },
     { "name": "G. Sommer", "pos": "A", "alter": 19, "staerke": 4.9, "eigenschaft": "glas" },
     { "name": "B. Becker", "pos": "A", "alter": 26, "staerke": 5.1, "eigenschaft": "" },
     { "name": "P. Falk", "pos": "A", "alter": 21, "staerke": 5.0, "eigenschaft": "" },
@@ -329,7 +329,7 @@
     { "name": "A. Lang", "pos": "A", "alter": 20, "staerke": 4.6, "eigenschaft": "" },
     { "name": "E. Diallo", "pos": "A", "alter": 18, "staerke": 4.7, "eigenschaft": "" },
     { "name": "H. Kaminski", "pos": "M", "alter": 18, "staerke": 5.3, "eigenschaft": "joker" },
-    { "name": "T. Rettich", "pos": "M", "alter": 29, "staerke": 5.3, "eigenschaft": "diva" },
+    { "name": "T. Rettich", "pos": "M", "alter": 29, "staerke": 5.3, "eigenschaft": "zauber" },
     { "name": "B. Lindner", "pos": "M", "alter": 32, "staerke": 5.2, "eigenschaft": "" },
     { "name": "C. Huber", "pos": "M", "alter": 23, "staerke": 6.0, "eigenschaft": "" },
     { "name": "G. Novak", "pos": "M", "alter": 24, "staerke": 5.3, "eigenschaft": "" },
@@ -343,21 +343,21 @@
     { "name": "R. Seidel", "pos": "T", "alter": 20, "staerke": 4.7, "eigenschaft": "" },
     { "name": "M. Schnabel", "pos": "T", "alter": 23, "staerke": 3.8, "eigenschaft": "katze" },
     { "name": "G. Barsch", "pos": "A", "alter": 23, "staerke": 3.7, "eigenschaft": "kopf" },
-    { "name": "L. Kunze", "pos": "A", "alter": 23, "staerke": 3.2, "eigenschaft": "lunge" },
+    { "name": "L. Kunze", "pos": "A", "alter": 23, "staerke": 3.2, "eigenschaft": "eis" },
     { "name": "C. Knoll", "pos": "A", "alter": 19, "staerke": 5.2, "eigenschaft": "flanke" },
     { "name": "C. Yilmaz", "pos": "A", "alter": 24, "staerke": 3.5, "eigenschaft": "" },
-    { "name": "D. Wuttke", "pos": "A", "alter": 20, "staerke": 5.4, "eigenschaft": "kopf" },
+    { "name": "D. Wuttke", "pos": "A", "alter": 20, "staerke": 5.4, "eigenschaft": "turbo" },
     { "name": "J. Brandl", "pos": "A", "alter": 26, "staerke": 5.0, "eigenschaft": "all" },
     { "name": "E. Drews", "pos": "M", "alter": 20, "staerke": 5.2, "eigenschaft": "kopf" },
     { "name": "F. Pohl", "pos": "M", "alter": 32, "staerke": 6.0, "eigenschaft": "" },
-    { "name": "T. Okoro", "pos": "M", "alter": 26, "staerke": 6.4, "eigenschaft": "kopf" },
+    { "name": "T. Okoro", "pos": "M", "alter": 26, "staerke": 6.4, "eigenschaft": "zauber" },
     { "name": "C. Bauer", "pos": "M", "alter": 33, "staerke": 5.7, "eigenschaft": "" },
     { "name": "L. Köhler", "pos": "M", "alter": 34, "staerke": 4.9, "eigenschaft": "" },
-    { "name": "M. Weber", "pos": "M", "alter": 34, "staerke": 5.0, "eigenschaft": "stein" },
+    { "name": "M. Weber", "pos": "M", "alter": 34, "staerke": 5.0, "eigenschaft": "zauber" },
     { "name": "M. Stein", "pos": "S", "alter": 22, "staerke": 5.5, "eigenschaft": "" },
     { "name": "E. Huber", "pos": "S", "alter": 31, "staerke": 5.0, "eigenschaft": "" },
     { "name": "H. Maurer", "pos": "S", "alter": 26, "staerke": 3.9, "eigenschaft": "" },
-    { "name": "T. Ritter", "pos": "S", "alter": 27, "staerke": 4.7, "eigenschaft": "joker" }
+    { "name": "T. Ritter", "pos": "S", "alter": 27, "staerke": 4.7, "eigenschaft": "eis" }
   ],
   "pillendreh": [
     { "name": "K. Albrecht", "pos": "T", "alter": 25, "staerke": 5.7, "eigenschaft": "" },
@@ -387,9 +387,9 @@
     { "name": "N. Marek", "pos": "A", "alter": 28, "staerke": 5.8, "eigenschaft": "" },
     { "name": "L. Rademacher", "pos": "A", "alter": 26, "staerke": 5.6, "eigenschaft": "" },
     { "name": "H. Dietz", "pos": "A", "alter": 32, "staerke": 6.2, "eigenschaft": "" },
-    { "name": "E. Trautmann", "pos": "A", "alter": 23, "staerke": 4.7, "eigenschaft": "all" },
+    { "name": "E. Trautmann", "pos": "A", "alter": 23, "staerke": 4.7, "eigenschaft": "turbo" },
     { "name": "J. Schlotter", "pos": "M", "alter": 20, "staerke": 6.2, "eigenschaft": "" },
-    { "name": "C. Dragic", "pos": "M", "alter": 20, "staerke": 6.0, "eigenschaft": "kopf" },
+    { "name": "C. Dragic", "pos": "M", "alter": 20, "staerke": 6.0, "eigenschaft": "eis" },
     { "name": "H. Grube", "pos": "M", "alter": 25, "staerke": 4.7, "eigenschaft": "flanke" },
     { "name": "G. Ilic", "pos": "M", "alter": 23, "staerke": 4.6, "eigenschaft": "" },
     { "name": "L. Adler", "pos": "M", "alter": 23, "staerke": 5.1, "eigenschaft": "" },
@@ -414,7 +414,7 @@
     { "name": "H. Demir", "pos": "M", "alter": 32, "staerke": 4.9, "eigenschaft": "" },
     { "name": "C. Schimmel", "pos": "M", "alter": 31, "staerke": 5.6, "eigenschaft": "" },
     { "name": "C. Janssen", "pos": "M", "alter": 25, "staerke": 6.0, "eigenschaft": "heiss" },
-    { "name": "U. Ulbrich", "pos": "S", "alter": 25, "staerke": 4.7, "eigenschaft": "ohr" },
+    { "name": "U. Ulbrich", "pos": "S", "alter": 25, "staerke": 4.7, "eigenschaft": "knips" },
     { "name": "E. Yilmaz", "pos": "S", "alter": 34, "staerke": 4.8, "eigenschaft": "stein" },
     { "name": "G. Quast", "pos": "S", "alter": 25, "staerke": 4.4, "eigenschaft": "" },
     { "name": "H. Vollmer", "pos": "S", "alter": 33, "staerke": 5.4, "eigenschaft": "" }
@@ -423,7 +423,7 @@
     { "name": "F. Kunze", "pos": "T", "alter": 32, "staerke": 6.0, "eigenschaft": "stein" },
     { "name": "H. Nagel", "pos": "T", "alter": 29, "staerke": 5.9, "eigenschaft": "" },
     { "name": "M. Ulbrich", "pos": "A", "alter": 23, "staerke": 4.5, "eigenschaft": "" },
-    { "name": "R. Kaminski", "pos": "A", "alter": 27, "staerke": 3.8, "eigenschaft": "chef" },
+    { "name": "R. Kaminski", "pos": "A", "alter": 27, "staerke": 3.8, "eigenschaft": "turbo" },
     { "name": "F. Kugler", "pos": "A", "alter": 19, "staerke": 5.4, "eigenschaft": "lunge" },
     { "name": "J. Rettich", "pos": "A", "alter": 32, "staerke": 5.7, "eigenschaft": "" },
     { "name": "T. Lindner", "pos": "A", "alter": 21, "staerke": 5.9, "eigenschaft": "flanke" },
@@ -433,7 +433,7 @@
     { "name": "K. Drews", "pos": "M", "alter": 23, "staerke": 5.4, "eigenschaft": "" },
     { "name": "P. Fuchs", "pos": "M", "alter": 28, "staerke": 4.3, "eigenschaft": "all" },
     { "name": "D. Diallo", "pos": "M", "alter": 24, "staerke": 6.2, "eigenschaft": "" },
-    { "name": "M. Maurer", "pos": "M", "alter": 33, "staerke": 4.1, "eigenschaft": "frei" },
+    { "name": "M. Maurer", "pos": "M", "alter": 33, "staerke": 4.1, "eigenschaft": "zauber" },
     { "name": "N. Popescu", "pos": "S", "alter": 18, "staerke": 5.0, "eigenschaft": "" },
     { "name": "D. Göbel", "pos": "S", "alter": 28, "staerke": 4.1, "eigenschaft": "" },
     { "name": "P. Krause", "pos": "S", "alter": 26, "staerke": 6.5, "eigenschaft": "" },
@@ -463,7 +463,7 @@
     { "name": "A. Santos", "pos": "T", "alter": 21, "staerke": 4.5, "eigenschaft": "" },
     { "name": "N. Krause", "pos": "T", "alter": 29, "staerke": 5.0, "eigenschaft": "fliege" },
     { "name": "J. Dietz", "pos": "A", "alter": 21, "staerke": 4.2, "eigenschaft": "" },
-    { "name": "D. Rettich", "pos": "A", "alter": 23, "staerke": 4.7, "eigenschaft": "glas" },
+    { "name": "D. Rettich", "pos": "A", "alter": 23, "staerke": 4.7, "eigenschaft": "turbo" },
     { "name": "S. Zorn", "pos": "A", "alter": 19, "staerke": 5.4, "eigenschaft": "" },
     { "name": "W. Nowotny", "pos": "A", "alter": 32, "staerke": 3.6, "eigenschaft": "" },
     { "name": "G. Brunner", "pos": "A", "alter": 33, "staerke": 4.6, "eigenschaft": "" },
@@ -493,11 +493,11 @@
     { "name": "U. Lindner", "pos": "M", "alter": 22, "staerke": 5.6, "eigenschaft": "glas" },
     { "name": "G. Mertens", "pos": "M", "alter": 32, "staerke": 4.1, "eigenschaft": "kopf" },
     { "name": "W. Seidel", "pos": "M", "alter": 29, "staerke": 4.9, "eigenschaft": "" },
-    { "name": "R. Quast", "pos": "M", "alter": 20, "staerke": 4.0, "eigenschaft": "frei" },
-    { "name": "H. Hecht", "pos": "S", "alter": 26, "staerke": 5.5, "eigenschaft": "diva" },
+    { "name": "R. Quast", "pos": "M", "alter": 20, "staerke": 4.0, "eigenschaft": "eis" },
+    { "name": "H. Hecht", "pos": "S", "alter": 26, "staerke": 5.5, "eigenschaft": "eis" },
     { "name": "T. Barsch", "pos": "S", "alter": 29, "staerke": 4.4, "eigenschaft": "joker" },
     { "name": "J. Ziegler", "pos": "S", "alter": 30, "staerke": 5.1, "eigenschaft": "" },
-    { "name": "N. Lüders", "pos": "S", "alter": 33, "staerke": 5.1, "eigenschaft": "glas" }
+    { "name": "N. Lüders", "pos": "S", "alter": 33, "staerke": 5.1, "eigenschaft": "turbo" }
   ],
   "gibtsnicht": [
     { "name": "M. Ostermann", "pos": "T", "alter": 24, "staerke": 4.9, "eigenschaft": "kil" },
@@ -515,7 +515,7 @@
     { "name": "N. Ilic", "pos": "M", "alter": 24, "staerke": 4.4, "eigenschaft": "" },
     { "name": "D. Klöbner", "pos": "M", "alter": 25, "staerke": 5.5, "eigenschaft": "" },
     { "name": "E. Ulbrich", "pos": "S", "alter": 32, "staerke": 5.1, "eigenschaft": "stein" },
-    { "name": "K. Zorn", "pos": "S", "alter": 24, "staerke": 4.4, "eigenschaft": "joker" },
+    { "name": "K. Zorn", "pos": "S", "alter": 24, "staerke": 4.4, "eigenschaft": "zauber" },
     { "name": "J. Hinrichs", "pos": "S", "alter": 28, "staerke": 5.7, "eigenschaft": "kopf" },
     { "name": "R. Petrovic", "pos": "S", "alter": 18, "staerke": 5.7, "eigenschaft": "" }
   ],
@@ -547,12 +547,12 @@
     { "name": "B. Sommer", "pos": "A", "alter": 22, "staerke": 4.7, "eigenschaft": "" },
     { "name": "N. Hartung", "pos": "A", "alter": 21, "staerke": 3.4, "eigenschaft": "" },
     { "name": "D. Iversen", "pos": "A", "alter": 34, "staerke": 4.8, "eigenschaft": "" },
-    { "name": "P. Nowotny", "pos": "A", "alter": 31, "staerke": 4.6, "eigenschaft": "stein" },
+    { "name": "P. Nowotny", "pos": "A", "alter": 31, "staerke": 4.6, "eigenschaft": "turbo" },
     { "name": "D. Oppermann", "pos": "M", "alter": 33, "staerke": 4.2, "eigenschaft": "" },
-    { "name": "K. Zöllner", "pos": "M", "alter": 34, "staerke": 5.3, "eigenschaft": "all" },
+    { "name": "K. Zöllner", "pos": "M", "alter": 34, "staerke": 5.3, "eigenschaft": "eis" },
     { "name": "F. Lindner", "pos": "M", "alter": 20, "staerke": 4.9, "eigenschaft": "" },
     { "name": "S. Paulsen", "pos": "M", "alter": 29, "staerke": 5.2, "eigenschaft": "" },
-    { "name": "N. Kunze", "pos": "M", "alter": 23, "staerke": 4.0, "eigenschaft": "glas" },
+    { "name": "N. Kunze", "pos": "M", "alter": 23, "staerke": 4.0, "eigenschaft": "zauber" },
     { "name": "B. Rübsam", "pos": "M", "alter": 25, "staerke": 4.4, "eigenschaft": "" },
     { "name": "J. Pfeffer", "pos": "S", "alter": 34, "staerke": 5.0, "eigenschaft": "tod" },
     { "name": "H. Hollerbach", "pos": "S", "alter": 31, "staerke": 3.3, "eigenschaft": "" },
@@ -574,7 +574,7 @@
     { "name": "L. Ostermann", "pos": "M", "alter": 28, "staerke": 4.5, "eigenschaft": "" },
     { "name": "C. Wendt", "pos": "M", "alter": 26, "staerke": 3.6, "eigenschaft": "flanke" },
     { "name": "S. Jankowski", "pos": "M", "alter": 32, "staerke": 4.5, "eigenschaft": "" },
-    { "name": "F. Alber", "pos": "S", "alter": 19, "staerke": 4.6, "eigenschaft": "all" },
+    { "name": "F. Alber", "pos": "S", "alter": 19, "staerke": 4.6, "eigenschaft": "turbo" },
     { "name": "E. Dragic", "pos": "S", "alter": 24, "staerke": 4.6, "eigenschaft": "tod" },
     { "name": "C. Sommer", "pos": "S", "alter": 30, "staerke": 4.8, "eigenschaft": "" },
     { "name": "J. Drews", "pos": "S", "alter": 19, "staerke": 4.5, "eigenschaft": "" }
@@ -597,7 +597,7 @@
     { "name": "S. Lüders", "pos": "S", "alter": 31, "staerke": 3.8, "eigenschaft": "" },
     { "name": "G. Falk", "pos": "S", "alter": 21, "staerke": 3.6, "eigenschaft": "ohr" },
     { "name": "K. Stolpe", "pos": "S", "alter": 29, "staerke": 5.3, "eigenschaft": "tod" },
-    { "name": "A. Kugler", "pos": "S", "alter": 32, "staerke": 5.3, "eigenschaft": "all" }
+    { "name": "A. Kugler", "pos": "S", "alter": 32, "staerke": 5.3, "eigenschaft": "knips" }
   ],
   "elfmeterdingen": [
     { "name": "G. Winter", "pos": "T", "alter": 29, "staerke": 5.1, "eigenschaft": "" },
@@ -606,13 +606,13 @@
     { "name": "M. Dorn", "pos": "A", "alter": 26, "staerke": 3.0, "eigenschaft": "glas" },
     { "name": "N. Silva", "pos": "A", "alter": 21, "staerke": 3.9, "eigenschaft": "chef" },
     { "name": "W. Zorn", "pos": "A", "alter": 21, "staerke": 4.9, "eigenschaft": "heiss" },
-    { "name": "W. Yıldırım", "pos": "A", "alter": 28, "staerke": 4.1, "eigenschaft": "abr" },
+    { "name": "W. Yıldırım", "pos": "A", "alter": 28, "staerke": 4.1, "eigenschaft": "turbo" },
     { "name": "R. Paulsen", "pos": "A", "alter": 30, "staerke": 4.5, "eigenschaft": "" },
     { "name": "P. Popescu", "pos": "M", "alter": 30, "staerke": 4.1, "eigenschaft": "stein" },
     { "name": "G. Iversen", "pos": "M", "alter": 27, "staerke": 4.3, "eigenschaft": "" },
     { "name": "B. Weber", "pos": "M", "alter": 24, "staerke": 4.8, "eigenschaft": "diva" },
     { "name": "W. Albrecht", "pos": "M", "alter": 29, "staerke": 5.9, "eigenschaft": "" },
-    { "name": "E. Schnabel", "pos": "M", "alter": 19, "staerke": 5.1, "eigenschaft": "flanke" },
+    { "name": "E. Schnabel", "pos": "M", "alter": 19, "staerke": 5.1, "eigenschaft": "zauber" },
     { "name": "A. Schröder", "pos": "M", "alter": 19, "staerke": 4.5, "eigenschaft": "" },
     { "name": "J. Engel", "pos": "S", "alter": 31, "staerke": 4.6, "eigenschaft": "" },
     { "name": "N. Klöbner", "pos": "S", "alter": 21, "staerke": 4.2, "eigenschaft": "" },
@@ -636,7 +636,7 @@
     { "name": "G. Kranz", "pos": "M", "alter": 34, "staerke": 4.2, "eigenschaft": "" },
     { "name": "L. Kugler", "pos": "S", "alter": 32, "staerke": 4.0, "eigenschaft": "" },
     { "name": "C. Paulsen", "pos": "S", "alter": 31, "staerke": 3.8, "eigenschaft": "" },
-    { "name": "B. Zorn", "pos": "S", "alter": 25, "staerke": 4.8, "eigenschaft": "frei" },
+    { "name": "B. Zorn", "pos": "S", "alter": 25, "staerke": 4.8, "eigenschaft": "knips" },
     { "name": "A. Albrecht", "pos": "S", "alter": 19, "staerke": 5.0, "eigenschaft": "" }
   ],
   "kellerkind": [
@@ -733,7 +733,7 @@
     { "name": "J. Schimmel", "pos": "M", "alter": 32, "staerke": 4.1, "eigenschaft": "" },
     { "name": "J. Ostermann", "pos": "M", "alter": 31, "staerke": 3.1, "eigenschaft": "" },
     { "name": "W. Diallo", "pos": "M", "alter": 34, "staerke": 3.0, "eigenschaft": "" },
-    { "name": "D. Lüders", "pos": "M", "alter": 32, "staerke": 5.7, "eigenschaft": "diva" },
+    { "name": "D. Lüders", "pos": "M", "alter": 32, "staerke": 5.7, "eigenschaft": "zauber" },
     { "name": "K. Kessler", "pos": "S", "alter": 33, "staerke": 4.2, "eigenschaft": "" },
     { "name": "L. Stein", "pos": "S", "alter": 23, "staerke": 3.5, "eigenschaft": "diva" },
     { "name": "T. Ilic", "pos": "S", "alter": 23, "staerke": 3.9, "eigenschaft": "kopf" },
@@ -777,7 +777,7 @@
     { "name": "F. Jankowski", "pos": "S", "alter": 32, "staerke": 4.5, "eigenschaft": "stein" },
     { "name": "K. Petersen", "pos": "S", "alter": 27, "staerke": 4.4, "eigenschaft": "" },
     { "name": "E. Falk", "pos": "S", "alter": 24, "staerke": 4.2, "eigenschaft": "" },
-    { "name": "C. Maurer", "pos": "S", "alter": 18, "staerke": 2.7, "eigenschaft": "diva" }
+    { "name": "C. Maurer", "pos": "S", "alter": 18, "staerke": 2.7, "eigenschaft": "turbo" }
   ],
   "printenberg": [
     { "name": "D. Yilmaz", "pos": "T", "alter": 28, "staerke": 3.1, "eigenschaft": "" },
@@ -794,7 +794,7 @@
     { "name": "G. Marek", "pos": "M", "alter": 26, "staerke": 4.5, "eigenschaft": "heiss" },
     { "name": "L. Okoro", "pos": "M", "alter": 18, "staerke": 5.2, "eigenschaft": "frei" },
     { "name": "J. Ulbrich", "pos": "M", "alter": 34, "staerke": 2.4, "eigenschaft": "" },
-    { "name": "W. Weber", "pos": "S", "alter": 32, "staerke": 4.9, "eigenschaft": "stein" },
+    { "name": "W. Weber", "pos": "S", "alter": 32, "staerke": 4.9, "eigenschaft": "knips" },
     { "name": "P. Kugler", "pos": "S", "alter": 22, "staerke": 4.3, "eigenschaft": "" },
     { "name": "E. Nagel", "pos": "S", "alter": 32, "staerke": 3.7, "eigenschaft": "" },
     { "name": "R. Engel", "pos": "S", "alter": 32, "staerke": 4.2, "eigenschaft": "" }
@@ -810,14 +810,14 @@
     { "name": "W. Vollmer", "pos": "A", "alter": 25, "staerke": 3.8, "eigenschaft": "kopf" },
     { "name": "J. Ilic", "pos": "M", "alter": 19, "staerke": 3.3, "eigenschaft": "" },
     { "name": "S. Stolpe", "pos": "M", "alter": 30, "staerke": 4.2, "eigenschaft": "" },
-    { "name": "F. Rossi", "pos": "M", "alter": 30, "staerke": 2.6, "eigenschaft": "stein" },
+    { "name": "F. Rossi", "pos": "M", "alter": 30, "staerke": 2.6, "eigenschaft": "eis" },
     { "name": "C. Trautmann", "pos": "M", "alter": 28, "staerke": 3.0, "eigenschaft": "" },
     { "name": "E. Rettich", "pos": "M", "alter": 24, "staerke": 4.1, "eigenschaft": "chef" },
     { "name": "B. Brunner", "pos": "M", "alter": 34, "staerke": 3.2, "eigenschaft": "" },
     { "name": "F. Rübsam", "pos": "S", "alter": 34, "staerke": 3.9, "eigenschaft": "" },
     { "name": "T. Hinrichs", "pos": "S", "alter": 27, "staerke": 4.1, "eigenschaft": "all" },
     { "name": "W. Moosbach", "pos": "S", "alter": 32, "staerke": 4.6, "eigenschaft": "" },
-    { "name": "S. Lang", "pos": "S", "alter": 20, "staerke": 4.4, "eigenschaft": "tod" }
+    { "name": "S. Lang", "pos": "S", "alter": 20, "staerke": 4.4, "eigenschaft": "turbo" }
   ],
   "pudelnass": [
     { "name": "L. Rübsam", "pos": "T", "alter": 23, "staerke": 3.8, "eigenschaft": "katze" },
@@ -895,7 +895,7 @@
     { "name": "J. Gruber", "pos": "M", "alter": 33, "staerke": 3.3, "eigenschaft": "kopf" },
     { "name": "B. Hartung", "pos": "M", "alter": 23, "staerke": 4.5, "eigenschaft": "lunge" },
     { "name": "S. Czerny", "pos": "S", "alter": 33, "staerke": 3.0, "eigenschaft": "" },
-    { "name": "P. Knoll", "pos": "S", "alter": 21, "staerke": 2.6, "eigenschaft": "joker" },
+    { "name": "P. Knoll", "pos": "S", "alter": 21, "staerke": 2.6, "eigenschaft": "knips" },
     { "name": "U. Dragic", "pos": "S", "alter": 18, "staerke": 3.6, "eigenschaft": "" },
     { "name": "E. Bauer", "pos": "S", "alter": 25, "staerke": 4.4, "eigenschaft": "" }
   ],
@@ -912,7 +912,7 @@
     { "name": "D. Schlotter", "pos": "M", "alter": 25, "staerke": 4.7, "eigenschaft": "diva" },
     { "name": "R. Czerny", "pos": "M", "alter": 19, "staerke": 5.0, "eigenschaft": "diva" },
     { "name": "S. Ulbrich", "pos": "M", "alter": 18, "staerke": 4.0, "eigenschaft": "lunge" },
-    { "name": "D. Zorn", "pos": "M", "alter": 23, "staerke": 4.5, "eigenschaft": "kopf" },
+    { "name": "D. Zorn", "pos": "M", "alter": 23, "staerke": 4.5, "eigenschaft": "zauber" },
     { "name": "F. Stolpe", "pos": "M", "alter": 21, "staerke": 4.0, "eigenschaft": "glas" },
     { "name": "E. Santos", "pos": "S", "alter": 28, "staerke": 3.9, "eigenschaft": "" },
     { "name": "F. Stein", "pos": "S", "alter": 29, "staerke": 3.8, "eigenschaft": "all" },
@@ -937,7 +937,7 @@
     { "name": "A. Stein", "pos": "S", "alter": 21, "staerke": 3.7, "eigenschaft": "glas" },
     { "name": "J. Okoro", "pos": "S", "alter": 20, "staerke": 3.8, "eigenschaft": "diva" },
     { "name": "P. Fiedler", "pos": "S", "alter": 34, "staerke": 4.1, "eigenschaft": "" },
-    { "name": "A. Moosbach", "pos": "S", "alter": 20, "staerke": 4.8, "eigenschaft": "glas" }
+    { "name": "A. Moosbach", "pos": "S", "alter": 20, "staerke": 4.8, "eigenschaft": "knips" }
   ],
   "welkelilie": [
     { "name": "N. Mertens", "pos": "T", "alter": 19, "staerke": 3.3, "eigenschaft": "" },
@@ -955,7 +955,7 @@
     { "name": "T. Zöllner", "pos": "M", "alter": 25, "staerke": 2.5, "eigenschaft": "" },
     { "name": "J. Lang", "pos": "M", "alter": 28, "staerke": 4.1, "eigenschaft": "" },
     { "name": "T. Göbel", "pos": "S", "alter": 26, "staerke": 3.6, "eigenschaft": "" },
-    { "name": "T. Özkan", "pos": "S", "alter": 20, "staerke": 3.5, "eigenschaft": "glas" },
+    { "name": "T. Özkan", "pos": "S", "alter": 20, "staerke": 3.5, "eigenschaft": "zauber" },
     { "name": "D. Demir", "pos": "S", "alter": 31, "staerke": 3.4, "eigenschaft": "" },
     { "name": "A. Alber", "pos": "S", "alter": 19, "staerke": 3.7, "eigenschaft": "" }
   ],
@@ -974,7 +974,7 @@
     { "name": "D. Stein", "pos": "M", "alter": 25, "staerke": 2.8, "eigenschaft": "" },
     { "name": "H. Seidel", "pos": "M", "alter": 20, "staerke": 3.0, "eigenschaft": "" },
     { "name": "P. Meinert", "pos": "M", "alter": 25, "staerke": 4.8, "eigenschaft": "" },
-    { "name": "H. Petrovic", "pos": "S", "alter": 32, "staerke": 3.7, "eigenschaft": "stein" },
+    { "name": "H. Petrovic", "pos": "S", "alter": 32, "staerke": 3.7, "eigenschaft": "turbo" },
     { "name": "K. Wirtz", "pos": "S", "alter": 20, "staerke": 3.9, "eigenschaft": "" },
     { "name": "W. Falk", "pos": "S", "alter": 31, "staerke": 3.0, "eigenschaft": "glas" },
     { "name": "A. Ulbrich", "pos": "S", "alter": 25, "staerke": 4.0, "eigenschaft": "" }
@@ -997,7 +997,7 @@
     { "name": "S. Quast", "pos": "S", "alter": 25, "staerke": 4.3, "eigenschaft": "" },
     { "name": "M. Fiedler", "pos": "S", "alter": 21, "staerke": 2.2, "eigenschaft": "" },
     { "name": "G. Tietz", "pos": "S", "alter": 22, "staerke": 4.0, "eigenschaft": "frei" },
-    { "name": "N. Drews", "pos": "S", "alter": 23, "staerke": 2.7, "eigenschaft": "ohr" }
+    { "name": "N. Drews", "pos": "S", "alter": 23, "staerke": 2.7, "eigenschaft": "zauber" }
   ],
   "zapfenstreich": [
     { "name": "A. Krause", "pos": "T", "alter": 21, "staerke": 4.6, "eigenschaft": "katze" },
@@ -1053,7 +1053,7 @@
     { "name": "C. Lüders", "pos": "M", "alter": 18, "staerke": 3.7, "eigenschaft": "chef" },
     { "name": "W. Krause", "pos": "M", "alter": 20, "staerke": 2.7, "eigenschaft": "lunge" },
     { "name": "S. Janssen", "pos": "M", "alter": 21, "staerke": 3.5, "eigenschaft": "" },
-    { "name": "M. Petrovic", "pos": "M", "alter": 19, "staerke": 3.7, "eigenschaft": "chef" },
+    { "name": "M. Petrovic", "pos": "M", "alter": 19, "staerke": 3.7, "eigenschaft": "eis" },
     { "name": "F. Maurer", "pos": "S", "alter": 31, "staerke": 4.4, "eigenschaft": "" },
     { "name": "R. Kessler", "pos": "S", "alter": 33, "staerke": 1.8, "eigenschaft": "" },
     { "name": "M. Santos", "pos": "S", "alter": 25, "staerke": 3.5, "eigenschaft": "" },
@@ -1070,7 +1070,7 @@
     { "name": "T. Schröder", "pos": "A", "alter": 33, "staerke": 3.8, "eigenschaft": "" },
     { "name": "R. Stein", "pos": "M", "alter": 31, "staerke": 1.5, "eigenschaft": "" },
     { "name": "H. Weber", "pos": "M", "alter": 34, "staerke": 3.1, "eigenschaft": "heiss" },
-    { "name": "L. Göbel", "pos": "M", "alter": 25, "staerke": 2.4, "eigenschaft": "lunge" },
+    { "name": "L. Göbel", "pos": "M", "alter": 25, "staerke": 2.4, "eigenschaft": "eis" },
     { "name": "P. Alber", "pos": "M", "alter": 27, "staerke": 2.4, "eigenschaft": "flanke" },
     { "name": "F. Marek", "pos": "M", "alter": 19, "staerke": 4.3, "eigenschaft": "" },
     { "name": "L. Yıldırım", "pos": "M", "alter": 28, "staerke": 2.8, "eigenschaft": "" },

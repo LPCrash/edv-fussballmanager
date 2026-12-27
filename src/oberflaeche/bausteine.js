@@ -1,5 +1,5 @@
 /* Wiederverwendbare Teile der Oberfläche */
-import { EIGENSCHAFTEN, SPIELWEISEN } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, SPIELWEISEN, TRAINING } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
 import {
@@ -8,8 +8,10 @@ import {
   einsatzbereit,
   kannPosition,
   spielerVon,
+  uebungsstand,
 } from "../kern/spieler.js";
 import { geschaetztesTalent } from "../kern/mitarbeiter.js";
+import { WACKELT, uebbar } from "../kern/uebung.js";
 import { TALENT_MAX } from "../kern/talent.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
@@ -58,9 +60,27 @@ export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i
 export const balken = (n, v) =>
   `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
 
+/** „62 %“: wie gut die Fähigkeit sitzt, rot, wenn sie bald verloren geht. Leer bei Charaktersache. */
+export function uebungsangabe(p) {
+  if (!uebbar(p)) return "";
+  const v = Math.max(1, Math.round(uebungsstand(p)));
+  return `<span class="fest ${v < WACKELT && !EIGENSCHAFTEN[p.t].macke ? "r" : ""}">${v} %</span>`;
+}
+
+/** Was eine Fähigkeit bewirkt, wie gut sie sitzt und welches Training etwas daran ändert. */
+export function faehigkeitstext(p) {
+  const { wirkung, training, macke } = EIGENSCHAFTEN[p.t];
+  return (
+    wirkung +
+    (training
+      ? ` Ausgeprägt zu ${uebungsangabe(p)}, das Training „${TRAINING[training].name}“ ${macke ? "gewöhnt es ihm ab" : "macht ihn besser"}.`
+      : " Das ist Charaktersache, da hilft kein Training.")
+  );
+}
+
 /** Name einer Eigenschaft und was sie bewirkt. */
 export const wirkungstext = (p) =>
-  p.t ? `<p><span class="c">${EIGENSCHAFTEN[p.t].name}:</span> ${EIGENSCHAFTEN[p.t].wirkung}</p>` : "";
+  p.t ? `<p><span class="c">${EIGENSCHAFTEN[p.t].name}:</span> ${faehigkeitstext(p)}</p>` : "";
 
 /** „Talent ca. ★★★☆☆“: nur die Schätzung des Mitarbeiters auf diesem Posten, nie der wahre Wert. */
 export function talentangabe(p, posten) {
@@ -79,7 +99,7 @@ export function spielerangaben(p, posten) {
   return [
     ausfall,
     posten ? talentangabe(p, posten) : "",
-    p.t ? EIGENSCHAFTEN[p.t].name : "",
+    p.t ? `${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)}`.trim() : "",
     p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : "",
   ]
     .filter(Boolean)
@@ -113,7 +133,7 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p>Die Prozentzahl hinter der Eigenschaft sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {
@@ -136,7 +156,7 @@ export function tauschhinweis(xi, sl, c, bn, dis) {
   if (istLuecke(k))
     return `Lücke: ${kuerzel(slot)}. Tippe an, wer aus der Elf dorthin rücken soll. Die Lücke wandert auf seinen Platz.`;
   const { t } = spielerVon(c, k),
-    wirkung = t ? `<span class="c">${EIGENSCHAFTEN[t].name}: ${EIGENSCHAFTEN[t].wirkung}</span><br>` : "",
+    wirkung = t ? `<span class="c">${EIGENSCHAFTEN[t].name}: ${faehigkeitstext(spielerVon(c, k))}</span><br>` : "",
     passt = passendZu(xi, sl, c),
     da = [
       ...xi.map((_, i) => kennungAnPlatz(xi, i)),

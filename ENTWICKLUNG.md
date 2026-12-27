@@ -50,10 +50,23 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Großes Spiel** für die Diva: jedes Pokalspiel und in der Liga jeder Gegner, der gerade auf Platz 1 bis 3 steht.
 - **Heißsporn und Abräumer** senken die Zahl der gegnerischen Chancen, zusammen höchstens um 20 %.
 - **Vereinsurgestein** wird man erst ab 30. Jeden Sommer trifft es 6 % der älteren Spieler ohne Eigenschaft, sonst stürbe die Sorte aus. Mehrere im Kader zählen beim Lernen nicht doppelt.
-- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Eigenschaft hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Eigenschaften liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
+- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Eigenschaft hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Eigenschaften liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Zauberfuß, Knipser und Turbo liegen zwischen 0,05 und 0,1, der Eiskalte bei 0,03 und dafür im Elfmeterschießen vorn. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
+
+## Übung: Fähigkeiten verändern sich
+
+- **`ks`** (0 bis 100) sagt, wie ausgeprägt die Fähigkeit eines Spielers ist. Bei 60 wirkt sie wie in `eigenschaften.js` angegeben, bei 100 um 40 % stärker, kurz vor 0 um 60 % schwächer (`grad` in `spieler.js`). Bei 0 ist sie weg. Fehlt der Wert wie in älteren Spielständen, gilt 60. Regeln in `src/kern/uebung.js`.
+- **Training:** `training` in `eigenschaften.json` ordnet jede Fähigkeit einer Trainingsart zu. Passendes Training holt 20 % des Rests bis 100 auf, jede andere Woche kostet 1,6 Punkte. Wer nie übt, verliert sie nach etwa einer Saison.
+- **`macke`:** Chancentod, Heißsporn, Gläserne Knochen und Fliegenfänger gewöhnt das passende Training ab, sonst kommen sie langsam bis 60 zurück. Aus einem geheilten Chancentod wird mit 20 % ein Knipser.
+- **Charaktersache:** Diva, Joker und Vereinsurgestein haben kein `training` und ändern sich nur durch Ereignisse, Joker und Urgestein entstehen auch von selbst.
+- **Spiele:** `merke` notiert in `x.erl`, was ein Spieler erlebt. Nach dem Abpfiff verändert das seine Fähigkeit (`ERLEBNIS`) oder weckt selten eine neue (`WECKT`). Testspiele zählen nicht.
+- **Neue Fähigkeiten** entstehen umso seltener, je mehr der Kader schon hat, ab 60 % der Spieler durch Training und Spiele gar nicht mehr.
+- **Computervereine** pendeln um 60, ohne dass man ihr Training sieht.
+- **Balance:** Simuliert kommen je Manager und Saison rund ein bis anderthalb Fähigkeiten dazu, null bis eine geht verloren. Der Anteil der Könner steigt bei Computervereinen in fünf Jahren von 38 auf rund 45 %.
+- **Ereignisse:** `ks` ändert die Ausprägung (mindestens 5 bleiben), `neu` gibt eine Fähigkeit, `weg` nimmt sie. Bedingungen dazu: `ohne` (noch keine Fähigkeit) und `pos`.
 
 ## Training und Eingespieltheit
 
+- Acht Trainingsarten. Torschuss, Standards und Zweikampf wirken genau im nächsten Spiel (`TRAINIERT` in `spielberechnung.js`): Torschuss 15 % mehr eigene und 5 % weniger gegnerische Treffer, Standards 50 % mehr eigene und 25 % weniger gegnerische Treffer nach Freistoß, Ecke, Halbfeldflanke und Einwurf, Zweikampf 15 % weniger gegnerische Chancen. Das sind rund 0,2, 0,15 und 0,15 Tore pro Spiel.
 - Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.
 - Jedes Spiel und die Taktiktafel verbessern das gespielte System. Jeder Liga-Spieltag ohne Einsatz kostet ein System 1,5 Punkte (nicht unter 20), die Sommerpause alle 15.
 - Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.

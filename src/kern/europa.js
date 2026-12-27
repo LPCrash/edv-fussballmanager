@@ -2,7 +2,8 @@
    Elfmeterschießen */
 import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
-import { effektiveStaerke, spielerVon } from "./spieler.js";
+import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
+import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { sorgeFuerKader } from "./verein.js";
@@ -237,7 +238,11 @@ export function elfmeterschiessen(m, min) {
             .slice(1)
             .map((id) => spielerVon(x.c, id))
             .filter(Boolean)
-            .sort((a, b) => effektiveStaerke(b, "") - effektiveStaerke(a, "")),
+            /* Eiskalte schießen zuerst */
+            .sort(
+              (a, b) =>
+                (b.t === "eis") - (a.t === "eis") || effektiveStaerke(b, "") - effektiveStaerke(a, ""),
+            ),
     ),
     sichtbar = m.s.some((x) => x.hu),
     entschieden = (n, i) => {
@@ -250,17 +255,25 @@ export function elfmeterschiessen(m, min) {
       const x = m.s[i],
         y = m.s[1 - i];
       let quote = 0.75,
+        a,
+        k,
         o;
       if (!m.schnell) {
-        const a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null,
-          k = spielerVon(y.c, y.xi[0]);
-        quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 : 0) - (a?.t === "tod" ? 0.15 : 0);
+        a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null;
+        k = spielerVon(y.c, y.xi[0]);
+        quote +=
+          (x.c.pen ? 0.1 : 0) -
+          (k?.t === "kil" ? 0.2 * grad(k) : 0) -
+          (a?.t === "tod" ? 0.15 * grad(a) : 0) +
+          (a?.t === "eis" ? 0.15 * grad(a) : 0);
         o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
       }
       const drin = zufall() < quote;
       if (drin) stand[i]++;
       fertig = entschieden(n, i);
       if (m.schnell) continue;
+      merke(x, a, drin ? "elfertor" : "elferdaneben");
+      merke(y, k, drin ? "elferdrin" : "elfergehalten");
       zeilen.push(
         { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, ...spieltext("momelf", o, i, sichtbar) },
         {

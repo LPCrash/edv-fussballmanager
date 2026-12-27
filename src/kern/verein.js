@@ -25,6 +25,9 @@ export function neuerVerein(d) {
     tr: "ball",
     pen: 0,
     schuss: 0,
+    /* Training von Standards und Zweikampf, wirkt wie `pen` und `schuss` genau ein Spiel */
+    std: 0,
+    zwk: 0,
     tac: {
       f,
       aus: 0,

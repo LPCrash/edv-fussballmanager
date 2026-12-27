@@ -966,6 +966,10 @@ td[class^="s-"] {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.uebt {
+  margin-top: 8px;
+}
 </style></head><body>
 <main id="app" aria-live="off"></main>
 <script>
@@ -1026,97 +1030,187 @@ td[class^="s-"] {
     kil: {
       name: "Elfmeterkiller",
       positionen: "T",
-      wirkung: "Hält deutlich mehr Elfmeter, auch im Elfmeterschießen."
+      training: "elf",
+      wirkung: "Hält deutlich mehr Elfmeter, auch im Elfmeterschießen.",
+      neu: "{n} riecht neuerdings, wohin der Elfmeter geht. Jetzt ist er ein Elfmeterkiller.",
+      weg: "{n} fliegt beim Elfmeter nur noch in die falsche Ecke. Der Elfmeterkiller ist Geschichte."
     },
     kopf: {
       name: "Kopfballungeheuer",
       positionen: "AMS",
-      wirkung: "Trifft per Kopf viel häufiger."
+      training: "standard",
+      wirkung: "Trifft per Kopf viel häufiger.",
+      neu: "{n} köpft im Training die Lampen aus. Ein Kopfballungeheuer ist geboren!",
+      weg: "{n} bekommt beim Kopfball Migräne. Das Kopfballungeheuer ist gezähmt."
     },
     diva: {
       name: "Diva",
       positionen: "MS",
-      wirkung: "Dreht im Pokal und gegen die ersten drei der Tabelle auf. Die Form schwankt doppelt so stark."
+      wirkung: "Dreht im Pokal und gegen die ersten drei der Tabelle auf. Die Form schwankt doppelt so stark.",
+      neu: "{n} verlangt einen eigenen Spiegel in der Kabine. Willkommen, Diva.",
+      weg: "{n} trägt seine Tasche jetzt selbst. Die Diva ist ausgezogen."
     },
     heiss: {
       name: "Heißsporn",
       positionen: "AM",
-      wirkung: "Gewinnt Zweikämpfe, der Gegner hat weniger Chancen. Sieht aber öfter Karten."
+      training: "zwei",
+      macke: true,
+      wirkung: "Gewinnt Zweikämpfe, der Gegner hat weniger Chancen. Sieht aber öfter Karten.",
+      neu: "{n} knurrt schon beim Aufwärmen. Da wächst ein Heißsporn heran.",
+      weg: "{n} zählt jetzt bis zehn, bevor er grätscht. Kein Heißsporn mehr."
     },
     joker: {
       name: "Joker",
       positionen: "MS",
-      wirkung: "Nach der Einwechslung deutlich stärker."
+      wirkung: "Nach der Einwechslung deutlich stärker.",
+      neu: "Kaum eingewechselt, schon trifft er: {n} ist jetzt ein Joker.",
+      weg: "{n} sticht nicht mehr. Der Joker ist aus dem Spiel."
     },
     lunge: {
       name: "Pferdelunge",
       positionen: "AM",
-      wirkung: "Wird nur etwa halb so schnell müde."
+      training: "lauf",
+      wirkung: "Wird nur etwa halb so schnell müde.",
+      neu: "{n} ist nach dem Waldlauf gleich noch mal losgelaufen. Eine Pferdelunge!",
+      weg: "{n} braucht neuerdings auf halber Treppe eine Pause. Die Pferdelunge ist dahin."
     },
     glas: {
       name: "Gläserne Knochen",
       positionen: "AMS",
-      wirkung: "Mit mindestens 80 % Fitness ein Edeltechniker und deutlich stärker. Verletzt sich aber öfter."
+      training: "erholung",
+      macke: true,
+      wirkung: "Mit mindestens 80 % Fitness ein Edeltechniker und deutlich stärker. Verletzt sich aber öfter.",
+      neu: "{n} hat sich beim Schuhebinden verhoben. Der Arzt murmelt etwas von Gläsernen Knochen.",
+      weg: "{n} ist gegen einen Pfosten gelaufen. Der Pfosten ist kaputt. Keine Gläsernen Knochen mehr!"
     },
     frei: {
       name: "Freistoßgott",
       positionen: "MS",
-      wirkung: "Schießt die Freistöße und trifft dabei dreimal so oft."
+      training: "standard",
+      wirkung: "Schießt die Freistöße und trifft dabei dreimal so oft.",
+      neu: "{n} zirkelt Freistöße jetzt um die Mauer und durchs Kellerfenster. Ein Freistoßgott!",
+      weg: "{n} trifft beim Freistoß nur noch die Würstchenbude. Vom Gott bleibt ein Freistoß."
     },
     chef: {
       name: "Führungsspieler",
       positionen: "AM",
-      wirkung: "Macht die ganze Elf 2 % stärker. Mehrere zählen nicht doppelt."
+      training: "taktik",
+      wirkung: "Macht die ganze Elf 2 % stärker. Mehrere zählen nicht doppelt.",
+      neu: "{n} hat die Kabinenansprache übernommen. Alle hören zu. Ein Führungsspieler!",
+      weg: "{n} ruft, keiner dreht sich um. Kein Führungsspieler mehr."
     },
     tod: {
       name: "Chancentod",
       positionen: "S",
-      wirkung: "Schafft Chancen und legt anderen auf. Selbst trifft er seltener, auch vom Elfmeterpunkt."
+      training: "schuss",
+      macke: true,
+      wirkung: "Schafft Chancen und legt anderen auf. Selbst trifft er seltener, auch vom Elfmeterpunkt.",
+      neu: "{n} trifft das Tor nicht mal mehr beim Aufhängen der Netze. Ein Chancentod.",
+      weg: "{n} trifft wieder! Der Chancentod ist besiegt."
     },
     raum: {
       name: "Strafraumkönig",
       positionen: "T",
-      wirkung: "Pflückt Flanken und Ecken weg. Kopfbälle des Gegners sind seltener drin."
+      training: "standard",
+      wirkung: "Pflückt Flanken und Ecken weg. Kopfbälle des Gegners sind seltener drin.",
+      neu: "{n} pflückt Flanken wie Äpfel. Ab sofort ist er Strafraumkönig.",
+      weg: "{n} segelt unter jeder Flanke durch. Der Strafraumkönig hat abgedankt."
     },
     katze: {
       name: "Katze auf der Linie",
       positionen: "T",
-      wirkung: "Hält mehr Schüsse, ist bei Kopfbällen aber schwächer."
+      training: "schuss",
+      wirkung: "Hält mehr Schüsse, ist bei Kopfbällen aber schwächer.",
+      neu: "{n} faucht neuerdings vor jeder Parade. Eine Katze auf der Linie!",
+      weg: "{n} landet nicht mehr auf den Pfoten. Die Katze auf der Linie ist ausgebüxt."
     },
     wurf: {
       name: "Abwurfriese",
       positionen: "T",
-      wirkung: "Leitet mit weiten Abwürfen mehr eigene Konter ein."
+      training: "ball",
+      wirkung: "Leitet mit weiten Abwürfen mehr eigene Konter ein.",
+      neu: "{n} wirft den Ball bis zur gegnerischen Eckfahne. Ein Abwurfriese!",
+      weg: "{n} hat Muskelkater vom Einkaufen. Kein Abwurfriese mehr."
     },
     fliege: {
       name: "Fliegenfänger",
       positionen: "T",
-      wirkung: "Lockt mehr Zuschauer ins Stadion und hebt die Laune der Fans. Greift aber ab und zu daneben."
+      training: "standard",
+      macke: true,
+      wirkung: "Lockt mehr Zuschauer ins Stadion und hebt die Laune der Fans. Greift aber ab und zu daneben.",
+      neu: "{n} winkt ins Publikum, während der Ball kommt. Ein Fliegenfänger.",
+      weg: "{n} fängt nur noch Bälle. Die Fliegen atmen auf, der Fliegenfänger ist Geschichte."
     },
     abr: {
       name: "Abräumer",
       positionen: "A",
-      wirkung: "Gewinnt fast jeden Zweikampf, der Gegner hat weniger Chancen. Nach vorn kommt von ihm nichts."
+      training: "zwei",
+      wirkung: "Gewinnt fast jeden Zweikampf, der Gegner hat weniger Chancen. Nach vorn kommt von ihm nichts.",
+      neu: "An {n} kommt nicht mal mehr der Postbote vorbei. Ein Abräumer!",
+      weg: "{n} lässt neuerdings allen die Vorfahrt. Kein Abräumer mehr."
     },
     flanke: {
       name: "Flankengott",
       positionen: "AM",
-      wirkung: "Macht Kopfbälle der Mitspieler gefährlicher. Ideal neben einem Kopfballungeheuer."
+      training: "ball",
+      wirkung: "Macht Kopfbälle der Mitspieler gefährlicher. Ideal neben einem Kopfballungeheuer.",
+      neu: "{n} flankt dem Platzwart aus 40 Metern den Hut vom Kopf. Ein Flankengott!",
+      weg: "Die Flanken von {n} landen beim Eisverkäufer. Kein Flankengott mehr."
     },
     ohr: {
       name: "Schlitzohr",
       positionen: "S",
-      wirkung: "Holt Elfmeter heraus. Sieht aber manchmal Gelb für eine Schwalbe."
+      training: "elf",
+      wirkung: "Holt Elfmeter heraus. Sieht aber manchmal Gelb für eine Schwalbe.",
+      neu: "{n} fällt neuerdings sehr überzeugend. Ein Schlitzohr!",
+      weg: "{n} hilft Gegnern auf und entschuldigt sich. Kein Schlitzohr mehr."
     },
     all: {
       name: "Allrounder",
       positionen: "AMS",
-      wirkung: "Spielt in Abwehr, Mittelfeld und Sturm ohne Abzug."
+      training: "taktik",
+      wirkung: "Spielt in Abwehr, Mittelfeld und Sturm ohne Abzug.",
+      neu: "{n} hat aus Versehen auf drei Positionen trainiert, und zwar gut. Ein Allrounder!",
+      weg: "{n} findet nur noch auf seine eigene Position. Kein Allrounder mehr."
     },
     stein: {
       name: "Vereinsurgestein",
       positionen: "TAMS",
-      wirkung: "Verlangt 30 % weniger Gehalt. Spieler unter 24 lernen im Sommer mehr dazu."
+      wirkung: "Verlangt 30 % weniger Gehalt. Spieler unter 24 lernen im Sommer mehr dazu.",
+      neu: "{n} gehört jetzt zum Inventar. Ein Vereinsurgestein!",
+      weg: "{n} schaut sich Umzugskartons an. Kein Vereinsurgestein mehr."
+    },
+    zauber: {
+      name: "Zauberfuß",
+      positionen: "MS",
+      training: "ball",
+      wirkung: "Spielt Gegner aus, die Mannschaft kommt zu mehr Chancen.",
+      neu: "{n} hat im Training drei Mann und einen Eckfahnenmast ausgespielt. Ein Zauberfuß!",
+      weg: "{n} stolpert über den eigenen Trick. Der Zauberfuß ist entzaubert."
+    },
+    knips: {
+      name: "Knipser",
+      positionen: "S",
+      training: "schuss",
+      wirkung: "Trifft aus dem Spiel heraus deutlich öfter.",
+      neu: "{n} trifft aus jeder Lage, auch vom Parkplatz. Ein Knipser!",
+      weg: "{n} knipst nur noch das Licht aus. Kein Knipser mehr."
+    },
+    eis: {
+      name: "Eiskalter",
+      positionen: "AMS",
+      training: "elf",
+      wirkung: "Schießt die Elfmeter und verwandelt fast jeden.",
+      neu: "{n} gähnt beim Elfmeter und trifft trotzdem. Ein Eiskalter!",
+      weg: "{n} bekommt am Elfmeterpunkt feuchte Hände. Der Eiskalte ist aufgetaut."
+    },
+    turbo: {
+      name: "Turbo",
+      positionen: "AS",
+      training: "lauf",
+      wirkung: "Seine Mannschaft kontert öfter, und bei Kontern ist er besonders gefährlich.",
+      neu: "{n} war vor seinem eigenen Schatten im Ziel. Ein Turbo!",
+      weg: "{n} wurde vom Mannschaftsbus überholt. Im Stand. Kein Turbo mehr."
     }
   };
 
@@ -1599,15 +1693,15 @@ td[class^="s-"] {
       { knopf: "Rückenwind gibt’s draußen", wirkung: { form: 0.2, p: { form: -2 } }, ergebnis: "{p} hat sich in der Kabine eingeschlossen. Mit Lockenwicklern." }
     ] },
     { wenn: { spieler: { t: "heiss" } }, text: "{p} hat im Training den Ball angeschrien. Der Ball hat angeblich angefangen.", antworten: [
-      { knopf: "Töpferkurs verordnen", wirkung: { geld: -10, p: { form: 1 } }, ergebnis: "{p} hat sechs Aschenbecher getöpfert und acht zerschlagen. Fortschritt." },
-      { knopf: "Weiter so, Feuer!", wirkung: { fan: 3, board: -3 }, ergebnis: "Die Kurve hat ein neues Lied. Der Ball hat jetzt einen Anwalt." }
+      { knopf: "Töpferkurs verordnen", wirkung: { geld: -10, p: { form: 1, ks: -10 } }, ergebnis: "{p} hat sechs Aschenbecher getöpfert und acht zerschlagen. Fortschritt." },
+      { knopf: "Weiter so, Feuer!", wirkung: { fan: 3, board: -3, p: { ks: 8 } }, ergebnis: "Die Kurve hat ein neues Lied. Der Ball hat jetzt einen Anwalt." }
     ] },
     { wenn: { spieler: { t: "joker" } }, text: "Joker {p} will endlich von Anfang an spielen. Oder wenigstens eine beheizte Bank.", antworten: [
       { knopf: "Bank beheizen", wirkung: { geld: -20, form: 0.2, p: { form: 1.5 } }, ergebnis: "Jetzt will keiner mehr aufs Feld." },
       { knopf: "Warmmachen hilft auch", wirkung: { p: { fit: 5, form: -1 } }, ergebnis: "{p} läuft sich seit Dienstag warm." }
     ] },
     { wenn: { spieler: { t: "lunge" } }, text: "{p} ist aus Versehen den Stadtmarathon mitgelaufen. Er wollte nur zum Bäcker.", antworten: [
-      { knopf: "Feiern!", wirkung: { fan: 4, p: { fit: -12, form: 1.5 } }, ergebnis: "Platz 7, mit Brötchentüte. Die Stadt ist verliebt." },
+      { knopf: "Feiern!", wirkung: { fan: 4, p: { fit: -12, form: 1.5, ks: 8 } }, ergebnis: "Platz 7, mit Brötchentüte. Die Stadt ist verliebt." },
       { knopf: "Ab in die Badewanne", wirkung: { p: { fit: -4 } }, ergebnis: "{p} paddelt darin. Es wurden acht Kilometer." }
     ] },
     { wenn: { spieler: { t: "glas" } }, text: "{p} hat sich beim Niesen etwas gezerrt. Vermutlich. Er will „mal reinhören“.", antworten: [
@@ -1615,15 +1709,15 @@ td[class^="s-"] {
       { knopf: "Wird schon", wirkung: {}, faelle: [{ gewicht: 1.5, wirkung: { p: { form: 1 } }, ergebnis: "{p} ist selbst überrascht: nichts!" }, { wirkung: { p: { inj: 2 } }, ergebnis: "Es hat geknackt. Zwei Wochen Pause, und niesen darf er nur noch im Sitzen." }] }
     ] },
     { wenn: { spieler: { t: "frei" } }, text: "{p} übt Freistöße jetzt nachts. Zwei Fenster der Nachbarschaft und ein Gartenzwerg sind Geschichte.", antworten: [
-      { knopf: "Schaden zahlen", wirkung: { geld: -20, p: { form: 2 } }, ergebnis: "{p} trifft jetzt auch im Dunkeln. Der neue Zwerg trägt Helm." },
-      { knopf: "Nachtruhe!", wirkung: { fan: 2, p: { form: -1 } }, ergebnis: "Die Nachbarn danken mit Kuchen. {p} zielt auf den Kuchen." }
+      { knopf: "Schaden zahlen", wirkung: { geld: -20, p: { form: 2, ks: 10 } }, ergebnis: "{p} trifft jetzt auch im Dunkeln. Der neue Zwerg trägt Helm." },
+      { knopf: "Nachtruhe!", wirkung: { fan: 2, p: { form: -1, ks: -5 } }, ergebnis: "Die Nachbarn danken mit Kuchen. {p} zielt auf den Kuchen." }
     ] },
     { wenn: { spieler: { t: "chef" } }, text: "{p} hat eine Mannschaftssitzung einberufen. Ohne dich. Es gab sogar ein Protokoll.", antworten: [
       { knopf: "Laufen lassen", wirkung: { form: 0.5, board: -3 }, ergebnis: "Punkt 1: mehr Einsatz. Punkt 2: weniger Trainer. Punkt 1 klappt schon." },
-      { knopf: "Mich dazusetzen", wirkung: { eing: 3, p: { form: -1 } }, ergebnis: "Du hast dich gemeldet und wurdest nach 20 Minuten drangenommen." }
+      { knopf: "Mich dazusetzen", wirkung: { eing: 3, p: { form: -1, ks: -5 } }, ergebnis: "Du hast dich gemeldet und wurdest nach 20 Minuten drangenommen." }
     ] },
     { wenn: { spieler: { t: "tod" } }, text: "{p} hat im Training das leere Tor verfehlt. Es steht jetzt im Vereinsmuseum: der Ball, nicht das Tor.", antworten: [
-      { knopf: "Größeres Übungstor bauen", wirkung: { geld: -15, p: { form: 2 } }, ergebnis: "Zwölf Meter breit. {p} hat getroffen und geweint." },
+      { knopf: "Größeres Übungstor bauen", wirkung: { geld: -15, p: { form: 2, ks: -10 } }, ergebnis: "Zwölf Meter breit. {p} hat getroffen und geweint." },
       { knopf: "Eintritt nehmen", wirkung: { geld: 25, fan: 2, p: { form: -2 } }, ergebnis: "Die Ausstellung läuft prächtig. {p} geht nur mit Sonnenbrille hin." }
     ] },
     { wenn: { spieler: { t: "kil" } }, text: "Elfmeterkiller {p} wettet, dass er jeden im Verein hält. Der Präsident hat schon Turnschuhe an.", antworten: [
@@ -1631,8 +1725,8 @@ td[class^="s-"] {
       { knopf: "Wette absagen", wirkung: { p: { form: -0.5 }, board: 1 }, ergebnis: "Der Präsident ist erleichtert, zeigt es aber nicht." }
     ] },
     { wenn: { spieler: { t: "kopf" } }, text: "{p} hat beim Kopfballtraining die Latte getroffen. Die Latte muss ersetzt werden.", antworten: [
-      { knopf: "Stahllatte", wirkung: { geld: -20, p: { form: 1.5 } }, ergebnis: "Es macht jetzt „Gong“. Danach wissen alle, wie spät es ist." },
-      { knopf: "Kopf schonen", wirkung: { p: { fit: 4, form: -1 } }, ergebnis: "{p} trägt eine Woche Mütze. Das Tor auch." }
+      { knopf: "Stahllatte", wirkung: { geld: -20, p: { form: 1.5, ks: 8 } }, ergebnis: "Es macht jetzt „Gong“. Danach wissen alle, wie spät es ist." },
+      { knopf: "Kopf schonen", wirkung: { p: { fit: 4, form: -1, ks: -5 } }, ergebnis: "{p} trägt eine Woche Mütze. Das Tor auch." }
     ] },
     { wenn: { spieler: { ab: 32 } }, text: "{p} hat zum Training ein Sitzkissen mitgebracht. „In meinem Alter, Trainer …“ Er ist {alter}.", antworten: [
       { knopf: "Schonprogramm", wirkung: { p: { fit: 9 }, form: -0.2 }, ergebnis: "{p} trainiert jetzt im Liegen. Die Jüngeren gucken neidisch." },
@@ -1745,6 +1839,54 @@ td[class^="s-"] {
     { wenn: { posten: "scout" }, text: "{m} hat beim nächsten Gegner die Tonne durchwühlt und die Aufstellung gefunden. Oder einen Einkaufszettel.", antworten: [
       { knopf: "Danach trainieren", wirkung: {}, faelle: [{ wirkung: { eing: 4, form: 0.2 }, ergebnis: "Es war die Aufstellung! „Milch“ ist offenbar ein Spitzname." }, { wirkung: { eing: -2, fan: 2 }, ergebnis: "Ihr habt eine Stunde lang sechs Eier und Butter gedeckt." }] },
       { knopf: "Hände waschen!", wirkung: { board: 3 }, ergebnis: "{m} duftet, der Ruf des Vereins auch. Beides nur kurz." }
+    ] },
+    { wenn: { spieler: { ohne: true, pos: "MS" } }, text: "{p} hat im Urlaub einen alten Brasilianer getroffen, der ihm am Strand Freistöße beigebracht hat. Sagt er.", antworten: [
+      { knopf: "Zeig mal her", wirkung: { p: { fit: -4 } }, faelle: [{ gewicht: 1, wirkung: { p: { neu: "frei", form: 1 } }, ergebnis: "Um die Mauer, unter die Latte. {p} ist jetzt ein Freistoßgott!" }, { gewicht: 3, wirkung: { fan: 2 }, ergebnis: "Der Ball liegt im Biergarten. Der Brasilianer war wohl Kellner." }] },
+      { knopf: "Erst mal Grundlagen", wirkung: { form: 0.2, p: { form: -1 } }, ergebnis: "{p} übt Einwürfe. Mit Fernweh." }
+    ] },
+    { wenn: { spieler: { ohne: true, pos: "AS" } }, text: "{p} wurde auf dem Weg zum Training geblitzt. Zu Fuß.", antworten: [
+      { knopf: "Strafe zahlen, Sprints üben", wirkung: { geld: -10, p: { fit: -5 } }, faelle: [{ gewicht: 1, wirkung: { p: { neu: "turbo" } }, ergebnis: "{p} überholt den Mannschaftsbus. Ein Turbo!" }, { gewicht: 3, wirkung: { p: { form: 1 } }, ergebnis: "Das Blitzgerät war kaputt. {p} ist trotzdem stolz." }] },
+      { knopf: "Mehr Schritttempo bitte", wirkung: { board: 2, p: { form: -0.5 } }, ergebnis: "{p} geht jetzt rechts und lässt Omas vor." }
+    ] },
+    { wenn: { spieler: { ohne: true, pos: "S" } }, text: "{p} schießt seit Tagen auf Dosen vom Jahrmarkt. Er hat schon vier Teddys.", antworten: [
+      { knopf: "Kirmes zum Training machen", wirkung: { geld: -20, fan: 2 }, faelle: [{ gewicht: 1, wirkung: { p: { neu: "knips" } }, ergebnis: "Zehn Schüsse, zehn Dosen. {p} ist jetzt ein Knipser!" }, { gewicht: 3, wirkung: { p: { form: 1.5 } }, ergebnis: "Dosen trifft er. Das Tor bewegt sich ihm zu wenig." }] },
+      { knopf: "Teddys einziehen", wirkung: { fan: 3, p: { form: -1.5 } }, ergebnis: "Das Kinderheim freut sich. {p} hat einen Teddy versteckt." }
+    ] },
+    { wenn: { spieler: { ohne: true, pos: "AMS" } }, text: "Beim Pokerabend hat {p} die halbe Mannschaft arm gemacht. Mit zwei Zweien.", antworten: [
+      { knopf: "Der schießt den Elfer!", wirkung: { form: -0.1 }, faelle: [{ gewicht: 1, wirkung: { p: { neu: "eis" } }, ergebnis: "Er trifft ohne zu blinzeln. {p} ist ab jetzt ein Eiskalter." }, { gewicht: 3, wirkung: { fan: 2, p: { form: -0.5 } }, ergebnis: "Am Punkt zittert er. Karten sind wohl leichter." }] },
+      { knopf: "Gewinne zurückgeben", wirkung: { form: 0.3, p: { form: -1 } }, ergebnis: "Alle haben ihr Geld wieder. {p} hat noch ein Ass im Stutzen." }
+    ] },
+    { wenn: { spieler: { ohne: true, pos: "T" } }, text: "{p} hat einen Kater. Einen echten, zugelaufen. Die beiden üben jetzt gemeinsam Springen.", antworten: [
+      { knopf: "Der Kater darf bleiben", wirkung: { geld: -10 }, faelle: [{ gewicht: 1, wirkung: { p: { neu: "katze" } }, ergebnis: "{p} landet jetzt immer auf den Füßen. Eine Katze auf der Linie!" }, { gewicht: 3, wirkung: { fan: 3 }, ergebnis: "Der Kater hält besser als {p}. Die Fans wollen ihn im Kader." }] },
+      { knopf: "Tierheim anrufen", wirkung: { board: 2, p: { form: -1 } }, ergebnis: "Der Präsident hat den Kater adoptiert. {p} darf ihn sonntags besuchen." }
+    ] },
+    { wenn: { spieler: { t: "diva" } }, text: "{p} war beim Friseur und ist mit einem Kurzhaarschnitt für zwölf Mark zurück. Ist alles in Ordnung?", antworten: [
+      { knopf: "Bescheidenheit loben", wirkung: {}, faelle: [{ gewicht: 1, wirkung: { p: { weg: "diva", form: 1 } }, ergebnis: "{p} trägt jetzt Koffer für andere. Die Diva ist Geschichte." }, { gewicht: 2, wirkung: { p: { form: -1 } }, ergebnis: "Es war eine Wette. {p} trägt bis Sonntag Perücke." }] },
+      { knopf: "Neue Frisur bezahlen", wirkung: { geld: -15, p: { form: 1.5 } }, ergebnis: "Dauerwelle! {p} strahlt wieder, die Kabine riecht nach Chemie." }
+    ] },
+    { wenn: { spieler: { t: "heiss" } }, text: "{p} hat ein Buch gelesen: „Atmen statt Grätschen“. Er hat Fragen.", antworten: [
+      { knopf: "Den Autor einladen", wirkung: { geld: -25 }, faelle: [{ gewicht: 1, wirkung: { p: { weg: "heiss", form: 1 } }, ergebnis: "{p} umarmt im Training den Gegenspieler. Kein Heißsporn mehr." }, { gewicht: 2, wirkung: { p: { ks: -15 } }, ergebnis: "{p} atmet. Laut. Ein bisschen ruhiger ist er schon." }] },
+      { knopf: "Lies lieber den Spielbericht", wirkung: { p: { ks: 8 } }, ergebnis: "{p} hat das Buch zerrissen. Alle 300 Seiten auf einmal." }
+    ] },
+    { wenn: { spieler: { t: "tod" } }, text: "Ein Hypnotiseur vom Jahrmarkt bietet an, {p} das Danebenschießen abzugewöhnen.", antworten: [
+      { knopf: "Schau mir in die Augen", wirkung: { geld: -25 }, faelle: [{ gewicht: 1, wirkung: { p: { weg: "tod", form: 1.5 } }, ergebnis: "{p} trifft! Der Chancentod ist besiegt. Er gackert nur noch bei Vollmond." }, { gewicht: 2, wirkung: { fan: 2, p: { form: -1 } }, ergebnis: "{p} hält sich jetzt für ein Huhn. Treffen tut er auch nicht." }] },
+      { knopf: "Hokuspokus! Raus!", wirkung: { board: 2, p: { ks: 4 } }, ergebnis: "Der Hypnotiseur verschwindet in einer Rauchwolke. {p} schaut ihm lange nach." }
+    ] },
+    { wenn: { spieler: { t: "glas" } }, text: "Die Oma von {p} schickt ein Fass Lebertran. „Davon werden die Knochen hart, Junge.“", antworten: [
+      { knopf: "Einen Löffel täglich", wirkung: { p: { form: -1 } }, faelle: [{ gewicht: 1, wirkung: { p: { weg: "glas" } }, ergebnis: "{p} ist die Kellertreppe hinuntergefallen. Die Treppe wird repariert. Keine Gläsernen Knochen mehr!" }, { gewicht: 2, wirkung: { p: { ks: -12 } }, ergebnis: "{p} riecht nach Hafen, knackt aber seltener." }] },
+      { knopf: "Fass ans Museum geben", wirkung: { fan: 2, p: { ks: 4 } }, ergebnis: "Es steht neben dem Ball, der das leere Tor verfehlt hat. Die Oma ist beleidigt." }
+    ] },
+    { wenn: { spieler: { t: "flanke" } }, text: "{p} soll für eine Fernsehwette Flanken in einen fahrenden Cabrio-Kofferraum schlagen.", antworten: [
+      { knopf: "Wetten, dass es klappt", wirkung: { fan: 3 }, faelle: [{ gewicht: 1, wirkung: { p: { ks: 12 } }, ergebnis: "Zwölf von zwölf! {p} übt jetzt auch auf der Autobahnbrücke." }, { gewicht: 1, wirkung: { p: { ks: -10, form: -1 } }, ergebnis: "Zweimal Kofferraum, zehnmal Windschutzscheibe. {p} zweifelt an seinem Fuß." }] },
+      { knopf: "Fernsehen lenkt ab", wirkung: { fan: -2, p: { form: 0.5 } }, ergebnis: "{p} flankt weiter dorthin, wo Köpfe sind." }
+    ] },
+    { wenn: { spieler: { t: "katze" } }, text: "{p} schläft neuerdings zusammengerollt im Tornetz.", antworten: [
+      { knopf: "Nicht wecken", wirkung: { p: { ks: 8, fit: -5 } }, ergebnis: "Beim ersten Schuss war er wach und am Ball. Der Rücken ist krumm." },
+      { knopf: "Bett besorgen", wirkung: { geld: -10, p: { fit: 6, ks: -5 } }, ergebnis: "Ausgeschlafen, aber nicht mehr ganz so geschmeidig." }
+    ] },
+    { wenn: { spieler: { t: "abr" } }, text: "{p} hat beim Umzug seiner Schwester geholfen. Die Wand zwischen Küche und Bad ist jetzt weg.", antworten: [
+      { knopf: "Schaden zahlen", wirkung: { geld: -20, p: { ks: 8 } }, ergebnis: "Die Schwester mag die offene Küche. {p} räumt im Training weiter ab." },
+      { knopf: "Vorsicht beibringen", wirkung: { board: 2, p: { ks: -6, form: 0.5 } }, ergebnis: "{p} klopft jetzt an, bevor er grätscht." }
     ] }
   ];
 
@@ -1879,7 +2021,7 @@ td[class^="s-"] {
       { name: "R. Rettich", pos: "T", alter: 25, staerke: 7.8, eigenschaft: "katze" },
       { name: "P. Nielsen", pos: "T", alter: 20, staerke: 8.1, eigenschaft: "" },
       { name: "N. Kessler", pos: "A", alter: 32, staerke: 8.2, eigenschaft: "" },
-      { name: "K. Maurer", pos: "A", alter: 27, staerke: 6.5, eigenschaft: "heiss" },
+      { name: "K. Maurer", pos: "A", alter: 27, staerke: 6.5, eigenschaft: "turbo" },
       { name: "L. Diallo", pos: "A", alter: 20, staerke: 8.4, eigenschaft: "" },
       { name: "G. Zorn", pos: "A", alter: 24, staerke: 7.8, eigenschaft: "chef" },
       { name: "R. Weber", pos: "A", alter: 18, staerke: 6.4, eigenschaft: "" },
@@ -1892,8 +2034,8 @@ td[class^="s-"] {
       { name: "P. Kowalke", pos: "M", alter: 32, staerke: 6.9, eigenschaft: "stein" },
       { name: "L. Falk", pos: "S", alter: 18, staerke: 8.3, eigenschaft: "frei" },
       { name: "T. Vogt", pos: "S", alter: 23, staerke: 8.3, eigenschaft: "" },
-      { name: "B. Stein", pos: "S", alter: 18, staerke: 6.9, eigenschaft: "tod" },
-      { name: "K. Sommer", pos: "S", alter: 23, staerke: 5.8, eigenschaft: "joker" }
+      { name: "B. Stein", pos: "S", alter: 18, staerke: 6.9, eigenschaft: "knips" },
+      { name: "K. Sommer", pos: "S", alter: 23, staerke: 5.8, eigenschaft: "zauber" }
     ],
     duenenkamp: [
       { name: "R. Alber", pos: "T", alter: 25, staerke: 7.4, eigenschaft: "" },
@@ -1944,7 +2086,7 @@ td[class^="s-"] {
       { name: "B. Vogt", pos: "A", alter: 25, staerke: 5.6, eigenschaft: "" },
       { name: "B. Janssen", pos: "A", alter: 33, staerke: 5.9, eigenschaft: "chef" },
       { name: "F. Ziegler", pos: "A", alter: 23, staerke: 7, eigenschaft: "" },
-      { name: "N. Santos", pos: "M", alter: 29, staerke: 7.8, eigenschaft: "kopf" },
+      { name: "N. Santos", pos: "M", alter: 29, staerke: 7.8, eigenschaft: "zauber" },
       { name: "U. Lang", pos: "M", alter: 21, staerke: 6.9, eigenschaft: "glas" },
       { name: "G. Klöbner", pos: "M", alter: 25, staerke: 6.6, eigenschaft: "" },
       { name: "B. Yilmaz", pos: "M", alter: 33, staerke: 8.9, eigenschaft: "" },
@@ -1952,8 +2094,8 @@ td[class^="s-"] {
       { name: "F. Wendt", pos: "M", alter: 24, staerke: 5.4, eigenschaft: "" },
       { name: "A. Köhler", pos: "S", alter: 24, staerke: 8.3, eigenschaft: "" },
       { name: "T. Hagen", pos: "S", alter: 19, staerke: 7.5, eigenschaft: "" },
-      { name: "F. Kranz", pos: "S", alter: 25, staerke: 7.1, eigenschaft: "ohr" },
-      { name: "U. Krause", pos: "S", alter: 21, staerke: 6.3, eigenschaft: "kopf" }
+      { name: "F. Kranz", pos: "S", alter: 25, staerke: 7.1, eigenschaft: "turbo" },
+      { name: "U. Krause", pos: "S", alter: 21, staerke: 6.3, eigenschaft: "turbo" }
     ],
     pfostenfurt: [
       { name: "U. Diallo", pos: "T", alter: 34, staerke: 6.8, eigenschaft: "" },
@@ -1971,7 +2113,7 @@ td[class^="s-"] {
       { name: "D. Becker", pos: "M", alter: 18, staerke: 7.1, eigenschaft: "" },
       { name: "B. Schimmel", pos: "M", alter: 18, staerke: 5.8, eigenschaft: "" },
       { name: "D. Stolpe", pos: "S", alter: 29, staerke: 6.6, eigenschaft: "" },
-      { name: "W. Ritter", pos: "S", alter: 32, staerke: 5.8, eigenschaft: "stein" },
+      { name: "W. Ritter", pos: "S", alter: 32, staerke: 5.8, eigenschaft: "knips" },
       { name: "B. Hecht", pos: "S", alter: 26, staerke: 6.7, eigenschaft: "" },
       { name: "E. Petersen", pos: "S", alter: 26, staerke: 4.8, eigenschaft: "" }
     ],
@@ -1979,8 +2121,8 @@ td[class^="s-"] {
       { name: "G. Alber", pos: "T", alter: 22, staerke: 6.9, eigenschaft: "raum" },
       { name: "L. Kowalke", pos: "T", alter: 18, staerke: 8.2, eigenschaft: "" },
       { name: "F. Hecht", pos: "A", alter: 30, staerke: 7.6, eigenschaft: "" },
-      { name: "T. Nielsen", pos: "A", alter: 33, staerke: 6, eigenschaft: "all" },
-      { name: "M. Okoro", pos: "A", alter: 26, staerke: 5.3, eigenschaft: "flanke" },
+      { name: "T. Nielsen", pos: "A", alter: 33, staerke: 6, eigenschaft: "eis" },
+      { name: "M. Okoro", pos: "A", alter: 26, staerke: 5.3, eigenschaft: "eis" },
       { name: "H. Pohl", pos: "A", alter: 22, staerke: 6, eigenschaft: "" },
       { name: "J. Mertens", pos: "A", alter: 30, staerke: 5.5, eigenschaft: "abr" },
       { name: "M. Winter", pos: "A", alter: 33, staerke: 6.1, eigenschaft: "stein" },
@@ -1992,7 +2134,7 @@ td[class^="s-"] {
       { name: "E. Seidel", pos: "M", alter: 31, staerke: 5.6, eigenschaft: "" },
       { name: "T. Weber", pos: "S", alter: 30, staerke: 6.7, eigenschaft: "frei" },
       { name: "F. Ritter", pos: "S", alter: 18, staerke: 7.3, eigenschaft: "" },
-      { name: "C. Hagen", pos: "S", alter: 32, staerke: 5.3, eigenschaft: "kopf" },
+      { name: "C. Hagen", pos: "S", alter: 32, staerke: 5.3, eigenschaft: "knips" },
       { name: "W. Sommer", pos: "S", alter: 25, staerke: 6.6, eigenschaft: "glas" }
     ],
     fohlenbach: [
@@ -2011,7 +2153,7 @@ td[class^="s-"] {
       { name: "E. Adler", pos: "M", alter: 24, staerke: 6.6, eigenschaft: "" },
       { name: "C. Hammer", pos: "M", alter: 25, staerke: 5.4, eigenschaft: "" },
       { name: "M. Hagen", pos: "S", alter: 31, staerke: 6.1, eigenschaft: "" },
-      { name: "D. Alber", pos: "S", alter: 24, staerke: 5.8, eigenschaft: "tod" },
+      { name: "D. Alber", pos: "S", alter: 24, staerke: 5.8, eigenschaft: "knips" },
       { name: "D. Köhler", pos: "S", alter: 19, staerke: 6, eigenschaft: "" },
       { name: "L. Schnabel", pos: "S", alter: 33, staerke: 5.6, eigenschaft: "" }
     ],
@@ -2038,7 +2180,7 @@ td[class^="s-"] {
     wildpark: [
       { name: "K. Schimmel", pos: "T", alter: 18, staerke: 7.1, eigenschaft: "" },
       { name: "J. Winter", pos: "T", alter: 22, staerke: 6.6, eigenschaft: "" },
-      { name: "B. Thoma", pos: "A", alter: 28, staerke: 6.9, eigenschaft: "lunge" },
+      { name: "B. Thoma", pos: "A", alter: 28, staerke: 6.9, eigenschaft: "turbo" },
       { name: "B. Feddersen", pos: "A", alter: 20, staerke: 6, eigenschaft: "chef" },
       { name: "A. Mertens", pos: "A", alter: 25, staerke: 5.5, eigenschaft: "" },
       { name: "G. Hecht", pos: "A", alter: 23, staerke: 6.4, eigenschaft: "" },
@@ -2050,9 +2192,9 @@ td[class^="s-"] {
       { name: "R. Reuter", pos: "M", alter: 31, staerke: 5.4, eigenschaft: "diva" },
       { name: "N. Dragic", pos: "M", alter: 24, staerke: 5.8, eigenschaft: "chef" },
       { name: "K. Hagen", pos: "M", alter: 22, staerke: 6.3, eigenschaft: "" },
-      { name: "N. Stein", pos: "S", alter: 31, staerke: 5.7, eigenschaft: "frei" },
+      { name: "N. Stein", pos: "S", alter: 31, staerke: 5.7, eigenschaft: "zauber" },
       { name: "F. Kaminski", pos: "S", alter: 19, staerke: 7, eigenschaft: "glas" },
-      { name: "H. Blum", pos: "S", alter: 21, staerke: 6.2, eigenschaft: "ohr" },
+      { name: "H. Blum", pos: "S", alter: 21, staerke: 6.2, eigenschaft: "eis" },
       { name: "E. Rübsam", pos: "S", alter: 26, staerke: 5.6, eigenschaft: "" }
     ],
     ziegenbock: [
@@ -2063,7 +2205,7 @@ td[class^="s-"] {
       { name: "G. Nielsen", pos: "A", alter: 21, staerke: 6.4, eigenschaft: "" },
       { name: "E. Fuchs", pos: "A", alter: 21, staerke: 7.1, eigenschaft: "kopf" },
       { name: "K. Bauer", pos: "A", alter: 27, staerke: 6.2, eigenschaft: "" },
-      { name: "C. Rademacher", pos: "A", alter: 24, staerke: 4.4, eigenschaft: "flanke" },
+      { name: "C. Rademacher", pos: "A", alter: 24, staerke: 4.4, eigenschaft: "turbo" },
       { name: "F. Huber", pos: "M", alter: 31, staerke: 6.7, eigenschaft: "joker" },
       { name: "M. Wirtz", pos: "M", alter: 25, staerke: 5.9, eigenschaft: "kopf" },
       { name: "W. Brömmel", pos: "M", alter: 34, staerke: 5.3, eigenschaft: "" },
@@ -2073,7 +2215,7 @@ td[class^="s-"] {
       { name: "W. Stolpe", pos: "S", alter: 22, staerke: 5.8, eigenschaft: "diva" },
       { name: "K. Thoma", pos: "S", alter: 33, staerke: 5.3, eigenschaft: "glas" },
       { name: "C. Kaminski", pos: "S", alter: 19, staerke: 6.6, eigenschaft: "" },
-      { name: "A. Tiedemann", pos: "S", alter: 23, staerke: 5.6, eigenschaft: "all" }
+      { name: "A. Tiedemann", pos: "S", alter: 23, staerke: 5.6, eigenschaft: "knips" }
     ],
     grantelhausen: [
       { name: "R. Barsch", pos: "T", alter: 31, staerke: 5.6, eigenschaft: "" },
@@ -2090,7 +2232,7 @@ td[class^="s-"] {
       { name: "R. Blum", pos: "M", alter: 32, staerke: 5.9, eigenschaft: "" },
       { name: "T. Kaminski", pos: "M", alter: 27, staerke: 6.1, eigenschaft: "" },
       { name: "E. Kranz", pos: "M", alter: 33, staerke: 4.8, eigenschaft: "" },
-      { name: "C. Hinrichs", pos: "S", alter: 21, staerke: 5.8, eigenschaft: "kopf" },
+      { name: "C. Hinrichs", pos: "S", alter: 21, staerke: 5.8, eigenschaft: "knips" },
       { name: "S. Lindner", pos: "S", alter: 19, staerke: 5.9, eigenschaft: "" },
       { name: "G. Wuttke", pos: "S", alter: 26, staerke: 6.9, eigenschaft: "kopf" },
       { name: "M. Özkan", pos: "S", alter: 26, staerke: 4.4, eigenschaft: "" }
@@ -2105,7 +2247,7 @@ td[class^="s-"] {
       { name: "L. Rossi", pos: "A", alter: 33, staerke: 6, eigenschaft: "lunge" },
       { name: "N. Fuchs", pos: "A", alter: 18, staerke: 4.5, eigenschaft: "" },
       { name: "D. Huber", pos: "M", alter: 20, staerke: 7, eigenschaft: "kopf" },
-      { name: "R. Berger", pos: "M", alter: 30, staerke: 6.5, eigenschaft: "all" },
+      { name: "R. Berger", pos: "M", alter: 30, staerke: 6.5, eigenschaft: "zauber" },
       { name: "D. Brandl", pos: "M", alter: 24, staerke: 5.7, eigenschaft: "" },
       { name: "J. Kowalke", pos: "M", alter: 27, staerke: 4.9, eigenschaft: "diva" },
       { name: "T. Engel", pos: "M", alter: 33, staerke: 5.5, eigenschaft: "" },
@@ -2113,7 +2255,7 @@ td[class^="s-"] {
       { name: "U. Stolpe", pos: "S", alter: 25, staerke: 6.8, eigenschaft: "" },
       { name: "L. Winter", pos: "S", alter: 27, staerke: 5.8, eigenschaft: "" },
       { name: "J. Seidel", pos: "S", alter: 18, staerke: 6.5, eigenschaft: "" },
-      { name: "E. Wuttke", pos: "S", alter: 19, staerke: 3.2, eigenschaft: "frei" }
+      { name: "E. Wuttke", pos: "S", alter: 19, staerke: 3.2, eigenschaft: "eis" }
     ],
     bratwurstberg: [
       { name: "P. Grube", pos: "T", alter: 32, staerke: 5.6, eigenschaft: "stein" },
@@ -2140,7 +2282,7 @@ td[class^="s-"] {
       { name: "L. Ilic", pos: "T", alter: 19, staerke: 5.8, eigenschaft: "kil" },
       { name: "P. Petrovic", pos: "A", alter: 27, staerke: 4.4, eigenschaft: "" },
       { name: "B. Jankowski", pos: "A", alter: 20, staerke: 5.4, eigenschaft: "flanke" },
-      { name: "W. Hollerbach", pos: "A", alter: 33, staerke: 5.9, eigenschaft: "lunge" },
+      { name: "W. Hollerbach", pos: "A", alter: 33, staerke: 5.9, eigenschaft: "eis" },
       { name: "R. Yıldırım", pos: "A", alter: 22, staerke: 5.7, eigenschaft: "" },
       { name: "T. Adler", pos: "A", alter: 33, staerke: 5.1, eigenschaft: "stein" },
       { name: "G. Ulbrich", pos: "A", alter: 19, staerke: 4.4, eigenschaft: "" },
@@ -2153,13 +2295,13 @@ td[class^="s-"] {
       { name: "G. Lamprecht", pos: "S", alter: 28, staerke: 7, eigenschaft: "" },
       { name: "S. Schröder", pos: "S", alter: 32, staerke: 4.8, eigenschaft: "stein" },
       { name: "K. Rübsam", pos: "S", alter: 22, staerke: 5.4, eigenschaft: "" },
-      { name: "R. Ritter", pos: "S", alter: 27, staerke: 4.5, eigenschaft: "glas" }
+      { name: "R. Ritter", pos: "S", alter: 27, staerke: 4.5, eigenschaft: "knips" }
     ],
     stollenschuh: [
       { name: "R. Krause", pos: "T", alter: 26, staerke: 5.1, eigenschaft: "" },
       { name: "J. Adler", pos: "T", alter: 29, staerke: 5.1, eigenschaft: "kil" },
       { name: "P. Köhler", pos: "A", alter: 26, staerke: 6.3, eigenschaft: "chef" },
-      { name: "W. Santos", pos: "A", alter: 30, staerke: 5.8, eigenschaft: "stein" },
+      { name: "W. Santos", pos: "A", alter: 30, staerke: 5.8, eigenschaft: "eis" },
       { name: "G. Sommer", pos: "A", alter: 19, staerke: 4.9, eigenschaft: "glas" },
       { name: "B. Becker", pos: "A", alter: 26, staerke: 5.1, eigenschaft: "" },
       { name: "P. Falk", pos: "A", alter: 21, staerke: 5, eigenschaft: "" },
@@ -2185,7 +2327,7 @@ td[class^="s-"] {
       { name: "A. Lang", pos: "A", alter: 20, staerke: 4.6, eigenschaft: "" },
       { name: "E. Diallo", pos: "A", alter: 18, staerke: 4.7, eigenschaft: "" },
       { name: "H. Kaminski", pos: "M", alter: 18, staerke: 5.3, eigenschaft: "joker" },
-      { name: "T. Rettich", pos: "M", alter: 29, staerke: 5.3, eigenschaft: "diva" },
+      { name: "T. Rettich", pos: "M", alter: 29, staerke: 5.3, eigenschaft: "zauber" },
       { name: "B. Lindner", pos: "M", alter: 32, staerke: 5.2, eigenschaft: "" },
       { name: "C. Huber", pos: "M", alter: 23, staerke: 6, eigenschaft: "" },
       { name: "G. Novak", pos: "M", alter: 24, staerke: 5.3, eigenschaft: "" },
@@ -2199,21 +2341,21 @@ td[class^="s-"] {
       { name: "R. Seidel", pos: "T", alter: 20, staerke: 4.7, eigenschaft: "" },
       { name: "M. Schnabel", pos: "T", alter: 23, staerke: 3.8, eigenschaft: "katze" },
       { name: "G. Barsch", pos: "A", alter: 23, staerke: 3.7, eigenschaft: "kopf" },
-      { name: "L. Kunze", pos: "A", alter: 23, staerke: 3.2, eigenschaft: "lunge" },
+      { name: "L. Kunze", pos: "A", alter: 23, staerke: 3.2, eigenschaft: "eis" },
       { name: "C. Knoll", pos: "A", alter: 19, staerke: 5.2, eigenschaft: "flanke" },
       { name: "C. Yilmaz", pos: "A", alter: 24, staerke: 3.5, eigenschaft: "" },
-      { name: "D. Wuttke", pos: "A", alter: 20, staerke: 5.4, eigenschaft: "kopf" },
+      { name: "D. Wuttke", pos: "A", alter: 20, staerke: 5.4, eigenschaft: "turbo" },
       { name: "J. Brandl", pos: "A", alter: 26, staerke: 5, eigenschaft: "all" },
       { name: "E. Drews", pos: "M", alter: 20, staerke: 5.2, eigenschaft: "kopf" },
       { name: "F. Pohl", pos: "M", alter: 32, staerke: 6, eigenschaft: "" },
-      { name: "T. Okoro", pos: "M", alter: 26, staerke: 6.4, eigenschaft: "kopf" },
+      { name: "T. Okoro", pos: "M", alter: 26, staerke: 6.4, eigenschaft: "zauber" },
       { name: "C. Bauer", pos: "M", alter: 33, staerke: 5.7, eigenschaft: "" },
       { name: "L. Köhler", pos: "M", alter: 34, staerke: 4.9, eigenschaft: "" },
-      { name: "M. Weber", pos: "M", alter: 34, staerke: 5, eigenschaft: "stein" },
+      { name: "M. Weber", pos: "M", alter: 34, staerke: 5, eigenschaft: "zauber" },
       { name: "M. Stein", pos: "S", alter: 22, staerke: 5.5, eigenschaft: "" },
       { name: "E. Huber", pos: "S", alter: 31, staerke: 5, eigenschaft: "" },
       { name: "H. Maurer", pos: "S", alter: 26, staerke: 3.9, eigenschaft: "" },
-      { name: "T. Ritter", pos: "S", alter: 27, staerke: 4.7, eigenschaft: "joker" }
+      { name: "T. Ritter", pos: "S", alter: 27, staerke: 4.7, eigenschaft: "eis" }
     ],
     pillendreh: [
       { name: "K. Albrecht", pos: "T", alter: 25, staerke: 5.7, eigenschaft: "" },
@@ -2243,9 +2385,9 @@ td[class^="s-"] {
       { name: "N. Marek", pos: "A", alter: 28, staerke: 5.8, eigenschaft: "" },
       { name: "L. Rademacher", pos: "A", alter: 26, staerke: 5.6, eigenschaft: "" },
       { name: "H. Dietz", pos: "A", alter: 32, staerke: 6.2, eigenschaft: "" },
-      { name: "E. Trautmann", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "all" },
+      { name: "E. Trautmann", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "turbo" },
       { name: "J. Schlotter", pos: "M", alter: 20, staerke: 6.2, eigenschaft: "" },
-      { name: "C. Dragic", pos: "M", alter: 20, staerke: 6, eigenschaft: "kopf" },
+      { name: "C. Dragic", pos: "M", alter: 20, staerke: 6, eigenschaft: "eis" },
       { name: "H. Grube", pos: "M", alter: 25, staerke: 4.7, eigenschaft: "flanke" },
       { name: "G. Ilic", pos: "M", alter: 23, staerke: 4.6, eigenschaft: "" },
       { name: "L. Adler", pos: "M", alter: 23, staerke: 5.1, eigenschaft: "" },
@@ -2270,7 +2412,7 @@ td[class^="s-"] {
       { name: "H. Demir", pos: "M", alter: 32, staerke: 4.9, eigenschaft: "" },
       { name: "C. Schimmel", pos: "M", alter: 31, staerke: 5.6, eigenschaft: "" },
       { name: "C. Janssen", pos: "M", alter: 25, staerke: 6, eigenschaft: "heiss" },
-      { name: "U. Ulbrich", pos: "S", alter: 25, staerke: 4.7, eigenschaft: "ohr" },
+      { name: "U. Ulbrich", pos: "S", alter: 25, staerke: 4.7, eigenschaft: "knips" },
       { name: "E. Yilmaz", pos: "S", alter: 34, staerke: 4.8, eigenschaft: "stein" },
       { name: "G. Quast", pos: "S", alter: 25, staerke: 4.4, eigenschaft: "" },
       { name: "H. Vollmer", pos: "S", alter: 33, staerke: 5.4, eigenschaft: "" }
@@ -2279,7 +2421,7 @@ td[class^="s-"] {
       { name: "F. Kunze", pos: "T", alter: 32, staerke: 6, eigenschaft: "stein" },
       { name: "H. Nagel", pos: "T", alter: 29, staerke: 5.9, eigenschaft: "" },
       { name: "M. Ulbrich", pos: "A", alter: 23, staerke: 4.5, eigenschaft: "" },
-      { name: "R. Kaminski", pos: "A", alter: 27, staerke: 3.8, eigenschaft: "chef" },
+      { name: "R. Kaminski", pos: "A", alter: 27, staerke: 3.8, eigenschaft: "turbo" },
       { name: "F. Kugler", pos: "A", alter: 19, staerke: 5.4, eigenschaft: "lunge" },
       { name: "J. Rettich", pos: "A", alter: 32, staerke: 5.7, eigenschaft: "" },
       { name: "T. Lindner", pos: "A", alter: 21, staerke: 5.9, eigenschaft: "flanke" },
@@ -2289,7 +2431,7 @@ td[class^="s-"] {
       { name: "K. Drews", pos: "M", alter: 23, staerke: 5.4, eigenschaft: "" },
       { name: "P. Fuchs", pos: "M", alter: 28, staerke: 4.3, eigenschaft: "all" },
       { name: "D. Diallo", pos: "M", alter: 24, staerke: 6.2, eigenschaft: "" },
-      { name: "M. Maurer", pos: "M", alter: 33, staerke: 4.1, eigenschaft: "frei" },
+      { name: "M. Maurer", pos: "M", alter: 33, staerke: 4.1, eigenschaft: "zauber" },
       { name: "N. Popescu", pos: "S", alter: 18, staerke: 5, eigenschaft: "" },
       { name: "D. Göbel", pos: "S", alter: 28, staerke: 4.1, eigenschaft: "" },
       { name: "P. Krause", pos: "S", alter: 26, staerke: 6.5, eigenschaft: "" },
@@ -2319,7 +2461,7 @@ td[class^="s-"] {
       { name: "A. Santos", pos: "T", alter: 21, staerke: 4.5, eigenschaft: "" },
       { name: "N. Krause", pos: "T", alter: 29, staerke: 5, eigenschaft: "fliege" },
       { name: "J. Dietz", pos: "A", alter: 21, staerke: 4.2, eigenschaft: "" },
-      { name: "D. Rettich", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "glas" },
+      { name: "D. Rettich", pos: "A", alter: 23, staerke: 4.7, eigenschaft: "turbo" },
       { name: "S. Zorn", pos: "A", alter: 19, staerke: 5.4, eigenschaft: "" },
       { name: "W. Nowotny", pos: "A", alter: 32, staerke: 3.6, eigenschaft: "" },
       { name: "G. Brunner", pos: "A", alter: 33, staerke: 4.6, eigenschaft: "" },
@@ -2349,11 +2491,11 @@ td[class^="s-"] {
       { name: "U. Lindner", pos: "M", alter: 22, staerke: 5.6, eigenschaft: "glas" },
       { name: "G. Mertens", pos: "M", alter: 32, staerke: 4.1, eigenschaft: "kopf" },
       { name: "W. Seidel", pos: "M", alter: 29, staerke: 4.9, eigenschaft: "" },
-      { name: "R. Quast", pos: "M", alter: 20, staerke: 4, eigenschaft: "frei" },
-      { name: "H. Hecht", pos: "S", alter: 26, staerke: 5.5, eigenschaft: "diva" },
+      { name: "R. Quast", pos: "M", alter: 20, staerke: 4, eigenschaft: "eis" },
+      { name: "H. Hecht", pos: "S", alter: 26, staerke: 5.5, eigenschaft: "eis" },
       { name: "T. Barsch", pos: "S", alter: 29, staerke: 4.4, eigenschaft: "joker" },
       { name: "J. Ziegler", pos: "S", alter: 30, staerke: 5.1, eigenschaft: "" },
-      { name: "N. Lüders", pos: "S", alter: 33, staerke: 5.1, eigenschaft: "glas" }
+      { name: "N. Lüders", pos: "S", alter: 33, staerke: 5.1, eigenschaft: "turbo" }
     ],
     gibtsnicht: [
       { name: "M. Ostermann", pos: "T", alter: 24, staerke: 4.9, eigenschaft: "kil" },
@@ -2371,7 +2513,7 @@ td[class^="s-"] {
       { name: "N. Ilic", pos: "M", alter: 24, staerke: 4.4, eigenschaft: "" },
       { name: "D. Klöbner", pos: "M", alter: 25, staerke: 5.5, eigenschaft: "" },
       { name: "E. Ulbrich", pos: "S", alter: 32, staerke: 5.1, eigenschaft: "stein" },
-      { name: "K. Zorn", pos: "S", alter: 24, staerke: 4.4, eigenschaft: "joker" },
+      { name: "K. Zorn", pos: "S", alter: 24, staerke: 4.4, eigenschaft: "zauber" },
       { name: "J. Hinrichs", pos: "S", alter: 28, staerke: 5.7, eigenschaft: "kopf" },
       { name: "R. Petrovic", pos: "S", alter: 18, staerke: 5.7, eigenschaft: "" }
     ],
@@ -2403,12 +2545,12 @@ td[class^="s-"] {
       { name: "B. Sommer", pos: "A", alter: 22, staerke: 4.7, eigenschaft: "" },
       { name: "N. Hartung", pos: "A", alter: 21, staerke: 3.4, eigenschaft: "" },
       { name: "D. Iversen", pos: "A", alter: 34, staerke: 4.8, eigenschaft: "" },
-      { name: "P. Nowotny", pos: "A", alter: 31, staerke: 4.6, eigenschaft: "stein" },
+      { name: "P. Nowotny", pos: "A", alter: 31, staerke: 4.6, eigenschaft: "turbo" },
       { name: "D. Oppermann", pos: "M", alter: 33, staerke: 4.2, eigenschaft: "" },
-      { name: "K. Zöllner", pos: "M", alter: 34, staerke: 5.3, eigenschaft: "all" },
+      { name: "K. Zöllner", pos: "M", alter: 34, staerke: 5.3, eigenschaft: "eis" },
       { name: "F. Lindner", pos: "M", alter: 20, staerke: 4.9, eigenschaft: "" },
       { name: "S. Paulsen", pos: "M", alter: 29, staerke: 5.2, eigenschaft: "" },
-      { name: "N. Kunze", pos: "M", alter: 23, staerke: 4, eigenschaft: "glas" },
+      { name: "N. Kunze", pos: "M", alter: 23, staerke: 4, eigenschaft: "zauber" },
       { name: "B. Rübsam", pos: "M", alter: 25, staerke: 4.4, eigenschaft: "" },
       { name: "J. Pfeffer", pos: "S", alter: 34, staerke: 5, eigenschaft: "tod" },
       { name: "H. Hollerbach", pos: "S", alter: 31, staerke: 3.3, eigenschaft: "" },
@@ -2430,7 +2572,7 @@ td[class^="s-"] {
       { name: "L. Ostermann", pos: "M", alter: 28, staerke: 4.5, eigenschaft: "" },
       { name: "C. Wendt", pos: "M", alter: 26, staerke: 3.6, eigenschaft: "flanke" },
       { name: "S. Jankowski", pos: "M", alter: 32, staerke: 4.5, eigenschaft: "" },
-      { name: "F. Alber", pos: "S", alter: 19, staerke: 4.6, eigenschaft: "all" },
+      { name: "F. Alber", pos: "S", alter: 19, staerke: 4.6, eigenschaft: "turbo" },
       { name: "E. Dragic", pos: "S", alter: 24, staerke: 4.6, eigenschaft: "tod" },
       { name: "C. Sommer", pos: "S", alter: 30, staerke: 4.8, eigenschaft: "" },
       { name: "J. Drews", pos: "S", alter: 19, staerke: 4.5, eigenschaft: "" }
@@ -2453,7 +2595,7 @@ td[class^="s-"] {
       { name: "S. Lüders", pos: "S", alter: 31, staerke: 3.8, eigenschaft: "" },
       { name: "G. Falk", pos: "S", alter: 21, staerke: 3.6, eigenschaft: "ohr" },
       { name: "K. Stolpe", pos: "S", alter: 29, staerke: 5.3, eigenschaft: "tod" },
-      { name: "A. Kugler", pos: "S", alter: 32, staerke: 5.3, eigenschaft: "all" }
+      { name: "A. Kugler", pos: "S", alter: 32, staerke: 5.3, eigenschaft: "knips" }
     ],
     elfmeterdingen: [
       { name: "G. Winter", pos: "T", alter: 29, staerke: 5.1, eigenschaft: "" },
@@ -2462,13 +2604,13 @@ td[class^="s-"] {
       { name: "M. Dorn", pos: "A", alter: 26, staerke: 3, eigenschaft: "glas" },
       { name: "N. Silva", pos: "A", alter: 21, staerke: 3.9, eigenschaft: "chef" },
       { name: "W. Zorn", pos: "A", alter: 21, staerke: 4.9, eigenschaft: "heiss" },
-      { name: "W. Yıldırım", pos: "A", alter: 28, staerke: 4.1, eigenschaft: "abr" },
+      { name: "W. Yıldırım", pos: "A", alter: 28, staerke: 4.1, eigenschaft: "turbo" },
       { name: "R. Paulsen", pos: "A", alter: 30, staerke: 4.5, eigenschaft: "" },
       { name: "P. Popescu", pos: "M", alter: 30, staerke: 4.1, eigenschaft: "stein" },
       { name: "G. Iversen", pos: "M", alter: 27, staerke: 4.3, eigenschaft: "" },
       { name: "B. Weber", pos: "M", alter: 24, staerke: 4.8, eigenschaft: "diva" },
       { name: "W. Albrecht", pos: "M", alter: 29, staerke: 5.9, eigenschaft: "" },
-      { name: "E. Schnabel", pos: "M", alter: 19, staerke: 5.1, eigenschaft: "flanke" },
+      { name: "E. Schnabel", pos: "M", alter: 19, staerke: 5.1, eigenschaft: "zauber" },
       { name: "A. Schröder", pos: "M", alter: 19, staerke: 4.5, eigenschaft: "" },
       { name: "J. Engel", pos: "S", alter: 31, staerke: 4.6, eigenschaft: "" },
       { name: "N. Klöbner", pos: "S", alter: 21, staerke: 4.2, eigenschaft: "" },
@@ -2492,7 +2634,7 @@ td[class^="s-"] {
       { name: "G. Kranz", pos: "M", alter: 34, staerke: 4.2, eigenschaft: "" },
       { name: "L. Kugler", pos: "S", alter: 32, staerke: 4, eigenschaft: "" },
       { name: "C. Paulsen", pos: "S", alter: 31, staerke: 3.8, eigenschaft: "" },
-      { name: "B. Zorn", pos: "S", alter: 25, staerke: 4.8, eigenschaft: "frei" },
+      { name: "B. Zorn", pos: "S", alter: 25, staerke: 4.8, eigenschaft: "knips" },
       { name: "A. Albrecht", pos: "S", alter: 19, staerke: 5, eigenschaft: "" }
     ],
     kellerkind: [
@@ -2589,7 +2731,7 @@ td[class^="s-"] {
       { name: "J. Schimmel", pos: "M", alter: 32, staerke: 4.1, eigenschaft: "" },
       { name: "J. Ostermann", pos: "M", alter: 31, staerke: 3.1, eigenschaft: "" },
       { name: "W. Diallo", pos: "M", alter: 34, staerke: 3, eigenschaft: "" },
-      { name: "D. Lüders", pos: "M", alter: 32, staerke: 5.7, eigenschaft: "diva" },
+      { name: "D. Lüders", pos: "M", alter: 32, staerke: 5.7, eigenschaft: "zauber" },
       { name: "K. Kessler", pos: "S", alter: 33, staerke: 4.2, eigenschaft: "" },
       { name: "L. Stein", pos: "S", alter: 23, staerke: 3.5, eigenschaft: "diva" },
       { name: "T. Ilic", pos: "S", alter: 23, staerke: 3.9, eigenschaft: "kopf" },
@@ -2633,7 +2775,7 @@ td[class^="s-"] {
       { name: "F. Jankowski", pos: "S", alter: 32, staerke: 4.5, eigenschaft: "stein" },
       { name: "K. Petersen", pos: "S", alter: 27, staerke: 4.4, eigenschaft: "" },
       { name: "E. Falk", pos: "S", alter: 24, staerke: 4.2, eigenschaft: "" },
-      { name: "C. Maurer", pos: "S", alter: 18, staerke: 2.7, eigenschaft: "diva" }
+      { name: "C. Maurer", pos: "S", alter: 18, staerke: 2.7, eigenschaft: "turbo" }
     ],
     printenberg: [
       { name: "D. Yilmaz", pos: "T", alter: 28, staerke: 3.1, eigenschaft: "" },
@@ -2650,7 +2792,7 @@ td[class^="s-"] {
       { name: "G. Marek", pos: "M", alter: 26, staerke: 4.5, eigenschaft: "heiss" },
       { name: "L. Okoro", pos: "M", alter: 18, staerke: 5.2, eigenschaft: "frei" },
       { name: "J. Ulbrich", pos: "M", alter: 34, staerke: 2.4, eigenschaft: "" },
-      { name: "W. Weber", pos: "S", alter: 32, staerke: 4.9, eigenschaft: "stein" },
+      { name: "W. Weber", pos: "S", alter: 32, staerke: 4.9, eigenschaft: "knips" },
       { name: "P. Kugler", pos: "S", alter: 22, staerke: 4.3, eigenschaft: "" },
       { name: "E. Nagel", pos: "S", alter: 32, staerke: 3.7, eigenschaft: "" },
       { name: "R. Engel", pos: "S", alter: 32, staerke: 4.2, eigenschaft: "" }
@@ -2666,14 +2808,14 @@ td[class^="s-"] {
       { name: "W. Vollmer", pos: "A", alter: 25, staerke: 3.8, eigenschaft: "kopf" },
       { name: "J. Ilic", pos: "M", alter: 19, staerke: 3.3, eigenschaft: "" },
       { name: "S. Stolpe", pos: "M", alter: 30, staerke: 4.2, eigenschaft: "" },
-      { name: "F. Rossi", pos: "M", alter: 30, staerke: 2.6, eigenschaft: "stein" },
+      { name: "F. Rossi", pos: "M", alter: 30, staerke: 2.6, eigenschaft: "eis" },
       { name: "C. Trautmann", pos: "M", alter: 28, staerke: 3, eigenschaft: "" },
       { name: "E. Rettich", pos: "M", alter: 24, staerke: 4.1, eigenschaft: "chef" },
       { name: "B. Brunner", pos: "M", alter: 34, staerke: 3.2, eigenschaft: "" },
       { name: "F. Rübsam", pos: "S", alter: 34, staerke: 3.9, eigenschaft: "" },
       { name: "T. Hinrichs", pos: "S", alter: 27, staerke: 4.1, eigenschaft: "all" },
       { name: "W. Moosbach", pos: "S", alter: 32, staerke: 4.6, eigenschaft: "" },
-      { name: "S. Lang", pos: "S", alter: 20, staerke: 4.4, eigenschaft: "tod" }
+      { name: "S. Lang", pos: "S", alter: 20, staerke: 4.4, eigenschaft: "turbo" }
     ],
     pudelnass: [
       { name: "L. Rübsam", pos: "T", alter: 23, staerke: 3.8, eigenschaft: "katze" },
@@ -2751,7 +2893,7 @@ td[class^="s-"] {
       { name: "J. Gruber", pos: "M", alter: 33, staerke: 3.3, eigenschaft: "kopf" },
       { name: "B. Hartung", pos: "M", alter: 23, staerke: 4.5, eigenschaft: "lunge" },
       { name: "S. Czerny", pos: "S", alter: 33, staerke: 3, eigenschaft: "" },
-      { name: "P. Knoll", pos: "S", alter: 21, staerke: 2.6, eigenschaft: "joker" },
+      { name: "P. Knoll", pos: "S", alter: 21, staerke: 2.6, eigenschaft: "knips" },
       { name: "U. Dragic", pos: "S", alter: 18, staerke: 3.6, eigenschaft: "" },
       { name: "E. Bauer", pos: "S", alter: 25, staerke: 4.4, eigenschaft: "" }
     ],
@@ -2768,7 +2910,7 @@ td[class^="s-"] {
       { name: "D. Schlotter", pos: "M", alter: 25, staerke: 4.7, eigenschaft: "diva" },
       { name: "R. Czerny", pos: "M", alter: 19, staerke: 5, eigenschaft: "diva" },
       { name: "S. Ulbrich", pos: "M", alter: 18, staerke: 4, eigenschaft: "lunge" },
-      { name: "D. Zorn", pos: "M", alter: 23, staerke: 4.5, eigenschaft: "kopf" },
+      { name: "D. Zorn", pos: "M", alter: 23, staerke: 4.5, eigenschaft: "zauber" },
       { name: "F. Stolpe", pos: "M", alter: 21, staerke: 4, eigenschaft: "glas" },
       { name: "E. Santos", pos: "S", alter: 28, staerke: 3.9, eigenschaft: "" },
       { name: "F. Stein", pos: "S", alter: 29, staerke: 3.8, eigenschaft: "all" },
@@ -2793,7 +2935,7 @@ td[class^="s-"] {
       { name: "A. Stein", pos: "S", alter: 21, staerke: 3.7, eigenschaft: "glas" },
       { name: "J. Okoro", pos: "S", alter: 20, staerke: 3.8, eigenschaft: "diva" },
       { name: "P. Fiedler", pos: "S", alter: 34, staerke: 4.1, eigenschaft: "" },
-      { name: "A. Moosbach", pos: "S", alter: 20, staerke: 4.8, eigenschaft: "glas" }
+      { name: "A. Moosbach", pos: "S", alter: 20, staerke: 4.8, eigenschaft: "knips" }
     ],
     welkelilie: [
       { name: "N. Mertens", pos: "T", alter: 19, staerke: 3.3, eigenschaft: "" },
@@ -2811,7 +2953,7 @@ td[class^="s-"] {
       { name: "T. Zöllner", pos: "M", alter: 25, staerke: 2.5, eigenschaft: "" },
       { name: "J. Lang", pos: "M", alter: 28, staerke: 4.1, eigenschaft: "" },
       { name: "T. Göbel", pos: "S", alter: 26, staerke: 3.6, eigenschaft: "" },
-      { name: "T. Özkan", pos: "S", alter: 20, staerke: 3.5, eigenschaft: "glas" },
+      { name: "T. Özkan", pos: "S", alter: 20, staerke: 3.5, eigenschaft: "zauber" },
       { name: "D. Demir", pos: "S", alter: 31, staerke: 3.4, eigenschaft: "" },
       { name: "A. Alber", pos: "S", alter: 19, staerke: 3.7, eigenschaft: "" }
     ],
@@ -2830,7 +2972,7 @@ td[class^="s-"] {
       { name: "D. Stein", pos: "M", alter: 25, staerke: 2.8, eigenschaft: "" },
       { name: "H. Seidel", pos: "M", alter: 20, staerke: 3, eigenschaft: "" },
       { name: "P. Meinert", pos: "M", alter: 25, staerke: 4.8, eigenschaft: "" },
-      { name: "H. Petrovic", pos: "S", alter: 32, staerke: 3.7, eigenschaft: "stein" },
+      { name: "H. Petrovic", pos: "S", alter: 32, staerke: 3.7, eigenschaft: "turbo" },
       { name: "K. Wirtz", pos: "S", alter: 20, staerke: 3.9, eigenschaft: "" },
       { name: "W. Falk", pos: "S", alter: 31, staerke: 3, eigenschaft: "glas" },
       { name: "A. Ulbrich", pos: "S", alter: 25, staerke: 4, eigenschaft: "" }
@@ -2853,7 +2995,7 @@ td[class^="s-"] {
       { name: "S. Quast", pos: "S", alter: 25, staerke: 4.3, eigenschaft: "" },
       { name: "M. Fiedler", pos: "S", alter: 21, staerke: 2.2, eigenschaft: "" },
       { name: "G. Tietz", pos: "S", alter: 22, staerke: 4, eigenschaft: "frei" },
-      { name: "N. Drews", pos: "S", alter: 23, staerke: 2.7, eigenschaft: "ohr" }
+      { name: "N. Drews", pos: "S", alter: 23, staerke: 2.7, eigenschaft: "zauber" }
     ],
     zapfenstreich: [
       { name: "A. Krause", pos: "T", alter: 21, staerke: 4.6, eigenschaft: "katze" },
@@ -2909,7 +3051,7 @@ td[class^="s-"] {
       { name: "C. Lüders", pos: "M", alter: 18, staerke: 3.7, eigenschaft: "chef" },
       { name: "W. Krause", pos: "M", alter: 20, staerke: 2.7, eigenschaft: "lunge" },
       { name: "S. Janssen", pos: "M", alter: 21, staerke: 3.5, eigenschaft: "" },
-      { name: "M. Petrovic", pos: "M", alter: 19, staerke: 3.7, eigenschaft: "chef" },
+      { name: "M. Petrovic", pos: "M", alter: 19, staerke: 3.7, eigenschaft: "eis" },
       { name: "F. Maurer", pos: "S", alter: 31, staerke: 4.4, eigenschaft: "" },
       { name: "R. Kessler", pos: "S", alter: 33, staerke: 1.8, eigenschaft: "" },
       { name: "M. Santos", pos: "S", alter: 25, staerke: 3.5, eigenschaft: "" },
@@ -2926,7 +3068,7 @@ td[class^="s-"] {
       { name: "T. Schröder", pos: "A", alter: 33, staerke: 3.8, eigenschaft: "" },
       { name: "R. Stein", pos: "M", alter: 31, staerke: 1.5, eigenschaft: "" },
       { name: "H. Weber", pos: "M", alter: 34, staerke: 3.1, eigenschaft: "heiss" },
-      { name: "L. Göbel", pos: "M", alter: 25, staerke: 2.4, eigenschaft: "lunge" },
+      { name: "L. Göbel", pos: "M", alter: 25, staerke: 2.4, eigenschaft: "eis" },
       { name: "P. Alber", pos: "M", alter: 27, staerke: 2.4, eigenschaft: "flanke" },
       { name: "F. Marek", pos: "M", alter: 19, staerke: 4.3, eigenschaft: "" },
       { name: "L. Yıldırım", pos: "M", alter: 28, staerke: 2.8, eigenschaft: "" },
@@ -5259,6 +5401,30 @@ td[class^="s-"] {
           "{a} spielt heute hier. Morgen fährt er vielleicht den Bus …"
         ]
       },
+      zauberfuss: {
+        mom: [
+          "{a} wackelt mit der Hüfte. {d} wackelt mit, nur andersrum …"
+        ],
+        tor: [
+          "TOR für {v}! {a} spielt alle aus, sogar den Schiedsrichter."
+        ]
+      },
+      knipser: {
+        mom: [
+          "Ausgerechnet {a}. {k} macht sich vorsorglich ganz breit …"
+        ],
+        tor: [
+          "TOR für {v}! {a} trifft, als hätte er einen Vertrag mit dem Netz."
+        ]
+      },
+      turbo: {
+        mom: [
+          "{a} zieht davon. {d} winkt ihm nach …"
+        ],
+        tor: [
+          "TOR für {v}! {a} war schneller als die Zeitlupe."
+        ]
+      },
       flankengott: {
         mom: [
           "Diese Flanke von {b} gehört ins Museum …"
@@ -5360,7 +5526,15 @@ td[class^="s-"] {
     },
     schuss: {
       name: "Torschuss",
-      wirkung: "Im nächsten Spiel gehen mehr Schüsse rein, etwas Form"
+      wirkung: "Im nächsten Spiel gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form"
+    },
+    standard: {
+      name: "Standards",
+      wirkung: "Im nächsten Spiel sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form"
+    },
+    zwei: {
+      name: "Zweikampf",
+      wirkung: "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Etwas Form"
     },
     elf: {
       name: "Elfmeterschießen",
@@ -5851,13 +6025,20 @@ td[class^="s-"] {
   };
   var nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
   var URGESTEIN_AB = 30;
+  var NORMAL = 60;
+  var uebungsstand = (p) => p.ks ?? NORMAL;
+  var grad = (p) => 1 + (uebungsstand(p) - NORMAL) / 100;
+  function gibUebung(p) {
+    if (eigenschaften_default[p.t]?.training) p.ks = zufallszahl(45, 75);
+    return p;
+  }
   function neuerSpieler(pos, base, age, namen = nachnamen_default, kader = [], niveau = base) {
     age ||= zufallszahl(18, 34);
     const ts = Object.keys(eigenschaften_default).filter(
       (k) => eigenschaften_default[k].positionen.includes(pos) && (k !== "stein" || age >= URGESTEIN_AB)
     );
     const vergeben = new Set(kader.map(nachname)), frei = namen.filter((n) => !vergeben.has(n));
-    return gibTalent({
+    return gibUebung(gibTalent({
       id: neueId(),
       n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(frei.length ? frei : namen),
       pos,
@@ -5870,10 +6051,10 @@ td[class^="s-"] {
       sus: 0,
       yel: 0,
       g: 0
-    }, niveau);
+    }, niveau));
   }
   function spielerAusDatenbank(d, niveau) {
-    return gibTalent({
+    return gibUebung(gibTalent({
       id: neueId(),
       n: d.name,
       pos: d.pos,
@@ -5886,7 +6067,7 @@ td[class^="s-"] {
       sus: 0,
       yel: 0,
       g: 0
-    }, niveau);
+    }, niveau));
   }
   var zufallskader = (base, namen) => [..."TTAAAAAAMMMMMMSSSS"].reduce((pl, pos) => [...pl, neuerSpieler(pos, base, 0, namen, pl)], []);
   var spielerVon = (c, id) => c.pl.find((p) => p.id === id);
@@ -5897,10 +6078,15 @@ td[class^="s-"] {
   var kannPosition = (p, slot) => slot === p.pos || p.t === "all" && slot !== "T" && p.pos !== "T";
   var EDELTECHNIKER = 1;
   var TOPFIT = 80;
+  var FREMD = 1.6;
   function effektiveStaerke(p, slot) {
     let e = p.s + p.form * 0.35 + (p.fit - 85) / 22;
-    if (p.t === "glas" && p.fit >= TOPFIT) e += EDELTECHNIKER;
-    if (slot && !kannPosition(p, slot)) e -= slot === "T" || p.pos === "T" ? 4 : 1.6;
+    if (p.t === "glas" && p.fit >= TOPFIT) e += EDELTECHNIKER * grad(p);
+    if (slot && slot !== p.pos)
+      e -= !kannPosition(p, slot) ? slot === "T" || p.pos === "T" ? 4 : FREMD : (
+        /* Ein Allrounder aus der Übung verliert einen Teil davon doch */
+        FREMD * Math.max(0, 1 - grad(p))
+      );
     if (p.inj) e -= 3;
     return Math.max(0.5, e);
   }
@@ -5949,6 +6135,141 @@ td[class^="s-"] {
   var kennungAnPlatz = (xi, i) => xi[i] ?? -1 - i;
   var istLuecke = (kennung) => kennung != null && kennung < 0;
   var platzVon = (xi, kennung) => istLuecke(kennung) ? -1 - kennung : xi.indexOf(kennung);
+
+  // src/kern/uebung.js
+  var LERNEN = 0.2;
+  var ROSTEN = 1.6;
+  var ABGEWOEHNEN = 7;
+  var RUECKFALL = 0.5;
+  var WACKELT = 25;
+  var PENDEL = 0.05;
+  var VERGESSEN = 15e-4;
+  var ANFANG = 40;
+  var ENTDECKEN = 0.01;
+  var SAETTIGUNG = 0.6;
+  var VOM_TOD_ZUM_KNIPSER = 0.2;
+  var CHEF_AB = 26;
+  var ERLEBNIS = {
+    frei: { freitor: 6, freidaneben: -4 },
+    kopf: { kopftor: 4, kopfdaneben: -2 },
+    flanke: { flanketor: 4, flankedaneben: -1.5 },
+    knips: { tor: 3, daneben: -1.2 },
+    zauber: { tor: 2, vorlage: 2, daneben: -1 },
+    turbo: { kontertor: 5, konterdaneben: -2.5 },
+    eis: { elfertor: 3, elferdaneben: -15 },
+    ohr: { geholt: 4 },
+    kil: { elfergehalten: 7, elferdrin: -5 },
+    katze: { gehalten: 1, drin: -3 },
+    raum: { kopfgehalten: 1, kopfdrin: -4 },
+    wurf: { abwurftor: 4 },
+    abr: { zunull: 3, packung: -4 },
+    chef: { sieg: 1.5, niederlage: -1.5 },
+    all: { ausgeholfen: 3 },
+    tod: { tor: -5, daneben: 1 },
+    heiss: { gelb: 3, rot: 6 },
+    fliege: { zunull: -2, packung: 4 },
+    glas: { verletzt: 8 }
+  };
+  var WECKT = {
+    freitor: { frei: 0.06 },
+    kopftor: { kopf: 0.03 },
+    flanketor: { flanke: 0.03 },
+    tor: { knips: 0.012 },
+    daneben: { tod: 4e-3 },
+    kontertor: { turbo: 0.04 },
+    elfertor: { eis: 0.03 },
+    elfergehalten: { kil: 0.08 },
+    jokertor: { joker: 0.08 },
+    zunull: { katze: 0.01, abr: 4e-3 },
+    packung: { fliege: 0.02 },
+    rot: { heiss: 0.08 },
+    verletzt: { glas: 0.04 }
+  };
+  var PACKUNG = 4;
+  var uebbar = (p) => !!eigenschaften_default[p.t]?.training;
+  var meldung = (p, t, art) => eigenschaften_default[t][art].replace("{n}", p.n);
+  function lerneFaehigkeit(p, t) {
+    if (p.t || !eigenschaften_default[t].positionen.includes(p.pos)) return "";
+    p.t = t;
+    delete p.ks;
+    if (uebbar(p)) p.ks = ANFANG;
+    return meldung(p, t, "neu");
+  }
+  function verlerneFaehigkeit(p) {
+    const { t } = p;
+    if (!t) return "";
+    p.t = "";
+    delete p.ks;
+    return meldung(p, t, "weg");
+  }
+  function aendereUebung(p, v) {
+    if (!v || !uebbar(p)) return [];
+    const vorher = uebungsstand(p), { macke: macke2, name } = eigenschaften_default[p.t], warTod = p.t === "tod";
+    p.ks = +begrenze(vorher + v, 0, 100).toFixed(1);
+    if (p.ks > 0) {
+      return !macke2 && vorher >= WACKELT && p.ks < WACKELT ? [`${p.n} lässt nach: ${name} nur noch zu ${Math.round(p.ks)} %. Da hilft nur Training.`] : [];
+    }
+    const texte = [verlerneFaehigkeit(p)];
+    if (warTod && zufall() < VOM_TOD_ZUM_KNIPSER) texte.push(lerneFaehigkeit(p, "knips"));
+    return texte;
+  }
+  var platzFuerNeue = (c) => Math.max(0, 1 - c.pl.filter((p) => p.t).length / c.pl.length / SAETTIGUNG);
+  var lernbar = (p, training) => Object.keys(eigenschaften_default).filter((t) => {
+    const e = eigenschaften_default[t];
+    return e.training === training && !e.macke && e.positionen.includes(p.pos) && (t !== "chef" || p.age >= CHEF_AB);
+  });
+  function uebeFaehigkeiten(c, training) {
+    const news = [], platz = platzFuerNeue(c);
+    for (const p of c.pl) {
+      if (p.inj && eigenschaften_default[p.t]?.training !== "erholung") continue;
+      if (uebbar(p)) {
+        const { macke: macke2, training: passend } = eigenschaften_default[p.t], ks = uebungsstand(p);
+        if (macke2) {
+          if (training === passend) news.push(...aendereUebung(p, -ABGEWOEHNEN));
+          else if (ks < NORMAL) aendereUebung(p, RUECKFALL);
+        } else news.push(...aendereUebung(p, training === passend ? (100 - ks) * LERNEN : -ROSTEN));
+      } else if (!p.t && zufall() < ENTDECKEN * platz * (p.age < 24 ? 2 : 1)) {
+        const t = waehle(lernbar(p, training));
+        if (t) news.push(lerneFaehigkeit(p, t));
+      }
+    }
+    return news;
+  }
+  function pendleUebung(c) {
+    for (const p of c.pl) {
+      if (!uebbar(p)) continue;
+      if (zufall() < VERGESSEN) verlerneFaehigkeit(p);
+      else aendereUebung(p, (NORMAL - uebungsstand(p)) * PENDEL);
+    }
+  }
+  var merke = (x, p, was) => p && (x.erl ??= []).push([p.id, was]);
+  function verarbeiteErlebnisse(x, d, gegentore) {
+    const news = [], { c } = x, platz = platzFuerNeue(c);
+    for (const id of x.played || []) {
+      const p = spielerVon(c, id);
+      if (!p) continue;
+      if (d) merke(x, p, d > 0 ? "sieg" : "niederlage");
+      if ("TA".includes(p.pos)) {
+        if (!gegentore) merke(x, p, "zunull");
+        if (gegentore >= PACKUNG) merke(x, p, "packung");
+      }
+      const platzNr = x.xi.indexOf(id);
+      if (platzNr >= 0 && x.sl[platzNr] !== p.pos) merke(x, p, "ausgeholfen");
+    }
+    for (const [id, was] of x.erl || []) {
+      const p = spielerVon(c, id);
+      if (!p) continue;
+      if (p.t) news.push(...aendereUebung(p, ERLEBNIS[p.t]?.[was]));
+      else
+        for (const [t, chance] of Object.entries(WECKT[was] || {})) {
+          if (p.t || zufall() >= chance * platz) continue;
+          const text = lerneFaehigkeit(p, t);
+          if (text) news.push(text);
+        }
+    }
+    x.erl = [];
+    return news;
+  }
 
   // src/kern/eingespieltheit.js
   var LERNEN_SPIEL = 0.04;
@@ -6097,6 +6418,9 @@ td[class^="s-"] {
       tr: "ball",
       pen: 0,
       schuss: 0,
+      /* Training von Standards und Zweikampf, wirkt wie `pen` und `schuss` genau ein Spiel */
+      std: 0,
+      zwk: 0,
       tac: {
         f,
         aus: 0,
@@ -6167,7 +6491,7 @@ td[class^="s-"] {
       x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
       return { ...antwort(m, x, "ruftribuene"), kurz: "Trainer auf der Tribüne", gut: false };
     }
-    const mal = x.gerufen[k] = (x.gerufen[k] || 0) + 1, w = RUFE[k](vorsprung(m, x), m.s.indexOf(x), m.neutral), rest = ABNUTZUNG ** (mal - 1);
+    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, w = RUFE[k](vorsprung(m, x), m.s.indexOf(x), m.neutral), rest = ABNUTZUNG ** (mal2 - 1);
     x.ruf = {
       rest: MINUTEN,
       kraft: w.kraft * rest,
@@ -6208,8 +6532,10 @@ td[class^="s-"] {
   // src/kern/eigenschaften.js
   var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
   var ZWEIKAMPF_GRENZE = 0.8;
-  var BELEBT = { tod: 1.05, wurf: 1.05 };
+  var BELEBT = { tod: 1.05, wurf: 1.05, zauber: 1.07 };
   var ABWURF_KONTER = 0.08;
+  var TURBO_KONTER = 0.05;
+  var TURBO_SCHUETZE = 0.5;
   var ELFMETER = 0.025;
   var SCHWALBE = 15e-4;
   var TORWART = { raum: [0.68, 1], katze: [1.2, 0.86], fliege: [1.04, 1.04] };
@@ -6220,30 +6546,37 @@ td[class^="s-"] {
   var KOPFBALL = 1.6;
   var FLANKE = 1.3;
   var FREISTOSS = [0.6, 1.8];
+  var KNIPSER = 1.25;
+  var EISKALT = 1.2;
+  var TURBO = 1.4;
+  var mal = (f, p) => 1 + (f - 1) * grad(p);
   var JOKER = 1.8;
   var DIVA = 2;
   var PUBLIKUM = { andrang: 0.06, fan: 1 };
   function eigenschaftenVon(x) {
     const da = {};
     for (const id of x.xi) {
-      const t = id != null && spielerVon(x.c, id)?.t;
-      if (t) da[t] = (da[t] || 0) + 1;
+      const p = id != null && spielerVon(x.c, id);
+      if (p?.t) da[p.t] = p.t in ZWEIKAMPF ? (da[p.t] || 0) + grad(p) : Math.max(da[p.t] || 0, grad(p));
     }
     return da;
   }
   var spielerMit = (x, t, ausser) => x.xi.map((id) => spielerVon(x.c, id)).find((p) => p && p.t === t && p !== ausser);
   var zuschlag = (x, p) => p.t === "joker" && x.on.includes(p.id) ? JOKER : p.t === "diva" && x.gross ? DIVA : 0;
-  var eigenschaftenChancen = (da, dort) => (da.tod ? BELEBT.tod : 1) * (da.wurf ? BELEBT.wurf : 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
-  var elfmeterZuschlag = (da) => da.ohr ? ELFMETER : 0;
+  var eigenschaftenChancen = (da, dort) => Object.entries(BELEBT).reduce((f, [t, w]) => f * (1 + (w - 1) * (da[t] || 0)), 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
+  var elfmeterZuschlag = (da) => ELFMETER * (da.ohr || 0);
   function trefferfaktor(art, a, b, k) {
-    let f = a.t === "tod" ? TOD_SCHUSS : 1;
-    if (art === "elfer") return f;
-    f *= TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
-    if (art === "frei") return f * FREISTOSS[+(a.t === "frei")];
-    if (b !== a && b.t === "tod") f *= TOD_VORLAGE;
+    let f = a.t === "tod" ? mal(TOD_SCHUSS, a) : 1;
+    if (art === "elfer") return a.t === "eis" ? mal(EISKALT, a) : f;
+    const halten = TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
+    f *= k?.t === "katze" && halten > 1 ? halten : k ? mal(halten, k) : 1;
+    if (art === "frei") return f * (a.t === "frei" ? FREISTOSS[0] + (FREISTOSS[1] - FREISTOSS[0]) * grad(a) : FREISTOSS[0]);
+    if (a.t === "knips") f *= mal(KNIPSER, a);
+    if (art === "konter" && a.t === "turbo") f *= mal(TURBO, a);
+    if (b !== a && b.t === "tod") f *= mal(TOD_VORLAGE, b);
     if (art === "kopf") {
-      if (a.t === "kopf") f *= KOPFBALL;
-      if (b !== a && b.t === "flanke") f *= FLANKE;
+      if (a.t === "kopf") f *= mal(KOPFBALL, a);
+      if (b !== a && b.t === "flanke") f *= mal(FLANKE, b);
     }
     return f;
   }
@@ -6316,6 +6649,9 @@ td[class^="s-"] {
       schlitzohr: a?.t === "ohr",
       urgestein: a?.t === "stein",
       allrounder: a?.t === "all",
+      zauberfuss: a?.t === "zauber" && ausDemSpiel,
+      knipser: a?.t === "knips",
+      turbo: a?.t === "turbo" && (szene2 === "konter" || szene2 === "allein"),
       flankengott: b?.t === "flanke" && kopfball,
       strafraum: k?.t === "raum" && kopfball,
       katze: k?.t === "katze" && !kopfball,
@@ -6374,6 +6710,10 @@ td[class^="s-"] {
     kopf: 1.05,
     abr: 1.05,
     ohr: 1.05,
+    zauber: 1.1,
+    knips: 1.1,
+    eis: 1.05,
+    turbo: 1.05,
     all: 1.05,
     stein: 1.05
   };
@@ -6665,7 +7005,7 @@ td[class^="s-"] {
     );
   }
   var urteilUeber = (h, a) => jugend_default.talent[geschaetztesTalent(h, a.p, "jugend")][a.urteil];
-  var meldung = (art, p) => waehle(jugend_default[art]).replace("{n}", p.n);
+  var meldung2 = (art, p) => waehle(jugend_default[art]).replace("{n}", p.n);
   function uebernimm(S, h, nr) {
     const a = h.jugend?.[nr], c = S.clubs[h.club];
     if (!a || a.done || zugangVerboten(c, a.p)) return;
@@ -6673,14 +7013,14 @@ td[class^="s-"] {
     nimmAuf(c, a.p);
     a.p.lehre = S.season;
     ergaenzeElf(c);
-    h.jugend[nr] = { done: meldung("ja", a.p) };
+    h.jugend[nr] = { done: meldung2("ja", a.p) };
   }
   function schickeWeg(h, nr) {
     const a = h.jugend?.[nr];
-    if (a && !a.done) h.jugend[nr] = { done: meldung("nein", a.p) };
+    if (a && !a.done) h.jugend[nr] = { done: meldung2("nein", a.p) };
   }
   function schliesseJugend(h) {
-    for (const a of h.jugend || []) if (!a.done) h.news.push(meldung("zuspaet", a.p));
+    for (const a of h.jugend || []) if (!a.done) h.news.push(meldung2("zuspaet", a.p));
     delete h.jugend;
   }
 
@@ -6734,7 +7074,7 @@ td[class^="s-"] {
     spieler: (S, h, w) => passendeSpieler(S.clubs[h.club], w).length > 0
   };
   var passendeSpieler = (c, w = {}) => c.pl.filter(
-    (p) => (w.inj ? p.inj > 0 : einsatzbereit(p)) && (!w.t || p.t === w.t) && p.age >= (w.ab ?? 0) && p.age <= (w.bis ?? 99) && p.g >= (w.tore ?? 0) && p.yel >= (w.gelb ?? 0) && (w.form !== "gut" || p.form >= 1.5) && (w.form !== "schlecht" || p.form <= -1.5)
+    (p) => (w.inj ? p.inj > 0 : einsatzbereit(p)) && (!w.t || p.t === w.t) && (!w.ohne || !p.t) && (!w.pos || w.pos.includes(p.pos)) && p.age >= (w.ab ?? 0) && p.age <= (w.bis ?? 99) && p.g >= (w.tore ?? 0) && p.yel >= (w.gelb ?? 0) && (w.form !== "gut" || p.form >= 1.5) && (w.form !== "schlecht" || p.form <= -1.5)
   );
   var zeitFuerFolgen = (S, e) => e.antworten.every((a) => !a.spaeter || S.rd + a.spaeter.wochen[1] < SPIELTAGE);
   var passt = (S, h, e) => (
@@ -6827,6 +7167,7 @@ td[class^="s-"] {
       ergebnis: a ? fuelle2(S, h, fall?.ergebnis ?? a.ergebnis, namen, fall?.wirkung) : null
     };
   }
+  var REST = 5;
   function wendeAufSpielerAn(p, w) {
     if (!p || !w) return;
     if (w.form) aendereForm(p, w.form);
@@ -6835,6 +7176,9 @@ td[class^="s-"] {
     if (w.inj) p.inj = w.inj > 0 ? Math.max(p.inj, w.inj) : Math.max(0, p.inj + w.inj);
     if (w.sus) p.sus = Math.max(p.sus, w.sus);
     if (w.gelb) p.yel = Math.max(0, p.yel + w.gelb);
+    if (w.ks && uebbar(p)) aendereUebung(p, Math.max(w.ks, Math.min(0, REST - uebungsstand(p))));
+    if (w.weg && p.t === w.weg) verlerneFaehigkeit(p);
+    if (w.neu) lerneFaehigkeit(p, w.neu);
   }
   function wende(S, h, w, wer) {
     if (!w) return;
@@ -7266,6 +7610,8 @@ td[class^="s-"] {
   function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang2 = 0) {
     c.pen = t === "elf" ? 1 : 0;
     c.schuss = t === "schuss" ? 1 : 0;
+    c.std = t === "standard" ? 1 : 0;
+    c.zwk = t === "zwei" ? 1 : 0;
     if (t === "taktik") uebeAnDerTafel(c, system);
     for (const p of c.pl) {
       let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3);
@@ -7279,7 +7625,7 @@ td[class^="s-"] {
         p.fit = begrenze(p.fit + 9, 30, 100);
         f -= 0.2;
       }
-      if (t === "elf" || t === "schuss" || t === "taktik") f += 0.12;
+      if (["elf", "schuss", "taktik", "standard", "zwei"].includes(t)) f += 0.12;
       if (t === "erholung") {
         p.fit = begrenze(p.fit + 5, 30, 100);
         if (p.inj) p.inj--;
@@ -7300,17 +7646,20 @@ td[class^="s-"] {
         const c = x.c, d = m.g[i] - m.g[1 - i], o = m.s[1 - i].c, f = x.tac.f, t = x.hu ? c.tr : trainingDesComputers(c, f);
         uebeImSpiel(c, f);
         trainiere(c, t, f, x.played, Math.sign(d));
+        const geuebt = verarbeiteErlebnisse(x, d, m.g[1 - i]);
+        if (x.hu) geuebt.push(...uebeFaehigkeiten(c, t));
+        else pendleUebung(c);
         const chef = x.hu && S.hum.find((q) => q.club === x.ci);
         vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
         if (chef) arbeite(chef, c);
         if (!x.hu) return;
         const tb = tabellen[m.wb], h = S.hum.find((q) => q.club === x.ci), rk = tb.findIndex((q) => q.i === x.ci) + 1, zielErreicht = rk <= saisonziel(S, x.ci), b = [];
         if (!i) {
-          const liebling = c.pl.some((p) => p.t === "fliege" && x.played.has(p.id));
-          if (liebling) aendereStimmung(c, "fan", PUBLIKUM.fan);
+          const liebling = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
+          aendereStimmung(c, "fan", PUBLIKUM.fan * liebling);
           const z = zuschauer(
             c,
-            (0.35 + c.fan / 140 + (19 - rk) / 60 + (liebling ? PUBLIKUM.andrang : 0)) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
+            (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * liebling) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
           );
           b.push(...heimspielzeilen(S, h, z));
         }
@@ -7325,7 +7674,7 @@ td[class^="s-"] {
           "board",
           (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0)
         );
-        h.news = [schlagzeile(d, c, o, h)];
+        h.news = [schlagzeile(d, c, o, h), ...geuebt];
         const panne = macke(S, h);
         if (panne) h.news.push(panne);
         if (c.cash < 0)
@@ -7379,12 +7728,13 @@ td[class^="s-"] {
     pflegePersonal(beteiligt, true);
     for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
     for (const x of d.flatMap((m) => m.s)) {
-      x.c.pen = x.c.schuss = 0;
+      x.c.pen = x.c.schuss = x.c.std = x.c.zwk = 0;
       if (x.tac) uebeImSpiel(x.c, x.tac.f);
     }
     for (const m of d) {
       const w = siegerVon(m), pokal = pokale_default[m.wb], nr = runden[m.wb], finale = S.eu[m.wb].sieger != null, national = m.wb === "P";
       m.s.forEach((x, i) => {
+        const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
         if (!x.hu) return;
         const c = x.c, h = S.hum.find((q) => q.club === x.ci), o = m.s[1 - i].c, tore = m.g[i] - m.g[1 - i], b = [];
         if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
@@ -7399,7 +7749,7 @@ td[class^="s-"] {
         if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
         const tv = pokalfernsehgeld(m.wb, nr);
         if (tv) b.push(["Fernsehen", tv, "tv"]);
-        h.news = [schlagzeile(tore, c, o, h)];
+        h.news = [schlagzeile(tore, c, o, h), ...geuebt];
         aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
         if (w === i) {
           b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
@@ -7487,6 +7837,7 @@ td[class^="s-"] {
     const c = S.clubs[h.club], art = h.test.wahl, t = testspiele_default.arten[art], f = c.tac.f, vor = { eing: eingespieltheit(c), fit: fitness2(c) }, m = art === "frei" ? null : spieleTest(S, h, art), d = m ? m.g[0] - m.g[1] : 0, geld = m ? Math.max(5, Math.round(t.geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5) : 0, neuVerletzt = c.pl.filter((p) => p.nu).map((p) => p.n);
     for (let i = 0; i < t.lernen; i++) uebeImSpiel(c, f);
     trainiere(c, c.tr);
+    const geuebt = uebeFaehigkeiten(c, c.tr);
     arbeite(h, c);
     if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
     if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
@@ -7506,7 +7857,7 @@ td[class^="s-"] {
       eing: [vor.eing, eingespieltheit(c)].map(Math.round),
       fit: [vor.fit, fitness2(c)]
     };
-    h.news = [schlagzeile2(c, h.testergebnis, art, d)];
+    h.news = [schlagzeile2(c, h.testergebnis, art, d), ...geuebt];
   }
   function schlagzeile2(c, e, art, d) {
     if (!e.g) return `Ruhe bei ${c.s}: Mannschaft übt das Liegen im Freibad`;
@@ -7522,6 +7873,7 @@ td[class^="s-"] {
       for (const p of c.pl) if (c.xi.includes(p.id)) p.fit = begrenze(p.fit - MUEDE_COMPUTER, 30, 100);
       for (let k = 0; k < LERNEN_COMPUTER; k++) uebeImSpiel(c, f);
       trainiere(c, trainingDesComputers(c, f), f);
+      pendleUebung(c);
     }
     for (const h of S.hum) wocheEinesManagers(S, h);
     S.turn = 0;
@@ -7959,7 +8311,7 @@ td[class^="s-"] {
       const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p);
       v[x.sl[i]] += e;
       if (p.t === "abr") hintenGeblieben += e * VORN2[x.sl[i]];
-      if (p.t === "chef") chef = 1;
+      if (p.t === "chef") chef = Math.max(chef, grad(p));
     });
     const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
     return {
@@ -7973,10 +8325,35 @@ td[class^="s-"] {
     const p = spielerVon(x.c, id);
     return p && p.t !== "abr" ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
   });
+  function merkeChance(x, y, art, { a, b, k }, tor) {
+    const fuerB = b !== a ? b : null, ausgang2 = tor ? "tor" : "daneben";
+    if (tor && x.on.includes(a.id)) merke(x, a, "jokertor");
+    if (art === "elfer") {
+      if (fuerB?.t === "ohr") merke(x, b, "geholt");
+      merke(x, a, "elfer" + ausgang2);
+      merke(y, k, tor ? "elferdrin" : "elfergehalten");
+      return;
+    }
+    if (art === "frei") merke(x, a, "frei" + ausgang2);
+    else {
+      merke(x, a, ausgang2);
+      if (tor) merke(x, fuerB, "vorlage");
+    }
+    if (art === "kopf") {
+      merke(x, a, "kopf" + ausgang2);
+      merke(x, fuerB, "flanke" + ausgang2);
+    }
+    if (art === "konter") {
+      merke(x, a, "konter" + ausgang2);
+      if (tor) merke(x, spielerVon(x.c, x.xi[0]), "abwurftor");
+    }
+    merke(y, k, (art === "kopf" ? "kopf" : "") + (tor ? "drin" : "gehalten"));
+  }
   function verteidiger(x, ohne = []) {
     const feld2 = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld2.filter((p) => p.pos === "A");
     return waehle(abwehr.length ? abwehr : feld2)?.n || "Der Zeugwart";
   }
+  var TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0.75, zweikampf: 0.85 };
   function spieleMinute(S, m, min) {
     if (m.schnell)
       return m.tore.filter((t) => t[0] === min).map(([, i]) => {
@@ -8027,16 +8404,16 @@ td[class^="s-"] {
         if (y.hu) for (const k of neu) say(k, {});
         wechsleAutomatisch(x);
       }
-      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * (ruf?.chancen || 1) * (i || m.neutral ? 1 : 1.18);
+      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * (y.c.zwk ? TRAINIERT.zweikampf : 1) * (ruf?.chancen || 1) * (i || m.neutral ? 1 : 1.18);
       if (zufall() < pc) {
         m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
         const pool = angreifer(x);
         if (!pool.length) continue;
-        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]), konter = weise.konter + (eig[i].wurf ? ABWURF_KONTER : 0), ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
-        if (ty === "frei") {
-          const q = spielerMit(x, "frei");
-          if (q === b) b = a;
-          if (q) a = q;
+        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]), konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0), ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
+        const spezialist = ty === "frei" ? spielerMit(x, "frei") : ty === "elfer" ? spielerMit(x, "eis") : ty === "konter" && zufall() < TURBO_SCHUETZE ? spielerMit(x, "turbo") : null;
+        if (spezialist) {
+          if (spezialist === b) b = a;
+          a = spezialist;
         }
         if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
           a = pool.find((p) => p !== b && p.t === "kopf") || a;
@@ -8048,10 +8425,12 @@ td[class^="s-"] {
         if (helfer) b = helfer;
         else if (ty !== "frei" && ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
         let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 * (0.6 + 0.4 * effektiveStaerke(a, "") / Math.max(3, x.c.base));
-        if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER : 0);
+        if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
         pg *= trefferfaktor(ty, a, b, k);
         if (ty === "konter") pg *= 1.25;
-        if (x.c.schuss && ty !== "elfer") pg *= 1.2;
+        const szene2 = waehleSzene(ty, x.tac.sw), standard = ty !== "elfer" && !!szenen_default.szenen[szene2].standard;
+        if (ty !== "elfer") pg *= (x.c.schuss ? TRAINIERT.schuss : 1) * (y.c.schuss ? TRAINIERT.torwart : 1);
+        if (standard) pg *= (x.c.std ? TRAINIERT.standard : 1) * (y.c.std ? TRAINIERT.gegenStandard : 1);
         const o = {
           a: a.n,
           b: b.n,
@@ -8064,7 +8443,7 @@ td[class^="s-"] {
           w,
           ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
           ...e
-        }), el = ty === "elfer", szene2 = waehleSzene(ty, x.tac.sw), lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
+        }), el = ty === "elfer", lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
         const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
         if (!gekippt)
           zeige(
@@ -8096,6 +8475,7 @@ td[class^="s-"] {
         if (zufall() < begrenze(pg, 0.04, 0.92)) {
           m.g[i]++;
           const eigentor = istEigentor(wendung), wer = eigentor ? o.d : a.n;
+          if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
           if (!m.pokal && !eigentor) a.g++;
           m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
           const df = m.g[i] - m.g[1 - i];
@@ -8120,6 +8500,7 @@ td[class^="s-"] {
             })
           );
         } else {
+          merkeChance(x, y, ty, { a, b, k }, false);
           const vorlage = ausgang2("nix");
           zeige(
             vorlage,
@@ -8165,13 +8546,14 @@ td[class^="s-"] {
         say("schwalbe", { a: ohr.n }, "y");
       }
       if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
-        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 ? h : waehle(pool);
+        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
         if (a) {
           if (zufall() < 0.07 || x.yel.includes(a.id) && zufall() < 0.5) {
             const frei = x.xi.indexOf(a.id);
             x.xi[frei] = null;
             x.off.push(a.id);
             a.red = 1;
+            merke(x, a, "rot");
             say(
               "rot",
               {
@@ -8184,6 +8566,7 @@ td[class^="s-"] {
           } else if (!x.yel.includes(a.id)) {
             x.yel.push(a.id);
             a.yel++;
+            merke(x, a, "gelb");
             say(
               "gelb",
               {
@@ -8198,10 +8581,11 @@ td[class^="s-"] {
         const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
         let a = waehle(pool);
         const g = pool.find((p) => p.t === "glas");
-        if (g && zufall() < 0.3) a = g;
+        if (g && zufall() < 0.3 * grad(g)) a = g;
         if (a) {
           a.inj = zufallszahl(1, 5);
           a.nu = 1;
+          merke(x, a, "verletzt");
           say(
             "verl",
             {
@@ -8218,7 +8602,7 @@ td[class^="s-"] {
         if (p)
           p.fit = Math.max(
             30,
-            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * (p.t === "lunge" ? 0.55 : 1) * (p.pos === "T" ? 0.3 : 1)
+            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) * (p.pos === "T" ? 0.3 : 1)
           );
       }
     }
@@ -8413,7 +8797,9 @@ td[class^="s-"] {
   }
   function elfmeterschiessen(m, min) {
     const zeilen = [], stand = [0, 0], schuetzen = m.s.map(
-      (x) => m.schnell ? [] : x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean).sort((a, b) => effektiveStaerke(b, "") - effektiveStaerke(a, ""))
+      (x) => m.schnell ? [] : x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean).sort(
+        (a, b) => (b.t === "eis") - (a.t === "eis") || effektiveStaerke(b, "") - effektiveStaerke(a, "")
+      )
     ), sichtbar = m.s.some((x) => x.hu), entschieden = (n, i) => {
       if (n >= elfmeterschiessenMaximum) return i === 1 && stand[0] !== stand[1];
       const rest = [elfmeterschiessenMaximum - n - 1, elfmeterschiessenMaximum - n - (i ? 1 : 0)];
@@ -8422,16 +8808,19 @@ td[class^="s-"] {
     for (let n = 0, fertig = false; !fertig; n++)
       for (let i = 0; i < 2 && !fertig; i++) {
         const x = m.s[i], y = m.s[1 - i];
-        let quote = 0.75, o;
+        let quote = 0.75, a, k, o;
         if (!m.schnell) {
-          const a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null, k = spielerVon(y.c, y.xi[0]);
-          quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 : 0) - (a?.t === "tod" ? 0.15 : 0);
+          a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null;
+          k = spielerVon(y.c, y.xi[0]);
+          quote += (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? 0.2 * grad(k) : 0) - (a?.t === "tod" ? 0.15 * grad(a) : 0) + (a?.t === "eis" ? 0.15 * grad(a) : 0);
           o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
         }
         const drin = zufall() < quote;
         if (drin) stand[i]++;
         fertig = entschieden(n, i);
         if (m.schnell) continue;
+        merke(x, a, drin ? "elfertor" : "elferdaneben");
+        merke(y, k, drin ? "elferdrin" : "elfergehalten");
         zeilen.push(
           { min, ci: x.ci, k: "", st: 3, w: 2300, ball: i ? 8 : 92, ...spieltext("momelf", o, i, sichtbar) },
           {
@@ -8668,7 +9057,16 @@ td[class^="s-"] {
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
-  var wirkungstext = (p) => p.t ? `<p><span class="c">${eigenschaften_default[p.t].name}:</span> ${eigenschaften_default[p.t].wirkung}</p>` : "";
+  function uebungsangabe(p) {
+    if (!uebbar(p)) return "";
+    const v = Math.max(1, Math.round(uebungsstand(p)));
+    return `<span class="fest ${v < WACKELT && !eigenschaften_default[p.t].macke ? "r" : ""}">${v} %</span>`;
+  }
+  function faehigkeitstext(p) {
+    const { wirkung: wirkung2, training, macke: macke2 } = eigenschaften_default[p.t];
+    return wirkung2 + (training ? ` Ausgeprägt zu ${uebungsangabe(p)}, das Training „${training_default[training].name}“ ${macke2 ? "gewöhnt es ihm ab" : "macht ihn besser"}.` : " Das ist Charaktersache, da hilft kein Training.");
+  }
+  var wirkungstext = (p) => p.t ? `<p><span class="c">${eigenschaften_default[p.t].name}:</span> ${faehigkeitstext(p)}</p>` : "";
   function talentangabe(p, posten) {
     const n = geschaetztesTalent(aktuellerManager(), p, posten);
     return `<span class="talent">Talent ca. <span class="y">${"★".repeat(n)}</span>${"☆".repeat(TALENT_MAX - n)}</span>`;
@@ -8678,7 +9076,7 @@ td[class^="s-"] {
     return [
       ausfall,
       posten ? talentangabe(p, posten) : "",
-      p.t ? eigenschaften_default[p.t].name : "",
+      p.t ? `${eigenschaften_default[p.t].name} ${uebungsangabe(p)}`.trim() : "",
       p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
     ].filter(Boolean).map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`).join(" ");
   }
@@ -8693,7 +9091,7 @@ td[class^="s-"] {
   }
   var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p>Die Prozentzahl hinter der Eigenschaft sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
     const m = zustand.markiert, platz = (k) => sl[platzVon(xi, k)], wer = (k) => istLuecke(k) ? { pos: null } : spielerVon(c, k);
     return (k) => {
@@ -8708,7 +9106,7 @@ td[class^="s-"] {
     const slot = sl[platzVon(xi, k)];
     if (istLuecke(k))
       return `Lücke: ${kuerzel(slot)}. Tippe an, wer aus der Elf dorthin rücken soll. Die Lücke wandert auf seinen Platz.`;
-    const { t } = spielerVon(c, k), wirkung2 = t ? `<span class="c">${eigenschaften_default[t].name}: ${eigenschaften_default[t].wirkung}</span><br>` : "", passt2 = passendZu(xi, sl, c), da = [
+    const { t } = spielerVon(c, k), wirkung2 = t ? `<span class="c">${eigenschaften_default[t].name}: ${faehigkeitstext(spielerVon(c, k))}</span><br>` : "", passt2 = passendZu(xi, sl, c), da = [
       ...xi.map((_, i) => kennungAnPlatz(xi, i)),
       ...dis ? [] : bn.filter(einsatzbereit).map((p) => p.id)
     ].some(passt2);
@@ -9580,6 +9978,10 @@ td[class^="s-"] {
       return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">${talentangabe(p, "jugend")}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(urteilUeber(h, a))}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
     }).join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Entscheide dich bis zum 1. Spieltag.</p>` : ""}</div>`;
   }
+  function geuebte(c) {
+    const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name} ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
+    return (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") + (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "");
+  }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
     let ev = "";
@@ -9596,7 +9998,7 @@ td[class^="s-"] {
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
       ""
-    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p></div>${personal()}</div></div>`;
+    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}</div></div>`;
   }
   var aktionen3 = {
     spon(v) {

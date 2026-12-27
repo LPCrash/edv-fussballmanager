@@ -1044,6 +1044,30 @@
         "{a} spielt heute hier. Morgen fährt er vielleicht den Bus …"
       ]
     },
+    "zauberfuss": {
+      "mom": [
+        "{a} wackelt mit der Hüfte. {d} wackelt mit, nur andersrum …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} spielt alle aus, sogar den Schiedsrichter."
+      ]
+    },
+    "knipser": {
+      "mom": [
+        "Ausgerechnet {a}. {k} macht sich vorsorglich ganz breit …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, als hätte er einen Vertrag mit dem Netz."
+      ]
+    },
+    "turbo": {
+      "mom": [
+        "{a} zieht davon. {d} winkt ihm nach …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} war schneller als die Zeitlupe."
+      ]
+    },
     "flankengott": {
       "mom": [
         "Diese Flanke von {b} gehört ins Museum …"

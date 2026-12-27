@@ -960,3 +960,7 @@ td[class^="s-"] {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.uebt {
+  margin-top: 8px;
+}

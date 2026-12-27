@@ -1,5 +1,5 @@
 /* Spielberechnung: alle Partien laufen Minute für Minute parallel */
-import { LIGEN, POKALE } from "../datenbank/index.js";
+import { LIGEN, POKALE, SZENEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
@@ -11,6 +11,8 @@ import {
   ABWURF_KONTER,
   ELFMETERKILLER,
   SCHWALBE,
+  TURBO_KONTER,
+  TURBO_SCHUETZE,
   TOD_LEGT_AUF,
   eigenschaftenChancen,
   eigenschaftenVon,
@@ -35,7 +37,8 @@ import {
 } from "./szenen.js";
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
-import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
+import { merke } from "./uebung.js";
+import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
 
 /** `geplant` und `ziel` stammen aus der Gegnerplanung: Was der Computer spielt und welche
     Schwachstelle der Gegner dieser Mannschaft hat. */
@@ -175,7 +178,7 @@ export function mannschaftswerte(x, y) {
     v[x.sl[i]] += e;
     /* Was ein Abräumer sonst zum Angriff beitrüge */
     if (p.t === "abr") hintenGeblieben += e * VORN[x.sl[i]];
-    if (p.t === "chef") chef = 1;
+    if (p.t === "chef") chef = Math.max(chef, grad(p));
   });
   const k =
     (1 + chef * 0.02) *
@@ -199,6 +202,33 @@ const angreifer = (x) =>
     return p && p.t !== "abr" ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
   });
 
+/** Was Schütze `a`, Mitspieler `b` und Torwart `k` aus einer Chance für ihre Fähigkeiten mitnehmen. */
+function merkeChance(x, y, art, { a, b, k }, tor) {
+  const fuerB = b !== a ? b : null,
+    ausgang = tor ? "tor" : "daneben";
+  if (tor && x.on.includes(a.id)) merke(x, a, "jokertor");
+  if (art === "elfer") {
+    if (fuerB?.t === "ohr") merke(x, b, "geholt");
+    merke(x, a, "elfer" + ausgang);
+    merke(y, k, tor ? "elferdrin" : "elfergehalten");
+    return;
+  }
+  if (art === "frei") merke(x, a, "frei" + ausgang);
+  else {
+    merke(x, a, ausgang);
+    if (tor) merke(x, fuerB, "vorlage");
+  }
+  if (art === "kopf") {
+    merke(x, a, "kopf" + ausgang);
+    merke(x, fuerB, "flanke" + ausgang);
+  }
+  if (art === "konter") {
+    merke(x, a, "konter" + ausgang);
+    if (tor) merke(x, spielerVon(x.c, x.xi[0]), "abwurftor");
+  }
+  merke(y, k, (art === "kopf" ? "kopf" : "") + (tor ? "drin" : "gehalten"));
+}
+
 /** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
 function verteidiger(x, ohne = []) {
   const feld = x.xi
@@ -207,6 +237,10 @@ function verteidiger(x, ohne = []) {
     abwehr = feld.filter((p) => p.pos === "A");
   return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
 }
+
+/** Was das Training der Woche im nächsten Spiel bringt, als Faktoren auf Trefferquote und Chancen.
+    `standard` steht für Freistöße, Ecken und Einwürfe. */
+const TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0.75, zweikampf: 0.85 };
 
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
     im Ticker nur Zeilen mit der Zusammenfassung `kurz`. */
@@ -285,6 +319,7 @@ export function spieleMinute(S, m, min) {
       (r[i].M / r[1 - i].M) ** 0.7 *
       chancenfaktor(x, y) *
       eigenschaftenChancen(eig[i], eig[1 - i]) *
+      (y.c.zwk ? TRAINIERT.zweikampf : 1) *
       (ruf?.chancen || 1) *
       (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
@@ -295,7 +330,7 @@ export function spieleMinute(S, m, min) {
         b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a,
         k = spielerVon(y.c, y.xi[0]),
         z = zufall() - 0.14 - elfmeterZuschlag(eig[i]),
-        konter = weise.konter + (eig[i].wurf ? ABWURF_KONTER : 0),
+        konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0),
         ty =
           z < -0.09
             ? "elfer"
@@ -306,10 +341,18 @@ export function spieleMinute(S, m, min) {
                 : z < weise.kopf + konter
                   ? "konter"
                   : "schuss";
-      if (ty === "frei") {
-        const q = spielerMit(x, "frei");
-        if (q === b) b = a;
-        if (q) a = q;
+      /* Freistöße und Elfmeter schießt der Spezialist, bei Kontern ist oft der Turbo vorn */
+      const spezialist =
+        ty === "frei"
+          ? spielerMit(x, "frei")
+          : ty === "elfer"
+            ? spielerMit(x, "eis")
+            : ty === "konter" && zufall() < TURBO_SCHUETZE
+              ? spielerMit(x, "turbo")
+              : null;
+      if (spezialist) {
+        if (spezialist === b) b = a;
+        a = spezialist;
       }
       if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
         a = pool.find((p) => p !== b && p.t === "kopf") || a;
@@ -327,10 +370,13 @@ export function spieleMinute(S, m, min) {
         (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
         (0.6 + (0.4 * effektiveStaerke(a, "")) / Math.max(3, x.c.base));
-      if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER : 0);
+      if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
       pg *= trefferfaktor(ty, a, b, k);
       if (ty === "konter") pg *= 1.25;
-      if (x.c.schuss && ty !== "elfer") pg *= 1.2;
+      const szene = waehleSzene(ty, x.tac.sw),
+        standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard;
+      if (ty !== "elfer") pg *= (x.c.schuss ? TRAINIERT.schuss : 1) * (y.c.schuss ? TRAINIERT.torwart : 1);
+      if (standard) pg *= (x.c.std ? TRAINIERT.standard : 1) * (y.c.std ? TRAINIERT.gegenStandard : 1);
       const o = {
         a: a.n,
         b: b.n,
@@ -345,7 +391,6 @@ export function spieleMinute(S, m, min) {
           ...e,
         }),
         el = ty === "elfer",
-        szene = waehleSzene(ty, x.tac.sw),
         lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene }),
         zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex),
         text = (schritt) => szenentext(szene, schritt, lagen, sichtbar);
@@ -383,6 +428,7 @@ export function spieleMinute(S, m, min) {
         m.g[i]++;
         const eigentor = istEigentor(wendung),
           wer = eigentor ? o.d : a.n;
+        if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
         if (!m.pokal && !eigentor) a.g++;
         m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
         const df = m.g[i] - m.g[1 - i];
@@ -419,6 +465,7 @@ export function spieleMinute(S, m, min) {
           }),
         );
       } else {
+        merkeChance(x, y, ty, { a, b, k }, false);
         const vorlage = ausgang("nix");
         zeige(
           vorlage,
@@ -474,13 +521,14 @@ export function spieleMinute(S, m, min) {
     if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),
         h = pool.find((p) => p.t === "heiss"),
-        a = h && zufall() < 0.35 ? h : waehle(pool);
+        a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
       if (a) {
         if (zufall() < 0.07 || (x.yel.includes(a.id) && zufall() < 0.5)) {
           const frei = x.xi.indexOf(a.id);
           x.xi[frei] = null;
           x.off.push(a.id);
           a.red = 1;
+          merke(x, a, "rot");
           say(
             "rot",
             {
@@ -493,6 +541,7 @@ export function spieleMinute(S, m, min) {
         } else if (!x.yel.includes(a.id)) {
           x.yel.push(a.id);
           a.yel++;
+          merke(x, a, "gelb");
           say(
             "gelb",
             {
@@ -507,10 +556,11 @@ export function spieleMinute(S, m, min) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
       let a = waehle(pool);
       const g = pool.find((p) => p.t === "glas");
-      if (g && zufall() < 0.3) a = g;
+      if (g && zufall() < 0.3 * grad(g)) a = g;
       if (a) {
         a.inj = zufallszahl(1, 5);
         a.nu = 1;
+        merke(x, a, "verletzt");
         say(
           "verl",
           {
@@ -531,7 +581,7 @@ export function spieleMinute(S, m, min) {
             0.17 *
               (1 + 0.25 * x.tac.ein) *
               weise.muede *
-              (p.t === "lunge" ? 0.55 : 1) *
+              (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) *
               (p.pos === "T" ? 0.3 : 1),
         );
     }

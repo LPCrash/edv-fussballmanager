@@ -18,6 +18,7 @@ import { zufallskader } from "./spieler.js";
 import { neueMarktwoche } from "./transfers.js";
 import { neuePartie, spieleMinute } from "./spielberechnung.js";
 import { aendereAlle, aendereStimmung, sorgeFuerKader, vereinsstaerke } from "./verein.js";
+import { pendleUebung, uebeFaehigkeiten } from "./uebung.js";
 import { trainiere } from "./woche.js";
 
 export const WOCHEN = 2;
@@ -119,6 +120,7 @@ function wocheEinesManagers(S, h) {
     neuVerletzt = c.pl.filter((p) => p.nu).map((p) => p.n);
   for (let i = 0; i < t.lernen; i++) uebeImSpiel(c, f);
   trainiere(c, c.tr);
+  const geuebt = uebeFaehigkeiten(c, c.tr);
   arbeite(h, c);
   if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
   if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
@@ -138,7 +140,7 @@ function wocheEinesManagers(S, h) {
     eing: [vor.eing, eingespieltheit(c)].map(Math.round),
     fit: [vor.fit, fitness(c)],
   };
-  h.news = [schlagzeile(c, h.testergebnis, art, d)];
+  h.news = [schlagzeile(c, h.testergebnis, art, d), ...geuebt];
 }
 
 function schlagzeile(c, e, art, d) {
@@ -164,6 +166,7 @@ export function spieleVorbereitungswoche(S) {
     for (const p of c.pl) if (c.xi.includes(p.id)) p.fit = begrenze(p.fit - MUEDE_COMPUTER, 30, 100);
     for (let k = 0; k < LERNEN_COMPUTER; k++) uebeImSpiel(c, f);
     trainiere(c, trainingDesComputers(c, f), f);
+    pendleUebung(c);
   }
   for (const h of S.hum) wocheEinesManagers(S, h);
   S.turn = 0;

@@ -9,7 +9,15 @@
   },
   "schuss": {
     "name": "Torschuss",
-    "wirkung": "Im nächsten Spiel gehen mehr Schüsse rein, etwas Form"
+    "wirkung": "Im nächsten Spiel gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form"
+  },
+  "standard": {
+    "name": "Standards",
+    "wirkung": "Im nächsten Spiel sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form"
+  },
+  "zwei": {
+    "name": "Zweikampf",
+    "wirkung": "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Etwas Form"
   },
   "elf": {
     "name": "Elfmeterschießen",

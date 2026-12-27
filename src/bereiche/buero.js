@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, balken, kuerzel, scoutbericht, sicher, talentangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { alsMark, balken, kuerzel, scoutbericht, sicher, talentangabe, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
@@ -101,6 +101,19 @@ function jugend() {
     .join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Entscheide dich bis zum 1. Spieltag.</p>` : ""}</div>`;
 }
 
+/** Wessen Fähigkeiten das gewählte Training verändert: Können aufbauen, Macken abgewöhnen. */
+function geuebte(c) {
+  const wer = c.pl.filter((p) => EIGENSCHAFTEN[p.t]?.training === c.tr),
+    liste = (l) =>
+      l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)})`).join(", "),
+    macken = wer.filter((p) => EIGENSCHAFTEN[p.t].macke),
+    koenner = wer.filter((p) => !macken.includes(p));
+  return (
+    (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") +
+    (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "")
+  );
+}
+
 export function ansicht() {
   const h = aktuellerManager(),
     c = aktuellerVerein(),
@@ -137,7 +150,7 @@ export function ansicht() {
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p></div>${personal()}</div></div>`;
+   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}</div></div>`;
 }
 
 export const aktionen = {

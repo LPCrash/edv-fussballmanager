@@ -24,7 +24,7 @@ function spiel() {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]);
   S.vorb = 0;
   for (const c of S.clubs) {
-    for (const p of c.pl) Object.assign(p, { t: "", fit: 90, form: 0 });
+    for (const p of c.pl) Object.assign(p, { t: "", ks: undefined, fit: 90, form: 0 });
     if (c.pl.length) c.xi = besteElf(c);
   }
   return S;

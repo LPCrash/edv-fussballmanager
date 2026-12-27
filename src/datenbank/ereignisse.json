@@ -363,32 +363,32 @@
 {"knopf":"Windmaschine kaufen","wirkung":{"geld":-20,"p":{"form":2.5}},"ergebnis":"Es sieht wirklich fantastisch aus. Flanken kommen jetzt mit Rückenwind."},
 {"knopf":"Rückenwind gibt’s draußen","wirkung":{"form":0.2,"p":{"form":-2}},"ergebnis":"{p} hat sich in der Kabine eingeschlossen. Mit Lockenwicklern."}]},
 {"wenn":{"spieler":{"t":"heiss"}},"text":"{p} hat im Training den Ball angeschrien. Der Ball hat angeblich angefangen.","antworten":[
-{"knopf":"Töpferkurs verordnen","wirkung":{"geld":-10,"p":{"form":1}},"ergebnis":"{p} hat sechs Aschenbecher getöpfert und acht zerschlagen. Fortschritt."},
-{"knopf":"Weiter so, Feuer!","wirkung":{"fan":3,"board":-3},"ergebnis":"Die Kurve hat ein neues Lied. Der Ball hat jetzt einen Anwalt."}]},
+{"knopf":"Töpferkurs verordnen","wirkung":{"geld":-10,"p":{"form":1,"ks":-10}},"ergebnis":"{p} hat sechs Aschenbecher getöpfert und acht zerschlagen. Fortschritt."},
+{"knopf":"Weiter so, Feuer!","wirkung":{"fan":3,"board":-3,"p":{"ks":8}},"ergebnis":"Die Kurve hat ein neues Lied. Der Ball hat jetzt einen Anwalt."}]},
 {"wenn":{"spieler":{"t":"joker"}},"text":"Joker {p} will endlich von Anfang an spielen. Oder wenigstens eine beheizte Bank.","antworten":[
 {"knopf":"Bank beheizen","wirkung":{"geld":-20,"form":0.2,"p":{"form":1.5}},"ergebnis":"Jetzt will keiner mehr aufs Feld."},
 {"knopf":"Warmmachen hilft auch","wirkung":{"p":{"fit":5,"form":-1}},"ergebnis":"{p} läuft sich seit Dienstag warm."}]},
 {"wenn":{"spieler":{"t":"lunge"}},"text":"{p} ist aus Versehen den Stadtmarathon mitgelaufen. Er wollte nur zum Bäcker.","antworten":[
-{"knopf":"Feiern!","wirkung":{"fan":4,"p":{"fit":-12,"form":1.5}},"ergebnis":"Platz 7, mit Brötchentüte. Die Stadt ist verliebt."},
+{"knopf":"Feiern!","wirkung":{"fan":4,"p":{"fit":-12,"form":1.5,"ks":8}},"ergebnis":"Platz 7, mit Brötchentüte. Die Stadt ist verliebt."},
 {"knopf":"Ab in die Badewanne","wirkung":{"p":{"fit":-4}},"ergebnis":"{p} paddelt darin. Es wurden acht Kilometer."}]},
 {"wenn":{"spieler":{"t":"glas"}},"text":"{p} hat sich beim Niesen etwas gezerrt. Vermutlich. Er will „mal reinhören“.","antworten":[
 {"knopf":"Spezialarzt","wirkung":{"geld":-30,"p":{"fit":6}},"ergebnis":"Der Arzt hört rein und nickt. Es war der Reißverschluss."},
 {"knopf":"Wird schon","wirkung":{},"faelle":[{"gewicht":1.5,"wirkung":{"p":{"form":1}},"ergebnis":"{p} ist selbst überrascht: nichts!"},{"wirkung":{"p":{"inj":2}},"ergebnis":"Es hat geknackt. Zwei Wochen Pause, und niesen darf er nur noch im Sitzen."}]}]},
 {"wenn":{"spieler":{"t":"frei"}},"text":"{p} übt Freistöße jetzt nachts. Zwei Fenster der Nachbarschaft und ein Gartenzwerg sind Geschichte.","antworten":[
-{"knopf":"Schaden zahlen","wirkung":{"geld":-20,"p":{"form":2}},"ergebnis":"{p} trifft jetzt auch im Dunkeln. Der neue Zwerg trägt Helm."},
-{"knopf":"Nachtruhe!","wirkung":{"fan":2,"p":{"form":-1}},"ergebnis":"Die Nachbarn danken mit Kuchen. {p} zielt auf den Kuchen."}]},
+{"knopf":"Schaden zahlen","wirkung":{"geld":-20,"p":{"form":2,"ks":10}},"ergebnis":"{p} trifft jetzt auch im Dunkeln. Der neue Zwerg trägt Helm."},
+{"knopf":"Nachtruhe!","wirkung":{"fan":2,"p":{"form":-1,"ks":-5}},"ergebnis":"Die Nachbarn danken mit Kuchen. {p} zielt auf den Kuchen."}]},
 {"wenn":{"spieler":{"t":"chef"}},"text":"{p} hat eine Mannschaftssitzung einberufen. Ohne dich. Es gab sogar ein Protokoll.","antworten":[
 {"knopf":"Laufen lassen","wirkung":{"form":0.5,"board":-3},"ergebnis":"Punkt 1: mehr Einsatz. Punkt 2: weniger Trainer. Punkt 1 klappt schon."},
-{"knopf":"Mich dazusetzen","wirkung":{"eing":3,"p":{"form":-1}},"ergebnis":"Du hast dich gemeldet und wurdest nach 20 Minuten drangenommen."}]},
+{"knopf":"Mich dazusetzen","wirkung":{"eing":3,"p":{"form":-1,"ks":-5}},"ergebnis":"Du hast dich gemeldet und wurdest nach 20 Minuten drangenommen."}]},
 {"wenn":{"spieler":{"t":"tod"}},"text":"{p} hat im Training das leere Tor verfehlt. Es steht jetzt im Vereinsmuseum: der Ball, nicht das Tor.","antworten":[
-{"knopf":"Größeres Übungstor bauen","wirkung":{"geld":-15,"p":{"form":2}},"ergebnis":"Zwölf Meter breit. {p} hat getroffen und geweint."},
+{"knopf":"Größeres Übungstor bauen","wirkung":{"geld":-15,"p":{"form":2,"ks":-10}},"ergebnis":"Zwölf Meter breit. {p} hat getroffen und geweint."},
 {"knopf":"Eintritt nehmen","wirkung":{"geld":25,"fan":2,"p":{"form":-2}},"ergebnis":"Die Ausstellung läuft prächtig. {p} geht nur mit Sonnenbrille hin."}]},
 {"wenn":{"spieler":{"t":"kil"}},"text":"Elfmeterkiller {p} wettet, dass er jeden im Verein hält. Der Präsident hat schon Turnschuhe an.","antworten":[
 {"knopf":"Präsident darf schießen","wirkung":{},"faelle":[{"wirkung":{"board":7,"p":{"form":-1}},"ergebnis":"Drin! {p} schwört, dass er nichts gemacht hat. Eben."},{"wirkung":{"board":-4,"p":{"form":2}},"ergebnis":"Gehalten! Der Präsident liegt noch auf dem Punkt und möchte allein sein."}]},
 {"knopf":"Wette absagen","wirkung":{"p":{"form":-0.5},"board":1},"ergebnis":"Der Präsident ist erleichtert, zeigt es aber nicht."}]},
 {"wenn":{"spieler":{"t":"kopf"}},"text":"{p} hat beim Kopfballtraining die Latte getroffen. Die Latte muss ersetzt werden.","antworten":[
-{"knopf":"Stahllatte","wirkung":{"geld":-20,"p":{"form":1.5}},"ergebnis":"Es macht jetzt „Gong“. Danach wissen alle, wie spät es ist."},
-{"knopf":"Kopf schonen","wirkung":{"p":{"fit":4,"form":-1}},"ergebnis":"{p} trägt eine Woche Mütze. Das Tor auch."}]},
+{"knopf":"Stahllatte","wirkung":{"geld":-20,"p":{"form":1.5,"ks":8}},"ergebnis":"Es macht jetzt „Gong“. Danach wissen alle, wie spät es ist."},
+{"knopf":"Kopf schonen","wirkung":{"p":{"fit":4,"form":-1,"ks":-5}},"ergebnis":"{p} trägt eine Woche Mütze. Das Tor auch."}]},
 {"wenn":{"spieler":{"ab":32}},"text":"{p} hat zum Training ein Sitzkissen mitgebracht. „In meinem Alter, Trainer …“ Er ist {alter}.","antworten":[
 {"knopf":"Schonprogramm","wirkung":{"p":{"fit":9},"form":-0.2},"ergebnis":"{p} trainiert jetzt im Liegen. Die Jüngeren gucken neidisch."},
 {"knopf":"Die Jungen lernen von dir","wirkung":{"form":0.3,"p":{"fit":-6}},"ergebnis":"{p} erzählt von früher. Beim dritten Mal hört keiner mehr zu, aber alle laufen schneller weg."}]},
@@ -473,5 +473,41 @@
 {"knopf":"Mach ich selbst","wirkung":{"board":3,"fan":-1},"ergebnis":"„Wer ist der Mann?“, fragt ein Kind. „Der vom Fernsehen“, sagst du."}]},
 {"wenn":{"posten":"scout"},"text":"{m} hat beim nächsten Gegner die Tonne durchwühlt und die Aufstellung gefunden. Oder einen Einkaufszettel.","antworten":[
 {"knopf":"Danach trainieren","wirkung":{},"faelle":[{"wirkung":{"eing":4,"form":0.2},"ergebnis":"Es war die Aufstellung! „Milch“ ist offenbar ein Spitzname."},{"wirkung":{"eing":-2,"fan":2},"ergebnis":"Ihr habt eine Stunde lang sechs Eier und Butter gedeckt."}]},
-{"knopf":"Hände waschen!","wirkung":{"board":3},"ergebnis":"{m} duftet, der Ruf des Vereins auch. Beides nur kurz."}]}
+{"knopf":"Hände waschen!","wirkung":{"board":3},"ergebnis":"{m} duftet, der Ruf des Vereins auch. Beides nur kurz."}]},
+{"wenn":{"spieler":{"ohne":true,"pos":"MS"}},"text":"{p} hat im Urlaub einen alten Brasilianer getroffen, der ihm am Strand Freistöße beigebracht hat. Sagt er.","antworten":[
+{"knopf":"Zeig mal her","wirkung":{"p":{"fit":-4}},"faelle":[{"gewicht":1,"wirkung":{"p":{"neu":"frei","form":1}},"ergebnis":"Um die Mauer, unter die Latte. {p} ist jetzt ein Freistoßgott!"},{"gewicht":3,"wirkung":{"fan":2},"ergebnis":"Der Ball liegt im Biergarten. Der Brasilianer war wohl Kellner."}]},
+{"knopf":"Erst mal Grundlagen","wirkung":{"form":0.2,"p":{"form":-1}},"ergebnis":"{p} übt Einwürfe. Mit Fernweh."}]},
+{"wenn":{"spieler":{"ohne":true,"pos":"AS"}},"text":"{p} wurde auf dem Weg zum Training geblitzt. Zu Fuß.","antworten":[
+{"knopf":"Strafe zahlen, Sprints üben","wirkung":{"geld":-10,"p":{"fit":-5}},"faelle":[{"gewicht":1,"wirkung":{"p":{"neu":"turbo"}},"ergebnis":"{p} überholt den Mannschaftsbus. Ein Turbo!"},{"gewicht":3,"wirkung":{"p":{"form":1}},"ergebnis":"Das Blitzgerät war kaputt. {p} ist trotzdem stolz."}]},
+{"knopf":"Mehr Schritttempo bitte","wirkung":{"board":2,"p":{"form":-0.5}},"ergebnis":"{p} geht jetzt rechts und lässt Omas vor."}]},
+{"wenn":{"spieler":{"ohne":true,"pos":"S"}},"text":"{p} schießt seit Tagen auf Dosen vom Jahrmarkt. Er hat schon vier Teddys.","antworten":[
+{"knopf":"Kirmes zum Training machen","wirkung":{"geld":-20,"fan":2},"faelle":[{"gewicht":1,"wirkung":{"p":{"neu":"knips"}},"ergebnis":"Zehn Schüsse, zehn Dosen. {p} ist jetzt ein Knipser!"},{"gewicht":3,"wirkung":{"p":{"form":1.5}},"ergebnis":"Dosen trifft er. Das Tor bewegt sich ihm zu wenig."}]},
+{"knopf":"Teddys einziehen","wirkung":{"fan":3,"p":{"form":-1.5}},"ergebnis":"Das Kinderheim freut sich. {p} hat einen Teddy versteckt."}]},
+{"wenn":{"spieler":{"ohne":true,"pos":"AMS"}},"text":"Beim Pokerabend hat {p} die halbe Mannschaft arm gemacht. Mit zwei Zweien.","antworten":[
+{"knopf":"Der schießt den Elfer!","wirkung":{"form":-0.1},"faelle":[{"gewicht":1,"wirkung":{"p":{"neu":"eis"}},"ergebnis":"Er trifft ohne zu blinzeln. {p} ist ab jetzt ein Eiskalter."},{"gewicht":3,"wirkung":{"fan":2,"p":{"form":-0.5}},"ergebnis":"Am Punkt zittert er. Karten sind wohl leichter."}]},
+{"knopf":"Gewinne zurückgeben","wirkung":{"form":0.3,"p":{"form":-1}},"ergebnis":"Alle haben ihr Geld wieder. {p} hat noch ein Ass im Stutzen."}]},
+{"wenn":{"spieler":{"ohne":true,"pos":"T"}},"text":"{p} hat einen Kater. Einen echten, zugelaufen. Die beiden üben jetzt gemeinsam Springen.","antworten":[
+{"knopf":"Der Kater darf bleiben","wirkung":{"geld":-10},"faelle":[{"gewicht":1,"wirkung":{"p":{"neu":"katze"}},"ergebnis":"{p} landet jetzt immer auf den Füßen. Eine Katze auf der Linie!"},{"gewicht":3,"wirkung":{"fan":3},"ergebnis":"Der Kater hält besser als {p}. Die Fans wollen ihn im Kader."}]},
+{"knopf":"Tierheim anrufen","wirkung":{"board":2,"p":{"form":-1}},"ergebnis":"Der Präsident hat den Kater adoptiert. {p} darf ihn sonntags besuchen."}]},
+{"wenn":{"spieler":{"t":"diva"}},"text":"{p} war beim Friseur und ist mit einem Kurzhaarschnitt für zwölf Mark zurück. Ist alles in Ordnung?","antworten":[
+{"knopf":"Bescheidenheit loben","wirkung":{},"faelle":[{"gewicht":1,"wirkung":{"p":{"weg":"diva","form":1}},"ergebnis":"{p} trägt jetzt Koffer für andere. Die Diva ist Geschichte."},{"gewicht":2,"wirkung":{"p":{"form":-1}},"ergebnis":"Es war eine Wette. {p} trägt bis Sonntag Perücke."}]},
+{"knopf":"Neue Frisur bezahlen","wirkung":{"geld":-15,"p":{"form":1.5}},"ergebnis":"Dauerwelle! {p} strahlt wieder, die Kabine riecht nach Chemie."}]},
+{"wenn":{"spieler":{"t":"heiss"}},"text":"{p} hat ein Buch gelesen: „Atmen statt Grätschen“. Er hat Fragen.","antworten":[
+{"knopf":"Den Autor einladen","wirkung":{"geld":-25},"faelle":[{"gewicht":1,"wirkung":{"p":{"weg":"heiss","form":1}},"ergebnis":"{p} umarmt im Training den Gegenspieler. Kein Heißsporn mehr."},{"gewicht":2,"wirkung":{"p":{"ks":-15}},"ergebnis":"{p} atmet. Laut. Ein bisschen ruhiger ist er schon."}]},
+{"knopf":"Lies lieber den Spielbericht","wirkung":{"p":{"ks":8}},"ergebnis":"{p} hat das Buch zerrissen. Alle 300 Seiten auf einmal."}]},
+{"wenn":{"spieler":{"t":"tod"}},"text":"Ein Hypnotiseur vom Jahrmarkt bietet an, {p} das Danebenschießen abzugewöhnen.","antworten":[
+{"knopf":"Schau mir in die Augen","wirkung":{"geld":-25},"faelle":[{"gewicht":1,"wirkung":{"p":{"weg":"tod","form":1.5}},"ergebnis":"{p} trifft! Der Chancentod ist besiegt. Er gackert nur noch bei Vollmond."},{"gewicht":2,"wirkung":{"fan":2,"p":{"form":-1}},"ergebnis":"{p} hält sich jetzt für ein Huhn. Treffen tut er auch nicht."}]},
+{"knopf":"Hokuspokus! Raus!","wirkung":{"board":2,"p":{"ks":4}},"ergebnis":"Der Hypnotiseur verschwindet in einer Rauchwolke. {p} schaut ihm lange nach."}]},
+{"wenn":{"spieler":{"t":"glas"}},"text":"Die Oma von {p} schickt ein Fass Lebertran. „Davon werden die Knochen hart, Junge.“","antworten":[
+{"knopf":"Einen Löffel täglich","wirkung":{"p":{"form":-1}},"faelle":[{"gewicht":1,"wirkung":{"p":{"weg":"glas"}},"ergebnis":"{p} ist die Kellertreppe hinuntergefallen. Die Treppe wird repariert. Keine Gläsernen Knochen mehr!"},{"gewicht":2,"wirkung":{"p":{"ks":-12}},"ergebnis":"{p} riecht nach Hafen, knackt aber seltener."}]},
+{"knopf":"Fass ans Museum geben","wirkung":{"fan":2,"p":{"ks":4}},"ergebnis":"Es steht neben dem Ball, der das leere Tor verfehlt hat. Die Oma ist beleidigt."}]},
+{"wenn":{"spieler":{"t":"flanke"}},"text":"{p} soll für eine Fernsehwette Flanken in einen fahrenden Cabrio-Kofferraum schlagen.","antworten":[
+{"knopf":"Wetten, dass es klappt","wirkung":{"fan":3},"faelle":[{"gewicht":1,"wirkung":{"p":{"ks":12}},"ergebnis":"Zwölf von zwölf! {p} übt jetzt auch auf der Autobahnbrücke."},{"gewicht":1,"wirkung":{"p":{"ks":-10,"form":-1}},"ergebnis":"Zweimal Kofferraum, zehnmal Windschutzscheibe. {p} zweifelt an seinem Fuß."}]},
+{"knopf":"Fernsehen lenkt ab","wirkung":{"fan":-2,"p":{"form":0.5}},"ergebnis":"{p} flankt weiter dorthin, wo Köpfe sind."}]},
+{"wenn":{"spieler":{"t":"katze"}},"text":"{p} schläft neuerdings zusammengerollt im Tornetz.","antworten":[
+{"knopf":"Nicht wecken","wirkung":{"p":{"ks":8,"fit":-5}},"ergebnis":"Beim ersten Schuss war er wach und am Ball. Der Rücken ist krumm."},
+{"knopf":"Bett besorgen","wirkung":{"geld":-10,"p":{"fit":6,"ks":-5}},"ergebnis":"Ausgeschlafen, aber nicht mehr ganz so geschmeidig."}]},
+{"wenn":{"spieler":{"t":"abr"}},"text":"{p} hat beim Umzug seiner Schwester geholfen. Die Wand zwischen Küche und Bad ist jetzt weg.","antworten":[
+{"knopf":"Schaden zahlen","wirkung":{"geld":-20,"p":{"ks":8}},"ergebnis":"Die Schwester mag die offene Küche. {p} räumt im Training weiter ab."},
+{"knopf":"Vorsicht beibringen","wirkung":{"board":2,"p":{"ks":-6,"form":0.5}},"ergebnis":"{p} klopft jetzt an, bevor er grätscht."}]}
 ]

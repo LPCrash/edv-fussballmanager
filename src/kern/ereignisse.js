@@ -5,7 +5,8 @@ import { buche } from "./finanzen.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon, tabellenplatz } from "./liga.js";
 import { mitarbeiterAuf } from "./mitarbeiter.js";
-import { aendereForm, einsatzbereit, spielerVon } from "./spieler.js";
+import { aendereForm, einsatzbereit, spielerVon, uebungsstand } from "./spieler.js";
+import { aendereUebung, lerneFaehigkeit, uebbar, verlerneFaehigkeit } from "./uebung.js";
 import { aendereAlle, aendereStimmung } from "./verein.js";
 
 const CHANCE = 0.75;
@@ -77,6 +78,8 @@ const passendeSpieler = (c, w = {}) =>
     (p) =>
       (w.inj ? p.inj > 0 : einsatzbereit(p)) &&
       (!w.t || p.t === w.t) &&
+      (!w.ohne || !p.t) &&
+      (!w.pos || w.pos.includes(p.pos)) &&
       p.age >= (w.ab ?? 0) &&
       p.age <= (w.bis ?? 99) &&
       p.g >= (w.tore ?? 0) &&
@@ -219,6 +222,9 @@ export function ereignistexte(S, h) {
   };
 }
 
+/** So viel Übung lassen Ereignisse mindestens übrig. */
+const REST = 5;
+
 function wendeAufSpielerAn(p, w) {
   if (!p || !w) return;
   if (w.form) aendereForm(p, w.form);
@@ -227,6 +233,10 @@ function wendeAufSpielerAn(p, w) {
   if (w.inj) p.inj = w.inj > 0 ? Math.max(p.inj, w.inj) : Math.max(0, p.inj + w.inj);
   if (w.sus) p.sus = Math.max(p.sus, w.sus);
   if (w.gelb) p.yel = Math.max(0, p.yel + w.gelb);
+  /* Ganz weg ist eine Fähigkeit nur, wenn der Text es sagt, sonst bleibt ein Rest */
+  if (w.ks && uebbar(p)) aendereUebung(p, Math.max(w.ks, Math.min(0, REST - uebungsstand(p))));
+  if (w.weg && p.t === w.weg) verlerneFaehigkeit(p);
+  if (w.neu) lerneFaehigkeit(p, w.neu);
 }
 
 /** Bucht eine Wirkung: Geld, Stimmung, Mannschaft, Eingespieltheit, Eintritt und die Spieler p und q. */

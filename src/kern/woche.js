@@ -1,6 +1,8 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
 import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
 import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
+import { grad } from "./spieler.js";
+import { pendleUebung, uebeFaehigkeiten, verarbeiteErlebnisse } from "./uebung.js";
 import { PUBLIKUM } from "./eigenschaften.js";
 import { aendereStimmung } from "./verein.js";
 import {
@@ -52,6 +54,8 @@ const schlagzeile = (d, c, o, h) =>
 export function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang = 0) {
   c.pen = t === "elf" ? 1 : 0;
   c.schuss = t === "schuss" ? 1 : 0;
+  c.std = t === "standard" ? 1 : 0;
+  c.zwk = t === "zwei" ? 1 : 0;
   if (t === "taktik") uebeAnDerTafel(c, system);
   for (const p of c.pl) {
     let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3);
@@ -65,7 +69,7 @@ export function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang = 0) 
       p.fit = begrenze(p.fit + 9, 30, 100);
       f -= 0.2;
     }
-    if (t === "elf" || t === "schuss" || t === "taktik") f += 0.12;
+    if (["elf", "schuss", "taktik", "standard", "zwei"].includes(t)) f += 0.12;
     if (t === "erholung") {
       p.fit = begrenze(p.fit + 5, 30, 100);
       if (p.inj) p.inj--;
@@ -92,6 +96,9 @@ export function schliesseSpieltagAb(S, day) {
         t = x.hu ? c.tr : trainingDesComputers(c, f);
       uebeImSpiel(c, f);
       trainiere(c, t, f, x.played, Math.sign(d));
+      const geuebt = verarbeiteErlebnisse(x, d, m.g[1 - i]);
+      if (x.hu) geuebt.push(...uebeFaehigkeiten(c, t));
+      else pendleUebung(c);
       const chef = x.hu && S.hum.find((q) => q.club === x.ci);
       vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
       if (chef) arbeite(chef, c);
@@ -102,11 +109,11 @@ export function schliesseSpieltagAb(S, day) {
         zielErreicht = rk <= saisonziel(S, x.ci),
         b = [];
       if (!i) {
-        const liebling = c.pl.some((p) => p.t === "fliege" && x.played.has(p.id));
-        if (liebling) aendereStimmung(c, "fan", PUBLIKUM.fan);
+        const liebling = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
+        aendereStimmung(c, "fan", PUBLIKUM.fan * liebling);
         const z = zuschauer(
           c,
-          (0.35 + c.fan / 140 + (19 - rk) / 60 + (liebling ? PUBLIKUM.andrang : 0)) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
+          (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * liebling) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
         );
         b.push(...heimspielzeilen(S, h, z));
       }
@@ -121,7 +128,7 @@ export function schliesseSpieltagAb(S, day) {
         "board",
         (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
-      h.news = [schlagzeile(d, c, o, h)];
+      h.news = [schlagzeile(d, c, o, h), ...geuebt];
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
       if (c.cash < 0)
@@ -186,7 +193,7 @@ export function schliesseEuropawocheAb(S, d) {
   pflegePersonal(beteiligt, true);
   for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
   for (const x of d.flatMap((m) => m.s)) {
-    x.c.pen = x.c.schuss = 0;
+    x.c.pen = x.c.schuss = x.c.std = x.c.zwk = 0;
     if (x.tac) uebeImSpiel(x.c, x.tac.f);
   }
   for (const m of d) {
@@ -196,6 +203,7 @@ export function schliesseEuropawocheAb(S, d) {
       finale = S.eu[m.wb].sieger != null,
       national = m.wb === "P";
     m.s.forEach((x, i) => {
+      const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
       if (!x.hu) return;
       const c = x.c,
         h = S.hum.find((q) => q.club === x.ci),
@@ -216,7 +224,7 @@ export function schliesseEuropawocheAb(S, d) {
       if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
       const tv = pokalfernsehgeld(m.wb, nr);
       if (tv) b.push(["Fernsehen", tv, "tv"]);
-      h.news = [schlagzeile(tore, c, o, h)];
+      h.news = [schlagzeile(tore, c, o, h), ...geuebt];
       aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
       if (w === i) {
         b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);

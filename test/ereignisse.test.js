@@ -24,7 +24,7 @@ function klopfe(S, h, i) {
 test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => {
   const namen = ["p", "q", "m", "r", "v", "sponsor", "platz", "alter", "tore", "gelb", "geld"],
     felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q"],
-    spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb"],
+    spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb", "ks", "neu", "weg"],
     bedingungen =
       "rd vorb folge platz kasse serie liga pokal fan preis mehrere sponsor person posten spieler".split(" "),
     texte = new Set();

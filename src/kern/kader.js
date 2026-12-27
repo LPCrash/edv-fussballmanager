@@ -27,6 +27,10 @@ const EIGENSCHAFT = {
   kopf: 1.05,
   abr: 1.05,
   ohr: 1.05,
+  zauber: 1.1,
+  knips: 1.1,
+  eis: 1.05,
+  turbo: 1.05,
   all: 1.05,
   stein: 1.05,
 };

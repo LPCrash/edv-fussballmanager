@@ -23,6 +23,21 @@ export const nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
 /** Mit 18 ist niemand ein Vereinsurgestein. */
 export const URGESTEIN_AB = 30;
 
+/** So gut sitzt eine Fähigkeit normalerweise. Dann wirkt sie genau wie in `eigenschaften.js` angegeben. */
+export const NORMAL = 60;
+
+/** Wie gut die Fähigkeit sitzt, von 0 bis 100. Ältere Spielstände kennen den Wert nicht. */
+export const uebungsstand = (p) => p.ks ?? NORMAL;
+
+/** Faktor auf die Wirkung der Fähigkeit: 0,4 kurz vor dem Verlernen, 1 normal, 1,4 bei 100 %. */
+export const grad = (p) => 1 + (uebungsstand(p) - NORMAL) / 100;
+
+/** Zu Beginn sitzt jede Fähigkeit unterschiedlich gut. Charaktersache wird nicht geübt. */
+function gibUebung(p) {
+  if (EIGENSCHAFTEN[p.t]?.training) p.ks = zufallszahl(45, 75);
+  return p;
+}
+
 /** Zufälliger Spieler: Nachwuchs am Saisonende oder Kader eines ausländischen Vereins.
     Nachnamen aus `kader` sind vergeben, damit im Ticker klar ist, wer gemeint ist.
     `niveau` ist die Grundstärke des Vereins, danach richtet sich das Talent. */
@@ -33,7 +48,7 @@ export function neuerSpieler(pos, base, age, namen = NACHNAMEN, kader = [], nive
   );
   const vergeben = new Set(kader.map(nachname)),
     frei = namen.filter((n) => !vergeben.has(n));
-  return gibTalent({
+  return gibUebung(gibTalent({
     id: neueId(),
     n: waehle("ABCDEFGHJKLMNPRSTUW") + ". " + waehle(frei.length ? frei : namen),
     pos,
@@ -46,12 +61,12 @@ export function neuerSpieler(pos, base, age, namen = NACHNAMEN, kader = [], nive
     sus: 0,
     yel: 0,
     g: 0,
-  }, niveau);
+  }, niveau));
 }
 
 /** Spieler aus der Datenbank; Form und Fitness sind bei jedem neuen Spiel anders. */
 export function spielerAusDatenbank(d, niveau) {
-  return gibTalent({
+  return gibUebung(gibTalent({
     id: neueId(),
     n: d.name,
     pos: d.pos,
@@ -64,7 +79,7 @@ export function spielerAusDatenbank(d, niveau) {
     sus: 0,
     yel: 0,
     g: 0,
-  }, niveau);
+  }, niveau));
 }
 
 /** Ein ganzer Zufallskader, jeder Nachname nur einmal. */
@@ -92,11 +107,20 @@ export const kannPosition = (p, slot) =>
 const EDELTECHNIKER = 1,
   TOPFIT = 80;
 
+/** Abzug für Feldspieler auf einer fremden Position. */
+const FREMD = 1.6;
+
 /** Stärke mit Form, Fitness und Abzug für fremde Positionen. */
 export function effektiveStaerke(p, slot) {
   let e = p.s + p.form * 0.35 + (p.fit - 85) / 22;
-  if (p.t === "glas" && p.fit >= TOPFIT) e += EDELTECHNIKER;
-  if (slot && !kannPosition(p, slot)) e -= slot === "T" || p.pos === "T" ? 4 : 1.6;
+  if (p.t === "glas" && p.fit >= TOPFIT) e += EDELTECHNIKER * grad(p);
+  if (slot && slot !== p.pos)
+    e -= !kannPosition(p, slot)
+      ? slot === "T" || p.pos === "T"
+        ? 4
+        : FREMD
+      : /* Ein Allrounder aus der Übung verliert einen Teil davon doch */
+        FREMD * Math.max(0, 1 - grad(p));
   if (p.inj) e -= 3;
   return Math.max(0.5, e);
 }
