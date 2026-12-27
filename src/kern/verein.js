@@ -6,7 +6,7 @@ import { stammspielweise } from "./spielweise.js";
 import { gehaltVon, spielerAusDatenbank, zufallskader } from "./spieler.js";
 
 export function neuerVerein(d) {
-  const pl = (KADER[d.id] || []).map(spielerAusDatenbank),
+  const pl = (KADER[d.id] || []).map((p) => spielerAusDatenbank(p, d.staerke)),
     f = stammsystem();
   return {
     n: d.name,

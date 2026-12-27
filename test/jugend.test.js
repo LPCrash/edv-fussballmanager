@@ -33,7 +33,7 @@ function spieleSaison(S) {
 
 test("Texte der Jugend sind vollständig", () => {
   for (const pos of "TAMS") assert.ok(JUGEND.auf[pos].length >= 3);
-  for (const tal of [1, 2, 3]) assert.equal(JUGEND.talent[tal].length, 4);
+  for (const tal of [1, 2, 3, 4, 5]) assert.equal(JUGEND.talent[tal].length, 4);
   for (const art of ["ja", "nein", "zuspaet"]) for (const t of JUGEND[art]) assert.ok(t.includes("{n}"));
 });
 
@@ -49,7 +49,7 @@ test("Jeder Manager bekommt ein bis zwei passende Angebote", () => {
       assert.equal(new Set(h.jugend.map((a) => a.p.pos)).size, h.jugend.length, "Verschiedene Positionen");
       assert.equal(new Set(h.jugend.map((a) => urteilUeber(h, a))).size, h.jugend.length, "Verschiedene Urteile");
       for (const { p, auf, urteil } of h.jugend) {
-        assert.ok(p.age <= 18 && [1, 2, 3].includes(p.tal) && auf && JUGEND.talent[1][urteil]);
+        assert.ok(p.age <= 18 && [1, 2, 3, 4, 5].includes(p.tal) && auf && JUGEND.talent[1][urteil]);
         assert.ok(p.s < vereinsstaerke(c), "Keine fertigen Stars");
         assert.equal(zugangVerboten(c, p), "");
       }
@@ -104,7 +104,7 @@ test("Bei vollem Kader geht nichts, Absagen und Abwarten lassen das Angebot verf
 
 test("Mehr Talent wächst schneller", () => {
   const schnitt = (tal) => Array.from({ length: 2000 }, () => sommerwachstum({ tal })).reduce((a, b) => a + b) / 2000;
-  assert.ok(schnitt(1) < schnitt(2) && schnitt(2) < schnitt(3));
+  assert.ok([1, 2, 3, 4].every((t) => schnitt(t) < schnitt(t + 1)));
 });
 
 test("Zur neuen Saison klopft die nächste Jugend an", () => {

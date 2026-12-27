@@ -148,7 +148,7 @@ function setzeAufListe(S, c, pos) {
       p = neuerSpieler(pos, 5, zufallszahl(19, 32), NAMEN_EUROPA[ligadaten(ligaVon(S, club).id).land], [
         ...c.pl,
         ...S.markt.liste.map((x) => x.p).filter(Boolean),
-      ]);
+      ], S.clubs[club].base);
     p.s = +ziel.toFixed(1);
     e = { club, id: p.id, p };
   }

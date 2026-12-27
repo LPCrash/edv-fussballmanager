@@ -17,7 +17,7 @@ const ABSTAND = 1.7,
 const MANNSCHAFT = 0.25,
   JUGENDLEITER = 1 / 3;
 /** Zuschlag auf die Stärke von heute je nach wahrem Talent. Wer viel verspricht, kann noch wenig. */
-const ZUSCHLAG = { 1: 0.3, 2: 0, 3: -0.3 };
+const ZUSCHLAG = { 1: 0.3, 2: 0.15, 3: 0, 4: -0.15, 5: -0.3 };
 
 /** Positionen für die Neuen: lieber dort, wo noch Platz ist, und selten ein Torwart. */
 function positionen(c) {
@@ -36,7 +36,7 @@ export function neueJugend(S, h) {
     urteile = mische(JUGEND.talent[1].map((_, i) => i));
   h.jugend = [];
   for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
-    const p = neuerSpieler(pos, 5, zufallszahl(17, 18), undefined, [...c.pl, ...h.jugend.map((a) => a.p)]);
+    const p = neuerSpieler(pos, 5, zufallszahl(17, 18), undefined, [...c.pl, ...h.jugend.map((a) => a.p)], c.base);
     p.s = +begrenze(niveau + ZUSCHLAG[p.tal] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
     h.jugend.push({ p, auf: waehle(JUGEND.auf[pos]), urteil: urteile.pop() });
   }

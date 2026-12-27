@@ -62,7 +62,7 @@ export const balken = (n, v) =>
 export const wirkungstext = (p) =>
   p.t ? `<p><span class="c">${EIGENSCHAFTEN[p.t].name}:</span> ${EIGENSCHAFTEN[p.t].wirkung}</p>` : "";
 
-/** „Talent ca. ★★☆“: nur die Schätzung des Mitarbeiters auf diesem Posten, nie der wahre Wert. */
+/** „Talent ca. ★★★☆☆“: nur die Schätzung des Mitarbeiters auf diesem Posten, nie der wahre Wert. */
 export function talentangabe(p, posten) {
   const n = geschaetztesTalent(aktuellerManager(), p, posten);
   return `<span class="talent">Talent ca. <span class="y">${"★".repeat(n)}</span>${"☆".repeat(TALENT_MAX - n)}</span>`;

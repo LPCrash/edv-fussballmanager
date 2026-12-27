@@ -1813,12 +1813,24 @@ td[class^="s-"] {
         "Zuverlässig wie ein Diesel und auch so spritzig."
       ],
       "2": [
+        "Reicht für die Bank. Die wärmt er dafür vorbildlich.",
+        "Ein bisschen geht noch. Ein großes Bisschen wird es nicht.",
+        "Lernt langsam, vergisst aber auch nichts.",
+        "Kein Überflieger, aber er kommt pünktlich."
+      ],
+      "3": [
         "Aus dem kann etwas werden, wenn er morgens aufsteht.",
         "Da ist Luft nach oben. Im Kopf auch.",
         "Mit Geduld wird das ein ordentlicher Profi.",
         "Solide Anlagen. Der Rest ist Training und Nudelauflauf."
       ],
-      "3": [
+      "4": [
+        "Der hat mehr im Fuß als mancher Profi im Vertrag.",
+        "Wenn er so weitermacht, brauche ich bald ein Autogramm.",
+        "Den Trick von gestern habe ich bis heute nicht verstanden.",
+        "Bitte früh ins Bett schicken. Aus dem wird richtig was."
+      ],
+      "5": [
         "So einen hatten wir zuletzt, als das Flutlicht noch mit Kohle lief.",
         "Ein Rohdiamant! Bitte nicht fallen lassen.",
         "Beim letzten Spiel standen drei Späher hinter der Hecke.",
@@ -5798,21 +5810,25 @@ td[class^="s-"] {
   var begrenze = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // src/kern/talent.js
-  var TALENT_MAX = 3;
-  var HAEUFIGKEIT = { 1: 0.35, 2: 0.45, 3: 0.2 };
-  var IRRTUM = [2, 1.1, 0.8, 0.6];
-  var WACHSTUM = { 1: [0, 0.15], 2: [0, 0.3], 3: [0.2, 0.6] };
-  var SPAETER = { 1: -0.05, 2: 0, 3: 0.1 };
-  function wuerfleTalent() {
-    let w = zufall();
-    for (const [tal, chance] of Object.entries(HAEUFIGKEIT)) if ((w -= chance) < 0) return +tal;
-    return 2;
-  }
-  function gibTalent(p) {
-    p.tal ??= wuerfleTalent();
+  var TALENT_MAX = 5;
+  var MITTE = 3;
+  var MITTE_BEI = 4.7;
+  var JE_PUNKT = 0.6;
+  var STREUUNG = 2;
+  var IRRTUM = [2.6, 1.6, 1.1, 0.7];
+  var WACHSTUM = { 1: [0, 0.1], 2: [0, 0.2], 3: [0, 0.3], 4: [0.05, 0.35], 5: [0.2, 0.5] };
+  var SPAETER = { 1: -0.06, 2: -0.03, 3: -0.01, 4: 0, 5: 0.04 };
+  var wuerfleTalent = (niveau) => begrenze(
+    Math.round(MITTE + (niveau - MITTE_BEI) * JE_PUNKT + (zufall() + zufall() - 1) * STREUUNG),
+    1,
+    TALENT_MAX
+  );
+  function gibTalent(p, niveau) {
+    p.tal ??= wuerfleTalent(niveau);
     p.blick ??= +(zufall() * 2 - 1).toFixed(2);
     return p;
   }
+  var ausDreiStufen = (tal) => [2, 3, 5][tal - 1];
   var schaetzeTalent = (p, koennen2) => begrenze(Math.round(p.tal + p.blick * IRRTUM[koennen2]), 1, TALENT_MAX);
   function lernzuwachs(p) {
     const [a, b] = WACHSTUM[p.tal];
@@ -5835,7 +5851,7 @@ td[class^="s-"] {
   };
   var nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
   var URGESTEIN_AB = 30;
-  function neuerSpieler(pos, base, age, namen = nachnamen_default, kader = []) {
+  function neuerSpieler(pos, base, age, namen = nachnamen_default, kader = [], niveau = base) {
     age ||= zufallszahl(18, 34);
     const ts = Object.keys(eigenschaften_default).filter(
       (k) => eigenschaften_default[k].positionen.includes(pos) && (k !== "stein" || age >= URGESTEIN_AB)
@@ -5854,9 +5870,9 @@ td[class^="s-"] {
       sus: 0,
       yel: 0,
       g: 0
-    });
+    }, niveau);
   }
-  function spielerAusDatenbank(d) {
+  function spielerAusDatenbank(d, niveau) {
     return gibTalent({
       id: neueId(),
       n: d.name,
@@ -5870,7 +5886,7 @@ td[class^="s-"] {
       sus: 0,
       yel: 0,
       g: 0
-    });
+    }, niveau);
   }
   var zufallskader = (base, namen) => [..."TTAAAAAAMMMMMMSSSS"].reduce((pl, pos) => [...pl, neuerSpieler(pos, base, 0, namen, pl)], []);
   var spielerVon = (c, id) => c.pl.find((p) => p.id === id);
@@ -6063,7 +6079,7 @@ td[class^="s-"] {
 
   // src/kern/verein.js
   function neuerVerein(d) {
-    const pl = (spieler_default[d.id] || []).map(spielerAusDatenbank), f = stammsystem();
+    const pl = (spieler_default[d.id] || []).map((p) => spielerAusDatenbank(p, d.staerke)), f = stammsystem();
     return {
       n: d.name,
       s: d.kurz,
@@ -6236,7 +6252,7 @@ td[class^="s-"] {
   var VERLAENGERUNG = [200, 230];
 
   // src/kern/szenen.js
-  var HAEUFIGKEIT2 = {
+  var HAEUFIGKEIT = {
     schuss: {
       kurz: { kombi: 7, fern: 2, solo: 3, gewuehl: 2, patzer: 2, volley: 2, lang: 0 },
       flug: { kombi: 3, fern: 2, solo: 4, gewuehl: 3, patzer: 2, volley: 4, lang: 1 },
@@ -6257,12 +6273,12 @@ td[class^="s-"] {
   var LAGE = 0.3;
   var RUHE = 150;
   var OFFEN = /* @__PURE__ */ new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
-  var KOPFBALL2 = Object.keys(HAEUFIGKEIT2.kopf.lang);
+  var KOPFBALL2 = Object.keys(HAEUFIGKEIT.kopf.lang);
   function ziehe(gewichte) {
     let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
     return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
   }
-  var waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT2[art][sw] || HAEUFIGKEIT2[art].alle);
+  var waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
   var waehleWendung = (szene2) => ziehe(
     Object.fromEntries(
       Object.entries(szenen_default.wendungen).filter(([k]) => !szenen_default.szenen[szene2].ohne?.includes(k)).map(([k, w]) => [k, w.gewicht])
@@ -6403,7 +6419,7 @@ td[class^="s-"] {
     c.pl.push(p);
   }
   function besorgeErsatz(c, p) {
-    const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), void 0, c.pl);
+    const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), void 0, c.pl, c.base);
     neu.s = +begrenze(p.s - 0.2 - zufall() * 0.7, 1.5, 9.9).toFixed(1);
     c.pl.push(neu);
     c.xi = besteElf(c);
@@ -6412,7 +6428,7 @@ td[class^="s-"] {
   function ordneKader(c) {
     for (const [pos, n] of Object.entries(COMPUTERKADER)) {
       while (anzahl(c, pos) > n) entferne(c, schwaechster(c, pos));
-      while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl));
+      while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl, c.base));
     }
     for (const p of c.pl) {
       delete p.vk;
@@ -6626,10 +6642,10 @@ td[class^="s-"] {
   // src/kern/jugend.js
   var ZWEI = 0.5;
   var ABSTAND = 1.7;
-  var STREUUNG = 0.6;
+  var STREUUNG2 = 0.6;
   var MANNSCHAFT2 = 0.25;
   var JUGENDLEITER = 1 / 3;
-  var ZUSCHLAG = { 1: 0.3, 2: 0, 3: -0.3 };
+  var ZUSCHLAG = { 1: 0.3, 2: 0.15, 3: 0, 4: -0.15, 5: -0.3 };
   function positionen(c) {
     const platz = (pos) => anzahl(c, pos) < JE_POSITION[pos][1], wahl = mische([..."AMS"]);
     wahl.splice(zufall() < 0.4 ? zufallszahl(0, 1) : 3, 0, "T");
@@ -6640,8 +6656,8 @@ td[class^="s-"] {
     const c = S.clubs[h.club], niveau = (c.base + 0.4) * (1 - MANNSCHAFT2) + vereinsstaerke(c) * MANNSCHAFT2 - ABSTAND + nachwuchsbonus(h) * JUGENDLEITER, urteile = mische(jugend_default.talent[1].map((_, i) => i));
     h.jugend = [];
     for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
-      const p = neuerSpieler(pos, 5, zufallszahl(17, 18), void 0, [...c.pl, ...h.jugend.map((a) => a.p)]);
-      p.s = +begrenze(niveau + ZUSCHLAG[p.tal] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
+      const p = neuerSpieler(pos, 5, zufallszahl(17, 18), void 0, [...c.pl, ...h.jugend.map((a) => a.p)], c.base);
+      p.s = +begrenze(niveau + ZUSCHLAG[p.tal] + (zufall() * 2 - 1) * STREUUNG2, 1.5, 9.9).toFixed(1);
       h.jugend.push({ p, auf: waehle(jugend_default.auf[pos]), urteil: urteile.pop() });
     }
     h.news.push(
@@ -6917,7 +6933,7 @@ td[class^="s-"] {
       ), p2 = neuerSpieler(pos, 5, zufallszahl(19, 32), namen_europa_default[ligadaten(ligaVon(S, club).id).land], [
         ...c.pl,
         ...S.markt.liste.map((x) => x.p).filter(Boolean)
-      ]);
+      ], S.clubs[club].base);
       p2.s = +ziel.toFixed(1);
       e = { club, id: p2.id, p: p2 };
     }
@@ -7616,7 +7632,7 @@ td[class^="s-"] {
   function neuesSpiel(hum) {
     setzeIds(1);
     const S = {
-      v: 10,
+      v: 11,
       clubs: vereine_default.map(neuerVerein),
       hum,
       ligen: ligen_default.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -7697,7 +7713,7 @@ td[class^="s-"] {
     c.pl = c.pl.map((p) => {
       p.age++;
       if (p.age > 35) {
-        const q = neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20), void 0, [...c.pl, ...neue]);
+        const q = neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20), void 0, [...c.pl, ...neue], c.base);
         neue.push(q);
         return q;
       }
@@ -7779,19 +7795,24 @@ td[class^="s-"] {
     neueMarktwoche(S);
   }
   function aktualisiereSpielstand(S) {
-    if (!S || S.v >= 10) return S;
+    if (!S || S.v >= 11) return S;
     if (S.v < 9) aufVersion9(S);
     verteileTalent(S);
-    S.v = 10;
+    S.v = 11;
     return S;
   }
   function verteileTalent(S) {
-    for (const c of S.clubs) c.pl.forEach(gibTalent);
-    for (const { p } of S.markt.liste) if (p) gibTalent(p);
+    const gib = (p, club) => {
+      if (S.v === 10) delete p.tal;
+      else if (p.tal) p.tal = ausDreiStufen(p.tal);
+      gibTalent(p, S.clubs[club].base);
+    };
+    S.clubs.forEach((c, i) => c.pl.forEach((p) => gib(p, i)));
+    for (const { p, club } of S.markt.liste) if (p) gib(p, club);
     for (const h of S.hum)
       h.jugend?.forEach((a, i) => {
         if (!a.p) return;
-        gibTalent(a.p);
+        gib(a.p, h.club);
         a.urteil = i;
       });
   }

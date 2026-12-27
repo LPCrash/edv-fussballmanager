@@ -5,7 +5,7 @@ import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
-import { gibTalent, talentSpaeter } from "./talent.js";
+import { ausDreiStufen, gibTalent, talentSpaeter } from "./talent.js";
 import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
@@ -57,7 +57,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 10,
+    v: 11,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -160,7 +160,7 @@ function altereKader(c, manager) {
   c.pl = c.pl.map((p) => {
     p.age++;
     if (p.age > 35) {
-      const q = neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20), undefined, [...c.pl, ...neue]);
+      const q = neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20), undefined, [...c.pl, ...neue], c.base);
       neue.push(q);
       return q;
     }
@@ -263,22 +263,29 @@ export function neueSaison(S) {
     v7: Sponsor als Nummer, ohne Bandenwerbung und Saisonübersicht.
     v8: ohne Transfermarkt; er öffnet sofort, wenn gerade ein Fenster ist.
     v9: ohne Talent, außer bei Jugendspielern; deren Urteil stand als fertiger Text da.
+    v10: nur in einer Testfassung, Talent für alle in drei Stufen.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 10) return S;
+  if (!S || S.v >= 11) return S;
   if (S.v < 9) aufVersion9(S);
   verteileTalent(S);
-  S.v = 10;
+  S.v = 11;
   return S;
 }
 
 function verteileTalent(S) {
-  for (const c of S.clubs) c.pl.forEach(gibTalent);
-  for (const { p } of S.markt.liste) if (p) gibTalent(p);
+  const gib = (p, club) => {
+    /* In der Testfassung war das Talent überall gleich verteilt, deshalb neu auslosen */
+    if (S.v === 10) delete p.tal;
+    else if (p.tal) p.tal = ausDreiStufen(p.tal);
+    gibTalent(p, S.clubs[club].base);
+  };
+  S.clubs.forEach((c, i) => c.pl.forEach((p) => gib(p, i)));
+  for (const { p, club } of S.markt.liste) if (p) gib(p, club);
   for (const h of S.hum)
     h.jugend?.forEach((a, i) => {
       if (!a.p) return;
-      gibTalent(a.p);
+      gib(a.p, h.club);
       a.urteil = i;
     });
 }

@@ -230,7 +230,7 @@ for (const v of ["v1", "v2"])
   test(`Alter Spielstand ${v} bekommt einen Transfermarkt`, async () => {
     const alt = JSON.parse(await readFile(new URL(`spielstand-${v}.json`, import.meta.url), "utf8")),
       S = aktualisiereSpielstand(alt);
-    assert.equal(S.v, 10);
+    assert.equal(S.v, 11);
     while (!T.marktOffen(S)) {
       woche(S);
       if (S.phase === "end") neueSaison(S);

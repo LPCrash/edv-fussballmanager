@@ -97,7 +97,7 @@ export function nimmAuf(c, p) {
 
 /** Ein Computerverein ersetzt einen Abgang durch jemanden von auswärts, etwas schwächer. */
 export function besorgeErsatz(c, p) {
-  const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), undefined, c.pl);
+  const neu = neuerSpieler(p.pos, 5, zufallszahl(21, 29), undefined, c.pl, c.base);
   neu.s = +begrenze(p.s - 0.2 - zufall() * 0.7, 1.5, 9.9).toFixed(1);
   c.pl.push(neu);
   c.xi = besteElf(c);
@@ -110,7 +110,7 @@ export const schwaechster = (c, pos) =>
 export function ordneKader(c) {
   for (const [pos, n] of Object.entries(COMPUTERKADER)) {
     while (anzahl(c, pos) > n) entferne(c, schwaechster(c, pos));
-    while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, undefined, c.pl));
+    while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, undefined, c.pl, c.base));
   }
   for (const p of c.pl) {
     delete p.vk;

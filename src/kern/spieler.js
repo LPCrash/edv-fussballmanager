@@ -24,8 +24,9 @@ export const nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
 export const URGESTEIN_AB = 30;
 
 /** Zufälliger Spieler: Nachwuchs am Saisonende oder Kader eines ausländischen Vereins.
-    Nachnamen aus `kader` sind vergeben, damit im Ticker klar ist, wer gemeint ist. */
-export function neuerSpieler(pos, base, age, namen = NACHNAMEN, kader = []) {
+    Nachnamen aus `kader` sind vergeben, damit im Ticker klar ist, wer gemeint ist.
+    `niveau` ist die Grundstärke des Vereins, danach richtet sich das Talent. */
+export function neuerSpieler(pos, base, age, namen = NACHNAMEN, kader = [], niveau = base) {
   age ||= zufallszahl(18, 34);
   const ts = Object.keys(EIGENSCHAFTEN).filter(
     (k) => EIGENSCHAFTEN[k].positionen.includes(pos) && (k !== "stein" || age >= URGESTEIN_AB),
@@ -45,11 +46,11 @@ export function neuerSpieler(pos, base, age, namen = NACHNAMEN, kader = []) {
     sus: 0,
     yel: 0,
     g: 0,
-  });
+  }, niveau);
 }
 
 /** Spieler aus der Datenbank; Form und Fitness sind bei jedem neuen Spiel anders. */
-export function spielerAusDatenbank(d) {
+export function spielerAusDatenbank(d, niveau) {
   return gibTalent({
     id: neueId(),
     n: d.name,
@@ -63,7 +64,7 @@ export function spielerAusDatenbank(d) {
     sus: 0,
     yel: 0,
     g: 0,
-  });
+  }, niveau);
 }
 
 /** Ein ganzer Zufallskader, jeder Nachname nur einmal. */
