@@ -26,15 +26,15 @@ function auswahl(wb) {
 /** Trennlinien und Erklärung: Europaplätze, Aufstieg, Abstieg. */
 function grenzen(id, anzahl) {
   const stufe = DEUTSCHE_LIGEN.indexOf(id),
-    europa = ligadaten(id).europa,
+    dusel = ligadaten(id).duselplaetze,
     ab = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1,
     linien = {},
     text = ["Drei Punkte pro Sieg."];
-  if (europa) {
-    linien[POKALE.L.plaetze[1]] = "eu";
-    linien[POKALE.U.plaetze[1]] = "eu";
+  if (dusel) {
+    linien[1] = "eu";
+    linien[1 + dusel] = "eu";
     text.push(
-      `Platz 1: ${POKALE.L.kurz}. Platz ${POKALE.U.plaetze.join(" bis ")}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`,
+      `Platz 1: ${POKALE.L.kurz}. Platz 2 ${dusel > 2 ? "bis" : "und"} ${1 + dusel}: ${POKALE.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`,
     );
   }
   if (stufe > 0) {

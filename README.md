@@ -22,9 +22,9 @@ Das fertige Spiel steckt in `index.html` und läuft in jedem modernen Browser, a
 ## Ligen und Europapokale
 
 - **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Aus der 3. Liga steigt niemand ab. Drei Punkte pro Sieg.
-- **Ausland:** Erste Ligen aus England, Spanien, Italien und Frankreich laufen im Hintergrund, nur mit Ergebnissen.
+- **Ausland:** Erste Ligen aus England, Spanien, Italien, Frankreich, den Niederlanden, Portugal, Belgien, der Türkei und Schottland laufen im Hintergrund, nur mit Ergebnissen.
 - **Pott der Landesmeister:** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
-- **Europa-Dusel-Pokal:** 32 Teilnehmer: Plätze 2 bis 5, Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
+- **Europa-Dusel-Pokal:** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`duselplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
 - Bei Gleichstand zählen Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison entscheidet die Stärke über die Teilnahme.
 
 Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.

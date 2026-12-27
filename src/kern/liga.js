@@ -47,7 +47,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 2,
+    v: 3,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -211,24 +211,32 @@ export function neueSaison(S) {
   });
 }
 
-/** Bringt Spielstände aus der Zeit mit nur einer Liga auf den heutigen Aufbau. */
+/** Bringt ältere Spielstände auf den heutigen Aufbau.
+    v1: nur die 1. Liga. v2: ohne Niederlande, Portugal, Belgien, Türkei und Schottland. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v !== 1) return S;
+  if (!S || S.v >= 3) return S;
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
   for (const v of VEREINE.slice(S.clubs.length)) {
     const c = neuerVerein(v);
     if (c.pl.length) c.xi = besteElf(c);
     S.clubs.push(c);
   }
-  S.ligen = LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id)));
-  Object.assign(S.ligen[0], { fx: S.fx, res: S.res });
-  for (const l of S.ligen.slice(1)) while (l.res.length < S.rd) spieleHintergrund(S, l);
+  if (S.v === 1) {
+    S.ligen = [{ ...neueLiga("d1", vereineAusDatenbank("d1")), fx: S.fx, res: S.res }];
+    delete S.fx;
+    delete S.res;
+    delete S.sco;
+  }
+  for (const { id } of LIGEN.slice(S.ligen.length)) {
+    const l = neueLiga(id, vereineAusDatenbank(id));
+    while (l.res.length < S.rd) spieleHintergrund(S, l);
+    S.ligen.push(l);
+  }
   /* Mitten in der Saison ist es für den Europapokal zu spät, er beginnt mit der nächsten. */
-  if (S.rd < 2) neueEuropasaison(S);
-  else S.eu = null;
-  delete S.fx;
-  delete S.res;
-  delete S.sco;
-  S.v = 2;
+  if (S.v === 1) {
+    if (S.rd < 2) neueEuropasaison(S);
+    else S.eu = null;
+  }
+  S.v = 3;
   return S;
 }

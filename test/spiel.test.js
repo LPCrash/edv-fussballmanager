@@ -107,6 +107,18 @@ test("Alter Spielstand mit einer Liga läuft weiter", async () => {
   assert.equal(spiel.eu.U.runden[0].length, 16);
 });
 
+test("Spielstand ohne die kleineren Länder läuft samt Europapokal weiter", async () => {
+  const alt = JSON.parse(await readFile(new URL("spielstand-v2.json", import.meta.url), "utf8")),
+    pokale = JSON.stringify(alt.eu);
+  const spiel = aktualisiereSpielstand(alt);
+  assert.equal(JSON.stringify(spiel.eu), pokale);
+  assert.equal(spiel.ligen.length, 12);
+  spieleSaison(spiel);
+  pruefeEndstand(spiel);
+  assert.ok(spiel.eu.L.sieger != null && spiel.eu.U.sieger != null);
+  neueSaison(spiel);
+});
+
 test("index.html ist aktuell (sonst: npm run build)", async () => {
   const datei = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(datei === (await baue()).webseite, "index.html ist veraltet, bitte npm run build ausführen");

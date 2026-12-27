@@ -473,10 +473,9 @@ tr.auf td {
   color: #000;
   padding: 0 4px;
 }
-@media (max-width: 520px) {
-  .laender button {
-    flex-basis: calc(50% - 4px);
-  }
+.laender button {
+  flex-basis: 30%;
+  padding-inline: 2px;
 }
 </style></head><body>
 <main id="app" aria-live="off"></main>
@@ -1641,13 +1640,18 @@ tr.auf td {
 
   // src/datenbank/ligen.json
   var ligen_default = [
-    { id: "d1", name: "1. Liga", land: "Deutschland", europa: true, nachfrage: 1, geld: 1 },
+    { id: "d1", name: "1. Liga", land: "Deutschland", duselplaetze: 4, nachfrage: 1, geld: 1 },
     { id: "d2", name: "2. Liga", land: "Deutschland", nachfrage: 0.9, geld: 0.7 },
     { id: "d3", name: "3. Liga", land: "Deutschland", nachfrage: 0.85, geld: 0.5 },
-    { id: "en", name: "Teatime League", land: "England", europa: true },
-    { id: "es", name: "Liga Siesta", land: "Spanien", europa: true },
-    { id: "it", name: "Serie Espresso", land: "Italien", europa: true },
-    { id: "fr", name: "Ligue Baguette", land: "Frankreich", europa: true }
+    { id: "en", name: "Teatime League", land: "England", duselplaetze: 4 },
+    { id: "es", name: "Liga Siesta", land: "Spanien", duselplaetze: 4 },
+    { id: "it", name: "Serie Espresso", land: "Italien", duselplaetze: 4 },
+    { id: "fr", name: "Ligue Baguette", land: "Frankreich", duselplaetze: 4 },
+    { id: "nl", name: "Grachten-Liga", land: "Niederlande", duselplaetze: 2 },
+    { id: "pt", name: "Liga Fado", land: "Portugal", duselplaetze: 2 },
+    { id: "be", name: "Fritten-Liga", land: "Belgien", duselplaetze: 2 },
+    { id: "tr", name: "Süper Döner Ligi", land: "Türkei", duselplaetze: 2 },
+    { id: "sc", name: "Dudelsack Premier", land: "Schottland", duselplaetze: 2 }
   ];
 
   // src/datenbank/nachnamen.json
@@ -1766,6 +1770,11 @@ tr.auf td {
     Spanien: ["García", "Moreno", "Ibarra", "Castaño", "Ruiz", "Delgado", "Serrano", "Pimentero", "Ortega", "Vidal", "Campos", "Navarro", "Quintana", "Molina", "Sorolla", "Peña", "Cordero", "Lozano", "Bravo", "Zapata", "Fuentes", "Marín"],
     Italien: ["Bianchi", "Ferraro", "Colombo", "Esposito", "Ricotti", "Marchetti", "Gallo", "Conti", "Barbieri", "Fontanella", "Moretti", "Lombardo", "Pellegrini", "Sartori", "Vitale", "Caruso", "Grandi", "Fabbri", "Testa", "Bruno", "Rinaldi", "Neri"],
     Frankreich: ["Dubois", "Moreau", "Lefèvre", "Girard", "Fournier", "Mercier", "Blanchard", "Chevalier", "Renard", "Marchand", "Boulanger", "Perrin", "Gauthier", "Lambert", "Rousseau", "Leclerc", "Picard", "Bonnet", "Colin", "Dumont", "Traoré", "Barbier"],
+    Niederlande: ["Jansen", "de Vries", "Bakker", "Visser", "Smit", "Mulder", "Bosman", "Dekker", "Kuipers", "Hoekstra", "Vermeer", "Koster", "Schouten", "Postma", "Brouwer", "Molenaar", "Kaasman", "Terpstra", "Veldkamp", "Zijlstra"],
+    Portugal: ["Silva", "Costa", "Ferreira", "Pereira", "Oliveira", "Almeida", "Carvalho", "Teixeira", "Moreira", "Correia", "Nunes", "Lopes", "Cardoso", "Pinto", "Marques", "Rocha", "Fonseca", "Barros", "Coelho", "Tavares"],
+    Belgien: ["Peeters", "Janssens", "Maes", "Jacobs", "Willems", "Claes", "Goossens", "Wouters", "Lemaire", "Dupont", "Renard", "Lambrechts", "Segers", "Pauwels", "Desmet", "Hendrickx", "Cools", "Bogaert", "Leroy", "Verlinden"],
+    Türkei: ["Yılmaz", "Kaya", "Demir", "Çelik", "Sahin", "Yıldız", "Aydın", "Arslan", "Dogan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özdemir", "Polat", "Korkmaz", "Tekin", "Günes"],
+    Schottland: ["MacAllan", "McDougal", "Campbell", "Stewart", "MacLeod", "Murray", "Ferguson", "McTavish", "Buchanan", "Sinclair", "Drummond", "McKay", "Fraser", "Gillespie", "McPherson", "Kerr", "Lennox", "Baird", "Cairns", "Muir"],
     "": ["Jankovic", "van Dijkman", "Silva", "Papadakis", "Horvath", "Lindqvist", "Kowalczyk", "Andersen", "Peeters", "Ionescu", "Volkov", "Yıldız", "MacAllan", "Gruber", "Dvorak", "Virtanen", "Todorov", "Hansen", "Costa", "Shevchuk", "Wägli", "Jónsson", "de Boerne", "Szabo"]
   };
 
@@ -1775,7 +1784,6 @@ tr.auf td {
       name: "Pott der Landesmeister",
       kurz: "Landesmeister",
       teilnehmer: 16,
-      plaetze: [1, 1],
       ersteRunde: 1,
       einzelfinale: true,
       praemien: [150, 250, 400, 600, 1e3]
@@ -1784,7 +1792,6 @@ tr.auf td {
       name: "Europa-Dusel-Pokal",
       kurz: "Dusel-Pokal",
       teilnehmer: 32,
-      plaetze: [2, 5],
       ersteRunde: 0,
       einzelfinale: false,
       praemien: [60, 100, 160, 260, 400, 600]
@@ -2117,14 +2124,14 @@ tr.auf td {
     { id: "fromage", name: "US Fromage", kurz: "Fromage", liga: "fr", farbe1: "#1746d1", farbe2: "#7a1220", staerke: 4.7 },
     { id: "ohlala", name: "Olympique Oh-là-là", kurz: "Oh-là-là", liga: "fr", farbe1: "#1746d1", farbe2: "#ffffff", staerke: 4.6 },
     { id: "grevegenerale", name: "SC Grève Générale", kurz: "Grève Générale", liga: "fr", farbe1: "#1746d1", farbe2: "#ffd900", staerke: 4.4 },
-    { id: "gouda", name: "Ajoost Gouda", kurz: "Gouda", liga: "gast", land: "Niederlande", farbe1: "#1746d1", farbe2: "#a8551b", staerke: 6.7 },
-    { id: "bacalhau", name: "Sporting Bacalhau", kurz: "Bacalhau", liga: "gast", land: "Portugal", farbe1: "#d8232a", farbe2: "#3fb4ea", staerke: 6.6 },
-    { id: "pommesfrites", name: "RSC Pommes Frites", kurz: "Pommes Frites", liga: "gast", land: "Belgien", farbe1: "#6d28a8", farbe2: "#ffffff", staerke: 6.4 },
-    { id: "galatadoener", name: "Galata Döner SK", kurz: "Galata Döner", liga: "gast", land: "Türkei", farbe1: "#6d28a8", farbe2: "#d8232a", staerke: 6.3 },
-    { id: "dudelsack", name: "Celtic Dudelsack", kurz: "Dudelsack", liga: "gast", land: "Schottland", farbe1: "#ffffff", farbe2: "#f07c1a", staerke: 6.2 },
-    { id: "fado", name: "Benefizio Fado", kurz: "Fado", liga: "gast", land: "Portugal", farbe1: "#0d5a2c", farbe2: "#7a1220", staerke: 6 },
+    { id: "gouda", name: "Ajoost Gouda", kurz: "Gouda", liga: "nl", land: "Niederlande", farbe1: "#1746d1", farbe2: "#a8551b", staerke: 6.7 },
+    { id: "bacalhau", name: "Sporting Bacalhau", kurz: "Bacalhau", liga: "pt", land: "Portugal", farbe1: "#d8232a", farbe2: "#3fb4ea", staerke: 6.6 },
+    { id: "pommesfrites", name: "RSC Pommes Frites", kurz: "Pommes Frites", liga: "be", land: "Belgien", farbe1: "#6d28a8", farbe2: "#ffffff", staerke: 6.4 },
+    { id: "galatadoener", name: "Galata Döner SK", kurz: "Galata Döner", liga: "tr", land: "Türkei", farbe1: "#6d28a8", farbe2: "#d8232a", staerke: 6.3 },
+    { id: "dudelsack", name: "Celtic Dudelsack", kurz: "Dudelsack", liga: "sc", land: "Schottland", farbe1: "#ffffff", farbe2: "#f07c1a", staerke: 6.2 },
+    { id: "fado", name: "Benefizio Fado", kurz: "Fado", liga: "pt", land: "Portugal", farbe1: "#0d5a2c", farbe2: "#7a1220", staerke: 6 },
     { id: "borschtsch", name: "Dynamo Borschtsch", kurz: "Borschtsch", liga: "gast", land: "Ukraine", farbe1: "#ffffff", farbe2: "#6d28a8", staerke: 5.9 },
-    { id: "fietsenhoven", name: "PSV Fietsenhoven", kurz: "Fietsenhoven", liga: "gast", land: "Niederlande", farbe1: "#a8551b", farbe2: "#3fb4ea", staerke: 5.8 },
+    { id: "fietsenhoven", name: "PSV Fietsenhoven", kurz: "Fietsenhoven", liga: "nl", land: "Niederlande", farbe1: "#a8551b", farbe2: "#3fb4ea", staerke: 5.8 },
     { id: "cevapcici", name: "Roter Stern Cevapcici", kurz: "Cevapcici", liga: "gast", land: "Jugoslawien", farbe1: "#ffffff", farbe2: "#6d28a8", staerke: 5.6 },
     { id: "tsatsiki", name: "Panathlon Tsatsiki", kurz: "Tsatsiki", liga: "gast", land: "Griechenland", farbe1: "#a8551b", farbe2: "#ffffff", staerke: 5.5 },
     { id: "knoedel", name: "Sparta Knödel", kurz: "Knödel", liga: "gast", land: "Tschechien", farbe1: "#3fb4ea", farbe2: "#ffd900", staerke: 5.4 },
@@ -2140,7 +2147,90 @@ tr.auf td {
     { id: "schafskaese", name: "ZSKA Schafskäse", kurz: "Schafskäse", liga: "gast", land: "Bulgarien", farbe1: "#f07c1a", farbe2: "#3fb4ea", staerke: 4 },
     { id: "sauna", name: "HJK Sauna", kurz: "Sauna", liga: "gast", land: "Finnland", farbe1: "#f07c1a", farbe2: "#d8232a", staerke: 3.9 },
     { id: "briefkasten", name: "Jeunesse Briefkasten", kurz: "Briefkasten", liga: "gast", land: "Luxemburg", farbe1: "#6d28a8", farbe2: "#1746d1", staerke: 3.7 },
-    { id: "geysir", name: "ÍB Geysir", kurz: "Geysir", liga: "gast", land: "Island", farbe1: "#7a1220", farbe2: "#ffd900", staerke: 3.6 }
+    { id: "geysir", name: "ÍB Geysir", kurz: "Geysir", liga: "gast", land: "Island", farbe1: "#7a1220", farbe2: "#ffd900", staerke: 3.6 },
+    { id: "holzschuh", name: "SC Holzschuh", kurz: "Holzschuh", liga: "nl", land: "Niederlande", farbe1: "#f07c1a", farbe2: "#7a1220", staerke: 6.8 },
+    { id: "feijenbrot", name: "Feijenbrot", kurz: "Feijenbrot", liga: "nl", land: "Niederlande", farbe1: "#ffffff", farbe2: "#ffd900", staerke: 6.6 },
+    { id: "tulpenveen", name: "FC Tulpenveen", kurz: "Tulpenveen", liga: "nl", land: "Niederlande", farbe1: "#6d28a8", farbe2: "#3fb4ea", staerke: 6.4 },
+    { id: "stroopwafel", name: "Sparta Stroopwafel", kurz: "Stroopwafel", liga: "nl", land: "Niederlande", farbe1: "#d8232a", farbe2: "#a8551b", staerke: 6.2 },
+    { id: "windmolen", name: "AZ Windmolen", kurz: "Windmolen", liga: "nl", land: "Niederlande", farbe1: "#3fb4ea", farbe2: "#ffffff", staerke: 6.1 },
+    { id: "grachten", name: "Go Ahead Grachten", kurz: "Grachten", liga: "nl", land: "Niederlande", farbe1: "#7a1220", farbe2: "#a8551b", staerke: 5.9 },
+    { id: "vla", name: "Vitesse Vla", kurz: "Vla", liga: "nl", land: "Niederlande", farbe1: "#1746d1", farbe2: "#0d8a2c", staerke: 5.7 },
+    { id: "hagelslag", name: "SC Hagelslag", kurz: "Hagelslag", liga: "nl", land: "Niederlande", farbe1: "#7a1220", farbe2: "#d8232a", staerke: 5.5 },
+    { id: "wohnwagen", name: "Willem Wohnwagen", kurz: "Wohnwagen", liga: "nl", land: "Niederlande", farbe1: "#f07c1a", farbe2: "#d8232a", staerke: 5.3 },
+    { id: "poldermodell", name: "FC Poldermodell", kurz: "Poldermodell", liga: "nl", land: "Niederlande", farbe1: "#7a1220", farbe2: "#f07c1a", staerke: 5.1 },
+    { id: "hollandrad", name: "Heracles Hollandrad", kurz: "Hollandrad", liga: "nl", land: "Niederlande", farbe1: "#3fb4ea", farbe2: "#ffffff", staerke: 4.9 },
+    { id: "lakritz", name: "NEC Lakritz", kurz: "Lakritz", liga: "nl", land: "Niederlande", farbe1: "#111111", farbe2: "#ffd900", staerke: 4.7 },
+    { id: "frikandel", name: "FC Frikandel", kurz: "Frikandel", liga: "nl", land: "Niederlande", farbe1: "#f07c1a", farbe2: "#a8551b", staerke: 4.6 },
+    { id: "edamer", name: "Excelsior Edamer", kurz: "Edamer", liga: "nl", land: "Niederlande", farbe1: "#7a1220", farbe2: "#6d28a8", staerke: 4.4 },
+    { id: "deichkrone", name: "RKC Deichkrone", kurz: "Deichkrone", liga: "nl", land: "Niederlande", farbe1: "#0d8a2c", farbe2: "#ffffff", staerke: 4.2 },
+    { id: "bitterballen", name: "VV Bitterballen", kurz: "Bitterballen", liga: "nl", land: "Niederlande", farbe1: "#111111", farbe2: "#0d8a2c", staerke: 4 },
+    { id: "portwein", name: "FC Portwein", kurz: "Portwein", liga: "pt", land: "Portugal", farbe1: "#111111", farbe2: "#1746d1", staerke: 6.6 },
+    { id: "vinhoverde", name: "Vitória Vinho Verde", kurz: "Vinho Verde", liga: "pt", land: "Portugal", farbe1: "#6d28a8", farbe2: "#ffffff", staerke: 6.4 },
+    { id: "pasteldenata", name: "Sporting Pastel de Nata", kurz: "Pastel de Nata", liga: "pt", land: "Portugal", farbe1: "#ffffff", farbe2: "#f07c1a", staerke: 6.2 },
+    { id: "sardinha", name: "Marítimo Sardinha", kurz: "Sardinha", liga: "pt", land: "Portugal", farbe1: "#1746d1", farbe2: "#ffffff", staerke: 6 },
+    { id: "bica", name: "Boavista Bica", kurz: "Bica", liga: "pt", land: "Portugal", farbe1: "#6d28a8", farbe2: "#7a1220", staerke: 5.9 },
+    { id: "azulejo", name: "CD Azulejo", kurz: "Azulejo", liga: "pt", land: "Portugal", farbe1: "#7a1220", farbe2: "#ffd900", staerke: 5.7 },
+    { id: "siestinha", name: "Académica Siestinha", kurz: "Siestinha", liga: "pt", land: "Portugal", farbe1: "#a8551b", farbe2: "#111111", staerke: 5.5 },
+    { id: "caldoverde", name: "SC Caldo Verde", kurz: "Caldo Verde", liga: "pt", land: "Portugal", farbe1: "#0d8a2c", farbe2: "#ffffff", staerke: 5.3 },
+    { id: "korkenziehenses", name: "Os Korkenziehenses", kurz: "Korkenziehenses", liga: "pt", land: "Portugal", farbe1: "#6d28a8", farbe2: "#d8232a", staerke: 5.1 },
+    { id: "francesinha", name: "Atlântico Francesinha", kurz: "Francesinha", liga: "pt", land: "Portugal", farbe1: "#ffd900", farbe2: "#ffffff", staerke: 4.9 },
+    { id: "guitarra", name: "CF Guitarra", kurz: "Guitarra", liga: "pt", land: "Portugal", farbe1: "#7a1220", farbe2: "#0d5a2c", staerke: 4.7 },
+    { id: "polvo", name: "União Polvo", kurz: "Polvo", liga: "pt", land: "Portugal", farbe1: "#3fb4ea", farbe2: "#ffd900", staerke: 4.5 },
+    { id: "caravela", name: "GD Caravela", kurz: "Caravela", liga: "pt", land: "Portugal", farbe1: "#d8232a", farbe2: "#a8551b", staerke: 4.4 },
+    { id: "azeite", name: "Rio Azeite", kurz: "Azeite", liga: "pt", land: "Portugal", farbe1: "#3fb4ea", farbe2: "#ffffff", staerke: 4.2 },
+    { id: "piripiri", name: "SC Piri-Piri", kurz: "Piri-Piri", liga: "pt", land: "Portugal", farbe1: "#1746d1", farbe2: "#0d5a2c", staerke: 4 },
+    { id: "saudade", name: "CD Saudade", kurz: "Saudade", liga: "pt", land: "Portugal", farbe1: "#3fb4ea", farbe2: "#d8232a", staerke: 3.8 },
+    { id: "praline", name: "Club Praline", kurz: "Praline", liga: "be", land: "Belgien", farbe1: "#d8232a", farbe2: "#0d8a2c", staerke: 6.3 },
+    { id: "waffel", name: "Royal Waffel", kurz: "Waffel", liga: "be", land: "Belgien", farbe1: "#0d8a2c", farbe2: "#f07c1a", staerke: 6.1 },
+    { id: "stau", name: "Standard Stau", kurz: "Stau", liga: "be", land: "Belgien", farbe1: "#f07c1a", farbe2: "#6d28a8", staerke: 6 },
+    { id: "trappist", name: "KV Trappist", kurz: "Trappist", liga: "be", land: "Belgien", farbe1: "#a8551b", farbe2: "#d8232a", staerke: 5.8 },
+    { id: "rosenkohl", name: "Racing Rosenkohl", kurz: "Rosenkohl", liga: "be", land: "Belgien", farbe1: "#7a1220", farbe2: "#ffffff", staerke: 5.7 },
+    { id: "comicheft", name: "KRC Comicheft", kurz: "Comicheft", liga: "be", land: "Belgien", farbe1: "#7a1220", farbe2: "#3fb4ea", staerke: 5.5 },
+    { id: "miesmuschel", name: "SK Miesmuschel", kurz: "Miesmuschel", liga: "be", land: "Belgien", farbe1: "#f07c1a", farbe2: "#ffd900", staerke: 5.3 },
+    { id: "regenschirm", name: "Royal Regenschirm", kurz: "Regenschirm", liga: "be", land: "Belgien", farbe1: "#0d8a2c", farbe2: "#0d5a2c", staerke: 5.2 },
+    { id: "kopfsteinpflaster", name: "KSV Kopfsteinpflaster", kurz: "Kopfsteinpflaster", liga: "be", land: "Belgien", farbe1: "#111111", farbe2: "#f07c1a", staerke: 5 },
+    { id: "saintmayo", name: "Union Saint-Mayo", kurz: "Saint-Mayo", liga: "be", land: "Belgien", farbe1: "#1746d1", farbe2: "#111111", staerke: 4.8 },
+    { id: "endivie", name: "Excelsior Endivie", kurz: "Endivie", liga: "be", land: "Belgien", farbe1: "#d8232a", farbe2: "#f07c1a", staerke: 4.7 },
+    { id: "kirschbier", name: "KFC Kirschbier", kurz: "Kirschbier", liga: "be", land: "Belgien", farbe1: "#3fb4ea", farbe2: "#1746d1", staerke: 4.5 },
+    { id: "chicoree", name: "Cercle Chicorée", kurz: "Chicorée", liga: "be", land: "Belgien", farbe1: "#0d5a2c", farbe2: "#3fb4ea", staerke: 4.3 },
+    { id: "ardennenschinken", name: "RFC Ardennenschinken", kurz: "Ardennenschinken", liga: "be", land: "Belgien", farbe1: "#a8551b", farbe2: "#7a1220", staerke: 4.2 },
+    { id: "uneinig", name: "Eendracht Uneinig", kurz: "Uneinig", liga: "be", land: "Belgien", farbe1: "#ffd900", farbe2: "#6d28a8", staerke: 4 },
+    { id: "sprachgrenze", name: "SV Sprachgrenze", kurz: "Sprachgrenze", liga: "be", land: "Belgien", farbe1: "#0d8a2c", farbe2: "#111111", staerke: 3.9 },
+    { id: "atomium", name: "Olympic Atomium", kurz: "Atomium", liga: "be", land: "Belgien", farbe1: "#f07c1a", farbe2: "#3fb4ea", staerke: 3.7 },
+    { id: "baklava", name: "Fener Baklava", kurz: "Baklava", liga: "tr", land: "Türkei", farbe1: "#1746d1", farbe2: "#ffd900", staerke: 6.4 },
+    { id: "ayran", name: "Besik Ayran", kurz: "Ayran", liga: "tr", land: "Türkei", farbe1: "#0d8a2c", farbe2: "#3fb4ea", staerke: 6.2 },
+    { id: "haselnuss", name: "Trabzon Haselnuss", kurz: "Haselnuss", liga: "tr", land: "Türkei", farbe1: "#d8232a", farbe2: "#ffffff", staerke: 6.1 },
+    { id: "lahmacun", name: "Lahmacunspor", kurz: "Lahmacun", liga: "tr", land: "Türkei", farbe1: "#7a1220", farbe2: "#ffd900", staerke: 5.9 },
+    { id: "cay", name: "Çayspor", kurz: "Çay", liga: "tr", land: "Türkei", farbe1: "#0d8a2c", farbe2: "#1746d1", staerke: 5.8 },
+    { id: "basar", name: "Basar Birligi", kurz: "Basar", liga: "tr", land: "Türkei", farbe1: "#0d5a2c", farbe2: "#f07c1a", staerke: 5.6 },
+    { id: "simit", name: "Simit Gücü", kurz: "Simit", liga: "tr", land: "Türkei", farbe1: "#ffd900", farbe2: "#f07c1a", staerke: 5.5 },
+    { id: "mokka", name: "Mokka Idman Yurdu", kurz: "Mokka", liga: "tr", land: "Türkei", farbe1: "#d8232a", farbe2: "#7a1220", staerke: 5.3 },
+    { id: "koefte", name: "Köftespor", kurz: "Köfte", liga: "tr", land: "Türkei", farbe1: "#1746d1", farbe2: "#3fb4ea", staerke: 5.2 },
+    { id: "lokum", name: "Lokumspor", kurz: "Lokum", liga: "tr", land: "Türkei", farbe1: "#3fb4ea", farbe2: "#6d28a8", staerke: 5 },
+    { id: "boerek", name: "Börek Gençlik", kurz: "Börek", liga: "tr", land: "Türkei", farbe1: "#1746d1", farbe2: "#111111", staerke: 4.8 },
+    { id: "aubergine", name: "Ankara Aubergine", kurz: "Aubergine", liga: "tr", land: "Türkei", farbe1: "#a8551b", farbe2: "#ffd900", staerke: 4.7 },
+    { id: "pide", name: "Pidespor", kurz: "Pide", liga: "tr", land: "Türkei", farbe1: "#6d28a8", farbe2: "#3fb4ea", staerke: 4.5 },
+    { id: "raki", name: "Raki Belediye", kurz: "Raki", liga: "tr", land: "Türkei", farbe1: "#111111", farbe2: "#1746d1", staerke: 4.4 },
+    { id: "hamam", name: "Hamamspor", kurz: "Hamam", liga: "tr", land: "Türkei", farbe1: "#6d28a8", farbe2: "#a8551b", staerke: 4.2 },
+    { id: "teppich", name: "Teppich SK", kurz: "Teppich", liga: "tr", land: "Türkei", farbe1: "#ffd900", farbe2: "#111111", staerke: 4.1 },
+    { id: "sucuk", name: "Sucukspor", kurz: "Sucuk", liga: "tr", land: "Türkei", farbe1: "#111111", farbe2: "#d8232a", staerke: 3.9 },
+    { id: "haggis", name: "Glasgow Haggis Rangers", kurz: "Haggis", liga: "sc", land: "Schottland", farbe1: "#6d28a8", farbe2: "#d8232a", staerke: 6.1 },
+    { id: "midnachspiel", name: "Heart of Midnachspiel", kurz: "Midnachspiel", liga: "sc", land: "Schottland", farbe1: "#3fb4ea", farbe2: "#d8232a", staerke: 5.9 },
+    { id: "kilt", name: "Kilt Academical", kurz: "Kilt", liga: "sc", land: "Schottland", farbe1: "#d8232a", farbe2: "#0d8a2c", staerke: 5.8 },
+    { id: "nessie", name: "Inverness Nessie", kurz: "Nessie", liga: "sc", land: "Schottland", farbe1: "#a8551b", farbe2: "#d8232a", staerke: 5.6 },
+    { id: "shortbread", name: "Shortbread Athletic", kurz: "Shortbread", liga: "sc", land: "Schottland", farbe1: "#3fb4ea", farbe2: "#d8232a", staerke: 5.4 },
+    { id: "donnerwetter", name: "Dundee Donnerwetter", kurz: "Donnerwetter", liga: "sc", land: "Schottland", farbe1: "#1746d1", farbe2: "#3fb4ea", staerke: 5.2 },
+    { id: "aberdauer", name: "Aberdauer FC", kurz: "Aberdauer", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#ffffff", staerke: 5 },
+    { id: "heiserkeit", name: "Highland Heiserkeit", kurz: "Heiserkeit", liga: "sc", land: "Schottland", farbe1: "#3fb4ea", farbe2: "#a8551b", staerke: 4.9 },
+    { id: "queenoftheshed", name: "Queen of the Shed", kurz: "Queen of the Shed", liga: "sc", land: "Schottland", farbe1: "#ffd900", farbe2: "#1746d1", staerke: 4.7 },
+    { id: "whisky", name: "Whisky Thistle", kurz: "Whisky", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#3fb4ea", staerke: 4.5 },
+    { id: "porridge", name: "Porridge Rovers", kurz: "Porridge", liga: "sc", land: "Schottland", farbe1: "#0d8a2c", farbe2: "#3fb4ea", staerke: 4.3 },
+    { id: "lochleck", name: "Loch Leck FC", kurz: "Loch Leck", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#7a1220", staerke: 4.2 },
+    { id: "stmirrsinn", name: "St. Mirrsinn", kurz: "St. Mirrsinn", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#a8551b", staerke: 4 },
+    { id: "hibernebel", name: "Hibernebel", kurz: "Hibernebel", liga: "sc", land: "Schottland", farbe1: "#d8232a", farbe2: "#f07c1a", staerke: 3.8 },
+    { id: "baumstamm", name: "Baumstamm Albion", kurz: "Baumstamm", liga: "sc", land: "Schottland", farbe1: "#ffffff", farbe2: "#3fb4ea", staerke: 3.6 },
+    { id: "pfuetze", name: "Partick Pfütze", kurz: "Pfütze", liga: "sc", land: "Schottland", farbe1: "#ffd900", farbe2: "#0d5a2c", staerke: 3.5 },
+    { id: "schafherde", name: "Schafherde County", kurz: "Schafherde", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#1746d1", staerke: 3.3 }
   ];
 
   // src/kern/helfer.js
@@ -2626,10 +2716,10 @@ tr.auf td {
       nimm(titel[k]);
       for (const l of ligen_default) {
         const t = tabellen[l.id];
-        if (!l.europa) continue;
+        if (!l.duselplaetze) continue;
         if (k === "L") nimm(t[0]);
         else {
-          let frei = p.plaetze[1] - p.plaetze[0] + 1;
+          let frei = l.duselplaetze;
           for (const i of t) if (frei && nimm(i)) frei--;
         }
       }
@@ -2825,7 +2915,7 @@ tr.auf td {
   function neuesSpiel(hum) {
     setzeIds(1);
     const S = {
-      v: 2,
+      v: 3,
       clubs: vereine_default.map(neuerVerein),
       hum,
       ligen: ligen_default.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -2962,22 +3052,29 @@ tr.auf td {
     });
   }
   function aktualisiereSpielstand(S) {
-    if (!S || S.v !== 1) return S;
+    if (!S || S.v >= 3) return S;
     setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
     for (const v of vereine_default.slice(S.clubs.length)) {
       const c = neuerVerein(v);
       if (c.pl.length) c.xi = besteElf(c);
       S.clubs.push(c);
     }
-    S.ligen = ligen_default.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id)));
-    Object.assign(S.ligen[0], { fx: S.fx, res: S.res });
-    for (const l of S.ligen.slice(1)) while (l.res.length < S.rd) spieleHintergrund(S, l);
-    if (S.rd < 2) neueEuropasaison(S);
-    else S.eu = null;
-    delete S.fx;
-    delete S.res;
-    delete S.sco;
-    S.v = 2;
+    if (S.v === 1) {
+      S.ligen = [{ ...neueLiga("d1", vereineAusDatenbank("d1")), fx: S.fx, res: S.res }];
+      delete S.fx;
+      delete S.res;
+      delete S.sco;
+    }
+    for (const { id } of ligen_default.slice(S.ligen.length)) {
+      const l = neueLiga(id, vereineAusDatenbank(id));
+      while (l.res.length < S.rd) spieleHintergrund(S, l);
+      S.ligen.push(l);
+    }
+    if (S.v === 1) {
+      if (S.rd < 2) neueEuropasaison(S);
+      else S.eu = null;
+    }
+    S.v = 3;
     return S;
   }
 
@@ -3876,12 +3973,12 @@ tr.auf td {
     )}</div>`;
   }
   function grenzen(id, anzahl) {
-    const stufe = DEUTSCHE_LIGEN.indexOf(id), europa = ligadaten(id).europa, ab = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1, linien = {}, text = ["Drei Punkte pro Sieg."];
-    if (europa) {
-      linien[pokale_default.L.plaetze[1]] = "eu";
-      linien[pokale_default.U.plaetze[1]] = "eu";
+    const stufe = DEUTSCHE_LIGEN.indexOf(id), dusel = ligadaten(id).duselplaetze, ab = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1, linien = {}, text = ["Drei Punkte pro Sieg."];
+    if (dusel) {
+      linien[1] = "eu";
+      linien[1 + dusel] = "eu";
       text.push(
-        `Platz 1: ${pokale_default.L.kurz}. Platz ${pokale_default.U.plaetze.join(" bis ")}: ${pokale_default.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`
+        `Platz 1: ${pokale_default.L.kurz}. Platz 2 ${dusel > 2 ? "bis" : "und"} ${1 + dusel}: ${pokale_default.U.kurz}. Pokalsieger dürfen ihren Titel verteidigen.`
       );
     }
     if (stufe > 0) {
@@ -3967,7 +4064,7 @@ tr.auf td {
     return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${ansicht4(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
   }
   function fazit(q, wechsel) {
-    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga = ligadaten(ligaVon(S, q.club).id), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : wechsel.some((w) => w.ab.includes(q.club)) ? "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", europa = !liga.europa ? "" : k === 1 ? ` Nächste Saison: ${pokale_default.L.name}.` : k <= pokale_default.U.plaetze[1] ? ` Nächste Saison: ${pokale_default.U.name}.` : "";
+    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga = ligadaten(ligaVon(S, q.club).id), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : wechsel.some((w) => w.ab.includes(q.club)) ? "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", europa = !liga.duselplaetze ? "" : k === 1 ? ` Nächste Saison: ${pokale_default.L.name}.` : k <= 1 + liga.duselplaetze ? ` Nächste Saison: ${pokale_default.U.name}.` : "";
     return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
   }
   function ansichtSaisonende() {
@@ -3976,7 +4073,7 @@ tr.auf td {
  <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten).name}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
  <div class="box"><h2>Europa</h2>${S.eu ? Object.entries(pokale_default).map(
       ([k, p]) => `<p>${p.name}: <span class="y">${S.eu[k].sieger == null ? RUNDEN[rundennummer(S, k)] : sicher(S.clubs[S.eu[k].sieger].n)}</span></p>`
-    ).join("") : ""}${S.ligen.filter((l) => l !== erste && ligadaten(l.id).europa).map((l) => `<p>Meister ${ligadaten(l.id).land}: ${sicher(meister(l).n)}</p>`).join(
+    ).join("") : ""}${S.ligen.filter((l) => l !== erste && ligadaten(l.id).duselplaetze).map((l) => `<p>Meister ${ligadaten(l.id).land}: ${sicher(meister(l).n)}</p>`).join(
       ""
     )}</div></div>${ansicht4()}${fussleiste('<button class="go" data-a="season">Neue Saison</button>')}`;
   }

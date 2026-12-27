@@ -3,5 +3,10 @@
   "Spanien": ["García", "Moreno", "Ibarra", "Castaño", "Ruiz", "Delgado", "Serrano", "Pimentero", "Ortega", "Vidal", "Campos", "Navarro", "Quintana", "Molina", "Sorolla", "Peña", "Cordero", "Lozano", "Bravo", "Zapata", "Fuentes", "Marín"],
   "Italien": ["Bianchi", "Ferraro", "Colombo", "Esposito", "Ricotti", "Marchetti", "Gallo", "Conti", "Barbieri", "Fontanella", "Moretti", "Lombardo", "Pellegrini", "Sartori", "Vitale", "Caruso", "Grandi", "Fabbri", "Testa", "Bruno", "Rinaldi", "Neri"],
   "Frankreich": ["Dubois", "Moreau", "Lefèvre", "Girard", "Fournier", "Mercier", "Blanchard", "Chevalier", "Renard", "Marchand", "Boulanger", "Perrin", "Gauthier", "Lambert", "Rousseau", "Leclerc", "Picard", "Bonnet", "Colin", "Dumont", "Traoré", "Barbier"],
+  "Niederlande": ["Jansen", "de Vries", "Bakker", "Visser", "Smit", "Mulder", "Bosman", "Dekker", "Kuipers", "Hoekstra", "Vermeer", "Koster", "Schouten", "Postma", "Brouwer", "Molenaar", "Kaasman", "Terpstra", "Veldkamp", "Zijlstra"],
+  "Portugal": ["Silva", "Costa", "Ferreira", "Pereira", "Oliveira", "Almeida", "Carvalho", "Teixeira", "Moreira", "Correia", "Nunes", "Lopes", "Cardoso", "Pinto", "Marques", "Rocha", "Fonseca", "Barros", "Coelho", "Tavares"],
+  "Belgien": ["Peeters", "Janssens", "Maes", "Jacobs", "Willems", "Claes", "Goossens", "Wouters", "Lemaire", "Dupont", "Renard", "Lambrechts", "Segers", "Pauwels", "Desmet", "Hendrickx", "Cools", "Bogaert", "Leroy", "Verlinden"],
+  "Türkei": ["Yılmaz", "Kaya", "Demir", "Çelik", "Sahin", "Yıldız", "Aydın", "Arslan", "Dogan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özdemir", "Polat", "Korkmaz", "Tekin", "Günes"],
+  "Schottland": ["MacAllan", "McDougal", "Campbell", "Stewart", "MacLeod", "Murray", "Ferguson", "McTavish", "Buchanan", "Sinclair", "Drummond", "McKay", "Fraser", "Gillespie", "McPherson", "Kerr", "Lennox", "Baird", "Cairns", "Muir"],
   "": ["Jankovic", "van Dijkman", "Silva", "Papadakis", "Horvath", "Lindqvist", "Kowalczyk", "Andersen", "Peeters", "Ionescu", "Volkov", "Yıldız", "MacAllan", "Gruber", "Dvorak", "Virtanen", "Todorov", "Hansen", "Costa", "Shevchuk", "Wägli", "Jónsson", "de Boerne", "Szabo"]
 }

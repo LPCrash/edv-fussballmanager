@@ -3,7 +3,6 @@
     "name": "Pott der Landesmeister",
     "kurz": "Landesmeister",
     "teilnehmer": 16,
-    "plaetze": [1, 1],
     "ersteRunde": 1,
     "einzelfinale": true,
     "praemien": [150, 250, 400, 600, 1000]
@@ -12,7 +11,6 @@
     "name": "Europa-Dusel-Pokal",
     "kurz": "Dusel-Pokal",
     "teilnehmer": 32,
-    "plaetze": [2, 5],
     "ersteRunde": 0,
     "einzelfinale": false,
     "praemien": [60, 100, 160, 260, 400, 600]

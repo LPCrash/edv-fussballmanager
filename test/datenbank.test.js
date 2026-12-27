@@ -6,12 +6,16 @@ import { EREIGNISSE } from "../src/datenbank/ereignisse.js";
 
 const deutsch = (v) => ["d1", "d2", "d3"].includes(v.liga);
 
-test("Sieben Ligen mit je 18 Vereinen, dazu genug Pokalgäste", () => {
+test("Zwölf Ligen mit je 18 Vereinen, dazu genug Pokalgäste", () => {
   for (const l of db.LIGEN) assert.equal(db.VEREINE.filter((v) => v.liga === l.id).length, 18, l.id);
   const gaeste = db.VEREINE.filter((v) => v.liga === "gast");
-  const plaetze = Object.values(db.POKALE).reduce((s, p) => s + p.teilnehmer, 0);
-  const europaligen = db.LIGEN.filter((l) => l.europa).length;
-  assert.ok(gaeste.length >= plaetze - europaligen * 5);
+  const dusel = db.LIGEN.map((l) => l.duselplaetze).filter(Boolean);
+  const plaetze = dusel.reduce((s, n) => s + n, 0);
+  assert.ok(
+    dusel.length < db.POKALE.L.teilnehmer && plaetze < db.POKALE.U.teilnehmer,
+    "Platz für Titelverteidiger",
+  );
+  assert.ok(gaeste.length >= db.POKALE.L.teilnehmer - dusel.length + db.POKALE.U.teilnehmer - plaetze);
   assert.ok(gaeste.every((v) => v.land));
 });
 
