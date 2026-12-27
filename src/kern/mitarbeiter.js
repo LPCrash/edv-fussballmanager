@@ -73,9 +73,13 @@ export const verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
 
 export const nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
 
-/** Talent in Sternen, wie es die Mitarbeiter dieses Managers sehen: der Co-Trainer („co“) bei der
+/** Wie gut man die Spieler kennt, die dieser Posten einschätzt, von 0 (geraten) bis 4 (sehr gut).
+    Die eigene Mannschaft sieht man jeden Tag, deshalb eine Stufe mehr als bei Fremden und Jugend. */
+export const kenntnis = (h, posten) => koennen(h, posten) + (posten === "co" ? 1 : 0);
+
+/** Talent in fünf Stufen, wie es die Mitarbeiter dieses Managers sehen: der Co-Trainer („co“) bei der
     eigenen Mannschaft, der Jugendleiter („jugend“) beim Nachwuchs, der Scout („scout“) bei Fremden. */
-export const geschaetztesTalent = (h, p, posten) => schaetzeTalent(p, koennen(h, posten));
+export const geschaetztesTalent = (h, p, posten) => schaetzeTalent(p, kenntnis(h, posten));
 
 /** Die wöchentliche Arbeit aller Mitarbeiter eines Managers. */
 export function arbeite(h, c) {

@@ -1,7 +1,7 @@
 /* Markt: Spieler kaufen, verkaufen, mit anderen Managern handeln, Meldungen */
 import { TRANSFERS } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, knopfleiste, kuerzel, sicher, spielerangaben, wirkungstext } from "../oberflaeche/bausteine.js";
+import { alsMark, knopfleiste, kuerzel, sicher, spielerangaben, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
 import { VERLUST_STAMM, VERLUST_ZUGANG } from "../kern/eingespieltheit.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
@@ -50,12 +50,12 @@ const absatz = (text, klasse = "") => (text ? `<p class="${klasse}">${text}</p>`
 /** Eine Zeile der Liste. Angetippt klappt darunter `detail` auf. Fremde schätzt der Scout ein. */
 function zeile(p, schluessel, betrag, zusatz, detail, posten = "scout") {
   const offen = zustand.markt.offen === schluessel,
-    angaben = [zusatz, spielerangaben(p, posten)].filter(Boolean).join(" · ");
-  return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${angaben}</small></span><i class="y">${staerke(p)}</i><i>${alsMark(betrag)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
+    angaben = [zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
+  return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span><small>${angaben}</small></span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
 }
 
 const kopf = (betrag) =>
-  `<div class="pl handel hd"><span></span><span></span><i title="Stärke">St</i><i>${betrag}</i></div>`;
+  `<div class="pl handel hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>${betrag}</i></div>`;
 
 /** Marktwert und Gehalt, für jede Akte gleich. */
 const steckbrief = (p) =>
@@ -123,7 +123,7 @@ function kaufen() {
         verhandlungstext(e, p),
       );
     })
-    .join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste. Das Talent schätzt ${mitarbeiterAuf(h, "scout") ? "dein Scout" : "mangels Scout der Busfahrer"}.</p></div>`;
+    .join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste. Das Talent schätzt ${mitarbeiterAuf(h, "scout") ? "dein Scout" : "mangels Scout der Busfahrer"}. Je heller die Sterne, desto sicherer.</p></div>`;
 }
 
 const geschlossen = () => {

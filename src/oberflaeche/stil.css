@@ -371,9 +371,59 @@ tr.me td {
   border-left: 0.2em solid var(--zw);
   outline: 1px solid var(--sc);
 }
-.fest,
-.talent {
+.fest {
   white-space: nowrap;
+}
+/* Drei Sterne, darüber dieselben in Gelb, auf den halben Stern genau abgeschnitten */
+.sterne {
+  display: inline-block;
+  position: relative;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #3b449c;
+}
+.sterne b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  font-weight: 400;
+  color: var(--yel);
+}
+/* Je besser man den Spieler kennt, desto heller */
+.kennt0 b {
+  color: #857d4e;
+}
+.kennt1 b {
+  color: #a89b45;
+}
+.kennt2 b {
+  color: #c7b83d;
+}
+.kennt3 b {
+  color: #e4d336;
+}
+.pl.sel .kennt0 b {
+  opacity: 0.5;
+}
+.pl.sel .kennt1 b {
+  opacity: 0.62;
+}
+.pl.sel .kennt2 b {
+  opacity: 0.75;
+}
+.pl.sel .kennt3 b {
+  opacity: 0.88;
+}
+.pl .sterne {
+  justify-self: end;
+}
+.pl.sel .sterne {
+  color: #0002;
+}
+.pl.mit {
+  grid-template-columns: 28px minmax(0, 1fr) 42px 20px 18px 40px;
+  gap: 5px;
 }
 #sz {
   position: relative;
@@ -891,7 +941,8 @@ td[class^="s-"] {
 }
 /* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
 .pl.handel {
-  grid-template-columns: 28px minmax(0, 1fr) 32px 74px;
+  grid-template-columns: 28px minmax(0, 1fr) 42px 30px 68px;
+  gap: 5px;
 }
 .pl.handel i {
   white-space: nowrap;
@@ -936,9 +987,12 @@ td[class^="s-"] {
 .pl.handel .fest {
   white-space: normal;
 }
+.pl.handel .fest .fest {
+  white-space: nowrap;
+}
 @media (max-width: 350px) {
   .pl.handel {
-    grid-template-columns: 28px minmax(0, 1fr) 27px 64px;
+    grid-template-columns: 28px minmax(0, 1fr) 42px 27px 62px;
     gap: 4px;
     padding-inline: 2px;
   }

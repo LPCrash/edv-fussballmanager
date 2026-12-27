@@ -10,9 +10,8 @@ import {
   spielerVon,
   uebungsstand,
 } from "../kern/spieler.js";
-import { geschaetztesTalent } from "../kern/mitarbeiter.js";
+import { geschaetztesTalent, kenntnis } from "../kern/mitarbeiter.js";
 import { WACKELT, uebbar } from "../kern/uebung.js";
-import { TALENT_MAX } from "../kern/talent.js";
 import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
@@ -82,15 +81,21 @@ export function faehigkeitstext(p) {
 export const wirkungstext = (p) =>
   p.t ? `<p><span class="c">${EIGENSCHAFTEN[p.t].name}:</span> ${faehigkeitstext(p)}</p>` : "";
 
-/** „Talent ca. ★★★☆☆“: nur die Schätzung des Mitarbeiters auf diesem Posten, nie der wahre Wert. */
-export function talentangabe(p, posten) {
-  const n = geschaetztesTalent(aktuellerManager(), p, posten);
-  return `<span class="talent">Talent ca. <span class="y">${"★".repeat(n)}</span>${"☆".repeat(TALENT_MAX - n)}</span>`;
+/** Wie sicher die Schätzung ist, je Stufe von `kenntnis`. */
+const SICHERHEIT = ["nur geraten", "sehr unsicher", "unsicher", "ziemlich sicher", "fast sicher"];
+
+/** Talent als ein bis drei Sterne mit halben Stufen, passend zu den fünf Stufen in `talent.js`. Gezeigt
+    wird nur die Schätzung des Mitarbeiters auf diesem Posten, nie der wahre Wert. Je heller die Sterne, desto besser
+    kennt man den Spieler. */
+export function talentsterne(p, posten) {
+  const h = aktuellerManager(),
+    n = (geschaetztesTalent(h, p, posten) + 1) / 2,
+    k = kenntnis(h, posten);
+  return `<span class="sterne kennt${k}" role="img" aria-label="Talent etwa ${String(n).replace(".", ",")} von 3 Sternen, ${SICHERHEIT[k]}">★★★<b style="width:${Math.round((n / 3) * 100)}%">★★★</b></span>`;
 }
 
-/** Zeile unter Name und Alter: Ausfall, Talent, Eigenschaft und Tore. `posten` ist der Mitarbeiter,
-    der das Talent einschätzt; ohne ihn fehlt es. */
-export function spielerangaben(p, posten) {
+/** Zeile unter Name und Alter: Ausfall, Eigenschaft und Tore. */
+export function spielerangaben(p) {
   const ausfall = p.inj
     ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>`
     : p.sus
@@ -98,7 +103,6 @@ export function spielerangaben(p, posten) {
       : "";
   return [
     ausfall,
-    posten ? talentangabe(p, posten) : "",
     p.t ? `${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)}`.trim() : "",
     p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : "",
   ]
@@ -118,22 +122,23 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
         ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
         : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
       : "",
-    /* Während eines Spiels zählt das Talent nicht */
-    spielerangaben(p, zustand.partie ? "" : "co"),
+    spielerangaben(p),
   ]
     .filter(Boolean)
     .join(" ");
-  return `<button class="pl ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre${passt ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+  /* Während eines Spiels zählt das Talent nicht */
+  const talent = zustand.partie ? "" : talentsterne(p, "co");
+  return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span>${talent}<i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
 }
 
 export const listenkopf = (t) =>
-  `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+  `<div class="pl hd ${zustand.partie ? "" : "mit"}"><span></span><span>${t}</span>${zustand.partie ? "" : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
 
 /** Knopf „?“, der die Erklärung einer Seite auf- und zuklappt. */
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p>Die Prozentzahl hinter der Eigenschaft sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p>Die Prozentzahl hinter der Eigenschaft sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {

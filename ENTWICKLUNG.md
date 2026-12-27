@@ -117,9 +117,9 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Talent
 
-- **Geheim:** Jeder Spieler hat ein bis fünf Sterne Talent (`tal`), auch bei Computervereinen und im Ausland. Der wahre Wert darf nirgends erscheinen, auch nicht indirekt über Preise oder Texte. Regeln in `src/kern/talent.js`.
-- **Verteilung:** richtet sich nach der Grundstärke des Vereins (`niveau`). In der 1. Liga sind es im Schnitt knapp vier Sterne, in der 2. drei, in der 3. gut zwei. Ausreißer gibt es überall.
-- **Schätzung:** „Talent ca. ★★★☆☆“ zeigt, was ein Mitarbeiter glaubt: der Jugendleiter bei Jugendangeboten, der Co-Trainer bei der eigenen Mannschaft, der Scout am Markt und bei Kollegen. Mit null, einem, zwei und drei Sternen Können stimmt sie in rund 26, 37, 50 und 73 % der Fälle. Ab zwei Sternen Können liegt sie höchstens einen Stern daneben, mit einem fast immer, ohne Mitarbeiter auch mal zwei bis drei.
+- **Geheim:** Jeder Spieler hat Talent in fünf Stufen (`tal`, 1 bis 5), angezeigt als 1, 1½, 2, 2½ oder 3 Sterne (`talentsterne` in `bausteine.js`), auch bei Computervereinen und im Ausland. Der wahre Wert darf nirgends erscheinen, auch nicht indirekt über Preise oder Texte. Regeln in `src/kern/talent.js`.
+- **Verteilung:** richtet sich nach der Grundstärke des Vereins (`niveau`). In der 1. Liga ist es im Schnitt knapp Stufe 4, in der 2. Stufe 3, in der 3. gut Stufe 2. Ausreißer gibt es überall.
+- **Schätzung:** Die Sterne (Spalte „Tal“ in Team und Markt) zeigen, was ein Mitarbeiter glaubt: der Jugendleiter bei Jugendangeboten, der Co-Trainer bei der eigenen Mannschaft, der Scout am Markt und bei Kollegen. Wie gut man jemanden kennt (`kenntnis`, 0 bis 4), hängt am Können des Zuständigen, bei der eigenen Mannschaft kommt eine Stufe dazu. Die Schätzung stimmt damit in rund 26, 37, 50, 74 und 91 % der Fälle. Je besser man ihn kennt, desto heller leuchten die Sterne (`kennt0` bis `kennt4` in `stil.css`).
 - **`blick`** ist der feste Irrtum je Spieler. Deshalb ändert sich die Schätzung nur, wenn der Mitarbeiter wechselt oder ein anderer zuständig wird.
 - **Wirkung:** Unter 24 bestimmt Talent, wie viel jemand im Sommer dazulernt. Ab 24 macht es nur noch −0,06 bis +0,04 Stärke pro Sommer aus.
 - Neue Spieler entstehen immer über `spieler.js` und bekommen dort ihr Talent. In `spieler.json` steht keines: Es wird bei jedem neuen Spiel ausgelost, sonst wäre es beim zweiten Mal nicht mehr geheim.

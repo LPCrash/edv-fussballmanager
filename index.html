@@ -377,9 +377,59 @@ tr.me td {
   border-left: 0.2em solid var(--zw);
   outline: 1px solid var(--sc);
 }
-.fest,
-.talent {
+.fest {
   white-space: nowrap;
+}
+/* Drei Sterne, darüber dieselben in Gelb, auf den halben Stern genau abgeschnitten */
+.sterne {
+  display: inline-block;
+  position: relative;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #3b449c;
+}
+.sterne b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  font-weight: 400;
+  color: var(--yel);
+}
+/* Je besser man den Spieler kennt, desto heller */
+.kennt0 b {
+  color: #857d4e;
+}
+.kennt1 b {
+  color: #a89b45;
+}
+.kennt2 b {
+  color: #c7b83d;
+}
+.kennt3 b {
+  color: #e4d336;
+}
+.pl.sel .kennt0 b {
+  opacity: 0.5;
+}
+.pl.sel .kennt1 b {
+  opacity: 0.62;
+}
+.pl.sel .kennt2 b {
+  opacity: 0.75;
+}
+.pl.sel .kennt3 b {
+  opacity: 0.88;
+}
+.pl .sterne {
+  justify-self: end;
+}
+.pl.sel .sterne {
+  color: #0002;
+}
+.pl.mit {
+  grid-template-columns: 28px minmax(0, 1fr) 42px 20px 18px 40px;
+  gap: 5px;
 }
 #sz {
   position: relative;
@@ -897,7 +947,8 @@ td[class^="s-"] {
 }
 /* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
 .pl.handel {
-  grid-template-columns: 28px minmax(0, 1fr) 32px 74px;
+  grid-template-columns: 28px minmax(0, 1fr) 42px 30px 68px;
+  gap: 5px;
 }
 .pl.handel i {
   white-space: nowrap;
@@ -942,9 +993,12 @@ td[class^="s-"] {
 .pl.handel .fest {
   white-space: normal;
 }
+.pl.handel .fest .fest {
+  white-space: nowrap;
+}
 @media (max-width: 350px) {
   .pl.handel {
-    grid-template-columns: 28px minmax(0, 1fr) 27px 64px;
+    grid-template-columns: 28px minmax(0, 1fr) 42px 27px 62px;
     gap: 4px;
     padding-inline: 2px;
   }
@@ -5994,7 +6048,7 @@ button.breit {
   var MITTE_BEI = 4.7;
   var JE_PUNKT = 0.6;
   var STREUUNG = 2;
-  var IRRTUM = [2.6, 1.6, 1.1, 0.7];
+  var IRRTUM = [2.6, 1.6, 1.1, 0.7, 0.55];
   var WACHSTUM = { 1: [0, 0.1], 2: [0, 0.2], 3: [0, 0.3], 4: [0.05, 0.35], 5: [0.2, 0.5] };
   var SPAETER = { 1: -0.06, 2: -0.03, 3: -0.01, 4: 0, 5: 0.04 };
   var wuerfleTalent = (niveau) => begrenze(
@@ -6008,7 +6062,7 @@ button.breit {
     return p;
   }
   var ausDreiStufen = (tal) => [2, 3, 5][tal - 1];
-  var schaetzeTalent = (p, koennen2) => begrenze(Math.round(p.tal + p.blick * IRRTUM[koennen2]), 1, TALENT_MAX);
+  var schaetzeTalent = (p, kenntnis2) => begrenze(Math.round(p.tal + p.blick * IRRTUM[kenntnis2]), 1, TALENT_MAX);
   function lernzuwachs(p) {
     const [a, b] = WACHSTUM[p.tal];
     return a + zufall() * (b - a);
@@ -6963,7 +7017,8 @@ button.breit {
   var trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
   var verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
   var nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
-  var geschaetztesTalent = (h, p, posten) => schaetzeTalent(p, koennen(h, posten));
+  var kenntnis = (h, posten) => koennen(h, posten) + (posten === "co" ? 1 : 0);
+  var geschaetztesTalent = (h, p, posten) => schaetzeTalent(p, kenntnis(h, posten));
   function arbeite(h, c) {
     const physio = koennen(h, "physio"), form = CO_FORM[koennen(h, "co")], talent = JUGEND_TALENT[koennen(h, "jugend")];
     lerne(c, c.tac.f, CO_LERNEN[koennen(h, "co")]);
@@ -9093,15 +9148,15 @@ button.breit {
     return wirkung2 + (training ? ` Ausgeprägt zu ${uebungsangabe(p)}, das Training „${training_default[training].name}“ ${macke2 ? "gewöhnt es ihm ab" : "macht ihn besser"}.` : " Das ist Charaktersache, da hilft kein Training.");
   }
   var wirkungstext = (p) => p.t ? `<p><span class="c">${eigenschaften_default[p.t].name}:</span> ${faehigkeitstext(p)}</p>` : "";
-  function talentangabe(p, posten) {
-    const n = geschaetztesTalent(aktuellerManager(), p, posten);
-    return `<span class="talent">Talent ca. <span class="y">${"★".repeat(n)}</span>${"☆".repeat(TALENT_MAX - n)}</span>`;
+  var SICHERHEIT = ["nur geraten", "sehr unsicher", "unsicher", "ziemlich sicher", "fast sicher"];
+  function talentsterne(p, posten) {
+    const h = aktuellerManager(), n = (geschaetztesTalent(h, p, posten) + 1) / 2, k = kenntnis(h, posten);
+    return `<span class="sterne kennt${k}" role="img" aria-label="Talent etwa ${String(n).replace(".", ",")} von 3 Sternen, ${SICHERHEIT[k]}">★★★<b style="width:${Math.round(n / 3 * 100)}%">★★★</b></span>`;
   }
-  function spielerangaben(p, posten) {
+  function spielerangaben(p) {
     const ausfall = p.inj ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>` : p.sus ? `<span class="r">gesperrt, ${p.sus} Sp.</span>` : "";
     return [
       ausfall,
-      posten ? talentangabe(p, posten) : "",
       p.t ? `${eigenschaften_default[p.t].name} ${uebungsangabe(p)}`.trim() : "",
       p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
     ].filter(Boolean).map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`).join(" ");
@@ -9110,14 +9165,14 @@ button.breit {
   function spielerzeile(p, slot, { dis, passt: passt2 } = {}) {
     const hinweise = [
       slot && slot !== p.pos ? kannPosition(p, slot) ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>` : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
-      /* Während eines Spiels zählt das Talent nicht */
-      spielerangaben(p, zustand.partie ? "" : "co")
+      spielerangaben(p)
     ].filter(Boolean).join(" ");
-    return `<button class="pl ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre${passt2 ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+    const talent = zustand.partie ? "" : talentsterne(p, "co");
+    return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt2 ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span>${talent}<i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
   }
-  var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+  var listenkopf = (t) => `<div class="pl hd ${zustand.partie ? "" : "mit"}"><span></span><span>${t}</span>${zustand.partie ? "" : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, das Talent, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p>Die Prozentzahl hinter der Eigenschaft sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Talent: wie viel jemand noch dazulernt, vor allem bis 23. „ca.“ heißt: So schätzt es der Co-Trainer. Je mehr Sterne er selbst hat, desto öfter stimmt es. Ohne Co-Trainer wird geraten.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore. Tippst du einen Spieler an, steht oben, was seine Eigenschaft bewirkt.</p><p>Die Prozentzahl hinter der Eigenschaft sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
     const m = zustand.markiert, platz = (k) => sl[platzVon(xi, k)], wer = (k) => istLuecke(k) ? { pos: null } : spielerVon(c, k);
     return (k) => {
@@ -9758,10 +9813,10 @@ button.breit {
   var nachPosition = (a, b) => "TAMS".indexOf(a.pos) - "TAMS".indexOf(b.pos) || b.s - a.s;
   var absatz = (text, klasse = "") => text ? `<p class="${klasse}">${text}</p>` : "";
   function zeile(p, schluessel, betrag2, zusatz, detail, posten = "scout") {
-    const offen = zustand.markt.offen === schluessel, angaben = [zusatz, spielerangaben(p, posten)].filter(Boolean).join(" · ");
-    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${angaben}</small></span><i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
+    const offen = zustand.markt.offen === schluessel, angaben = [zusatz, spielerangaben(p)].filter(Boolean).join(" · ");
+    return `<button class="pl handel ${offen ? "sel" : ""}" data-a="moffen" data-v="${schluessel}" aria-expanded="${offen}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span><small>${angaben}</small></span>${talentsterne(p, posten)}<i class="y">${staerke(p)}</i><i>${alsMark(betrag2)}</i></button>${offen ? `<div class="akte">${detail()}</div>` : ""}`;
   }
-  var kopf = (betrag2) => `<div class="pl handel hd"><span></span><span></span><i title="Stärke">St</i><i>${betrag2}</i></div>`;
+  var kopf = (betrag2) => `<div class="pl handel hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>${betrag2}</i></div>`;
   var steckbrief = (p) => `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>${wirkungstext(p)}`;
   function vergleich(p) {
     const eigene2 = aktuellerVerein().pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
@@ -9805,7 +9860,7 @@ button.breit {
         `${sicher(S.clubs[e.club].s)}${v.aus ? ' <span class="r">geplatzt</span>' : ""}`,
         () => verhandlungstext(e, p)
       );
-    }).join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste. Das Talent schätzt ${mitarbeiterAuf(h, "scout") ? "dein Scout" : "mangels Scout der Busfahrer"}.</p></div>`;
+    }).join("")}<p class="dim" style="margin-top:8px">Gezeigt wird, wer zu dir passt und kommen würde. Nächste Woche wechselt ein Teil der Liste. Das Talent schätzt ${mitarbeiterAuf(h, "scout") ? "dein Scout" : "mangels Scout der Busfahrer"}. Je heller die Sterne, desto sicherer.</p></div>`;
   }
   var geschlossen = () => {
     const { rd } = zustand.spiel;
@@ -10002,8 +10057,8 @@ button.breit {
     return `<div class="box"><h2>Aus der eigenen Jugend</h2>${h.jugend.map((a, i) => {
       if (a.done) return `<div class="akte"><p class="g">${sicher(a.done)}</p></div>`;
       const { p } = a, nein = zugangVerboten(c, p), eigene2 = c.pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">${talentangabe(p, "jugend")}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(urteilUeber(h, a))}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
-    }).join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Entscheide dich bis zum 1. Spieltag.</p>` : ""}</div>`;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${p.s.toFixed(1).replace(".", ",")}</span> <span class="fest">Talent ca. ${talentsterne(p, "jugend")}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(urteilUeber(h, a))}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
+    }).join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Je heller die Sterne, desto sicherer. Entscheide dich bis zum 1. Spieltag.</p>` : ""}</div>`;
   }
   function geuebte(c) {
     const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name} ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));

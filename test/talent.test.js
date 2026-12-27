@@ -23,7 +23,9 @@ const alleSpieler = (S) => [
   ...S.hum.flatMap((h) => (h.jugend || []).map((a) => a.p).filter(Boolean)),
 ];
 const hatTalent = (p) => [1, 2, 3, 4, 5].includes(p.tal) && Math.abs(p.blick) <= 1;
-const sterne = (html) => [...html.matchAll(/Talent ca\. <span class="y">(★+)<\/span>/g)].map((x) => x[1].length);
+const sterne = (html) => 
+  /* Halbe Sterne zurück in die fünf Stufen des Spiels */
+  [...html.matchAll(/Talent etwa ([\d,]+) von 3 Sternen/g)].map((x) => x[1].replace(",", ".") * 2 - 1);
 
 test("Alle Spieler haben Talent", () => {
   assert.ok(alleSpieler(spiel(0, 25)).every(hatTalent));
@@ -39,11 +41,11 @@ test("Je höher die Liga, desto mehr Talent", () => {
   assert.ok(anteil[2] > 0.2, "Auch unten gibt es Talente");
 });
 
-test("Je besser der Mitarbeiter, desto öfter stimmt die Schätzung, aber nie immer", () => {
+test("Je besser man einen Spieler kennt, desto öfter stimmt die Schätzung, aber nie immer", () => {
   const pl = Array.from({ length: 20000 }, () => neuerSpieler("M", 5, 20)),
-    quote = [0, 1, 2, 3].map((k) => pl.filter((p) => schaetzeTalent(p, k) === p.tal).length / pl.length);
-  [0.21, 0.32, 0.46, 0.71].forEach((soll, k) => assert.ok(Math.abs(quote[k] - soll) < 0.03, `${k}: ${quote[k]}`));
-  for (const p of pl) for (const k of [2, 3]) assert.ok(Math.abs(schaetzeTalent(p, k) - p.tal) <= 1);
+    quote = [0, 1, 2, 3, 4].map((k) => pl.filter((p) => schaetzeTalent(p, k) === p.tal).length / pl.length);
+  [0.225, 0.34, 0.477, 0.73, 0.91].forEach((soll, k) => assert.ok(Math.abs(quote[k] - soll) < 0.03, `${k}: ${quote[k]}`));
+  for (const p of pl) for (const k of [2, 3, 4]) assert.ok(Math.abs(schaetzeTalent(p, k) - p.tal) <= 1);
 });
 
 test("Mannschaft schätzt der Co-Trainer, Jugend der Jugendleiter, Fremde der Scout", () => {
@@ -74,6 +76,18 @@ test("Mannschaft schätzt der Co-Trainer, Jugend der Jugendleiter, Fremde der Sc
   assert.deepEqual([...new Set(sterne(markt()))], [2]);
   zustand.markt.teil = "verkaufen";
   assert.deepEqual([...new Set(sterne(markt()))], [3]);
+});
+
+test("Je besser man die Spieler kennt, desto heller die Sterne, eigene besser als fremde", () => {
+  const S = spiel(20),
+    [h] = S.hum,
+    helle = (html) => [...new Set([...html.matchAll(/sterne kennt(\d)/g)].map((x) => +x[1]))];
+  Object.assign(zustand, { spiel: S, partie: null });
+  zustand.markt.teil = "kaufen";
+  h.mit = {};
+  assert.deepEqual([team(), buero(), markt()].map(helle), [[1], [0], [0]]);
+  h.mit = { co: mitKoennen("co", 3), jugend: mitKoennen("jugend", 2), scout: mitKoennen("scout", 1) };
+  assert.deepEqual([team(), buero(), markt()].map(helle), [[4], [2], [1]]);
 });
 
 test("Spielstand aus Version 2.4: Alle bekommen Talent, Jugendspieler behalten ihres", () => {

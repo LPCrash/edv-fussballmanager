@@ -14,9 +14,9 @@ const MITTE = 3,
 /** So weit streut es höchstens um die Mitte. */
 const STREUUNG = 2;
 
-/** Größter Irrtum in Sternen, bevor gerundet wird, nach Können des Mitarbeiters.
-    Platz 0: Posten unbesetzt. Genau richtig liegen sie damit in rund 26, 37, 50 und 73 % der Fälle. */
-const IRRTUM = [2.6, 1.6, 1.1, 0.7];
+/** Größter Irrtum in Stufen, bevor gerundet wird, je nachdem wie gut man den Spieler kennt (0 bis 4,
+    siehe `kenntnis` in `mitarbeiter.js`). Ganz sicher ist sich nie jemand. */
+const IRRTUM = [2.6, 1.6, 1.1, 0.7, 0.55];
 
 /** Was ein Spieler unter 24 im Sommer dazulernt. */
 const WACHSTUM = { 1: [0, 0.1], 2: [0, 0.2], 3: [0, 0.3], 4: [0.05, 0.35], 5: [0.2, 0.5] };
@@ -40,9 +40,9 @@ export function gibTalent(p, niveau) {
 /** Bis Version 2.4 hatten nur Jugendspieler Talent, in drei Stufen. */
 export const ausDreiStufen = (tal) => [2, 3, 5][tal - 1];
 
-/** Geschätzte Sterne (1 bis 5) durch jemanden mit null bis drei Sternen Können. */
-export const schaetzeTalent = (p, koennen) =>
-  begrenze(Math.round(p.tal + p.blick * IRRTUM[koennen]), 1, TALENT_MAX);
+/** Geschätztes Talent (1 bis 5) durch jemanden, der den Spieler so gut kennt (0 bis 4). */
+export const schaetzeTalent = (p, kenntnis) =>
+  begrenze(Math.round(p.tal + p.blick * IRRTUM[kenntnis]), 1, TALENT_MAX);
 
 export function lernzuwachs(p) {
   const [a, b] = WACHSTUM[p.tal];
