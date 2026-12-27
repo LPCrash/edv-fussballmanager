@@ -1,7 +1,7 @@
 /* Kader: Marktwert, Grenzen für Größe und Positionen, Vereinswechsel eines Spielers */
 import { besteElf } from "./aufstellung.js";
 import { begrenze, neueId, setzeIds, zufall, zufallszahl } from "./helfer.js";
-import { nachname, neuerSpieler } from "./spieler.js";
+import { istUrgestein, nachname, neuerSpieler } from "./spieler.js";
 
 /** Grenzen für Manager. Computervereine bleiben immer bei ihren 18 Spielern. */
 export const KADER_MIN = 16,
@@ -32,7 +32,6 @@ const EIGENSCHAFT = {
   eis: 1.05,
   turbo: 1.05,
   all: 1.05,
-  stein: 1.05,
 };
 
 function altersfaktor(age) {
@@ -91,10 +90,12 @@ export function entferne(c, p) {
   c.xi = c.xi.map((id) => (id === p.id ? null : id));
 }
 
-/** Nimmt einen Spieler in den Kader auf, mit neuer Nummer und ohne Altlasten. */
+/** Nimmt einen Spieler in den Kader auf, mit neuer Nummer und ohne Altlasten. Ein Vereinsurgestein ist
+    er beim neuen Verein nicht mehr. */
 export function nimmAuf(c, p) {
   delete p.vk;
   delete p.nu;
+  if (istUrgestein(p)) p.t = "";
   p.id = neueId();
   c.pl.push(p);
 }

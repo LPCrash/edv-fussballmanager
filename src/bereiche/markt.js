@@ -6,7 +6,7 @@ import { VERLUST_STAMM, VERLUST_ZUGANG } from "../kern/eingespieltheit.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { SPIELTAGE } from "../kern/liga.js";
-import { MANNSCHAFTSTEILE, POSITIONEN, gehaltVon, spielerVon } from "../kern/spieler.js";
+import { MANNSCHAFTSTEILE, POSITIONEN, gehaltVon, istUrgestein, spielerVon } from "../kern/spieler.js";
 import {
   ZUGAENGE_MAX,
   abfindungFuer,
@@ -57,9 +57,15 @@ function zeile(p, schluessel, betrag, zusatz, detail, posten = "scout") {
 const kopf = (betrag) =>
   `<div class="pl handel hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>${betrag}</i></div>`;
 
-/** Marktwert und Gehalt, für jede Akte gleich. */
-const steckbrief = (p) =>
-  `<p>Marktwert <span class="y">${alsMark(marktwert(p))}</span>, Gehalt ${gehalt(p)} pro Woche.</p>${wirkungstext(p)}`;
+/** Marktwert und Gehalt, für jede Akte gleich. Bei Fremden zählt, was der Spieler nach dem Wechsel wäre. */
+const steckbrief = (p, fremd) => {
+  const q = fremd && istUrgestein(p) ? { ...p, t: "" } : p;
+  return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
+};
+
+/** Warnung, bevor ein eigenes Vereinsurgestein geht. */
+const trauer = (p) =>
+  istUrgestein(p) ? absatz("Ein Vereinsurgestein! Geht er, sind die Fans schwer enttäuscht.", "r") : "";
 
 /** Wo der Neue im eigenen Kader stünde. */
 function vergleich(p) {
@@ -89,7 +95,7 @@ function verhandlungstext(e, p) {
     v = verhandlung(h, e),
     b = beraterVon(e),
     nein = kaufhindernis(S, h, p);
-  let t = `${absatz(sicher(TRANSFERS.gruende[e.grund]))}${steckbrief(p)}${vergleich(p)}`;
+  let t = `${absatz(sicher(TRANSFERS.gruende[e.grund]))}${steckbrief(p, true)}${vergleich(p)}`;
   if (v.stufe === 1) t += spruch(S.clubs[e.club].s, v.spruch);
   else t += v.aus && v.spruch === b.aus ? absatz(sicher(v.spruch), "r") : spruch(b.name, v.spruch);
   if (v.aus) return t + absatz("Hier geht bis zur nächsten Woche nichts mehr.", "r");
@@ -145,7 +151,7 @@ function angebote() {
       return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}</p>${a.aus ? absatz(sicher(a.spruch), "r") : spruch(S.clubs[a.club].s, a.spruch)}${
         a.aus
           ? ""
-          : `<p>Gebot: <span class="y">${alsMark(a.betrag)}</span> <span class="dim">(Marktwert ${alsMark(marktwert(p))}${Math.abs(v) < 0.005 ? "" : `, ${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} %`})</span></p>${absatz(nein, "r")}<div class="row">${knopf("mverkauf", a.nr, `Verkaufen (${alsMark(a.betrag)})`, { aus: !!nein, klasse: "go" })}${knopf("mmehr", a.nr, "Mehr verlangen", { aus: a.fest })}${knopf("mnein", a.nr, "Ablehnen")}</div>`
+          : `<p>Gebot: <span class="y">${alsMark(a.betrag)}</span> <span class="dim">(Marktwert ${alsMark(marktwert(p))}${Math.abs(v) < 0.005 ? "" : `, ${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} %`})</span></p>${trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mverkauf", a.nr, `Verkaufen (${alsMark(a.betrag)})`, { aus: !!nein, klasse: "go" })}${knopf("mmehr", a.nr, "Mehr verlangen", { aus: a.fest })}${knopf("mnein", a.nr, "Ablehnen")}</div>`
       }</div>`;
     })
     .join("")}</div>`;
@@ -162,6 +168,7 @@ function verkaufsakte(p) {
   t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz(`Steht in deiner Elf. Ein Verkauf kostet ${VERLUST_STAMM} % Eingespieltheit.`, "dim") : "";
   const wartet = p.vk && marktOffen(S) && !(aktuellerManager().kauf || []).some((a) => a.id === p.id && !a.aus);
   if (wartet) t += absatz("Diese Woche ruft niemand mehr an.", "dim");
+  t += trauer(p);
   return `${t}<div class="row">${knopf("mliste", p.id, p.vk ? "Von der Verkaufsliste nehmen" : marktOffen(S) ? "Zum Verkauf anbieten" : "Für den Verkauf vormerken")}${marktOffen(S) ? knopf("mfrei", p.id, sicherheit ? `Wirklich? Abfindung ${alsMark(abfindungFuer(p))}` : `Ablösefrei gehen lassen (Abfindung ${alsMark(abfindungFuer(p))})`, { aus: !!nein, klasse: sicherheit ? "go" : "" }) : ""}</div>`;
 }
 
@@ -213,7 +220,7 @@ function laufendeGebote() {
           ? `<p class="dim">${sicher(anderer.n)} ist am Zug.</p><div class="row">${knopf("mende", g.nr, "Zurückziehen")}</div>`
           : gegen
             ? `${betragswahl(m.betrag)}<div class="row">${knopf("mgegenab", g.nr, "Vorschlagen", { klasse: "go", aus: kauft && m.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Zurück")}</div>`
-            : `${absatz(nein, "r")}<div class="row">${knopf("mja", g.nr, kauft ? "Kaufen" : "Verkaufen", { klasse: "go", aus: !!nein || (kauft && g.betrag > aktuellerVerein().cash) })}${knopf("mgegen", g.nr, "Anderer Betrag")}${knopf("mende", g.nr, "Ablehnen")}</div>`
+            : `${kauft ? "" : trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mja", g.nr, kauft ? "Kaufen" : "Verkaufen", { klasse: "go", aus: !!nein || (kauft && g.betrag > aktuellerVerein().cash) })}${knopf("mgegen", g.nr, "Anderer Betrag")}${knopf("mende", g.nr, "Ablehnen")}</div>`
       }</div>`;
     })
     .join("")}</div>`;
@@ -224,7 +231,7 @@ function kollegenakte(q, p) {
     h = aktuellerManager(),
     m = zustand.markt,
     nein = marktOffen(S) ? handelshindernis(S, h, q, p) : "Das Transferfenster ist zu.";
-  return `${steckbrief(p)}${vergleich(p)}${
+  return `${steckbrief(p, true)}${vergleich(p)}${
     nein
       ? absatz(nein, "r")
       : S.markt.gebote.some((g) => g.id === p.id && g.club === q.club && g.von === h.club)

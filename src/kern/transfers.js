@@ -19,7 +19,7 @@ import {
   zugangVerboten,
 } from "./kader.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, ligaVon, ligadaten } from "./liga.js";
-import { gehaltVon, neuerSpieler, spielerVon } from "./spieler.js";
+import { gehaltVon, istUrgestein, neuerSpieler, spielerVon } from "./spieler.js";
 import { aendereStimmung, vereinsstaerke } from "./verein.js";
 import { vergissSpieler } from "./ereignisse.js";
 
@@ -241,6 +241,11 @@ export function drueckeHandgeld(S, h, nr) {
 
 export const drueckbar = (v) => v.gedrueckt < DRUECKEN_MAX;
 
+/** Wenn ein Vereinsurgestein geht, trauern die Fans, egal wie gut es noch spielt. */
+const FANTRAUER = 8;
+const abschiedstext = (c, p) =>
+  istUrgestein(p) ? ` Die Fans von ${c.s} trauern um ihr Vereinsurgestein.` : "";
+
 /** Bester Spieler des Kaders? Darüber freuen oder ärgern sich die Fans. */
 const istStar = (c, p) => c.pl.filter((q) => q !== p && q.s >= p.s).length < 3;
 
@@ -258,6 +263,7 @@ function begruesse(S, h, p) {
 function verabschiede(S, h, p) {
   const c = verein(S, h);
   if (istStar(c, p)) aendereStimmung(c, "fan", -4);
+  if (istUrgestein(p)) aendereStimmung(c, "fan", -FANTRAUER);
   if (c.xi.includes(p.id)) mischeKader(c, VERLUST_STAMM);
   vergissSpieler(h, p.id);
   /* Alle anderen Angebote für ihn sind hinfällig */
@@ -277,16 +283,18 @@ export function unterschreibe(S, h, nr) {
     preis = v.abloese + v.hand,
     alt = S.clubs[e.club];
   if (c.cash < preis) return false;
+  const abschied = abschiedstext(alt, p);
   buche(S, h, "kauf", -preis);
   S.markt.liste = S.markt.liste.filter((x) => x !== e);
   for (const q of S.hum) if (q.verh) delete q.verh[nr];
   if (!e.p) {
+    if (istUrgestein(p)) aendereStimmung(alt, "fan", -FANTRAUER);
     entferne(alt, p);
     frischeIds(S);
     besorgeErsatz(alt, p);
   }
   begruesse(S, h, p);
-  const text = `${p.n} (${p.age}) wechselt für ${mark(v.abloese)} von ${alt.s} zu ${c.s}.`;
+  const text = `${p.n} (${p.age}) wechselt für ${mark(v.abloese)} von ${alt.s} zu ${c.s}.${abschied}`;
   melde(S, text);
   for (const q of S.hum) if (q !== h) q.news.push(text);
   return true;
@@ -364,7 +372,8 @@ export function verkaufe(S, h, nr) {
     c = verein(S, h),
     p = a && spielerVon(c, a.id);
   if (!p || a.aus || !marktOffen(S) || istFrisch(S, p) || abgangVerboten(c, p)) return false;
-  const neu = S.clubs[a.club];
+  const neu = S.clubs[a.club],
+    abschied = abschiedstext(c, p);
   verabschiede(S, h, p);
   buche(S, h, "verkauf", a.betrag);
   /* Deutsche Vereine sortieren dafür jemanden aus, im Ausland gibt es keine festen Kader */
@@ -376,7 +385,7 @@ export function verkaufe(S, h, nr) {
     p.seit = fenster(S);
     neu.xi = besteElf(neu);
   }
-  const text = `${p.n} (${p.age}) wechselt für ${mark(a.betrag)} von ${c.s} zu ${neu.s}.`;
+  const text = `${p.n} (${p.age}) wechselt für ${mark(a.betrag)} von ${c.s} zu ${neu.s}.${abschied}`;
   melde(S, text);
   for (const q of S.hum) if (q !== h) q.news.push(text);
   return true;
@@ -391,7 +400,7 @@ export function lasseZiehen(S, h, id) {
   if (!p || !marktOffen(S) || abgangVerboten(c, p)) return false;
   verabschiede(S, h, p);
   buche(S, h, "personal", -abfindungFuer(p));
-  melde(S, `${p.n} (${p.age}) verlässt ${c.s} mit einem Blumenstrauß.`);
+  melde(S, `${p.n} (${p.age}) verlässt ${c.s} mit einem Blumenstrauß.${abschiedstext(c, p)}`);
   return true;
 }
 
@@ -464,11 +473,12 @@ export function schlageEin(S, h, nr) {
     nein = handelshindernis(S, kaeufer, verkaeufer, p);
   if (nein) return nein;
   if (verein(S, kaeufer).cash < g.betrag) return `Der Scheck von ${kaeufer.n} ist nicht gedeckt.`;
+  const abschied = abschiedstext(S.clubs[g.club], p);
   verabschiede(S, verkaeufer, p);
   buche(S, verkaeufer, "verkauf", g.betrag);
   buche(S, kaeufer, "kauf", -g.betrag);
   begruesse(S, kaeufer, p);
-  const text = `${p.n} (${p.age}) wechselt für ${mark(g.betrag)} von ${S.clubs[g.club].s} zu ${S.clubs[g.von].s}.`;
+  const text = `${p.n} (${p.age}) wechselt für ${mark(g.betrag)} von ${S.clubs[g.club].s} zu ${S.clubs[g.von].s}.${abschied}`;
   melde(S, text);
   for (const q of S.hum) if (q !== h) q.news.push(text);
   return "";
@@ -477,12 +487,13 @@ export function schlageEin(S, h, nr) {
 /* ---------- Handel der Computervereine ---------- */
 
 /** Ein starker Spieler geht zu einem besseren Verein, der gibt jemanden derselben Position ab.
+    Vereinsurgesteine wechseln nicht zu einem besseren Verein.
     So bleiben Kadergröße und Gesamtstärke der Ligen gleich. */
 function computerwechsel(S) {
   const vereine = computervereine(S),
     von = waehle(vereine),
     a = S.clubs[von],
-    kandidaten = a.pl.filter((p) => !p.inj && p.age < 32 && !istFrisch(S, p)).sort((x, y) => y.s - x.s),
+    kandidaten = a.pl.filter((p) => !p.inj && p.age < 32 && !istFrisch(S, p) && !istUrgestein(p)).sort((x, y) => y.s - x.s),
     p = kandidaten[0];
   if (!p) return "";
   const ziele = vereine.filter((i) => {

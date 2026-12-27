@@ -148,7 +148,7 @@
   "stein": {
     "name": "Vereinsurgestein",
     "positionen": "TAMS",
-    "wirkung": "Verlangt 30 % weniger Gehalt. Spieler unter 24 lernen im Sommer mehr dazu.",
+    "wirkung": "Verlangt 30 % weniger Gehalt. Spieler unter 24 lernen im Sommer mehr dazu. Endet mit einem Vereinswechsel.",
     "neu": "{n} gehört jetzt zum Inventar. Ein Vereinsurgestein!",
     "weg": "{n} schaut sich Umzugskartons an. Kein Vereinsurgestein mehr."
   },

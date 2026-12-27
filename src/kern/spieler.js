@@ -90,6 +90,9 @@ export const spielerVon = (c, id) => c.pl.find((p) => p.id === id);
 
 export const einsatzbereit = (p) => p && !p.inj && !p.sus;
 
+/** Vereinsurgestein ist man nur beim eigenen Verein, ein Wechsel beendet es. */
+export const istUrgestein = (p) => p.t === "stein";
+
 /** So viel mehr lernt, wer ein Vereinsurgestein im Kader hat. */
 const LEHRMEISTER = 0.1;
 

@@ -240,3 +240,39 @@ for (const v of ["v1", "v2"])
     assert.ok(kaufeEinen(S, S.hum[0]));
     pruefeKader(S, false);
   });
+
+test("Ein Vereinsurgestein ist beim neuen Verein keines mehr, und die alten Fans sind enttäuscht", () => {
+  const alt = () => {
+    const S = spiel(0, 1),
+      [h, g] = S.hum,
+      c = verein(S, h),
+      p = c.pl.filter((q) => q.pos === "M").sort((a, b) => a.s - b.s)[0];
+    for (const x of S.hum) Object.assign(verein(S, x), { cash: 50000, fan: 60 });
+    Object.assign(p, { n: "Q. Einzigartig", t: "stein", age: 32 });
+    delete p.ks;
+    return { S, h, g, c, p };
+  };
+  /* An einen Computerverein */
+  let { S, h, g, c, p } = alt();
+  const club = S.ligen[1].cl.find((i) => !S.hum.some((x) => x.club === i));
+  h.kauf = [{ nr: 999, id: p.id, club, betrag: 100, max: 100, spruch: "" }];
+  assert.ok(T.verkaufe(S, h, 999));
+  assert.equal(p.t, "");
+  assert.ok(S.clubs[club].pl.includes(p));
+  assert.equal(c.fan, 52);
+  assert.match(S.markt.meldungen[0], /trauern um ihr Vereinsurgestein/);
+
+  /* An einen Kollegen */
+  ({ S, h, g, c, p } = alt());
+  const neu = verein(S, g);
+  neu.pl.splice(neu.pl.findIndex((q) => q.pos === "M"), 1);
+  T.bieteManager(S, g, h.club, p.id, 100);
+  assert.equal(T.schlageEin(S, h, S.markt.gebote[0].nr), "");
+  assert.deepEqual([p.t, c.fan, neu.pl.includes(p)], ["", 52, true]);
+
+  /* Ablösefrei: Die Abfindung bleibt die angekündigte */
+  ({ S, h, g, c, p } = alt());
+  const abfindung = T.abfindungFuer(p);
+  assert.ok(T.lasseZiehen(S, h, p.id));
+  assert.deepEqual([c.cash, c.fan], [50000 - abfindung, 52]);
+});
