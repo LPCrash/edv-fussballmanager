@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.3**
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.4**
 
-| Start | Büro | Team | Spieltag | Tabelle |
-| --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, Ereignis und Stimmung](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen und dem Hinweis „ST statt AB“](bilder/team.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle der 1. Liga mit Markierungen](bilder/tabelle.png) |
+| Start | Büro | Team | Markt | Spieltag | Tabelle |
+| --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, Ereignis und Stimmung](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen und der Erklärung einer Fähigkeit](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle der 1. Liga mit Markierungen](bilder/tabelle.png) |
 
 ## Das steckt drin
 
@@ -18,14 +18,17 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Vier Pokale:** PUH-Pokal in Deutschland, dazu OHA-, HUI- und UFF-Pokal in Europa. Neun ausländische Ligen spielen im Hintergrund mit.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
 - **Taktik:** Fünf Spielsysteme, vier Spielweisen, Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
+- **Typen statt Nummern:** 19 Fähigkeiten vom Kopfballungeheuer bis zum Fliegenfänger. Auch die schwierigen Fälle haben ihre guten Seiten.
+- **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
+- **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
-- **Büro und Geld:** Sponsoren, Stadionausbau, Mitarbeiter mit Macken und 156 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 156 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
 1. **Anfangen:** Zahl der Manager, Namen und Vereine wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele.
-3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
+3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und zwei Wochen im Winter ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Zum Abpfiff“ kürzen ab.
 5. **Im Amt bleiben:** Fällt der Vorstand auf 0 %, bist du deinen Job los.
 
@@ -33,6 +36,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 - Jede Spielweise schlägt genau eine andere. Ein Scout verrät dir vorher, was der Gegner plant.
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
+- Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt.
 - Das „?“ neben Aufstellung und Tabelle erklärt Kürzel und Farben.
 
 ## Spielstände
@@ -42,6 +46,19 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 **Offline spielen:** [index.html](https://raw.githubusercontent.com/LPCrash/edv-fussballmanager/main/index.html) mit „Speichern unter“ sichern und im Browser öffnen. Mehr als diese eine Datei braucht es nicht.
 
 ## Versionen
+
+### 2.4 (27. Dezember 2026)
+
+- Transfermarkt: Spieler kaufen, verkaufen, um Ablöse und Handgeld feilschen und mit anderen Managern handeln. Offen in der Vorbereitung und zwei Wochen im Winter
+- Jugend: Vor jeder Saison stehen ein bis zwei Talente zur Übernahme bereit. Talentsterne zeigen, wie schnell sie wachsen
+- Finanzen: jede Saison neue Trikotsponsoren mit verschiedenen Verträgen, dazu Bandenwerbung, Fernsehgeld, Siegprämien, Stadionbetrieb und eine Saisonübersicht
+- 19 Fähigkeiten statt 10: Neu sind Strafraumkönig, Katze auf der Linie, Abwurfriese, Fliegenfänger, Abräumer, Flankengott, Schlitzohr, Allrounder und Vereinsurgestein
+- Keine Fähigkeit ist mehr nur schlecht: Heißsporn, Gläserne Knochen, Chancentod und Diva haben jetzt auch eine starke Seite
+- Ein Tipp auf einen Spieler erklärt seine Fähigkeit
+- Nach einer Roten Karte lässt sich die Lücke auf dem Feld verschieben. Computervereine stellen dann ebenfalls um
+- Behoben: Bei mehreren Ausfällen konnte derselbe Ersatzmann doppelt in der Elf stehen
+
+Laufende Spiele gehen weiter. Die Spieler behalten dort ihre alten Fähigkeiten, die neuen bringen erst Nachwuchs und Zugänge mit. Alle neuen Fähigkeiten gibt es sofort in einem neuen Spiel.
 
 ### 2.3 (27. Dezember 2026)
 
