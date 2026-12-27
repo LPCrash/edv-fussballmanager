@@ -16,10 +16,10 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 - **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Du kannst in jeder Liga anfangen.
 - **Vier Pokale:** PUH-Pokal in Deutschland, dazu OHA-, HUI- und UFF-Pokal in Europa. Neun ausländische Ligen spielen im Hintergrund mit.
-- **Spieltag als Textkonferenz:** Torszenen Satz für Satz, dazu die Zwischenstände von den anderen Plätzen.
+- **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
 - **Taktik:** Fünf Spielsysteme, vier Spielweisen, Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
 - **Training:** Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
-- **Büro und Geld:** Sponsoren, Stadionausbau, Mitarbeiter mit Macken und Ereignisse, die niemand bestellt hat.
+- **Büro und Geld:** Sponsoren, Stadionausbau, Mitarbeiter mit Macken und 156 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
@@ -50,6 +50,9 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 - Manche Antworten haben Folgen, die erst Wochen später in der Zeitung stehen
 - Kaum Wiederholungen, auch wenn mehrere Manager an einem Gerät spielen
 - Beträge richten sich nach der Liga und stehen auf dem Knopf
+- Aufgeräumter Ticker: eine kurze Zeile pro Ereignis, Heim links, Gast rechts, und nichts wird vorher verraten
+- In jeder Mannschaft kommt jeder Nachname nur einmal vor, auch beim Nachwuchs
+- Drei Vereine heißen neu: 1. FC Teufelsbraten, SC Kellerkind und RW Ackerfurt. Laufende Spiele behalten die alten Namen
 
 ### 2.1 (27. Dezember 2026)
 
