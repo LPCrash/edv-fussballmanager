@@ -337,7 +337,7 @@ tr.me td {
   transform: scaleX(-1);
 }
 #sz .wer {
-  font-size: 24px;
+  font-size: 21px;
   line-height: 1.1;
   margin-bottom: 8px;
 }
@@ -347,7 +347,7 @@ tr.me td {
   margin-bottom: 4px;
 }
 #sz .t {
-  font-size: clamp(25px, 6.6vw, 34px);
+  font-size: clamp(21px, 5.6vw, 28px);
   line-height: 1.05;
 }
 #sz .bar {
