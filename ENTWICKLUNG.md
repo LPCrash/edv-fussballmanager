@@ -35,6 +35,11 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
 - Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
 
+## Aufstellung
+
+- Jede Position hat eine feste Farbe (`--pos` in `stil.css`): Tor weiß, Abwehr blau, Mittelfeld grün, Sturm gelb. Überschrift und Streifen zeigen, was der Platz verlangt, das Kürzel, was der Spieler gelernt hat. Rot bleibt für Fehler, und zu jeder Farbe gehört ein Text.
+- Nach dem ersten Antippen steht „passt“ bei jedem Tausch, der jemanden auf seine gelernte Position bringt (`tauschPasst` in `src/kern/aufstellung.js`).
+
 ## Training und Eingespieltheit
 
 - Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.

@@ -240,6 +240,63 @@ canvas {
 .pl.sel * {
   color: #000;
 }
+/* Farbe je Position: Kürzel, Überschrift und Streifen am Platz. Rot bleibt für Fehler. */
+.pos-T,
+.platz-T {
+  --pos: #fff;
+}
+.pos-A,
+.platz-A {
+  --pos: #8fb4ff;
+}
+.pos-M,
+.platz-M {
+  --pos: var(--lime);
+}
+.pos-S,
+.platz-S {
+  --pos: var(--yel);
+}
+.pos,
+.pl.sel .pos {
+  display: inline-block;
+  width: 28px;
+  line-height: 1.1;
+  text-align: center;
+  background: var(--pos);
+  color: #000;
+}
+.pl[class*="platz-"] {
+  border-left: 5px solid var(--pos);
+}
+.teil {
+  margin: 10px 0 0;
+  padding: 2px 6px;
+  border-left: 5px solid var(--pos);
+  background: #1a2180;
+  color: var(--pos);
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+.teil small {
+  font-size: 18px;
+}
+.falsch,
+.passend,
+.pl.sel .falsch {
+  padding: 0 4px;
+  white-space: nowrap;
+  background: var(--red);
+  color: #fff;
+}
+.passend {
+  background: var(--cyan);
+  color: #000;
+}
+.pl.passt {
+  background: #2a3190;
+}
 .pl.hd {
   min-height: 0;
   color: var(--cyan);
@@ -5163,6 +5220,12 @@ td[class^="s-"] {
     M: "MF",
     S: "ST"
   };
+  var MANNSCHAFTSTEILE = {
+    T: "Tor",
+    A: "Abwehr",
+    M: "Mittelfeld",
+    S: "Sturm"
+  };
   var nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
   function neuerSpieler(pos, base, age, namen = nachnamen_default, kader = []) {
     const ts = Object.keys(eigenschaften_default).filter((k) => eigenschaften_default[k].positionen.includes(pos));
@@ -5240,6 +5303,13 @@ td[class^="s-"] {
       return q + (p ? effektiveStaerke(p, s[i]) : 0);
     }, 0) / 11).toFixed(1).replace(".", ",");
   };
+  function tauschPasst(a, s, b, t) {
+    if (!s && !t) return false;
+    if (!s) return a.pos === t;
+    if (!t) return b.pos === s;
+    const richtig = (p, slot) => +(p.pos === slot);
+    return richtig(a, t) + richtig(b, s) > richtig(a, s) + richtig(b, t);
+  }
 
   // src/kern/eingespieltheit.js
   var LERNEN_SPIEL = 0.04;
@@ -7156,19 +7226,36 @@ td[class^="s-"] {
       p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
     ].filter(Boolean).map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`).join(" ");
   }
-  function spielerzeile(p, slot, dis) {
-    return `<button class="pl ${zustand.markiert === p.id ? "sel" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}><span class="${slot && slot !== p.pos ? "r" : "c"}">${POSITIONEN[p.pos]}</span><span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${spielerangaben(p)}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+  var kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
+  function spielerzeile(p, slot, { dis, passt: passt2 } = {}) {
+    const hinweise = [
+      slot && slot !== p.pos ? `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
+      spielerangaben(p)
+    ].filter(Boolean).join(" ");
+    return `<button class="pl ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre${passt2 ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
   }
   var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var HILFE_ELF = `<div class="hilfe"><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p>TW Torwart, AB Abwehr, MF Mittelfeld, ST Sturm: Das hat der Spieler gelernt.</p><p><span class="c">Türkis</span>: Er spielt auf seiner Position. Auf der Bank ist sie immer türkis.</p><p><span class="r">Rot</span>: Er steht auf der falschen Position und ist deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  function passendZu(xi, sl, c) {
+    const m = zustand.markiert == null ? null : spielerVon(c, zustand.markiert), platz = (p) => sl[xi.indexOf(p.id)];
+    return (p) => !!m && p !== m && tauschPasst(m, platz(m), p, platz(p));
+  }
+  function tauschhinweis(xi, sl, c, bn, dis) {
+    const m = zustand.markiert == null ? null : spielerVon(c, zustand.markiert);
+    if (!m) return "";
+    const slot = sl[xi.indexOf(m.id)], passt2 = passendZu(xi, sl, c), da = [...xi.map((id) => spielerVon(c, id)), ...dis ? [] : bn.filter(einsatzbereit)].some((p) => p && passt2(p));
+    return `${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(m.n)} spielt ${kuerzel(m.pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
+  }
   function aufstellungsliste(xi, sl, c, bn, dis) {
-    return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${xi.map((id, i) => {
-      const p = spielerVon(c, id);
-      return (i && sl[i] !== sl[i - 1] ? '<div style="height:8px"></div>' : "") + (p ? spielerzeile(p, sl[i]) : `<div class="pl r"><span>${POSITIONEN[sl[i]]}</span><span>unbesetzt</span></div>`);
-    }).join(
-      ""
-    )}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bn.map((p) => spielerzeile(p, "", dis || !einsatzbereit(p))).join("")}</div></div>`;
+    const passt2 = passendZu(xi, sl, c), elf = xi.map((id, i) => {
+      const p = spielerVon(c, id), slot = sl[i];
+      return (slot !== sl[i - 1] ? `<h3 class="teil platz-${slot}">${MANNSCHAFTSTEILE[slot]} <small>${sl.filter((x) => x === slot).length} × ${POSITIONEN[slot]}</small></h3>` : "") + (p ? spielerzeile(p, slot, { passt: passt2(p) }) : `<div class="pl platz-${slot}">${kuerzel(slot)}<span class="r">unbesetzt, ${POSITIONEN[slot]} fehlt</span></div>`);
+    }).join(""), folge = Object.keys(POSITIONEN), bank = [...bn].sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos)).map((p) => {
+      const aus = dis || !einsatzbereit(p);
+      return spielerzeile(p, "", { dis: aus, passt: !aus && passt2(p) });
+    }).join("");
+    return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${elf}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bank}</div></div>`;
   }
   var knopfleiste = (a, cur, o) => `<div class="row" style="margin-bottom:10px">${o.map(([v, n]) => `<button data-a="${a}" data-v="${v}" class="${cur == v ? "on" : ""}">${n}</button>`).join("")}</div>`;
   var kachelleiste = (a, cur, o, klasse = "") => `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
@@ -7666,7 +7753,7 @@ td[class^="s-"] {
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench;
-      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + `<div class="row" style="margin-top:14px">${zustand.partie.end ? "" : hs.map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
@@ -8093,16 +8180,17 @@ td[class^="s-"] {
   function ansicht5() {
     const c = aktuellerVerein(), sl = positionenIn(c.tac.f), notiz = scoutbericht(aktuellerManager());
     ergaenzeElf(c);
+    const bank = c.pl.filter((p) => !c.xi.includes(p.id));
     return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${knopfleiste(
       "form",
       c.tac.f,
       Object.keys(formationen_default).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`])
     )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
- <p style="margin-top:12px" class="y">${zustand.markiert ? "Jetzt den zweiten Spieler antippen." : "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
+ <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,
       c,
-      c.pl.filter((p) => !c.xi.includes(p.id))
+      bank
     )}`;
   }
   var aktionen6 = {

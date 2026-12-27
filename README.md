@@ -49,6 +49,8 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 - Auch Anpfiff, Halbzeit, Verlängerung, Elfmeterschießen und Abpfiff klingen nicht mehr jedes Mal gleich
 - Wechsel stehen im Ticker in einer Zeile: ▲ kommt, ▼ geht
 - Kürzere Tickerzeilen, damit auch auf schmalen Handys fast nichts umbricht
+- Die Aufstellung zeigt, wer wohin gehört: Überschrift und Farbe für Tor, Abwehr, Mittelfeld und Sturm, dazu Hinweise wie „ST statt AB“
+- Beim Antippen eines Spielers sind passende Tauschpartner markiert, die Bank ist nach Positionen sortiert
 
 ### 2.2 (27. Dezember 2026)
 

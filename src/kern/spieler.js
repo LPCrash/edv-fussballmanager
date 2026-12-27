@@ -9,6 +9,13 @@ export const POSITIONEN = {
   S: "ST",
 };
 
+export const MANNSCHAFTSTEILE = {
+  T: "Tor",
+  A: "Abwehr",
+  M: "Mittelfeld",
+  S: "Sturm",
+};
+
 /** „U. Wuttke“ → „Wuttke“, auch bei mehrteiligen Namen wie „J. de Vries“ */
 export const nachname = (p) => p.n.slice(p.n.indexOf(" ") + 1);
 

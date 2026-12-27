@@ -234,6 +234,63 @@ canvas {
 .pl.sel * {
   color: #000;
 }
+/* Farbe je Position: Kürzel, Überschrift und Streifen am Platz. Rot bleibt für Fehler. */
+.pos-T,
+.platz-T {
+  --pos: #fff;
+}
+.pos-A,
+.platz-A {
+  --pos: #8fb4ff;
+}
+.pos-M,
+.platz-M {
+  --pos: var(--lime);
+}
+.pos-S,
+.platz-S {
+  --pos: var(--yel);
+}
+.pos,
+.pl.sel .pos {
+  display: inline-block;
+  width: 28px;
+  line-height: 1.1;
+  text-align: center;
+  background: var(--pos);
+  color: #000;
+}
+.pl[class*="platz-"] {
+  border-left: 5px solid var(--pos);
+}
+.teil {
+  margin: 10px 0 0;
+  padding: 2px 6px;
+  border-left: 5px solid var(--pos);
+  background: #1a2180;
+  color: var(--pos);
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+.teil small {
+  font-size: 18px;
+}
+.falsch,
+.passend,
+.pl.sel .falsch {
+  padding: 0 4px;
+  white-space: nowrap;
+  background: var(--red);
+  color: #fff;
+}
+.passend {
+  background: var(--cyan);
+  color: #000;
+}
+.pl.passt {
+  background: #2a3190;
+}
 .pl.hd {
   min-height: 0;
   color: var(--cyan);

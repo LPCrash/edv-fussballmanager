@@ -45,3 +45,13 @@ export const elfStaerke = (c) => {
     .toFixed(1)
     .replace(".", ",");
 };
+
+/** Bringt der Tausch von a (auf Platz s) und b (auf Platz t) jemanden auf seine gelernte Position?
+    Ein Platz ist leer, wenn der Spieler auf der Bank sitzt. */
+export function tauschPasst(a, s, b, t) {
+  if (!s && !t) return false;
+  if (!s) return a.pos === t;
+  if (!t) return b.pos === s;
+  const richtig = (p, slot) => +(p.pos === slot);
+  return richtig(a, t) + richtig(b, s) > richtig(a, s) + richtig(b, t);
+}

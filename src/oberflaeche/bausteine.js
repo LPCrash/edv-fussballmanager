@@ -1,7 +1,8 @@
 /* Wiederverwendbare Teile der Oberfläche */
 import { EIGENSCHAFTEN, SPIELWEISEN } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
-import { POSITIONEN, einsatzbereit, spielerVon } from "../kern/spieler.js";
+import { tauschPasst } from "../kern/aufstellung.js";
+import { MANNSCHAFTSTEILE, POSITIONEN, einsatzbereit, spielerVon } from "../kern/spieler.js";
 import { aktuellerVerein, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
@@ -66,8 +67,18 @@ export function spielerangaben(p) {
     .join(" ");
 }
 
-export function spielerzeile(p, slot, dis) {
-  return `<button class="pl ${zustand.markiert === p.id ? "sel" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}><span class="${slot && slot !== p.pos ? "r" : "c"}">${POSITIONEN[p.pos]}</span><span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${spielerangaben(p)}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+/** Kürzel einer Position in ihrer Farbe, überall dieselbe. */
+export const kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
+
+/** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
+export function spielerzeile(p, slot, { dis, passt } = {}) {
+  const hinweise = [
+    slot && slot !== p.pos ? `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
+    spielerangaben(p),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return `<button class="pl ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} Jahre${passt ? ' <span class="passend">passt</span>' : ""}</span><small>${hinweise}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
 }
 
 export const listenkopf = (t) =>
@@ -77,22 +88,50 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const HILFE_ELF = `<div class="hilfe"><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p>TW Torwart, AB Abwehr, MF Mittelfeld, ST Sturm: Das hat der Spieler gelernt.</p><p><span class="c">Türkis</span>: Er spielt auf seiner Position. Auf der Bank ist sie immer türkis.</p><p><span class="r">Rot</span>: Er steht auf der falschen Position und ist deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+
+/** Wer zum angetippten Spieler passt, als Prüfung für jede Zeile. */
+function passendZu(xi, sl, c) {
+  const m = zustand.markiert == null ? null : spielerVon(c, zustand.markiert),
+    platz = (p) => sl[xi.indexOf(p.id)];
+  return (p) => !!m && p !== m && tauschPasst(m, platz(m), p, platz(p));
+}
+
+/** Was als Nächstes anzutippen ist und welche Position gesucht wird. */
+export function tauschhinweis(xi, sl, c, bn, dis) {
+  const m = zustand.markiert == null ? null : spielerVon(c, zustand.markiert);
+  if (!m) return "";
+  const slot = sl[xi.indexOf(m.id)],
+    passt = passendZu(xi, sl, c),
+    da = [...xi.map((id) => spielerVon(c, id)), ...(dis ? [] : bn.filter(einsatzbereit))].some((p) => p && passt(p));
+  return `${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(m.n)} spielt ${kuerzel(m.pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
+}
 
 export function aufstellungsliste(xi, sl, c, bn, dis) {
-  return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${xi
-    .map((id, i) => {
-      const p = spielerVon(c, id);
-      return (
-        (i && sl[i] !== sl[i - 1] ? '<div style="height:8px"></div>' : "") +
-        (p
-          ? spielerzeile(p, sl[i])
-          : `<div class="pl r"><span>${POSITIONEN[sl[i]]}</span><span>unbesetzt</span></div>`)
-      );
-    })
-    .join(
-      "",
-    )}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bn.map((p) => spielerzeile(p, "", dis || !einsatzbereit(p))).join("")}</div></div>`;
+  const passt = passendZu(xi, sl, c),
+    elf = xi
+      .map((id, i) => {
+        const p = spielerVon(c, id),
+          slot = sl[i];
+        return (
+          (slot !== sl[i - 1]
+            ? `<h3 class="teil platz-${slot}">${MANNSCHAFTSTEILE[slot]} <small>${sl.filter((x) => x === slot).length} × ${POSITIONEN[slot]}</small></h3>`
+            : "") +
+          (p
+            ? spielerzeile(p, slot, { passt: passt(p) })
+            : `<div class="pl platz-${slot}">${kuerzel(slot)}<span class="r">unbesetzt, ${POSITIONEN[slot]} fehlt</span></div>`)
+        );
+      })
+      .join(""),
+    folge = Object.keys(POSITIONEN),
+    bank = [...bn]
+      .sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos))
+      .map((p) => {
+        const aus = dis || !einsatzbereit(p);
+        return spielerzeile(p, "", { dis: aus, passt: !aus && passt(p) });
+      })
+      .join("");
+  return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${elf}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bank}</div></div>`;
 }
 
 export const knopfleiste = (a, cur, o) =>
