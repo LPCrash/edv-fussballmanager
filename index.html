@@ -219,6 +219,11 @@ canvas {
   border-bottom: 1px solid #2a3190;
   line-height: 1.05;
 }
+.pl .alter {
+  font-size: 16px;
+  color: var(--dim);
+  white-space: nowrap;
+}
 .pl small {
   font-size: 16px;
   color: var(--dim);
@@ -4958,13 +4963,20 @@ td[class^="s-"] {
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
+  function spielerangaben(p) {
+    const ausfall = p.inj ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>` : p.sus ? `<span class="r">gesperrt, ${p.sus} Sp.</span>` : "";
+    return [
+      ausfall,
+      p.t ? eigenschaften_default[p.t].name : "",
+      p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
+    ].filter(Boolean).map((x, i, alle) => `<span class="fest">${x}${i < alle.length - 1 ? "," : ""}</span>`).join(" ");
+  }
   function spielerzeile(p, slot, dis) {
-    const st = p.inj ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>` : p.sus ? `<span class="r">gesperrt, ${p.sus} Sp.</span>` : [p.t ? eigenschaften_default[p.t].name : "", p.g ? p.g + " Tore" : ""].filter(Boolean).join(", ") || p.age + " Jahre";
-    return `<button class="pl ${zustand.markiert === p.id ? "sel" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}><span class="${slot && slot !== p.pos ? "r" : "c"}">${POSITIONEN[p.pos]}</span><span>${sicher(p.n)}<small>${st}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
+    return `<button class="pl ${zustand.markiert === p.id ? "sel" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}><span class="${slot && slot !== p.pos ? "r" : "c"}">${POSITIONEN[p.pos]}</span><span>${sicher(p.n)} <span class="alter">${p.age} Jahre</span><small>${spielerangaben(p)}</small></span><i class="y">${Math.round(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i></button>`;
   }
   var listenkopf = (t) => `<div class="pl hd"><span></span><span>${t}</span><i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var HILFE_ELF = `<div class="hilfe"><p>TW Torwart, AB Abwehr, MF Mittelfeld, ST Sturm: Das hat der Spieler gelernt.</p><p><span class="c">Türkis</span>: Er spielt auf seiner Position. Auf der Bank ist sie immer türkis.</p><p><span class="r">Rot</span>: Er steht auf der falschen Position und ist deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var HILFE_ELF = `<div class="hilfe"><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die besondere Eigenschaft und die Tore.</p><p>TW Torwart, AB Abwehr, MF Mittelfeld, ST Sturm: Das hat der Spieler gelernt.</p><p><span class="c">Türkis</span>: Er spielt auf seiner Position. Auf der Bank ist sie immer türkis.</p><p><span class="r">Rot</span>: Er steht auf der falschen Position und ist deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function aufstellungsliste(xi, sl, c, bn, dis) {
     return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${xi.map((id, i) => {
       const p = spielerVon(c, id);
@@ -5601,7 +5613,7 @@ td[class^="s-"] {
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "2.0.0"
+    version: "2.0.1"
   };
 
   // src/version.js

@@ -213,6 +213,11 @@ canvas {
   border-bottom: 1px solid #2a3190;
   line-height: 1.05;
 }
+.pl .alter {
+  font-size: 16px;
+  color: var(--dim);
+  white-space: nowrap;
+}
 .pl small {
   font-size: 16px;
   color: var(--dim);
