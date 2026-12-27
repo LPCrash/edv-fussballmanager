@@ -1,0 +1,76 @@
+/* Entscheidet, welche Seite zu sehen ist */
+import { aktuellerManager, aktuellerVerein, zustand } from "./zustand.js";
+import { alsMark, app, fussleiste, sicher } from "./bausteine.js";
+import { anpfiff, zeichneSpieltag } from "../bereiche/spieltag.js";
+import { ansicht as buero } from "../bereiche/buero.js";
+import { ansicht as geld } from "../bereiche/geld.js";
+import { ansicht as start } from "../bereiche/start.js";
+import { ansicht as tabelle } from "../bereiche/tabelle.js";
+import { ansicht as team } from "../bereiche/team.js";
+import { ansichtErgebnis, ansichtSaisonende } from "../bereiche/saison.js";
+import { maleTitelbild } from "./titelbild.js";
+
+/** Die Reiter der Woche. Ein neuer Bereich braucht nur eine Datei und eine Zeile hier. */
+export const BEREICHE = {
+  buero: { titel: "Büro", ansicht: buero },
+  team: { titel: "Team", ansicht: team },
+  geld: { titel: "Geld", ansicht: geld },
+  tab: { titel: "Tabelle", ansicht: tabelle },
+};
+
+export function kopfzeile() {
+  const h = aktuellerManager(),
+    c = aktuellerVerein();
+  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · Tag ${zustand.spiel.rd + 1}/34 · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+ <div class="tabs" role="tablist">${Object.entries(BEREICHE)
+   .map(
+     ([k, { titel: n }]) =>
+       `<button role="tab" data-a="tab" data-v="${k}" aria-selected="${zustand.reiter === k}">${n}</button>`,
+   )
+   .join("")}</div>`;
+}
+
+export function ansichtUebergabe() {
+  return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div>`;
+}
+
+export function zeichne(keep) {
+  const y = scrollY;
+  let h;
+  if (!zustand.spiel) h = start();
+  else if (zustand.partie) return zeichneSpieltag();
+  else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
+  else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
+  else if (zustand.spiel.hum.length > 1 && !zustand.bereit) h = ansichtUebergabe();
+  else {
+    const last = zustand.spiel.turn === zustand.spiel.hum.length - 1;
+    h =
+      kopfzeile() +
+      BEREICHE[zustand.reiter].ansicht() +
+      fussleiste(
+        `<button class="go" data-a="done">${last ? "Zum Spieltag" : "Fertig, weiter an " + sicher(zustand.spiel.hum[zustand.spiel.turn + 1].n)}</button>`,
+      );
+  }
+  app.innerHTML = h;
+  maleTitelbild();
+  scrollTo(0, keep ? y : 0);
+}
+
+export const aktionen = {
+  tab(v) {
+    zustand.reiter = v;
+    zustand.markiert = null;
+  },
+  ready() {
+    zustand.bereit = true;
+    zustand.reiter = "buero";
+  },
+  done() {
+    zustand.markiert = null;
+    if (aktuellerVerein().sp == null) aktuellerVerein().sp = 0;
+    zustand.bereit = false;
+    zustand.reiter = "buero";
+    if (zustand.spiel.turn < zustand.spiel.hum.length - 1) zustand.spiel.turn++;
+    else return anpfiff();
+  },
+};

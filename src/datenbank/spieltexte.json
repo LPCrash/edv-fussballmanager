@@ -1,0 +1,117 @@
+{
+  "auf": [
+    "{v} erobert den Ball im Mittelfeld …",
+    "{b} treibt den Ball nach vorn …",
+    "{v} kombiniert sich Richtung Strafraum …",
+    "Plötzlich ist Platz! {b} schaut hoch …",
+    "Langer Ball von {b} in die Spitze …",
+    "{b} lässt seinen Gegenspieler stehen …"
+  ],
+  "aufkopf": [
+    "{b} geht außen durch …",
+    "Eckball für {v}. Alles drängelt im Strafraum …"
+  ],
+  "aufelf": [
+    "{a} geht im Strafraum zu Boden. Alle schauen zum Schiri …"
+  ],
+  "auffrei": [
+    "{a} wird kurz vor dem Strafraum gelegt …"
+  ],
+  "aufkonter": [
+    "{g} ist weit aufgerückt. Sehr weit …"
+  ],
+  "mom": [
+    "{k} kommt raus …",
+    "Das Stadion hält den Atem an …",
+    "{k} streckt sich …",
+    "Der Ball ist unterwegs …",
+    "Alle springen auf …",
+    "Er zieht durch …"
+  ],
+  "momelf": [
+    "{a} läuft an. {k} tänzelt auf der Linie …",
+    "Anlauf {a} … verzögert …"
+  ],
+  "twist": [
+    "Abgefälscht! Der Ball eiert Richtung Tor …",
+    "Innenpfosten! Und dann …",
+    "{k} ist noch dran, aber der Ball rollt weiter …",
+    "Der Ball tanzt auf der Linie …"
+  ],
+  "aus": [
+    "Abseits! Die Fahne ist oben.",
+    "Der Pass landet beim Eisverkäufer.",
+    "{k} pflückt den Ball herunter. Keine Gefahr.",
+    "Im letzten Moment geklärt!",
+    "Über den eigenen Fuß gestolpert. Weiter geht es."
+  ],
+  "jubel": [
+    "Die Kurve bebt, irgendwo fliegt ein Bier.",
+    "{a} rutscht auf den Knien zur Eckfahne. Und darüber hinaus.",
+    "{a} verschwindet unter einer Spielertraube.",
+    "Der Stadionsprecher überschlägt sich.",
+    "{k} schimpft mit dem Pfosten."
+  ],
+  "schuss": [
+    "{b} steckt durch auf {a} …",
+    "{a} zieht aus 20 Metern ab …",
+    "{b} legt quer, {a} nimmt Maß …",
+    "{a} tanzt zwei Gegner aus …",
+    "Gewühl im Strafraum, {a} kommt zum Schuss …"
+  ],
+  "kopf": [
+    "Flanke {b}, {a} steigt hoch …",
+    "Ecke {b}, {a} schraubt sich in den Nachthimmel …"
+  ],
+  "konter": [
+    "Konter! {b} schickt {a} auf die Reise …",
+    "Ballverlust, {a} läuft allein auf {k} zu …"
+  ],
+  "frei": [
+    "Freistoß aus 22 Metern. {a} legt sich den Ball zurecht …"
+  ],
+  "elfer": [
+    "Pfiff! ELFMETER! {a} schnappt sich den Ball …"
+  ],
+  "tor": [
+    "TOR! {a} trifft!",
+    "TOOOR! {a} lässt {k} keine Chance!",
+    "TOR! {a} – der Ball zappelt im Netz!",
+    "TOR! {a} staubt ab wie eine Putzkolonne!"
+  ],
+  "nix": [
+    "{k} fischt das Ding aus dem Winkel!",
+    "Ans Außennetz! Die halbe Tribüne hat schon gejubelt.",
+    "Drüber. Ein Zuschauer in Reihe 28 hat jetzt einen Ball.",
+    "{k} hält. Und schaut, als wäre das nichts.",
+    "Vorbei! {a} beschwert sich beim Rasen.",
+    "Abgeblockt! Mit dem Gesicht. Respekt.",
+    "Auf der Linie gekratzt! Unfassbar.",
+    "{a} trifft den Ball nicht richtig. Eigentlich gar nicht."
+  ],
+  "elfnix": [
+    "GEHALTEN! {k} ist der Held des Augenblicks!",
+    "In die Wolken! {a} möchte im Boden versinken."
+  ],
+  "gelb": [
+    "Gelb für {a}. Er habe „nur den Ball gespielt“. Der Ball war woanders.",
+    "{a} sieht Gelb. Der Schiri verstand das Kompliment nicht."
+  ],
+  "rot": [
+    "ROT für {a}! Die Grätsche begann in der eigenen Hälfte.",
+    "ROT! {a} darf früher duschen."
+  ],
+  "verl": [
+    "{a} humpelt und kann eigentlich nicht mehr weiter.",
+    "{a} liegt am Boden. Der Eisspray-Mann rennt."
+  ],
+  "leerlauf": [
+    "Ballgeschiebe im Mittelfeld.",
+    "Quer, zurück, quer.",
+    "Beide Teams tasten sich ab.",
+    "Einwurf. Noch ein Einwurf.",
+    "Viel Kampf, wenig Kunst.",
+    "Der Ball will gerade zu niemandem.",
+    "Die Fans singen, der Ball schläft."
+  ]
+}

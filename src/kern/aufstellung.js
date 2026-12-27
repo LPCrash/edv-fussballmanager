@@ -1,0 +1,47 @@
+/* Formation und Aufstellung */
+import { FORMATIONEN } from "../datenbank/index.js";
+import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
+
+export const positionenIn = (f) => [
+  "T",
+  ..."A".repeat(FORMATIONEN[f][0]),
+  ..."M".repeat(FORMATIONEN[f][1]),
+  ..."S".repeat(FORMATIONEN[f][2]),
+];
+
+/** Stellt die stärkste einsatzbereite Elf auf. */
+export function besteElf(c) {
+  const used = new Set();
+  return positionenIn(c.tac.f).map((s) => {
+    const q = c.pl
+      .filter((p) => einsatzbereit(p) && !used.has(p.id))
+      .sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s))[0];
+    if (q) used.add(q.id);
+    return q ? q.id : null;
+  });
+}
+
+/** Ersetzt Verletzte und Gesperrte in der Elf. */
+export function ergaenzeElf(c) {
+  if (c.xi.length !== 11) return (c.xi = besteElf(c));
+  const sl = positionenIn(c.tac.f);
+  c.xi = c.xi.map((id, i) => {
+    if (einsatzbereit(spielerVon(c, id))) return id;
+    const q = c.pl
+      .filter((p) => einsatzbereit(p) && !c.xi.includes(p.id))
+      .sort((a, b) => effektiveStaerke(b, sl[i]) - effektiveStaerke(a, sl[i]))[0];
+    return q ? q.id : null;
+  });
+}
+
+export const elfStaerke = (c) => {
+  const s = positionenIn(c.tac.f);
+  return (
+    c.xi.reduce((q, id, i) => {
+      const p = spielerVon(c, id);
+      return q + (p ? effektiveStaerke(p, s[i]) : 0);
+    }, 0) / 11
+  )
+    .toFixed(1)
+    .replace(".", ",");
+};

@@ -1,0 +1,26 @@
+{
+  "hoherSieg": [
+    "{c} zerlegt {o}: Hausmeister fegt noch Reste",
+    "Gala! {c} schießt {o} schwindelig",
+    "{o} beantragt nach Klatsche Schmerzensgeld"
+  ],
+  "sieg": [
+    "{c} jubelt, {o} grübelt",
+    "Arbeitssieg: {c} schwitzt, {o} schimpft",
+    "Trainer {m}: „Alles Taktik.“ Experten zweifeln"
+  ],
+  "remis": [
+    "{c} und {o} trennen sich, wollen aber Freunde bleiben",
+    "Punkteteilung: Zuschauer fordern halbes Eintrittsgeld",
+    "Remis! {m} spricht von „gewonnenem Unentschieden“"
+  ],
+  "niederlage": [
+    "{c} verliert gegen {o}, Busfahrer war Bester",
+    "{m} ratlos: „Der Ball war rund“",
+    "{o} schlägt {c}, Vorstand schaut auf die Uhr"
+  ],
+  "debakel": [
+    "Debakel! {c} sucht Abwehr, Finderlohn ausgesetzt",
+    "{c} geht gegen {o} unter, Rettungsring bestellt"
+  ]
+}

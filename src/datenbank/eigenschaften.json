@@ -1,0 +1,42 @@
+{
+  "kil": {
+    "name": "Elfmeterkiller",
+    "positionen": "T"
+  },
+  "kopf": {
+    "name": "Kopfballungeheuer",
+    "positionen": "AMS"
+  },
+  "diva": {
+    "name": "Diva",
+    "positionen": "MS"
+  },
+  "heiss": {
+    "name": "Heißsporn",
+    "positionen": "AM"
+  },
+  "joker": {
+    "name": "Joker",
+    "positionen": "MS"
+  },
+  "lunge": {
+    "name": "Pferdelunge",
+    "positionen": "AM"
+  },
+  "glas": {
+    "name": "Gläserne Knochen",
+    "positionen": "AMS"
+  },
+  "frei": {
+    "name": "Freistoßgott",
+    "positionen": "MS"
+  },
+  "chef": {
+    "name": "Führungsspieler",
+    "positionen": "AM"
+  },
+  "tod": {
+    "name": "Chancentod",
+    "positionen": "S"
+  }
+}

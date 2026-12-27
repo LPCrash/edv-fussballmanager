@@ -1,0 +1,20 @@
+[
+  { "id": "kohlenbruch", "name": "Borussia Kohlenbruch", "kurz": "Kohlenbruch", "farbe1": "#ffd900", "farbe2": "#111111", "staerke": 7.3, "stadion": 52000 },
+  { "id": "querpass", "name": "1. FC Querpass", "kurz": "Querpass", "farbe1": "#d8232a", "farbe2": "#ffffff", "staerke": 7.2, "stadion": 48000 },
+  { "id": "pfostenberg", "name": "Eintracht Pfostenberg", "kurz": "Pfostenberg", "farbe1": "#111111", "farbe2": "#d8232a", "staerke": 6.9, "stadion": 45000 },
+  { "id": "nullnummer", "name": "Viktoria Nullnummer", "kurz": "Nullnummer", "farbe1": "#1746d1", "farbe2": "#ffffff", "staerke": 6.7, "stadion": 40000 },
+  { "id": "duenenkamp", "name": "SC Flutlicht Dünenkamp", "kurz": "Dünenkamp", "farbe1": "#0d8a2c", "farbe2": "#ffffff", "staerke": 6.5, "stadion": 36000 },
+  { "id": "dorfkrug", "name": "Dynamo Dorfkrug", "kurz": "Dorfkrug", "farbe1": "#7a1220", "farbe2": "#ffd900", "staerke": 6.4, "stadion": 30000 },
+  { "id": "abseitsen", "name": "VfL Abseitsen", "kurz": "Abseitsen", "farbe1": "#3fb4ea", "farbe2": "#ffffff", "staerke": 6.2, "stadion": 32000 },
+  { "id": "pechstadt", "name": "Fortuna Pechstadt", "kurz": "Pechstadt", "farbe1": "#ffffff", "farbe2": "#d8232a", "staerke": 6.1, "stadion": 38000 },
+  { "id": "zapfenstreich", "name": "Union Zapfenstreich", "kurz": "Zapfenstreich", "farbe1": "#d8232a", "farbe2": "#ffd900", "staerke": 6, "stadion": 24000 },
+  { "id": "elfmeterdingen", "name": "Kickers Elfmeterdingen", "kurz": "Elfmeterdingen", "farbe1": "#1746d1", "farbe2": "#ffd900", "staerke": 5.9, "stadion": 28000 },
+  { "id": "bratwurstedt", "name": "Alemannia Bratwurstedt", "kurz": "Bratwurstedt", "farbe1": "#a8551b", "farbe2": "#ffffff", "staerke": 5.8, "stadion": 26000 },
+  { "id": "nachspielzeit", "name": "FSV Nachspielzeit", "kurz": "Nachspielzeit", "farbe1": "#6d28a8", "farbe2": "#ffffff", "staerke": 5.7, "stadion": 25000 },
+  { "id": "hinterwaldheim", "name": "TSV Hinterwaldheim", "kurz": "Hinterwaldheim", "farbe1": "#0d5a2c", "farbe2": "#ffd900", "staerke": 5.5, "stadion": 18000 },
+  { "id": "bolzingen", "name": "Rot-Weiß Bolzingen", "kurz": "Bolzingen", "farbe1": "#d8232a", "farbe2": "#ffffff", "staerke": 5.4, "stadion": 22000 },
+  { "id": "ackerfurt", "name": "Wacker Ackerfurt", "kurz": "Ackerfurt", "farbe1": "#5a3a1a", "farbe2": "#4df06a", "staerke": 5.3, "stadion": 17000 },
+  { "id": "grantelhausen", "name": "SV Grantelhausen", "kurz": "Grantelhausen", "farbe1": "#444444", "farbe2": "#ffffff", "staerke": 5.2, "stadion": 19000 },
+  { "id": "graetschenbach", "name": "SpVgg Grätschenbach", "kurz": "Grätschenbach", "farbe1": "#111111", "farbe2": "#4df06a", "staerke": 5, "stadion": 15000 },
+  { "id": "nebelstadt", "name": "Blau-Weiß Nebelstadt", "kurz": "Nebelstadt", "farbe1": "#1746d1", "farbe2": "#c8d0e0", "staerke": 4.9, "stadion": 16000 }
+]

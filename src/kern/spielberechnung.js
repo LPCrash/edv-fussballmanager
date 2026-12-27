@@ -1,0 +1,343 @@
+/* Spielberechnung: alle Partien laufen Minute für Minute parallel */
+import { SPIELTEXTE } from "../datenbank/index.js";
+import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
+import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
+import { effektiveStaerke, einsatzbereit, spielerVon } from "./spieler.js";
+
+export function mannschaftAmSpieltag(S, ci) {
+  const c = S.clubs[ci],
+    hu = S.hum.some((h) => h.club === ci);
+  if (hu) ergaenzeElf(c);
+  else {
+    c.tac.f = waehle(["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"]);
+    c.tac.aus = 0;
+    c.xi = besteElf(c);
+  }
+  return {
+    ci,
+    c,
+    hu,
+    xi: [...c.xi],
+    sl: positionenIn(c.tac.f),
+    tac: {
+      ...c.tac,
+    },
+    subs: 3,
+    off: [],
+    on: [],
+    boost: 0,
+    cheer: 3,
+    warn: 0,
+    shots: 0,
+    yel: [],
+    played: new Set(c.xi),
+  };
+}
+
+export function starteSpieltag(S) {
+  return S.fx[S.rd].map(([h, a]) => ({
+    s: [mannschaftAmSpieltag(S, h), mannschaftAmSpieltag(S, a)],
+    g: [0, 0],
+    ball: 50,
+    sc: [],
+  }));
+}
+
+/** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen. */
+export function mannschaftswerte(x) {
+  const v = {
+    T: 0,
+    A: 0,
+    M: 0,
+    S: 0,
+  };
+  let chef = 0;
+  x.xi.forEach((id, i) => {
+    const p = spielerVon(x.c, id);
+    if (!p) return;
+    v[x.sl[i]] += effektiveStaerke(p, x.sl[i]) + (p.t === "joker" && x.on.includes(id) ? 1.8 : 0);
+    if (p.t === "chef") chef = 1;
+  });
+  const k = (1 + chef * 0.02 + (x.boost > 0 ? 0.09 : 0)) * (1 + x.tac.ein * 0.03);
+  return {
+    T: Math.max(0.6, v.T) * k,
+    D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4) * k,
+    M: Math.max(0.6, v.M / 4) * k,
+    A: Math.max(0.4, (v.S + 0.35 * v.M + 0.1 * v.A) / 3.8) * k,
+  };
+}
+
+/** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. */
+export function spieleMinute(S, m, min) {
+  const out = [],
+    r = m.s.map(mannschaftswerte),
+    say = (k, o, cls, sc, ex) =>
+      out.push({
+        min,
+        k: cls || "",
+        sc,
+        ...ex,
+        t: waehle(SPIELTEXTE[k]).replace(/{(\w)}/g, (_, q) => o[q] || "?"),
+      });
+  for (const i of [0, 1]) {
+    const x = m.s[i],
+      y = m.s[1 - i];
+    if (x.boost > 0) x.boost--;
+    if (!x.hu && min === 70) {
+      const d = m.g[i] - m.g[1 - i];
+      x.tac.aus = d < 0 ? 1 : d > 0 ? -1 : 0;
+      wechsleAutomatisch(x);
+    }
+    const pc =
+      0.057 *
+      (r[i].M / r[1 - i].M) ** 0.7 *
+      [0.78, 1, 1.25][x.tac.aus + 1] *
+      [0.82, 1, 1.2][y.tac.aus + 1] *
+      (i ? 1 : 1.18);
+    if (zufall() < pc) {
+      x.shots++;
+      m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
+      const pool = [];
+      x.xi.forEach((id, j) => {
+        const p = spielerVon(x.c, id);
+        if (p)
+          for (
+            let w = {
+              T: 0,
+              A: 1,
+              M: 3,
+              S: 7,
+            }[x.sl[j]];
+            w--;
+          )
+            pool.push(p);
+      });
+      if (!pool.length) continue;
+      let a = waehle(pool),
+        b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a,
+        k = spielerVon(y.c, y.xi[0]),
+        z = zufall(),
+        ty = z < 0.05 ? "elfer" : z < 0.14 ? "frei" : z < 0.34 ? "kopf" : z < 0.46 ? "konter" : "schuss";
+      if (ty === "frei") {
+        const q = x.xi.map((d) => spielerVon(x.c, d)).find((p) => p && p.t === "frei");
+        if (q) a = q;
+      }
+      let pg =
+        0.235 *
+        (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
+        (0.6 + (0.4 * effektiveStaerke(a, "")) / Math.max(3, x.c.base));
+      if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k && k.t === "kil" ? 0.3 : 0);
+      if (ty === "frei") pg *= a.t === "frei" ? 1.8 : 0.6;
+      if (ty === "kopf" && a.t === "kopf") pg *= 1.6;
+      if (ty === "konter") pg *= 1.25;
+      if (a.t === "tod") pg *= 0.7;
+      const o = {
+        a: a.n,
+        b: b.n,
+        k: k ? k.n : "der Aushilfstorwart",
+      };
+      Object.assign(o, {
+        v: x.c.s,
+        g: y.c.s,
+      });
+      const cs = i ? "p" : "c",
+        z1 = (st, w, e) => ({
+          ci: x.ci,
+          st,
+          w,
+          ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
+          ...e,
+        }),
+        el = ty === "elfer";
+      say(
+        ty === "schuss" ? "auf" : "auf" + (el ? "elf" : ty),
+        o,
+        cs,
+        0,
+        z1(1, 1700, {
+          nolog: 1,
+        }),
+      );
+      say(ty, o, cs, 0, z1(2, el ? 2300 : 1900));
+      say(
+        el ? "momelf" : "mom",
+        o,
+        cs,
+        0,
+        z1(3, el ? 2600 : 1700, {
+          nolog: 1,
+        }),
+      );
+      if (!el && zufall() < 0.24)
+        say(
+          "twist",
+          o,
+          cs,
+          0,
+          z1(4, 1900, {
+            nolog: 1,
+          }),
+        );
+      if (zufall() < begrenze(pg, 0.04, 0.92)) {
+        m.g[i]++;
+        a.g++;
+        m.sc.push([min, i, a.n]);
+        const df = m.g[i] - m.g[1 - i];
+        say(
+          "tor",
+          o,
+          "tor",
+          [...m.g],
+          z1(4, 3600, {
+            who: a.n,
+            lab:
+              (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") +
+              (!df
+                ? "Der Ausgleich"
+                : df === 1
+                  ? "Die Führung"
+                  : df === -1
+                    ? "Der Anschluss"
+                    : df < 0
+                      ? "Ergebniskosmetik"
+                      : df === 2
+                        ? "Zwei Tore Vorsprung"
+                        : "Jetzt wird es ein Torfestival"),
+          }),
+        );
+        say(
+          "jubel",
+          o,
+          "",
+          0,
+          z1(4, 2100, {
+            nolog: 1,
+            calm: 1,
+          }),
+        );
+      } else
+        say(
+          el ? "elfnix" : "nix",
+          o,
+          "",
+          0,
+          z1(4, 2100, {
+            end: 1,
+          }),
+        );
+    } else if (x.hu || y.hu) {
+      if (zufall() < (0.03 * r[i].M) / r[1 - i].M) {
+        const f = x.xi
+            .slice(1)
+            .map((d) => spielerVon(x.c, d))
+            .filter(Boolean),
+          k = spielerVon(y.c, y.xi[0]);
+        if (f.length) {
+          const o = {
+            b: waehle(f).n,
+            v: x.c.s,
+            k: k ? k.n : "Der Aushilfstorwart",
+          };
+          say("auf", o, i ? "p" : "c", 0, {
+            ci: x.ci,
+            st: 1,
+            w: 1700,
+            ball: i ? 40 : 60,
+            nolog: 1,
+          });
+          say("aus", o, "", 0, {
+            ci: x.ci,
+            st: 1,
+            w: 1500,
+            ball: i ? 28 : 72,
+            nolog: 1,
+            end: 1,
+          });
+        }
+      }
+    }
+    if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1]) {
+      const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),
+        h = pool.find((p) => p.t === "heiss"),
+        a = h && zufall() < 0.35 ? h : waehle(pool);
+      if (a) {
+        if (zufall() < 0.07 || (x.yel.includes(a.id) && zufall() < 0.5)) {
+          x.xi[x.xi.indexOf(a.id)] = null;
+          x.off.push(a.id);
+          a.red = 1;
+          say(
+            "rot",
+            {
+              a: a.n,
+            },
+            "r",
+          );
+        } else if (!x.yel.includes(a.id)) {
+          x.yel.push(a.id);
+          a.yel++;
+          say(
+            "gelb",
+            {
+              a: a.n,
+            },
+            "y",
+          );
+        }
+      }
+    }
+    if (zufall() < 0.0022 * (1 + 0.6 * y.tac.ein)) {
+      const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
+      let a = waehle(pool);
+      const g = pool.find((p) => p.t === "glas");
+      if (g && zufall() < 0.3) a = g;
+      if (a) {
+        a.inj = zufallszahl(1, 5);
+        a.nu = 1;
+        say(
+          "verl",
+          {
+            a: a.n,
+          },
+          "r",
+        );
+        if (x.hu) out[out.length - 1].stop = x;
+        else wechsleAutomatisch(x);
+      }
+    }
+    for (const id of x.xi) {
+      const p = spielerVon(x.c, id);
+      if (p)
+        p.fit = Math.max(
+          30,
+          p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * (p.t === "lunge" ? 0.55 : 1) * (p.pos === "T" ? 0.3 : 1),
+        );
+    }
+  }
+  if (!out.length)
+    m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);
+  return out;
+}
+
+export function bankspieler(x) {
+  return x.c.pl.filter((p) => einsatzbereit(p) && !x.xi.includes(p.id) && !x.off.includes(p.id));
+}
+
+export function wechsle(x, i, id) {
+  x.off.push(x.xi[i]);
+  x.xi[i] = id;
+  x.on.push(id);
+  x.played.add(id);
+  x.subs--;
+}
+
+export function wechsleAutomatisch(x) {
+  x.xi.forEach((id, i) => {
+    const p = spielerVon(x.c, id);
+    if (!p || !x.subs) return;
+    const q = bankspieler(x)
+      .filter((b) => (b.pos === "T") === (x.sl[i] === "T"))
+      .sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
+    if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
+      wechsle(x, i, q.id);
+  });
+}
