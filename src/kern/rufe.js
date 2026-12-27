@@ -77,7 +77,7 @@ export function rufe(m, x, k) {
     ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
   return {
     ...antwort(m, x, "ruf" + k + ton),
-    kurz: `„${TEXTE.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft etwas", nix: "verpufft" }[ton]}`,
+    kurz: `„${TEXTE.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
     gut: ton !== "nix",
   };
 }

@@ -28,7 +28,7 @@ export function kurzeChance(szene, wendung, vorlage, namen, seite) {
 
 /** Zusammenfassung einer Chance, aus der ein Konter des Gegners entstand. */
 export const kurzeAbwehr = (szene, namen, seite) =>
-  fuelle(`${KURZTEXTE.szenen[szene]} {a}, abgewehrt`, namen, seite);
+  fuelle(`${KURZTEXTE.szenen[szene]} {a}, geklärt`, namen, seite);
 
 /** Zusammenfassung eines Tores. Beim Eigentor steht der Unglücksrabe da. */
 export function kurzesTor(szene, eigentor, namen, seite) {

@@ -536,6 +536,16 @@ tr.me td {
 #tick .tor.geg {
   background: #e8e8f4;
 }
+/* Schmale Handys: etwas kleiner, damit auch lange Namen in eine Zeile passen */
+@media (max-width: 350px) {
+  #tick,
+  #tick .min {
+    font-size: 17px;
+  }
+  #tick .tor {
+    font-size: 18px;
+  }
+}
 .gm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);

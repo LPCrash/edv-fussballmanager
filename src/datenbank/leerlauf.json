@@ -1,0 +1,362 @@
+{
+  "alle": [
+    "Ballgeschiebe im Mittelfeld.",
+    "Quer, zurück, quer.",
+    "Einwurf. Noch ein Einwurf.",
+    "Der Ball will gerade zu niemandem.",
+    "Die Fans singen, der Ball schläft.",
+    "Einer bindet sich die Schuhe. Es dauert.",
+    "Der Schiri schaut auf die Uhr. Sie geht noch.",
+    "Hoch, weit, Kopfball, Einwurf.",
+    "Auf der Bank wird Kaugummi getauscht.",
+    "Der Platzwart zählt die Löcher im Rasen.",
+    "Rückpass. Pfiffe. Rückpass.",
+    "Die Wurstbude meldet Rekordumsatz.",
+    "Zweikampf im Mittelfeld. Der Rasen verliert.",
+    "Eine Taube landet am Mittelkreis. Sie hat ihre Ruhe.",
+    "Der Ball ist im Aus. Der Balljunge träumt.",
+    "Beide Torhüter winken sich zu.",
+    "Mittelkreis, Mittelkreis, Mittelkreis.",
+    "Ein Zuschauer erklärt dem Nachbarn das Abseits. Falsch.",
+    "Abstoß. Kopfball. Abstoß.",
+    "Im Mittelfeld wird umgegraben.",
+    "Der Linienrichter winkt. Nur seiner Mutter.",
+    "Es riecht nach Rasen und Senf.",
+    "Im Block B wird ein Schal gesucht.",
+    "Der Ball rollt. Mehr kann man nicht sagen.",
+    "Zwei Spieler diskutieren über einen Einwurf.",
+    "Der Schiri ermahnt den Ball.",
+    "Eine Fahne weht. Sonst weht nichts.",
+    "Der Reporter liest die Aufstellung noch einmal vor.",
+    "In Reihe 12 wird Skat gespielt.",
+    "Der Ersatztorwart löst ein Kreuzworträtsel.",
+    "Ballbesitz: ja. Idee: später.",
+    "Der Zeugwart zählt die Stutzen. Eine fehlt.",
+    "Durchsage: Ein Kombi blockiert die Einfahrt.",
+    "Ein Papierflieger landet auf dem Platz. Applaus.",
+    "Die Anzeigetafel flackert. Jemand haut drauf.",
+    "Fußball zum Mitstricken.",
+    "Kurzer Pass. Kürzerer Pass. Zu kurzer Pass.",
+    "Freistoß an der Mittellinie. Er bringt Zeit.",
+    "Der Ball bekommt frische Luft, ganz weit oben.",
+    "Ein Hund bellt vor dem Stadion. Er hat recht.",
+    "Der Kassenwart zählt mit. Die Zuschauer, nicht die Pässe.",
+    "Man hört den Trainer. Man versteht ihn nicht.",
+    "Gerangel an der Seitenlinie. Der Eimer fällt um.",
+    "Der Fotograf fotografiert die Eckfahne.",
+    "Einer ruft „Hintermann!“. Alle drehen sich um.",
+    "Viel Bewegung, wenig Weg.",
+    "Im Fanblock wird über Tapeten geredet.",
+    "Der Ball wechselt die Seite. Und wieder zurück.",
+    "Die Ersatzbank rutscht zusammen. Es zieht.",
+    "Der Stadionsprecher räuspert sich. Versehentlich laut.",
+    "Schienbein trifft Schienbein. Unentschieden.",
+    "Das Mittelfeld ist überfüllt. Bitte weitergehen.",
+    "Ein Opa schläft in Reihe 4. Er zahlt trotzdem voll.",
+    "Der Physio sortiert Pflaster nach Größe.",
+    "Ein Pass über drei Meter. Er kommt an!",
+    "Der Brezelverkäufer hat gerade die beste Übersicht.",
+    "Alle rücken auf. Alle rücken wieder ab.",
+    "Der Mannschaftsbus wird umgeparkt.",
+    "Ein Fan holt Bier und verpasst nichts.",
+    "Trikot raus, Trikot rein. Der Schiri ist genau.",
+    "{b} richtet erst einmal die Stutzen.",
+    "{b} und {d} streiten, wessen Einwurf das ist.",
+    "{b} spielt zurück. Sicher ist sicher.",
+    "{b} winkt in die Kurve. Die Kurve winkt zurück.",
+    "{b} zeigt an, wo der Ball hin soll. Keiner schaut.",
+    "{b} pflückt einen Grashalm und denkt nach.",
+    "{b} sucht {d}. Berufskrankheit.",
+    "{b} fragt {d} nach der Uhrzeit.",
+    "{b} hat Seitenstechen, will aber nicht darüber reden.",
+    "{b} schlägt den Ball weg. Er kommt gleich wieder.",
+    "{b} spuckt in die Hände. Beim Fußball hilft das wenig.",
+    "{v} schiebt den Ball hin. {g} schiebt ihn her.",
+    "{v} hat den Ball und behält ihn einfach mal.",
+    "{v} spielt hinten herum. Und noch mal herum.",
+    "{v} wirft ein. {g} wirft zurück.",
+    "{v} sucht die Lücke. {g} hat sie versteckt.",
+    "{v} sortiert sich. Alphabetisch, wie es scheint.",
+    "{g} macht die Räume eng. Eine Wohnung wäre teuer.",
+    "Der Trainer von {v} malt Kringel in die Luft.",
+    "Der Trainer von {v} hat den Zettel verkehrt herum.",
+    "Auf der Bank von {v} geht eine Tüte Bonbons herum.",
+    "Die Fans von {v} proben ein neues Lied. Zweite Strophe fehlt.",
+    "{k} kratzt mit dem Schuh eine Linie. Schön gerade.",
+    "{k} unterhält sich mit einem Balljungen.",
+    "{k} zählt die Verteidiger. Alle da.",
+    "{d} klopft {b} auf die Schulter. Etwas zu fest."
+  ],
+  "lagen": {
+    "frueh": [
+      "Beide Teams tasten sich ab.",
+      "Noch suchen alle ihre Plätze. Auch auf der Tribüne.",
+      "Der Ball ist noch ganz sauber.",
+      "Die Stutzen sitzen noch. Das wird sich ändern.",
+      "Man beschnuppert sich im Mittelfeld.",
+      "{v} schaut erst mal, wer da alles mitspielt.",
+      "Die ersten kommen noch vom Parkplatz.",
+      "Früh im Spiel, alle grüßen sich noch."
+    ],
+    "vorpause": [
+      "In der Kabine pfeift schon der Teekessel.",
+      "Die Schlange an der Wurstbude wird länger.",
+      "Alle denken an die Pause. Man sieht es.",
+      "{b} schielt Richtung Kabine.",
+      "Der Zeugwart schneidet schon die Orangen."
+    ],
+    "nachpause": [
+      "Die Sitze sind noch warm, die Beine nicht.",
+      "Einige Zuschauer stehen noch am Bierstand.",
+      "Neue Halbzeit, gleiche Rasenlöcher.",
+      "{b} kaut noch an der Pausenorange.",
+      "Seiten gewechselt. {b} läuft kurz falsch herum."
+    ],
+    "spaet": [
+      "Die Beine werden schwer, die Pässe kürzer.",
+      "Die Ersten gehen zum Parkplatz und schauen zurück.",
+      "Der Schiri hat die Pfeife schon in der Hand.",
+      "Wadenkrampf bei {b}. Alle dehnen mit.",
+      "{b} stützt die Hände auf die Knie.",
+      "Auf der Bank kaut jemand am Handtuch."
+    ],
+    "nullnull": [
+      "Viel Kampf, wenig Kunst.",
+      "Alle warten auf den ersten, der eine Idee hat.",
+      "Null zu null. Die Anzeigetafel spart Strom.",
+      "Die Torhüter könnten Karten spielen.",
+      "Noch keine Tore. Der Statistiker döst.",
+      "Beide Abwehrreihen hätten gern einen Orden.",
+      "Die Netze sind noch wie neu.",
+      "Taktisch hochinteressant, sagt der Reporter. Er gähnt."
+    ],
+    "nullnulllang": [
+      "Wer jetzt noch wach ist, bekommt eine Urkunde.",
+      "Null Tore. Die Kurve besingt den Rasenmäher.",
+      "Das 0:0 hat es sich gemütlich gemacht.",
+      "Ein Tor würde dem Spiel guttun. Irgendeins."
+    ],
+    "remis": [
+      "Gleichstand. Beide tun, als wäre das der Plan.",
+      "Keiner will den nächsten Fehler machen.",
+      "Unentschieden bisher. Beide Bänke rechnen.",
+      "Ausgeglichen. Sogar bei den Einwürfen.",
+      "Es steht pari. Die Nerven auch."
+    ],
+    "torreich": [
+      "Kurze Pause vom Toreschießen. Alle atmen durch.",
+      "Der Mann an der Anzeigetafel schüttelt die Hände aus.",
+      "Die Torhüter reden heute lieber nicht darüber.",
+      "So viele Tore. Der Reporter braucht ein zweites Blatt."
+    ],
+    "vorn": [
+      "{v} führt und hat es plötzlich nicht mehr eilig.",
+      "{v} lässt den Ball laufen. {g} läuft hinterher.",
+      "{g} läuft an, {v} spielt drum herum.",
+      "Die Fans von {v} fragen {g} singend nach dem Spielstand.",
+      "Der Trainer von {g} tritt gegen eine Wasserflasche.",
+      "{b} holt den Ball beim Einwurf. Sehr, sehr langsam."
+    ],
+    "spaetvorn": [
+      "{v} bindet sich die Schuhe. Alle gleichzeitig.",
+      "{v} zählt die Sekunden, {g} die Minuten.",
+      "Die Bank von {v} pfeift schon mal ab. Es gilt nicht.",
+      "{b} führt den Ball an der Eckfahne spazieren.",
+      "{g} drängelt, {v} trödelt. Der Schiri notiert."
+    ],
+    "deutlich": [
+      "{v} spielt Kreisel. {g} dreht sich mit.",
+      "Der Trainer von {g} zieht die Mütze tiefer.",
+      "Die Fans von {v} machen die Welle. Zum vierten Mal.",
+      "Bei {g} schaut keiner mehr zur Anzeigetafel.",
+      "Die Fans von {v} rufen „Olé“ bei jedem Pass.",
+      "{v} hat Spaß. {g} hat Rücken."
+    ],
+    "kurz": [
+      "Pass, Pass, Pass. {v} häkelt eine Decke.",
+      "{v} spielt den Ball über acht Stationen. Drei Meter Raumgewinn.",
+      "{v} passt so kurz, dass man es kaum sieht.",
+      "Bei {v} hat jetzt jeder mal den Ball gehabt."
+    ],
+    "flug": [
+      "{v} spielt über außen. Die Kreide staubt.",
+      "Links ist zu. {v} schaut mal rechts nach.",
+      "{b} pflügt die Seitenlinie um.",
+      "Der Linienrichter weicht {b} aus. Knapp."
+    ],
+    "konter": [
+      "{v} lauert. {g} traut dem Braten nicht.",
+      "{v} überlässt {g} den Ball. Mit Hintergedanken.",
+      "{v} wartet hinter der Mittellinie und schaut harmlos."
+    ],
+    "lang": [
+      "{v} schlägt den Ball weit. Er war gerade erst da.",
+      "Der Ball kommt mit Schnee zurück. {v} spielt lang.",
+      "Das Mittelfeld von {v} schaut dem Ball nach. Von unten.",
+      "Langer Ball {v}, langer Ball zurück. Nackenstarre."
+    ],
+    "vor": [
+      "Bei {v} stehen alle vorn. Hinten hallt es.",
+      "{v} drängt, aber {g} steht gut sortiert.",
+      "Der Torwart von {v} steht fast am Mittelkreis."
+    ],
+    "mauer": [
+      "{v} steht hinten drin. Mit Möbeln.",
+      "{v} hat die Zugbrücke hochgezogen.",
+      "Gedränge im eigenen Strafraum. {v} nennt es Taktik."
+    ],
+    "unterzahl": [
+      "{v} ist einer weniger und läuft für zwei.",
+      "Lücke bei {v}. Alle rücken ein Stück zusammen.",
+      "{g} hat einen Mann mehr und weiß nicht, wohin damit."
+    ],
+    "platt": [
+      "{b} pumpt wie ein Maikäfer.",
+      "Bei {v} wird jetzt viel spazieren gegangen.",
+      "{b} fragt, ob man auch im Sitzen spielen darf."
+    ],
+    "heimvoll": [
+      "Die Kurve von {v} singt sich die Stimme weg.",
+      "Das Stadion schunkelt. {v} hat gute Laune im Haus.",
+      "Die Heimfans klatschen sogar beim Einwurf."
+    ],
+    "heimmies": [
+      "Die Heimkurve pfeift. Es ist keine Melodie.",
+      "Ein Fan von {v} hält die Dauerkarte zum Tausch hoch.",
+      "Auf der Tribüne von {v} wird laut geseufzt."
+    ],
+    "auswaerts": [
+      "Der Gästeblock von {v} singt gegen alle anderen an.",
+      "Die Fans von {v} haben den weiten Weg gemacht. Mit Kuchen.",
+      "Im Gästeblock hängt ein Bettlaken. Die Farbe läuft."
+    ],
+    "liga": [
+      "Der Kassenwart rechnet die Tabelle durch. Mit Rest.",
+      "Im Radio laufen die Zwischenstände. Alle hören mit.",
+      "Einer ruft ein Ergebnis von nebenan. Keiner glaubt es."
+    ],
+    "saisonstart": [
+      "Die neuen Trikots kratzen noch.",
+      "Erste Spiele, frischer Rasen, alte Witze.",
+      "Die Dauerkarten riechen noch nach Druckerei."
+    ],
+    "saisonende": [
+      "Die Saison steckt allen in den Knochen.",
+      "Auf der Tribüne wird mit dem Tabellenrechner gefuchtelt.",
+      "Der Rasen hat auch schon bessere Spieltage gesehen."
+    ],
+    "liga3": [
+      "Man hört jeden Zuruf. Auch den vom Nachbargrundstück.",
+      "Der Balljunge ist der Sohn vom Platzwart.",
+      "Hinter dem Tor grasen zwei Schafe. Sachkundig."
+    ],
+    "pokal": [
+      "Pokalluft. Riecht wie Ligaluft, nur nervöser.",
+      "Jemand hat einen Pokal aus Alufolie dabei.",
+      "Der Pokal hat eigene Gesetze. Gerade liest keiner darin."
+    ],
+    "finale": [
+      "Der Pokal steht am Spielfeldrand und glänzt vor sich hin.",
+      "Beide Kurven singen. Leider verschiedene Lieder.",
+      "Endspiel. Sogar der Balljunge trägt Krawatte.",
+      "Der Ordner bewacht den Pokal. Er poliert ihn heimlich."
+    ],
+    "amateur": [
+      "{b} muss morgen früh um sechs in die Backstube.",
+      "Das halbe Dorf ist da. Die andere Hälfte spielt bei {v}.",
+      "{b} fragt {d} nach einem Autogramm. Mitten im Spiel.",
+      "Der Wirt von {v} gibt an der Seitenlinie Kommandos."
+    ],
+    "verlaengerung": [
+      "Verlängerung. Die Beine werden schwer.",
+      "Alle laufen noch. Manche nennen es Gehen.",
+      "Der Wurstverkäufer hat Nachschub bestellt.",
+      "Die Mütter zu Hause stellen das Essen warm.",
+      "{b} hat Krämpfe an Stellen ohne Muskeln.",
+      "Der letzte Bus ist weg. Keiner geht.",
+      "{v} und {g} schleichen umeinander herum.",
+      "Einwurf {v}. Selbst der Ball ist müde."
+    ]
+  },
+  "anlass": {
+    "anpfiff": [
+      "Der Ball rollt.",
+      "Anstoß! Der Ball geht erst mal zurück.",
+      "Los geht’s. Der Schiri hat die Pfeife gefunden.",
+      "Der Ball ist rund und jetzt auch unterwegs.",
+      "Es geht los! Reihe 9 sitzt noch falsch.",
+      "Seitenwahl erledigt, Hände geschüttelt, Anstoß.",
+      "Anstoß. Die Wurst ist heiß, der Rasen kurz.",
+      "Der Schiri pfeift an. Noch mögen ihn alle.",
+      "Die Kapelle ist vom Platz. Fast alle Trompeten auch."
+    ],
+    "halbzeit": [
+      "Halbzeit. Das Tor hat Pause.",
+      "Halbzeit. Der Rasen wird gestreichelt.",
+      "Halbzeit. Alle zur Wurstbude, bitte einzeln.",
+      "Halbzeit. Die Blaskapelle übt noch.",
+      "Halbzeit. Der Platzwart setzt Löcher zurück.",
+      "Halbzeit. Das Maskottchen fällt in den Graben."
+    ],
+    "halbzeithinweis": [
+      "Halbzeit. Der Tee ist ausgetrunken.",
+      "Halbzeit. Die Kabinentür klemmt, gleich geht es weiter.",
+      "Halbzeit. Die Orangen sind alle, die Ausreden auch.",
+      "Halbzeit. Der Schiri hat sich kurz hingesetzt."
+    ],
+    "nachspielzeit": [
+      "Nachspielzeit! Alle schauen auf die Uhr.",
+      "Nachspielzeit! Der Schiri hat noch keine Lust auf Feierabend.",
+      "Nachspielzeit! Auf beiden Bänken steht jeder.",
+      "Nachspielzeit! Die Pfeife zittert.",
+      "Nachspielzeit! Der Busfahrer lässt den Motor an."
+    ],
+    "verlaengerung": [
+      "Verlängerung. Die Beine werden schwer.",
+      "Verlängerung! Der Busfahrer bestellt noch einen Kaffee.",
+      "Verlängerung. Der Physio knetet im Akkord.",
+      "Verlängerung. Die Wurstbude legt nach."
+    ],
+    "verlaengerungsonst": [
+      "Unentschieden. Es geht in die Verlängerung: noch einmal 30 Minuten.",
+      "Keiner hat gewonnen, keiner darf heim: Verlängerung, 30 Minuten.",
+      "Noch kein Sieger. Also 30 Minuten Verlängerung, der Rasen stöhnt."
+    ],
+    "verlaengerunghinrueck": [
+      "Gleichstand nach Hin- und Rückspiel? Dann eben Verlängerung: noch einmal 30 Minuten.",
+      "Zwei Spiele und immer noch kein Sieger. 30 Minuten Verlängerung!",
+      "Hin- und Rückspiel reichen nicht. Es gibt 30 Minuten Nachschlag."
+    ],
+    "elfmeterschiessen": [
+      "Alle Augen auf den Punkt.",
+      "Elf Meter können sehr weit sein.",
+      "Keiner will schießen. Alle müssen.",
+      "Am Mittelkreis halten sich alle an den Schultern."
+    ],
+    "elfmeterhinweis": [
+      "Elfmeterschießen! Wer jetzt noch hinschaut, hat Nerven wie Abschleppseile.",
+      "Elfmeterschießen! Die Fingernägel sind auf eigene Gefahr.",
+      "Elfmeterschießen! Der Zeugwart verlässt vorsorglich das Stadion.",
+      "Elfmeterschießen! Freiwillige vor. Bitte. Irgendwer?"
+    ],
+    "abpfiff": [
+      "Abpfiff!",
+      "Abpfiff! Der Schiri steckt den Ball ein.",
+      "Abpfiff! Aus, aus, das Spiel ist aus!",
+      "Abpfiff! Der Platzwart will jetzt seine Ruhe.",
+      "Abpfiff! Die Trikots werden getauscht. Eins passt.",
+      "Abpfiff! Die Letzten suchen ihr Auto."
+    ],
+    "abpfiffsieg": [
+      "Abpfiff! {v} tanzt, {g} packt.",
+      "Abpfiff! Freibier bei {v}, Kamillentee bei {g}.",
+      "Abpfiff! {v} gewinnt. {g} möchte dazu nichts sagen.",
+      "Abpfiff! {v} hüpft im Kreis, {g} sucht den Bus."
+    ],
+    "abpfiffremis": [
+      "Abpfiff! Ein Punkt für {v}, einer für {g}.",
+      "Abpfiff! Unentschieden. Beide fühlen sich bestohlen.",
+      "Abpfiff! Punkteteilung, geschwisterlich und mürrisch."
+    ]
+  }
+}

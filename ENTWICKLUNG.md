@@ -62,7 +62,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf`) und alle Tore nennen `{v}`.
 - **Trikots** (`src/oberflaeche/trikot.js`): Namensschilder zeigen die Hauptfarbe als Fläche und die Zweitfarbe als Schrift. Wäre das schlecht lesbar, wird die Schrift schwarz oder weiß und die Zweitfarbe bleibt als Streifen. Bei ähnlichen Farben spielt der Gast in der Zweitfarbe, notfalls in Weiß oder Schwarz.
 - **Jubel:** Nach einem Heimtor freut sich das Stadion (`jubelheim`), nach einem Auswärtstor nur der Gästeblock (`jubelgast`), auf neutralem Platz die eine Hälfte (`jubelneutral`).
-- **Ticker:** Eine kurze Zeile je Ereignis, Heim links, Gast rechts, Allgemeines in der Mitte. Die Kurzformen stehen in `kurztexte.json`, `src/kern/kurztexte.js` liest den Ausgang einer Chance (gehalten, drüber, geklärt …) am Szenentext ab. Bei neuen `nix`-Texten dort prüfen, ob der Ausgang erkannt wird, sonst steht „vergeben“ da.
+- **Ticker:** Eine kurze Zeile je Ereignis, Heim links, Gast rechts, Allgemeines in der Mitte. Wechsel zeigen ▲ für den neuen und ▼ für den ausgewechselten Spieler. Die Kurzformen stehen in `kurztexte.json`, `src/kern/kurztexte.js` liest den Ausgang einer Chance (gehalten, drüber, geklärt …) am Szenentext ab. Bei neuen `nix`-Texten dort prüfen, ob der Ausgang erkannt wird, sonst steht „vergeben“ da.
 
 ## Torszenen
 
@@ -85,6 +85,12 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
 - **Platzhalter:** `{p}` und `{q}` Spieler, `{m}` Mitarbeiter, `{r}` anderer Manager, `{v}` Verein, `{sponsor}`, `{platz}`, `{alter}`, `{tore}`, `{gelb}`, `{geld}`. Namen ohne Genitiv verwenden, bei `{m}` und `{r}` kein „er“ oder „sie“.
 - **Abwechslung:** `evh` im Spielstand merkt sich für alle Manager, was schon da war. Wiederholt wird erst, wenn nichts Neues mehr passt.
+
+## Leerlauf
+
+- Solange nichts passiert, zeigt das Szenenfeld Sprüche aus `leerlauf.json`. `alle` passt immer, `lagen` nur unter den Bedingungen in `leerlauflagen` (`src/kern/leerlauf.js`), `anlass` zu Anpfiff, Halbzeit, Verlängerung, Elfmeterschießen und Abpfiff.
+- `{v}` und `{b}` sind Verein und Spieler, um die es geht, `{g}`, `{d}` und `{k}` Verein, Feldspieler und Torwart des Gegners.
+- Ein Spruch steht sechs Spielminuten oder bis zum nächsten Ereignis. Er darf keine Chance ankündigen, und in `alle` nichts über Spielstand, Minute oder Wettbewerb behaupten. Höchstens 65 Zeichen.
 
 ## Bauen und testen
 

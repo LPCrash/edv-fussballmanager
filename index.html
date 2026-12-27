@@ -542,6 +542,16 @@ tr.me td {
 #tick .tor.geg {
   background: #e8e8f4;
 }
+/* Schmale Handys: etwas kleiner, damit auch lange Namen in eine Zeile passen */
+@media (max-width: 350px) {
+  #tick,
+  #tick .min {
+    font-size: 17px;
+  }
+  #tick .tor {
+    font-size: 18px;
+  }
+}
 .gm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
@@ -2583,7 +2593,7 @@ td[class^="s-"] {
   var kurztexte_default = {
     szenen: {
       kombi: "Chance",
-      fern: "Fernschuss",
+      fern: "Schuss",
       solo: "Solo",
       gewuehl: "Chance",
       patzer: "Chance",
@@ -2612,6 +2622,370 @@ td[class^="s-"] {
       ummauer: "Mauert jetzt",
       elfdrin: "{a} trifft",
       elfnix: "{a} vergibt"
+    }
+  };
+
+  // src/datenbank/leerlauf.json
+  var leerlauf_default = {
+    alle: [
+      "Ballgeschiebe im Mittelfeld.",
+      "Quer, zurück, quer.",
+      "Einwurf. Noch ein Einwurf.",
+      "Der Ball will gerade zu niemandem.",
+      "Die Fans singen, der Ball schläft.",
+      "Einer bindet sich die Schuhe. Es dauert.",
+      "Der Schiri schaut auf die Uhr. Sie geht noch.",
+      "Hoch, weit, Kopfball, Einwurf.",
+      "Auf der Bank wird Kaugummi getauscht.",
+      "Der Platzwart zählt die Löcher im Rasen.",
+      "Rückpass. Pfiffe. Rückpass.",
+      "Die Wurstbude meldet Rekordumsatz.",
+      "Zweikampf im Mittelfeld. Der Rasen verliert.",
+      "Eine Taube landet am Mittelkreis. Sie hat ihre Ruhe.",
+      "Der Ball ist im Aus. Der Balljunge träumt.",
+      "Beide Torhüter winken sich zu.",
+      "Mittelkreis, Mittelkreis, Mittelkreis.",
+      "Ein Zuschauer erklärt dem Nachbarn das Abseits. Falsch.",
+      "Abstoß. Kopfball. Abstoß.",
+      "Im Mittelfeld wird umgegraben.",
+      "Der Linienrichter winkt. Nur seiner Mutter.",
+      "Es riecht nach Rasen und Senf.",
+      "Im Block B wird ein Schal gesucht.",
+      "Der Ball rollt. Mehr kann man nicht sagen.",
+      "Zwei Spieler diskutieren über einen Einwurf.",
+      "Der Schiri ermahnt den Ball.",
+      "Eine Fahne weht. Sonst weht nichts.",
+      "Der Reporter liest die Aufstellung noch einmal vor.",
+      "In Reihe 12 wird Skat gespielt.",
+      "Der Ersatztorwart löst ein Kreuzworträtsel.",
+      "Ballbesitz: ja. Idee: später.",
+      "Der Zeugwart zählt die Stutzen. Eine fehlt.",
+      "Durchsage: Ein Kombi blockiert die Einfahrt.",
+      "Ein Papierflieger landet auf dem Platz. Applaus.",
+      "Die Anzeigetafel flackert. Jemand haut drauf.",
+      "Fußball zum Mitstricken.",
+      "Kurzer Pass. Kürzerer Pass. Zu kurzer Pass.",
+      "Freistoß an der Mittellinie. Er bringt Zeit.",
+      "Der Ball bekommt frische Luft, ganz weit oben.",
+      "Ein Hund bellt vor dem Stadion. Er hat recht.",
+      "Der Kassenwart zählt mit. Die Zuschauer, nicht die Pässe.",
+      "Man hört den Trainer. Man versteht ihn nicht.",
+      "Gerangel an der Seitenlinie. Der Eimer fällt um.",
+      "Der Fotograf fotografiert die Eckfahne.",
+      "Einer ruft „Hintermann!“. Alle drehen sich um.",
+      "Viel Bewegung, wenig Weg.",
+      "Im Fanblock wird über Tapeten geredet.",
+      "Der Ball wechselt die Seite. Und wieder zurück.",
+      "Die Ersatzbank rutscht zusammen. Es zieht.",
+      "Der Stadionsprecher räuspert sich. Versehentlich laut.",
+      "Schienbein trifft Schienbein. Unentschieden.",
+      "Das Mittelfeld ist überfüllt. Bitte weitergehen.",
+      "Ein Opa schläft in Reihe 4. Er zahlt trotzdem voll.",
+      "Der Physio sortiert Pflaster nach Größe.",
+      "Ein Pass über drei Meter. Er kommt an!",
+      "Der Brezelverkäufer hat gerade die beste Übersicht.",
+      "Alle rücken auf. Alle rücken wieder ab.",
+      "Der Mannschaftsbus wird umgeparkt.",
+      "Ein Fan holt Bier und verpasst nichts.",
+      "Trikot raus, Trikot rein. Der Schiri ist genau.",
+      "{b} richtet erst einmal die Stutzen.",
+      "{b} und {d} streiten, wessen Einwurf das ist.",
+      "{b} spielt zurück. Sicher ist sicher.",
+      "{b} winkt in die Kurve. Die Kurve winkt zurück.",
+      "{b} zeigt an, wo der Ball hin soll. Keiner schaut.",
+      "{b} pflückt einen Grashalm und denkt nach.",
+      "{b} sucht {d}. Berufskrankheit.",
+      "{b} fragt {d} nach der Uhrzeit.",
+      "{b} hat Seitenstechen, will aber nicht darüber reden.",
+      "{b} schlägt den Ball weg. Er kommt gleich wieder.",
+      "{b} spuckt in die Hände. Beim Fußball hilft das wenig.",
+      "{v} schiebt den Ball hin. {g} schiebt ihn her.",
+      "{v} hat den Ball und behält ihn einfach mal.",
+      "{v} spielt hinten herum. Und noch mal herum.",
+      "{v} wirft ein. {g} wirft zurück.",
+      "{v} sucht die Lücke. {g} hat sie versteckt.",
+      "{v} sortiert sich. Alphabetisch, wie es scheint.",
+      "{g} macht die Räume eng. Eine Wohnung wäre teuer.",
+      "Der Trainer von {v} malt Kringel in die Luft.",
+      "Der Trainer von {v} hat den Zettel verkehrt herum.",
+      "Auf der Bank von {v} geht eine Tüte Bonbons herum.",
+      "Die Fans von {v} proben ein neues Lied. Zweite Strophe fehlt.",
+      "{k} kratzt mit dem Schuh eine Linie. Schön gerade.",
+      "{k} unterhält sich mit einem Balljungen.",
+      "{k} zählt die Verteidiger. Alle da.",
+      "{d} klopft {b} auf die Schulter. Etwas zu fest."
+    ],
+    lagen: {
+      frueh: [
+        "Beide Teams tasten sich ab.",
+        "Noch suchen alle ihre Plätze. Auch auf der Tribüne.",
+        "Der Ball ist noch ganz sauber.",
+        "Die Stutzen sitzen noch. Das wird sich ändern.",
+        "Man beschnuppert sich im Mittelfeld.",
+        "{v} schaut erst mal, wer da alles mitspielt.",
+        "Die ersten kommen noch vom Parkplatz.",
+        "Früh im Spiel, alle grüßen sich noch."
+      ],
+      vorpause: [
+        "In der Kabine pfeift schon der Teekessel.",
+        "Die Schlange an der Wurstbude wird länger.",
+        "Alle denken an die Pause. Man sieht es.",
+        "{b} schielt Richtung Kabine.",
+        "Der Zeugwart schneidet schon die Orangen."
+      ],
+      nachpause: [
+        "Die Sitze sind noch warm, die Beine nicht.",
+        "Einige Zuschauer stehen noch am Bierstand.",
+        "Neue Halbzeit, gleiche Rasenlöcher.",
+        "{b} kaut noch an der Pausenorange.",
+        "Seiten gewechselt. {b} läuft kurz falsch herum."
+      ],
+      spaet: [
+        "Die Beine werden schwer, die Pässe kürzer.",
+        "Die Ersten gehen zum Parkplatz und schauen zurück.",
+        "Der Schiri hat die Pfeife schon in der Hand.",
+        "Wadenkrampf bei {b}. Alle dehnen mit.",
+        "{b} stützt die Hände auf die Knie.",
+        "Auf der Bank kaut jemand am Handtuch."
+      ],
+      nullnull: [
+        "Viel Kampf, wenig Kunst.",
+        "Alle warten auf den ersten, der eine Idee hat.",
+        "Null zu null. Die Anzeigetafel spart Strom.",
+        "Die Torhüter könnten Karten spielen.",
+        "Noch keine Tore. Der Statistiker döst.",
+        "Beide Abwehrreihen hätten gern einen Orden.",
+        "Die Netze sind noch wie neu.",
+        "Taktisch hochinteressant, sagt der Reporter. Er gähnt."
+      ],
+      nullnulllang: [
+        "Wer jetzt noch wach ist, bekommt eine Urkunde.",
+        "Null Tore. Die Kurve besingt den Rasenmäher.",
+        "Das 0:0 hat es sich gemütlich gemacht.",
+        "Ein Tor würde dem Spiel guttun. Irgendeins."
+      ],
+      remis: [
+        "Gleichstand. Beide tun, als wäre das der Plan.",
+        "Keiner will den nächsten Fehler machen.",
+        "Unentschieden bisher. Beide Bänke rechnen.",
+        "Ausgeglichen. Sogar bei den Einwürfen.",
+        "Es steht pari. Die Nerven auch."
+      ],
+      torreich: [
+        "Kurze Pause vom Toreschießen. Alle atmen durch.",
+        "Der Mann an der Anzeigetafel schüttelt die Hände aus.",
+        "Die Torhüter reden heute lieber nicht darüber.",
+        "So viele Tore. Der Reporter braucht ein zweites Blatt."
+      ],
+      vorn: [
+        "{v} führt und hat es plötzlich nicht mehr eilig.",
+        "{v} lässt den Ball laufen. {g} läuft hinterher.",
+        "{g} läuft an, {v} spielt drum herum.",
+        "Die Fans von {v} fragen {g} singend nach dem Spielstand.",
+        "Der Trainer von {g} tritt gegen eine Wasserflasche.",
+        "{b} holt den Ball beim Einwurf. Sehr, sehr langsam."
+      ],
+      spaetvorn: [
+        "{v} bindet sich die Schuhe. Alle gleichzeitig.",
+        "{v} zählt die Sekunden, {g} die Minuten.",
+        "Die Bank von {v} pfeift schon mal ab. Es gilt nicht.",
+        "{b} führt den Ball an der Eckfahne spazieren.",
+        "{g} drängelt, {v} trödelt. Der Schiri notiert."
+      ],
+      deutlich: [
+        "{v} spielt Kreisel. {g} dreht sich mit.",
+        "Der Trainer von {g} zieht die Mütze tiefer.",
+        "Die Fans von {v} machen die Welle. Zum vierten Mal.",
+        "Bei {g} schaut keiner mehr zur Anzeigetafel.",
+        "Die Fans von {v} rufen „Olé“ bei jedem Pass.",
+        "{v} hat Spaß. {g} hat Rücken."
+      ],
+      kurz: [
+        "Pass, Pass, Pass. {v} häkelt eine Decke.",
+        "{v} spielt den Ball über acht Stationen. Drei Meter Raumgewinn.",
+        "{v} passt so kurz, dass man es kaum sieht.",
+        "Bei {v} hat jetzt jeder mal den Ball gehabt."
+      ],
+      flug: [
+        "{v} spielt über außen. Die Kreide staubt.",
+        "Links ist zu. {v} schaut mal rechts nach.",
+        "{b} pflügt die Seitenlinie um.",
+        "Der Linienrichter weicht {b} aus. Knapp."
+      ],
+      konter: [
+        "{v} lauert. {g} traut dem Braten nicht.",
+        "{v} überlässt {g} den Ball. Mit Hintergedanken.",
+        "{v} wartet hinter der Mittellinie und schaut harmlos."
+      ],
+      lang: [
+        "{v} schlägt den Ball weit. Er war gerade erst da.",
+        "Der Ball kommt mit Schnee zurück. {v} spielt lang.",
+        "Das Mittelfeld von {v} schaut dem Ball nach. Von unten.",
+        "Langer Ball {v}, langer Ball zurück. Nackenstarre."
+      ],
+      vor: [
+        "Bei {v} stehen alle vorn. Hinten hallt es.",
+        "{v} drängt, aber {g} steht gut sortiert.",
+        "Der Torwart von {v} steht fast am Mittelkreis."
+      ],
+      mauer: [
+        "{v} steht hinten drin. Mit Möbeln.",
+        "{v} hat die Zugbrücke hochgezogen.",
+        "Gedränge im eigenen Strafraum. {v} nennt es Taktik."
+      ],
+      unterzahl: [
+        "{v} ist einer weniger und läuft für zwei.",
+        "Lücke bei {v}. Alle rücken ein Stück zusammen.",
+        "{g} hat einen Mann mehr und weiß nicht, wohin damit."
+      ],
+      platt: [
+        "{b} pumpt wie ein Maikäfer.",
+        "Bei {v} wird jetzt viel spazieren gegangen.",
+        "{b} fragt, ob man auch im Sitzen spielen darf."
+      ],
+      heimvoll: [
+        "Die Kurve von {v} singt sich die Stimme weg.",
+        "Das Stadion schunkelt. {v} hat gute Laune im Haus.",
+        "Die Heimfans klatschen sogar beim Einwurf."
+      ],
+      heimmies: [
+        "Die Heimkurve pfeift. Es ist keine Melodie.",
+        "Ein Fan von {v} hält die Dauerkarte zum Tausch hoch.",
+        "Auf der Tribüne von {v} wird laut geseufzt."
+      ],
+      auswaerts: [
+        "Der Gästeblock von {v} singt gegen alle anderen an.",
+        "Die Fans von {v} haben den weiten Weg gemacht. Mit Kuchen.",
+        "Im Gästeblock hängt ein Bettlaken. Die Farbe läuft."
+      ],
+      liga: [
+        "Der Kassenwart rechnet die Tabelle durch. Mit Rest.",
+        "Im Radio laufen die Zwischenstände. Alle hören mit.",
+        "Einer ruft ein Ergebnis von nebenan. Keiner glaubt es."
+      ],
+      saisonstart: [
+        "Die neuen Trikots kratzen noch.",
+        "Erste Spiele, frischer Rasen, alte Witze.",
+        "Die Dauerkarten riechen noch nach Druckerei."
+      ],
+      saisonende: [
+        "Die Saison steckt allen in den Knochen.",
+        "Auf der Tribüne wird mit dem Tabellenrechner gefuchtelt.",
+        "Der Rasen hat auch schon bessere Spieltage gesehen."
+      ],
+      liga3: [
+        "Man hört jeden Zuruf. Auch den vom Nachbargrundstück.",
+        "Der Balljunge ist der Sohn vom Platzwart.",
+        "Hinter dem Tor grasen zwei Schafe. Sachkundig."
+      ],
+      pokal: [
+        "Pokalluft. Riecht wie Ligaluft, nur nervöser.",
+        "Jemand hat einen Pokal aus Alufolie dabei.",
+        "Der Pokal hat eigene Gesetze. Gerade liest keiner darin."
+      ],
+      finale: [
+        "Der Pokal steht am Spielfeldrand und glänzt vor sich hin.",
+        "Beide Kurven singen. Leider verschiedene Lieder.",
+        "Endspiel. Sogar der Balljunge trägt Krawatte.",
+        "Der Ordner bewacht den Pokal. Er poliert ihn heimlich."
+      ],
+      amateur: [
+        "{b} muss morgen früh um sechs in die Backstube.",
+        "Das halbe Dorf ist da. Die andere Hälfte spielt bei {v}.",
+        "{b} fragt {d} nach einem Autogramm. Mitten im Spiel.",
+        "Der Wirt von {v} gibt an der Seitenlinie Kommandos."
+      ],
+      verlaengerung: [
+        "Verlängerung. Die Beine werden schwer.",
+        "Alle laufen noch. Manche nennen es Gehen.",
+        "Der Wurstverkäufer hat Nachschub bestellt.",
+        "Die Mütter zu Hause stellen das Essen warm.",
+        "{b} hat Krämpfe an Stellen ohne Muskeln.",
+        "Der letzte Bus ist weg. Keiner geht.",
+        "{v} und {g} schleichen umeinander herum.",
+        "Einwurf {v}. Selbst der Ball ist müde."
+      ]
+    },
+    anlass: {
+      anpfiff: [
+        "Der Ball rollt.",
+        "Anstoß! Der Ball geht erst mal zurück.",
+        "Los geht’s. Der Schiri hat die Pfeife gefunden.",
+        "Der Ball ist rund und jetzt auch unterwegs.",
+        "Es geht los! Reihe 9 sitzt noch falsch.",
+        "Seitenwahl erledigt, Hände geschüttelt, Anstoß.",
+        "Anstoß. Die Wurst ist heiß, der Rasen kurz.",
+        "Der Schiri pfeift an. Noch mögen ihn alle.",
+        "Die Kapelle ist vom Platz. Fast alle Trompeten auch."
+      ],
+      halbzeit: [
+        "Halbzeit. Das Tor hat Pause.",
+        "Halbzeit. Der Rasen wird gestreichelt.",
+        "Halbzeit. Alle zur Wurstbude, bitte einzeln.",
+        "Halbzeit. Die Blaskapelle übt noch.",
+        "Halbzeit. Der Platzwart setzt Löcher zurück.",
+        "Halbzeit. Das Maskottchen fällt in den Graben."
+      ],
+      halbzeithinweis: [
+        "Halbzeit. Der Tee ist ausgetrunken.",
+        "Halbzeit. Die Kabinentür klemmt, gleich geht es weiter.",
+        "Halbzeit. Die Orangen sind alle, die Ausreden auch.",
+        "Halbzeit. Der Schiri hat sich kurz hingesetzt."
+      ],
+      nachspielzeit: [
+        "Nachspielzeit! Alle schauen auf die Uhr.",
+        "Nachspielzeit! Der Schiri hat noch keine Lust auf Feierabend.",
+        "Nachspielzeit! Auf beiden Bänken steht jeder.",
+        "Nachspielzeit! Die Pfeife zittert.",
+        "Nachspielzeit! Der Busfahrer lässt den Motor an."
+      ],
+      verlaengerung: [
+        "Verlängerung. Die Beine werden schwer.",
+        "Verlängerung! Der Busfahrer bestellt noch einen Kaffee.",
+        "Verlängerung. Der Physio knetet im Akkord.",
+        "Verlängerung. Die Wurstbude legt nach."
+      ],
+      verlaengerungsonst: [
+        "Unentschieden. Es geht in die Verlängerung: noch einmal 30 Minuten.",
+        "Keiner hat gewonnen, keiner darf heim: Verlängerung, 30 Minuten.",
+        "Noch kein Sieger. Also 30 Minuten Verlängerung, der Rasen stöhnt."
+      ],
+      verlaengerunghinrueck: [
+        "Gleichstand nach Hin- und Rückspiel? Dann eben Verlängerung: noch einmal 30 Minuten.",
+        "Zwei Spiele und immer noch kein Sieger. 30 Minuten Verlängerung!",
+        "Hin- und Rückspiel reichen nicht. Es gibt 30 Minuten Nachschlag."
+      ],
+      elfmeterschiessen: [
+        "Alle Augen auf den Punkt.",
+        "Elf Meter können sehr weit sein.",
+        "Keiner will schießen. Alle müssen.",
+        "Am Mittelkreis halten sich alle an den Schultern."
+      ],
+      elfmeterhinweis: [
+        "Elfmeterschießen! Wer jetzt noch hinschaut, hat Nerven wie Abschleppseile.",
+        "Elfmeterschießen! Die Fingernägel sind auf eigene Gefahr.",
+        "Elfmeterschießen! Der Zeugwart verlässt vorsorglich das Stadion.",
+        "Elfmeterschießen! Freiwillige vor. Bitte. Irgendwer?"
+      ],
+      abpfiff: [
+        "Abpfiff!",
+        "Abpfiff! Der Schiri steckt den Ball ein.",
+        "Abpfiff! Aus, aus, das Spiel ist aus!",
+        "Abpfiff! Der Platzwart will jetzt seine Ruhe.",
+        "Abpfiff! Die Trikots werden getauscht. Eins passt.",
+        "Abpfiff! Die Letzten suchen ihr Auto."
+      ],
+      abpfiffsieg: [
+        "Abpfiff! {v} tanzt, {g} packt.",
+        "Abpfiff! Freibier bei {v}, Kamillentee bei {g}.",
+        "Abpfiff! {v} gewinnt. {g} möchte dazu nichts sagen.",
+        "Abpfiff! {v} hüpft im Kreis, {g} sucht den Bus."
+      ],
+      abpfiffremis: [
+        "Abpfiff! Ein Punkt für {v}, einer für {g}.",
+        "Abpfiff! Unentschieden. Beide fühlen sich bestohlen.",
+        "Abpfiff! Punkteteilung, geschwisterlich und mürrisch."
+      ]
     }
   };
 
@@ -3219,33 +3593,6 @@ td[class^="s-"] {
       "{a} sitzt auf dem Rasen und schüttelt den Kopf.",
       "{a} ist umgeknickt. Der Physio packt den großen Koffer aus.",
       "{a} kann nicht mehr auftreten. Die Trage ist unterwegs."
-    ],
-    leerlauf: [
-      "Ballgeschiebe im Mittelfeld.",
-      "Quer, zurück, quer.",
-      "Beide Teams tasten sich ab.",
-      "Einwurf. Noch ein Einwurf.",
-      "Viel Kampf, wenig Kunst.",
-      "Der Ball will gerade zu niemandem.",
-      "Die Fans singen, der Ball schläft.",
-      "Einer bindet sich die Schuhe. Es dauert.",
-      "Der Schiri schaut auf die Uhr. Sie geht noch.",
-      "Hoch, weit, Kopfball, Einwurf.",
-      "Auf der Bank wird Kaugummi getauscht.",
-      "Der Platzwart zählt die Löcher im Rasen.",
-      "Rückpass. Pfiffe. Rückpass.",
-      "Die Wurstbude meldet Rekordumsatz.",
-      "Zweikampf im Mittelfeld. Der Rasen verliert.",
-      "Eine Taube landet am Elfmeterpunkt. Sie hat ihre Ruhe.",
-      "Der Ball ist im Aus. Der Balljunge träumt.",
-      "Alle warten auf den ersten, der eine Idee hat.",
-      "Beide Torhüter winken sich zu.",
-      "Mittelkreis, Mittelkreis, Mittelkreis.",
-      "Ein Zuschauer erklärt dem Nachbarn das Abseits. Falsch.",
-      "Abstoß. Kopfball. Abstoß.",
-      "Im Mittelfeld wird umgegraben.",
-      "Der Linienrichter läuft sich warm.",
-      "Es riecht nach Rasen und Senf."
     ],
     elfdrin: [
       "DRIN! {a} bleibt eiskalt.",
@@ -4959,7 +5306,7 @@ td[class^="s-"] {
     const sonderfall = kurztexte_default.wendungen[wendung];
     return fuelle(sonderfall || `${kurztexte_default.szenen[szene2]} {a}, ${ausgang(vorlage)}`, namen, seite);
   }
-  var kurzeAbwehr = (szene2, namen, seite) => fuelle(`${kurztexte_default.szenen[szene2]} {a}, abgewehrt`, namen, seite);
+  var kurzeAbwehr = (szene2, namen, seite) => fuelle(`${kurztexte_default.szenen[szene2]} {a}, geklärt`, namen, seite);
   function kurzesTor(szene2, eigentor, namen, seite) {
     const art = kurztexte_default.szenen[szene2];
     return fuelle(
@@ -5092,8 +5439,8 @@ td[class^="s-"] {
     }
   }
   function antwort(m, x, sorte) {
-    const feld = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
-    return spieltext(sorte, { v: x.c.s, b: (waehle(feld) || { n: "Der Zeugwart" }).n }, s);
+    const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
+    return spieltext(sorte, { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
   }
   function rufe(m, x, k) {
     if (!x.rufe) return null;
@@ -5117,7 +5464,7 @@ td[class^="s-"] {
     const staerke = (w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
     return {
       ...antwort(m, x, "ruf" + k + ton),
-      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft etwas", nix: "verpufft" }[ton]}`,
+      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
       gut: ton !== "nix"
     };
   }
@@ -5336,8 +5683,8 @@ td[class^="s-"] {
     return p ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
   });
   function verteidiger(x, ohne = []) {
-    const feld = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld.filter((p) => p.pos === "A");
-    return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
+    const feld2 = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld2.filter((p) => p.pos === "A");
+    return waehle(abwehr.length ? abwehr : feld2)?.n || "Der Zeugwart";
   }
   function spieleMinute(S, m, min) {
     if (m.schnell)
@@ -5610,10 +5957,10 @@ td[class^="s-"] {
   var rundenname = (k, nr) => ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
   var elfmeterschiessenMaximum = 5;
   function europafelder({ tab, sieger, pokal = {} }) {
-    const dabei = /* @__PURE__ */ new Set(), nimm = (feld, i) => {
+    const dabei = /* @__PURE__ */ new Set(), nimm = (feld2, i) => {
       if (i == null || dabei.has(i)) return false;
       dabei.add(i);
-      feld.push(i);
+      feld2.push(i);
       return true;
     }, ligen = ligen_default.filter((l) => l.uffplaetze), L = [], C = [], U = [];
     nimm(L, sieger.L);
@@ -5651,26 +5998,26 @@ td[class^="s-"] {
     );
     const felder = { P: pokalfeld(vor.tab), ...europafelder(vor) }, gaeste = mische(vereineMit("gast")).filter((i) => !Object.values(felder).flat().includes(i));
     S.eu = {};
-    for (const [k, feld] of Object.entries(felder)) {
-      while (feld.length < pokale_default[k].teilnehmer) feld.push(gaeste.pop());
+    for (const [k, feld2] of Object.entries(felder)) {
+      while (feld2.length < pokale_default[k].teilnehmer) feld2.push(gaeste.pop());
       S.eu[k] = { runden: [], sieger: null };
-      losaus(S, k, feld);
+      losaus(S, k, feld2);
     }
   }
-  function losaus(S, k, feld) {
+  function losaus(S, k, feld2) {
     const e = S.eu[k], erste = !e.runden.length, amateur = (i) => vereine_default[i].liga === "amateur", land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
     let t;
     if (k === "P") {
-      t = mische(feld);
+      t = mische(feld2);
       if (erste) {
-        const oben = mische(feld.slice(0, feld.length / 2)), unten = mische(feld.slice(feld.length / 2));
+        const oben = mische(feld2.slice(0, feld2.length / 2)), unten = mische(feld2.slice(feld2.length / 2));
         t = oben.flatMap((a, i) => mische([a, unten[i]]));
       }
       for (let i = 0; i < t.length; i += 2)
         if (amateur(t[i + 1]) && !amateur(t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
     } else
       for (let versuch = 0; versuch < 200; versuch++) {
-        t = mische(feld);
+        t = mische(feld2);
         if (!erste || t.every((x, i) => i % 2 || land(x) !== land(t[i + 1]))) break;
       }
     e.runden.push(
@@ -5799,17 +6146,17 @@ td[class^="s-"] {
   function spieleAuslandspokale(S) {
     return Object.fromEntries(
       ligen_default.filter((l) => l.land !== "Deutschland").map(({ id }) => {
-        let feld = mische(S.ligen.find((l) => l.id === id).cl).slice(0, 16);
+        let feld2 = mische(S.ligen.find((l) => l.id === id).cl).slice(0, 16);
         for (; ; ) {
           const d = [];
-          for (let i = 0; i < feld.length; i += 2)
+          for (let i = 0; i < feld2.length; i += 2)
             d.push({
-              ...schnellePartie(S, id, feld[i], feld[i + 1], feld.length === 2),
+              ...schnellePartie(S, id, feld2[i], feld2[i + 1], feld2.length === 2),
               pokal: { spiel: 1, einzeln: true }
             });
           const sieger = spieleDurch(S, d).map((m) => m.s[siegerVon(m)].ci);
-          if (sieger.length === 1) return [id, [sieger[0], feld.find((i) => i !== sieger[0])]];
-          feld = sieger;
+          if (sieger.length === 1) return [id, [sieger[0], feld2.find((i) => i !== sieger[0])]];
+          feld2 = sieger;
         }
       })
     );
@@ -6791,7 +7138,9 @@ td[class^="s-"] {
   var app = $("#app");
   var sicher = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
   var namensschild = (name, trikot2) => `<span class="schild" style="${trikotfarben(trikot2)}">${sicher(name)}</span>`;
-  var zeilentext = (l) => l.teile ? l.teile.map((x) => x.n == null ? sicher(x) : namensschild(x.n, zustand.partie.trikots[l.g][x.s])).join("").replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>') : sicher(l.t);
+  var PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
+  var zeilentext = (l) => l.teile ? l.teile.map((x) => x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, zustand.partie.trikots[l.g][x.s]))).join("").replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>') : sicher(l.t);
+  var mitPfeil = (pfeil, schild) => pfeil ? `<span class="fest">${PFEILE[pfeil]}${schild}</span>` : schild;
   function mannschaftszeile(x, k, stuecke) {
     const { d, min } = zustand.partie, g = d.findIndex((m) => m.s.includes(x)), s = d[g].s.indexOf(x), teile = stuecke.map((q) => q.n == null ? q : { ...q, s });
     return { min, k, g, ci: x.ci, hu: true, t: reinerText(teile), teile };
@@ -6880,15 +7229,81 @@ td[class^="s-"] {
           wechsle(x, k, neu);
           zustand.partie.lines.push(
             mannschaftszeile(x, "g", [
-              "Wechsel: ",
-              { n: spielerVon(x.c, neu).n },
-              ...o ? [" für ", { n: o.n }] : []
+              { n: spielerVon(x.c, neu).n, pfeil: "rein" },
+              ...o ? [" ", { n: o.n, pfeil: "raus" }] : []
             ])
           );
         }
       } else xi[k] = neu;
     }
     zustand.markiert = null;
+  }
+
+  // src/kern/leerlauf.js
+  var LAGE2 = 0.55;
+  var RUHE2 = 200;
+  var feld = (x) => x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean);
+  function leerlauflagen({ m, stand, min, rd, finale }) {
+    const verl = min > VERLAENGERUNG[0], [e, g] = stand, liga2 = !m.pokal, lagen = {
+      frueh: min <= 9,
+      vorpause: min >= 37 && min <= 44,
+      nachpause: min >= 46 && min <= 53,
+      spaet: min >= 78 && !verl,
+      nullnull: !e && !g && min >= 20 && !verl,
+      nullnulllang: !e && !g && min >= 65 && !verl,
+      remis: e === g && e > 0,
+      torreich: e + g >= 5,
+      liga: liga2,
+      liga3: m.wb === "d3",
+      saisonstart: liga2 && rd === 0,
+      saisonende: liga2 && rd >= 30,
+      pokal: !liga2,
+      finale: !!finale,
+      verlaengerung: verl
+    }, seiten = m.s.flatMap((x, i) => {
+      const y = m.s[1 - i], d = stand[i] - stand[1 - i], leute = feld(x);
+      return Object.entries({
+        vorn: d === 1 || d === 2,
+        spaetvorn: d === 1 && (min >= 80 && !verl || min >= VERLAENGERUNG[1] - 10),
+        deutlich: d >= 3,
+        [x.tac.sw]: min >= 6,
+        vor: x.tac.aus > 0,
+        mauer: x.tac.aus < 0,
+        unterzahl: leute.length < feld(y).length,
+        platt: min >= 60 && leute.reduce((s, p) => s + p.fit, 0) < 60 * leute.length,
+        heimvoll: !i && !m.neutral && x.c.fan >= 75,
+        heimmies: !i && !m.neutral && x.c.fan <= 35,
+        auswaerts: !!i && !m.neutral,
+        amateur: x.c.land === "Amateure" && y.c.land !== "Amateure"
+      }).filter(([, gilt]) => gilt).map(([k]) => [k, i]);
+    });
+    return [
+      ...Object.entries(lagen).filter(([, gilt]) => gilt).map(([k]) => [k, -1]),
+      ...seiten
+    ];
+  }
+  function fuelleFuer(m, text, seite) {
+    const s = seite < 0 ? zufall() < 0.5 ? 0 : 1 : seite, x = m.s[s], y = m.s[1 - s], wer = (q) => waehle(feld(q))?.n || "Der Zeugwart";
+    return fuelle(
+      text,
+      { v: x.c.s, g: y.c.s, b: wer(x), d: wer(y), k: spielerVon(y.c, y.xi[0])?.n || "Der Aushilfstorwart" },
+      s
+    );
+  }
+  function leerlauf(lage) {
+    if (zufall() < LAGE2) {
+      const passend = leerlauflagen(lage).map(([k, s]) => [leerlauf_default.lagen[k].filter((t) => !neulich(t, RUHE2)), s]).filter(([texte]) => texte.length);
+      if (passend.length) {
+        const [texte, s] = waehle(passend);
+        return fuelleFuer(lage.m, waehleFrisch(texte), s);
+      }
+    }
+    return fuelleFuer(lage.m, waehleFrisch(leerlauf_default.alle), -1);
+  }
+  var anlass = (art) => waehleFrisch(leerlauf_default.anlass[art]);
+  function schlusswort(m, [e, g]) {
+    const art = m.pokal?.hin ? null : e !== g ? "abpfiffsieg" : m.pokal ? null : "abpfiffremis", texte = [...leerlauf_default.anlass.abpfiff, ...art ? leerlauf_default.anlass[art] : []];
+    return fuelleFuer(m, waehleFrisch(texte), e < g ? 1 : 0);
   }
 
   // src/bereiche/spieltag.js
@@ -6923,8 +7338,10 @@ td[class^="s-"] {
       sz: null,
       ball: d.map(() => 50),
       schuesse: d.map(() => [0, 0]),
-      idle: "Der Ball rollt."
+      /** Je Partie eines Managers der Spruch für ruhige Minuten: { seit, zeile } */
+      leer: {}
     };
+    setzeAnlass("anpfiff", 0);
     zustand.partie.show = zustand.partie.hg[0];
     zustand.partie.lines.push({
       min: 0,
@@ -6939,7 +7356,7 @@ td[class^="s-"] {
     const h = zustand.spiel.hum.find((q) => q.club === x.ci), b = bericht(zustand.spiel, h);
     if (!b || !trifft(x.tac, b.kennung)) return;
     zustand.partie.lines.push(
-      b.kennung === x.ziel ? mannschaftszeile(x, "g", ["Scout lag richtig, Plan geht auf"]) : mannschaftszeile(x, "r", ["Scout lag daneben"])
+      b.kennung === x.ziel ? mannschaftszeile(x, "g", ["Scout lag richtig"]) : mannschaftszeile(x, "r", ["Scout lag daneben"])
     );
   }
   function taktgeber() {
@@ -6949,6 +7366,23 @@ td[class^="s-"] {
       naechsterSchritt,
       zustand.partie.wait * (zustand.partie.hg.length > 1 ? 0.85 : 1) / (zustand.partie.fast ? 2.2 : 1)
     );
+  }
+  function setzeAnlass(art, seit = -Infinity) {
+    const P = zustand.partie, t = anlass(art);
+    for (const g of P.hg) if (!P.d[g].aus) P.leer[g] = { seit, zeile: { t } };
+  }
+  function neuerLeerlauf(g) {
+    const P = zustand.partie, m = P.d[g];
+    if (P.skip || m.aus || P.abschnitt === 2) return;
+    const finale = !!m.pokal && rundenname(m.wb, rundennummer(zustand.spiel, m.wb)) === "Finale";
+    P.leer[g] = {
+      seit: P.min,
+      zeile: { ...leerlauf({ m, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g }
+    };
+  }
+  function setzeSchlusswort() {
+    const P = zustand.partie;
+    for (const g of P.hg) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
   }
   function zeigeZeile(l) {
     if (l.sc) {
@@ -6960,6 +7394,7 @@ td[class^="s-"] {
     if (l.kurz) {
       const { min, g, hu, ci, k } = l;
       zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
+      if (hu) neuerLeerlauf(g);
     }
     if (l.hu) zustand.partie.show = l.g;
     if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
@@ -6992,14 +7427,12 @@ td[class^="s-"] {
       }
       P.abschnitt = 1;
       [P.min, P.max] = VERLAENGERUNG;
-      P.idle = "Verlängerung. Die Beine werden schwer.";
+      setzeAnlass("verlaengerung");
       const g = P.hg.filter((i) => !P.d[i].aus);
       if (g.length) {
         P.show = g[0];
         P.pause = !P.skip;
-        P.note = "Gleichstand nach Hin- und Rückspiel? Dann eben Verlängerung: noch einmal 30 Minuten.";
-        if (P.d[g[0]].pokal.einzeln)
-          P.note = "Unentschieden. Es geht in die Verlängerung: noch einmal 30 Minuten.";
+        P.note = anlass(P.d[g[0]].pokal.einzeln ? "verlaengerungsonst" : "verlaengerunghinrueck");
         P.lines.push({ min: 90, k: "y", t: "Verlängerung!" });
       }
       return true;
@@ -7011,8 +7444,8 @@ td[class^="s-"] {
         P.q.push(...elfmeterschiessen(P.d[g], P.max).map((l) => ({ ...l, g, hu: menschlich(g) })));
       if (P.q.length) {
         P.pause = !P.skip;
-        P.note = "Elfmeterschießen! Wer jetzt noch hinschaut, hat Nerven wie Abschleppseile.";
-        P.idle = "Alle Augen auf den Punkt.";
+        P.note = anlass("elfmeterhinweis");
+        setzeAnlass("elfmeterschiessen");
         P.show = P.q[0].g;
         P.lines.push({ min: P.max, k: "y", t: "Elfmeterschießen!" });
         return true;
@@ -7024,7 +7457,8 @@ td[class^="s-"] {
     zustand.partie.min++;
     zustand.partie.wait = 280;
     zustand.partie.sz = null;
-    if (zustand.partie.min % 6 === 0) zustand.partie.idle = waehleFrisch(spieltexte_default.leerlauf);
+    for (const g of zustand.partie.hg)
+      if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
     if (zustand.partie.min === 91) {
       const n = zustand.partie.max - 90;
       zustand.partie.lines.push({
@@ -7032,7 +7466,7 @@ td[class^="s-"] {
         k: "y",
         t: `Nachspielzeit: ${n} Minute${n > 1 ? "n" : ""}.`
       });
-      zustand.partie.idle = "Nachspielzeit! Alle schauen auf die Uhr.";
+      setzeAnlass("nachspielzeit", 91);
     }
     zustand.partie.d.forEach((m, g) => {
       if (m.aus) return;
@@ -7062,7 +7496,8 @@ td[class^="s-"] {
     else if (zustand.partie.min === 45 && !zustand.partie.half) {
       zustand.partie.half = true;
       zustand.partie.pause = true;
-      zustand.partie.note = "Halbzeit. Der Tee ist ausgetrunken.";
+      setzeAnlass("halbzeit");
+      zustand.partie.note = anlass("halbzeithinweis");
       zustand.partie.lines.push({
         min: 45,
         k: "y",
@@ -7071,7 +7506,7 @@ td[class^="s-"] {
     } else if (zustand.partie.min >= zustand.partie.max && !naechsterAbschnitt()) {
       zustand.partie.end = true;
       zustand.partie.sz = null;
-      zustand.partie.idle = "Abpfiff!";
+      setzeSchlusswort();
       zustand.partie.lines.push({
         min: zustand.partie.max,
         k: "y",
@@ -7098,7 +7533,7 @@ td[class^="s-"] {
     zustand.partie.note = "";
     zustand.partie.end = true;
     zustand.partie.sz = null;
-    zustand.partie.idle = "Abpfiff!";
+    setzeSchlusswort();
     zustand.partie.pause = false;
     zustand.partie.lines.push({
       min: zustand.partie.max,
@@ -7126,23 +7561,23 @@ td[class^="s-"] {
   }
   function szene(l) {
     const P = zustand.partie;
-    if (!l) return `<div id="sz"><p class="t dim">${sicher(P.idle)}</p></div>`;
-    const s = seiteVon(l), trikot2 = P.trikots[l.g][s], schild = namensschild(P.d[l.g].s[s].c.s, trikot2), own = eigene(l), feld = (klasse, absender, inhalt) => `<div id="sz" class="${klasse} ${s ? "gast" : "heim"}" style="${trikotfarben(trikot2)}"><p class="wer ${own ? "y" : "p"}">${absender}</p>${inhalt}</div>`, text = `<p class="t ${l.k}" id="ty">${zeilentext(l)}</p>`;
+    if (!l) return `<div id="sz"><p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
+    const s = seiteVon(l), trikot2 = P.trikots[l.g][s], schild = namensschild(P.d[l.g].s[s].c.s, trikot2), own = eigene(l), feld2 = (klasse, absender, inhalt) => `<div id="sz" class="${klasse} ${s ? "gast" : "heim"}" style="${trikotfarben(trikot2)}"><p class="wer ${own ? "y" : "p"}">${absender}</p>${inhalt}</div>`, text = `<p class="t ${l.k}" id="ty">${zeilentext(l)}</p>`;
     if (l.es)
-      return feld(
+      return feld2(
         l.drin ? own ? "tor" : "geg" : "",
         schild,
         `<p class="t">${zeilentext(l)}</p><p class="t">Elfmeterschießen ${l.es.join(":")}</p>`
       );
-    if (!l.st) return feld("", schild, `<p class="t ${l.k}">${zeilentext(l)}</p>`);
+    if (!l.st) return feld2("", schild, `<p class="t ${l.k}">${zeilentext(l)}</p>`);
     if (l.sc)
-      return feld(
+      return feld2(
         own ? "tor" : "geg",
         `Tor für ${schild}`,
         `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot2)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`
       );
     const ruhig = l.end || l.calm, balken2 = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
-    return feld(
+    return feld2(
       ruhig ? "" : "s" + l.st,
       `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : l.konter ? "kontert!" : "greift an"}`,
       l.calm ? text + raenge(l.g, s) : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken2}</div>${text}`
@@ -7292,6 +7727,7 @@ td[class^="s-"] {
     },
     back() {
       zustand.hilfe = false;
+      if (!inDerKabine()) neuerLeerlauf(zustand.partie.show);
       zustand.partie.bench = null;
       zustand.partie.note = "";
       zustand.markiert = null;
@@ -7438,7 +7874,7 @@ td[class^="s-"] {
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "2.2.0"
+    version: "2.3.0"
   };
 
   // src/version.js
@@ -7974,13 +8410,13 @@ td[class^="s-"] {
     if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
   });
   app.addEventListener("input", (e) => {
-    const feld = e.target, i = +feld.id.slice(2);
-    if (feld.id === "price") {
-      aktuellerVerein().price = +feld.value;
-      $("#prv").textContent = feld.value + " Mark";
+    const feld2 = e.target, i = +feld2.id.slice(2);
+    if (feld2.id === "price") {
+      aktuellerVerein().price = +feld2.value;
+      $("#prv").textContent = feld2.value + " Mark";
       speicher.set();
-    } else if (feld.id.startsWith("nm")) zustand.einrichtung.names[i] = feld.value;
-    else if (feld.id.startsWith("cl")) zustand.einrichtung.cl[i] = +feld.value;
+    } else if (feld2.id.startsWith("nm")) zustand.einrichtung.names[i] = feld2.value;
+    else if (feld2.id.startsWith("cl")) zustand.einrichtung.cl[i] = +feld2.value;
   });
   zustand.gespeichert = speicher.get();
   var hot = window.claude?.hot;

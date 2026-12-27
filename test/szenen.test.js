@@ -143,7 +143,7 @@ test("Der Ticker bekommt je Ereignis eine kurze Zeile, die zur Szene passt", () 
         sorten.add(l.kurz.teile.map((x) => (x.n ? "X" : x)).join(""));
       }
   }
-  for (const s of ["TOR X", "TOR X, Konter", "Kopfball X, gehalten", "Fernschuss X, vorbei", "Gelb X"])
+  for (const s of ["TOR X", "TOR X, Konter", "Kopfball X, gehalten", "Schuss X, vorbei", "Gelb X"])
     assert.ok(sorten.has(s), s);
 });
 

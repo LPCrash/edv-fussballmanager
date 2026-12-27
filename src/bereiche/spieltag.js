@@ -14,7 +14,7 @@ import {
   taktikwahl,
   zeilentext,
 } from "../oberflaeche/bausteine.js";
-import { POKALE, RUFE, SPIELTEXTE } from "../datenbank/index.js";
+import { POKALE, RUFE } from "../datenbank/index.js";
 import {
   elfmeterschiessen,
   rundenname,
@@ -28,10 +28,10 @@ import { bericht, planeGegner, trifft } from "../kern/beobachtung.js";
 import { ligadaten } from "../kern/liga.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { VERLAENGERUNG } from "../kern/spielzeit.js";
-import { waehleFrisch } from "../kern/spieltexte.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
 import { halteAnsprache, rufe } from "../kern/rufe.js";
 import { zufallszahl } from "../kern/helfer.js";
+import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
@@ -70,8 +70,10 @@ export function anpfiff() {
     sz: null,
     ball: d.map(() => 50),
     schuesse: d.map(() => [0, 0]),
-    idle: "Der Ball rollt.",
+    /** Je Partie eines Managers der Spruch für ruhige Minuten: { seit, zeile } */
+    leer: {},
   };
+  setzeAnlass("anpfiff", 0);
   zustand.partie.show = zustand.partie.hg[0];
   zustand.partie.lines.push({
     min: 0,
@@ -90,7 +92,7 @@ function meldePlan(x) {
   if (!b || !trifft(x.tac, b.kennung)) return;
   zustand.partie.lines.push(
     b.kennung === x.ziel
-      ? mannschaftszeile(x, "g", ["Scout lag richtig, Plan geht auf"])
+      ? mannschaftszeile(x, "g", ["Scout lag richtig"])
       : mannschaftszeile(x, "r", ["Scout lag daneben"]),
   );
 }
@@ -105,6 +107,31 @@ export function taktgeber() {
   );
 }
 
+/** Alle Partien der Manager zeigen einen Spruch zu einem festen Anlass. Ohne `seit` weicht er in der
+    nächsten Spielminute einem neuen. */
+function setzeAnlass(art, seit = -Infinity) {
+  const P = zustand.partie,
+    t = anlass(art);
+  for (const g of P.hg) if (!P.d[g].aus) P.leer[g] = { seit, zeile: { t } };
+}
+
+/** Neuer Spruch für ruhige Minuten, passend zum Spielstand, der gerade angezeigt wird. */
+function neuerLeerlauf(g) {
+  const P = zustand.partie,
+    m = P.d[g];
+  if (P.skip || m.aus || P.abschnitt === 2) return;
+  const finale = !!m.pokal && rundenname(m.wb, rundennummer(zustand.spiel, m.wb)) === "Finale";
+  P.leer[g] = {
+    seit: P.min,
+    zeile: { ...leerlauf({ m, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g },
+  };
+}
+
+function setzeSchlusswort() {
+  const P = zustand.partie;
+  for (const g of P.hg) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
+}
+
 export function zeigeZeile(l) {
   if (l.sc) {
     zustand.partie.sc[l.g] = l.sc;
@@ -115,6 +142,8 @@ export function zeigeZeile(l) {
   if (l.kurz) {
     const { min, g, hu, ci, k } = l;
     zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
+    /* Danach stimmt der alte Spruch vielleicht nicht mehr */
+    if (hu) neuerLeerlauf(g);
   }
   if (l.hu) zustand.partie.show = l.g;
   if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
@@ -155,14 +184,12 @@ function naechsterAbschnitt() {
     }
     P.abschnitt = 1;
     [P.min, P.max] = VERLAENGERUNG;
-    P.idle = "Verlängerung. Die Beine werden schwer.";
+    setzeAnlass("verlaengerung");
     const g = P.hg.filter((i) => !P.d[i].aus);
     if (g.length) {
       P.show = g[0];
       P.pause = !P.skip;
-      P.note = "Gleichstand nach Hin- und Rückspiel? Dann eben Verlängerung: noch einmal 30 Minuten.";
-      if (P.d[g[0]].pokal.einzeln)
-        P.note = "Unentschieden. Es geht in die Verlängerung: noch einmal 30 Minuten.";
+      P.note = anlass(P.d[g[0]].pokal.einzeln ? "verlaengerungsonst" : "verlaengerunghinrueck");
       P.lines.push({ min: 90, k: "y", t: "Verlängerung!" });
     }
     return true;
@@ -174,8 +201,8 @@ function naechsterAbschnitt() {
       P.q.push(...elfmeterschiessen(P.d[g], P.max).map((l) => ({ ...l, g, hu: menschlich(g) })));
     if (P.q.length) {
       P.pause = !P.skip;
-      P.note = "Elfmeterschießen! Wer jetzt noch hinschaut, hat Nerven wie Abschleppseile.";
-      P.idle = "Alle Augen auf den Punkt.";
+      P.note = anlass("elfmeterhinweis");
+      setzeAnlass("elfmeterschiessen");
       P.show = P.q[0].g;
       P.lines.push({ min: P.max, k: "y", t: "Elfmeterschießen!" });
       return true;
@@ -188,7 +215,9 @@ export function berechneMinute() {
   zustand.partie.min++;
   zustand.partie.wait = 280;
   zustand.partie.sz = null;
-  if (zustand.partie.min % 6 === 0) zustand.partie.idle = waehleFrisch(SPIELTEXTE.leerlauf);
+  /* Jeder Spruch bleibt sechs Minuten stehen, sonst kann ihn keiner lesen */
+  for (const g of zustand.partie.hg)
+    if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
   if (zustand.partie.min === 91) {
     const n = zustand.partie.max - 90;
     zustand.partie.lines.push({
@@ -196,7 +225,7 @@ export function berechneMinute() {
       k: "y",
       t: `Nachspielzeit: ${n} Minute${n > 1 ? "n" : ""}.`,
     });
-    zustand.partie.idle = "Nachspielzeit! Alle schauen auf die Uhr.";
+    setzeAnlass("nachspielzeit", 91);
   }
   zustand.partie.d.forEach((m, g) => {
     if (m.aus) return;
@@ -228,7 +257,8 @@ export function naechsterSchritt() {
   else if (zustand.partie.min === 45 && !zustand.partie.half) {
     zustand.partie.half = true;
     zustand.partie.pause = true;
-    zustand.partie.note = "Halbzeit. Der Tee ist ausgetrunken.";
+    setzeAnlass("halbzeit");
+    zustand.partie.note = anlass("halbzeithinweis");
     zustand.partie.lines.push({
       min: 45,
       k: "y",
@@ -237,7 +267,7 @@ export function naechsterSchritt() {
   } else if (zustand.partie.min >= zustand.partie.max && !naechsterAbschnitt()) {
     zustand.partie.end = true;
     zustand.partie.sz = null;
-    zustand.partie.idle = "Abpfiff!";
+    setzeSchlusswort();
     zustand.partie.lines.push({
       min: zustand.partie.max,
       k: "y",
@@ -265,7 +295,7 @@ export function springeZumAbpfiff() {
   zustand.partie.note = "";
   zustand.partie.end = true;
   zustand.partie.sz = null;
-  zustand.partie.idle = "Abpfiff!";
+  setzeSchlusswort();
   zustand.partie.pause = false;
   zustand.partie.lines.push({
     min: zustand.partie.max,
@@ -309,7 +339,7 @@ function raenge(g, s) {
 /** Das große Feld: oben der Absender, darunter der Text der Szene. */
 function szene(l) {
   const P = zustand.partie;
-  if (!l) return `<div id="sz"><p class="t dim">${sicher(P.idle)}</p></div>`;
+  if (!l) return `<div id="sz"><p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
   const s = seiteVon(l),
     trikot = P.trikots[l.g][s],
     schild = namensschild(P.d[l.g].s[s].c.s, trikot),
@@ -549,6 +579,8 @@ export const aktionen = {
   },
   back() {
     zustand.hilfe = false;
+    /* Nach Wechsel oder neuer Taktik passt der alte Spruch vielleicht nicht mehr */
+    if (!inDerKabine()) neuerLeerlauf(zustand.partie.show);
     zustand.partie.bench = null;
     zustand.partie.note = "";
     zustand.markiert = null;

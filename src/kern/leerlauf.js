@@ -1,0 +1,108 @@
+/* Leerlauf: Sprüche im Szenenfeld, solange nichts passiert. Sie kündigen nie eine Chance an und
+   passen zu dem Spielstand, der gerade zu sehen ist. */
+import { LEERLAUF } from "../datenbank/index.js";
+import { waehle, zufall } from "./helfer.js";
+import { spielerVon } from "./spieler.js";
+import { fuelle, neulich, waehleFrisch } from "./spieltexte.js";
+import { VERLAENGERUNG } from "./spielzeit.js";
+
+/** Wie oft die Lage den Spruch bestimmt, wenn sie etwas hergibt. */
+const LAGE = 0.55,
+  /** So viele Texte lang ruht ein Spruch zur Lage, das sind etwa zwei Spiele. */
+  RUHE = 200;
+
+const feld = (x) =>
+  x.xi
+    .slice(1)
+    .map((id) => spielerVon(x.c, id))
+    .filter(Boolean);
+
+/** Alle zutreffenden Lagen als [Schlüssel, Seite]. Ohne feste Seite ist sie -1. `stand` ist der gezeigte
+    Spielstand, `rd` der Spieltag ab 0, `finale` ein Pokalfinale. */
+export function leerlauflagen({ m, stand, min, rd, finale }) {
+  const verl = min > VERLAENGERUNG[0],
+    [e, g] = stand,
+    liga = !m.pokal,
+    lagen = {
+      frueh: min <= 9,
+      vorpause: min >= 37 && min <= 44,
+      nachpause: min >= 46 && min <= 53,
+      spaet: min >= 78 && !verl,
+      nullnull: !e && !g && min >= 20 && !verl,
+      nullnulllang: !e && !g && min >= 65 && !verl,
+      remis: e === g && e > 0,
+      torreich: e + g >= 5,
+      liga,
+      liga3: m.wb === "d3",
+      saisonstart: liga && rd === 0,
+      saisonende: liga && rd >= 30,
+      pokal: !liga,
+      finale: !!finale,
+      verlaengerung: verl,
+    },
+    seiten = m.s.flatMap((x, i) => {
+      const y = m.s[1 - i],
+        d = stand[i] - stand[1 - i],
+        leute = feld(x);
+      return Object.entries({
+        vorn: d === 1 || d === 2,
+        spaetvorn: d === 1 && ((min >= 80 && !verl) || min >= VERLAENGERUNG[1] - 10),
+        deutlich: d >= 3,
+        [x.tac.sw]: min >= 6,
+        vor: x.tac.aus > 0,
+        mauer: x.tac.aus < 0,
+        unterzahl: leute.length < feld(y).length,
+        platt: min >= 60 && leute.reduce((s, p) => s + p.fit, 0) < 60 * leute.length,
+        heimvoll: !i && !m.neutral && x.c.fan >= 75,
+        heimmies: !i && !m.neutral && x.c.fan <= 35,
+        auswaerts: !!i && !m.neutral,
+        amateur: x.c.land === "Amateure" && y.c.land !== "Amateure",
+      })
+        .filter(([, gilt]) => gilt)
+        .map(([k]) => [k, i]);
+    });
+  return [
+    ...Object.entries(lagen)
+      .filter(([, gilt]) => gilt)
+      .map(([k]) => [k, -1]),
+    ...seiten,
+  ];
+}
+
+function fuelleFuer(m, text, seite) {
+  const s = seite < 0 ? (zufall() < 0.5 ? 0 : 1) : seite,
+    x = m.s[s],
+    y = m.s[1 - s],
+    wer = (q) => waehle(feld(q))?.n || "Der Zeugwart";
+  return fuelle(
+    text,
+    { v: x.c.s, g: y.c.s, b: wer(x), d: wer(y), k: spielerVon(y.c, y.xi[0])?.n || "Der Aushilfstorwart" },
+    s,
+  );
+}
+
+/** Ein Spruch für die Lage der Partie, als { t, teile }. */
+export function leerlauf(lage) {
+  if (zufall() < LAGE) {
+    /* Erst die Lage ziehen, dann den Text, sonst gewinnen immer die Lagen mit den längsten Listen */
+    const passend = leerlauflagen(lage)
+      .map(([k, s]) => [LEERLAUF.lagen[k].filter((t) => !neulich(t, RUHE)), s])
+      .filter(([texte]) => texte.length);
+    if (passend.length) {
+      const [texte, s] = waehle(passend);
+      return fuelleFuer(lage.m, waehleFrisch(texte), s);
+    }
+  }
+  return fuelleFuer(lage.m, waehleFrisch(LEERLAUF.alle), -1);
+}
+
+/** Fester Anlass wie Anpfiff oder Halbzeit. */
+export const anlass = (art) => waehleFrisch(LEERLAUF.anlass[art]);
+
+/** Der Spruch zum Abpfiff kennt das Ergebnis. Allgemein bleibt er nach Elfmeterschießen und Rückspiel,
+    weil dort nicht unbedingt weiterkommt, wer gerade gewonnen hat. */
+export function schlusswort(m, [e, g]) {
+  const art = m.pokal?.hin ? null : e !== g ? "abpfiffsieg" : m.pokal ? null : "abpfiffremis",
+    texte = [...LEERLAUF.anlass.abpfiff, ...(art ? LEERLAUF.anlass[art] : [])];
+  return fuelleFuer(m, waehleFrisch(texte), e < g ? 1 : 0);
+}

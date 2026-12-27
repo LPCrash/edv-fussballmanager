@@ -5,6 +5,7 @@ import EREIGNISSE from "./ereignisse.json" with { type: "json" };
 import FORMATIONEN from "./formationen.json" with { type: "json" };
 import KADER from "./spieler.json" with { type: "json" };
 import KURZTEXTE from "./kurztexte.json" with { type: "json" };
+import LEERLAUF from "./leerlauf.json" with { type: "json" };
 import LIGEN from "./ligen.json" with { type: "json" };
 import MITARBEITER from "./mitarbeiter.json" with { type: "json" };
 import NACHNAMEN from "./nachnamen.json" with { type: "json" };
@@ -27,6 +28,7 @@ export {
   FORMATIONEN,
   KADER,
   KURZTEXTE,
+  LEERLAUF,
   LIGEN,
   MITARBEITER,
   NACHNAMEN,

@@ -18,15 +18,20 @@ export const sicher = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charC
 export const namensschild = (name, trikot) =>
   `<span class="schild" style="${trikotfarben(trikot)}">${sicher(name)}</span>`;
 
+const PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
+
 /** Spieltagszeile als HTML, alle Namen als Schild ihrer Mannschaft. */
 export const zeilentext = (l) =>
   l.teile
     ? l.teile
-        .map((x) => (x.n == null ? sicher(x) : namensschild(x.n, zustand.partie.trikots[l.g][x.s])))
+        .map((x) => (x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, zustand.partie.trikots[l.g][x.s]))))
         .join("")
         /* Satzzeichen bleiben am Schild, sonst rutschen sie allein in die nächste Zeile */
         .replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>')
     : sicher(l.t);
+
+/** Wechsel: Der Pfeil bleibt am Namen, auch wenn die Zeile umbricht. */
+const mitPfeil = (pfeil, schild) => (pfeil ? `<span class="fest">${PFEILE[pfeil]}${schild}</span>` : schild);
 
 /** Zeile zu einer Mannschaft außerhalb der Spielberechnung, etwa ein Wechsel. */
 export function mannschaftszeile(x, k, stuecke) {
@@ -181,9 +186,8 @@ export function tippeSpielerAn(id) {
         wechsle(x, k, neu);
         zustand.partie.lines.push(
           mannschaftszeile(x, "g", [
-            "Wechsel: ",
-            { n: spielerVon(x.c, neu).n },
-            ...(o ? [" für ", { n: o.n }] : []),
+            { n: spielerVon(x.c, neu).n, pfeil: "rein" },
+            ...(o ? [" ", { n: o.n, pfeil: "raus" }] : []),
           ]),
         );
       }
