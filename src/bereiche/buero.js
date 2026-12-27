@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
 import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, balken, kuerzel, scoutbericht, sicher, talentangabe, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { alsMark, balken, kuerzel, scoutbericht, sicher, spielstandwahl, talentangabe, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
@@ -150,7 +150,7 @@ export function ansicht() {
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}</div></div>`;
+   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}<div class="box">${spielstandwahl()}</div></div></div>`;
 }
 
 export const aktionen = {

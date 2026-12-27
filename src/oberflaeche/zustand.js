@@ -21,9 +21,16 @@ export const zustand = {
   /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
   markt: null,
   bereit: false,
-  einrichtung: { n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15] },
+  einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15] },
   hinweis: "",
-  gespeichert: null,
+  /** Inhalt der Speicherplätze, null für einen freien */
+  gespeichert: [],
+  /** Nummer des Speicherplatzes, auf dem gerade gespielt wird */
+  platz: 0,
+  /** Startseite: Spielstand, der gerade umbenannt oder gelöscht wird: { art, platz, name } */
+  umbau: null,
+  /** Der Browser konnte zuletzt nicht speichern */
+  ungesichert: false,
 };
 
 /** Der Transfermarkt beginnt mit zugeklappten Zeilen. */
@@ -37,21 +44,40 @@ export function ordneTabellenseite() {
   Object.assign(zustand, { wettbewerb: null, tabellenteil: "tabelle", hilfe: false, runden: {} });
 }
 
-/** Nicht ändern, sonst findet das Spiel alte Spielstände nicht mehr. */
-export const SPEICHERNAME = "anstoss1530";
+/** Nicht ändern, sonst findet das Spiel alte Spielstände nicht mehr. Auf dem ersten Platz lag bis
+    Version 2.4 der einzige Spielstand. */
+export const SPEICHERNAMEN = ["anstoss1530", "anstoss1530-2", "anstoss1530-3"];
+
+/** Länge des Namens eines Spielstands. */
+export const NAME_MAX = 24;
+
+/** Name des Spielstands; ältere haben keinen und heißen nach ihren Managern. */
+export const standname = (S) => S.name || S.hum.map((h) => h.n).join(", ");
 
 export const speicher = {
-  get() {
+  get(platz = zustand.platz) {
     try {
-      return aktualisiereSpielstand(JSON.parse(localStorage.getItem(SPEICHERNAME)));
+      return aktualisiereSpielstand(JSON.parse(localStorage.getItem(SPEICHERNAMEN[platz])));
     } catch {
       return null;
     }
   },
-  set() {
+  set(S = zustand.spiel, platz = zustand.platz) {
     try {
-      localStorage.setItem(SPEICHERNAME, JSON.stringify(zustand.spiel));
+      localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(S));
+      zustand.ungesichert = false;
+    } catch {
+      zustand.ungesichert = true;
+    }
+  },
+  loesche(platz) {
+    try {
+      localStorage.removeItem(SPEICHERNAMEN[platz]);
     } catch {}
+  },
+  /** Liest alle Plätze für die Startseite. */
+  liesAlle() {
+    zustand.gespeichert = SPEICHERNAMEN.map((_, i) => speicher.get(i));
   },
 };
 

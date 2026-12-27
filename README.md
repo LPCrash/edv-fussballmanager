@@ -41,7 +41,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 ## Spielstände
 
-Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät. Es gibt einen Speicherplatz: Ein neues Spiel überschreibt das alte. Wer die Browserdaten löscht, löscht auch die Saison.
+Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät. Es gibt drei Speicherplätze mit eigenem Namen, zum Beispiel einen für dich allein und einen für die Runde mit Freunden. Im Büro ganz unten führt „Spielstand wechseln“ zurück zur Auswahl. Wer die Browserdaten löscht, löscht auch die Saison.
 
 **Offline spielen:** [index.html](https://raw.githubusercontent.com/LPCrash/edv-fussballmanager/main/index.html) mit „Speichern unter“ sichern und im Browser öffnen. Mehr als diese eine Datei braucht es nicht.
 

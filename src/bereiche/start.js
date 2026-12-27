@@ -3,10 +3,37 @@ import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze } from "../kern/helfer.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, neuesSpiel } from "../kern/liga.js";
 import { sicher } from "../oberflaeche/bausteine.js";
-import { speicher, zustand } from "../oberflaeche/zustand.js";
+import {
+  NAME_MAX,
+  neueMarktseite,
+  ordneTabellenseite,
+  speicher,
+  standname,
+  zustand,
+} from "../oberflaeche/zustand.js";
 import { VERSION } from "../version.js";
 
+const freierPlatz = () => zustand.gespeichert.findIndex((S) => !S);
+
+/** Ein Speicherplatz: Name, Stand der Dinge und Knöpfe, auf Wunsch zum Umbenennen oder Löschen. */
+function speicherplatz(S, i) {
+  if (!S) return `<div class="akte"><p class="dim">Platz ${i + 1}: frei</p></div>`;
+  const { art, platz, name } = zustand.umbau || {},
+    offen = platz === i ? art : "",
+    knopf = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`,
+    vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
+  return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${S.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, S.rd + 1)}`}</p><p class="dim">${vereine}</p>${
+    offen === "name"
+      ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf("sname", "Übernehmen", "go")}${knopf("szu", "Abbrechen")}</div>`
+      : offen === "weg"
+        ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf("sweg", "Ja, löschen")}${knopf("szu", "Behalten", "go")}</div>`
+        : `${knopf("load", "Weiterspielen", "go breit")}<div class="row">${knopf("sumb", "Umbenennen")}${knopf("sfrag", "Löschen")}</div>`
+  }</div>`;
+}
+
 export function ansicht() {
+  const belegt = zustand.gespeichert.some(Boolean),
+    frei = freierPlatz();
   const o = (sel, i) =>
     LIGEN.filter((l) => DEUTSCHE_LIGEN.includes(l.id))
       .map(
@@ -20,8 +47,8 @@ export function ansicht() {
       .join("");
   return `<div style="margin:0 -16px"><canvas id="pix" width="240" height="120" role="img" aria-label="Pixelbild: Trainer im Trenchcoat vor einem Flutlichtstadion"></canvas></div>
  <div class="box" style="margin-top:0"><h1><span style="display:block;font-size:clamp(96px,30vw,150px);line-height:.8;letter-spacing:.06em">EDV</span><span style="display:block;font-size:clamp(25px,7vw,40px);color:#fff;margin-top:8px">Elfmeter, Dusel, Verlängerung</span></h1><p style="margin-top:8px">Der Fußballmanager für Leute, die Videotext vermissen.</p><p class="c">Version ${VERSION}. Bitte Diskette 2 einlegen.</p></div>
- ${zustand.gespeichert ? `<div class="box"><h2>Angefangenes Spiel</h2><p style="margin-bottom:8px">Saison ${zustand.gespeichert.season}, ${zustand.gespeichert.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, zustand.gespeichert.rd + 1)}`}: ${zustand.gespeichert.hum.map((h) => sicher(h.n)).join(", ")}</p><button class="go" data-a="load" style="width:100%">Weiterspielen</button></div>` : ""}
- <div class="box"><h2>Neues Spiel</h2><p>Wie viele Manager spielen abwechselnd?</p><div class="row" style="margin:8px 0 14px">${[1, 2, 3, 4].map((n) => `<button data-a="num" data-v="${n}" class="${n === zustand.einrichtung.n ? "on" : ""}">${n}</button>`).join("")}</div>
+ ${belegt ? `<div class="box"><h2>Spielstände</h2>${zustand.gespeichert.map(speicherplatz).join("")}</div>` : ""}
+ <div class="box"><h2>Neues Spiel</h2>${frei < 0 ? `<p>Alle drei Speicherplätze sind belegt. Lösche oben einen Spielstand, wenn du neu anfangen willst.</p></div>` : `<label for="stand">Name des Spielstands</label><input id="stand" maxlength="${NAME_MAX}" placeholder="${belegt ? "z. B. Mit Freunden" : "z. B. Meine Karriere"}" value="${sicher(zustand.einrichtung.stand || "")}" style="margin-bottom:14px"><p>Wie viele Manager spielen abwechselnd?</p><div class="row" style="margin:8px 0 14px">${[1, 2, 3, 4].map((n) => `<button data-a="num" data-v="${n}" class="${n === zustand.einrichtung.n ? "on" : ""}">${n}</button>`).join("")}</div>
  <div class="club">${Array.from(
    {
      length: zustand.einrichtung.n,
@@ -29,21 +56,59 @@ export function ansicht() {
    (_, i) =>
      `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select></div>`,
  ).join("")}</div>
- <p class="r" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${zustand.gespeichert ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
- <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Aus der 3. Liga geht es immerhin nicht weiter runter. Alle Vereine und Personen sind erfunden.</p></div>`;
+ <p class="r" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${belegt ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
+ <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Aus der 3. Liga geht es immerhin nicht weiter runter. Alle Vereine und Personen sind erfunden.</p></div>`}`;
+}
+
+/** Ein anderes Spiel beginnt: Nichts von der Anzeige des vorigen bleibt übrig. */
+function beginne() {
+  Object.assign(zustand, { reiter: "buero", posten: null, bereit: false, markiert: null, umbau: null });
+  neueMarktseite();
+  ordneTabellenseite();
 }
 
 export const aktionen = {
-  load() {
-    zustand.spiel = zustand.gespeichert;
-    zustand.posten = null;
-    zustand.bereit = false;
+  load(v) {
+    zustand.platz = +v;
+    zustand.spiel = zustand.gespeichert[+v];
+    beginne();
     if (zustand.spiel.phase === "match") zustand.spiel.phase = "office";
+  },
+  sumb(v) {
+    zustand.umbau = { art: "name", platz: +v, name: standname(zustand.gespeichert[+v]) };
+  },
+  sfrag(v) {
+    zustand.umbau = { art: "weg", platz: +v };
+  },
+  szu() {
+    zustand.umbau = null;
+  },
+  sname(v) {
+    const S = zustand.gespeichert[+v];
+    S.name = zustand.umbau.name.trim();
+    speicher.set(S, +v);
+    zustand.umbau = null;
+  },
+  sweg(v) {
+    speicher.loesche(+v);
+    zustand.umbau = null;
+    speicher.liesAlle();
+  },
+  /** Zurück zur Startseite, um einen anderen Spielstand zu wählen. */
+  menue() {
+    speicher.set();
+    /* Ohne Sicherung wäre das Spiel weg */
+    if (zustand.ungesichert) return;
+    zustand.spiel = null;
+    zustand.einrichtung.stand = "";
+    speicher.liesAlle();
   },
   num(v) {
     zustand.einrichtung.n = +v;
   },
   start() {
+    const platz = freierPlatz();
+    if (platz < 0) return;
     const c = zustand.einrichtung.cl.slice(0, zustand.einrichtung.n);
     if (new Set(c).size < c.length) {
       zustand.hinweis = "Bitte verschiedene Vereine wählen. Zwei Trainer auf einer Bank gibt Streit.";
@@ -56,8 +121,9 @@ export const aktionen = {
         club: k,
       })),
     );
-    zustand.reiter = "buero";
-    zustand.bereit = false;
+    zustand.spiel.name = (zustand.einrichtung.stand || "").trim();
+    zustand.platz = platz;
+    beginne();
     speicher.set();
   },
 };

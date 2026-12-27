@@ -964,3 +964,8 @@ td[class^="s-"] {
 .uebt {
   margin-top: 8px;
 }
+
+button.breit {
+  width: 100%;
+  margin-top: 8px;
+}

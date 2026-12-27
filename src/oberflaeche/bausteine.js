@@ -13,7 +13,7 @@ import {
 import { geschaetztesTalent } from "../kern/mitarbeiter.js";
 import { WACKELT, uebbar } from "../kern/uebung.js";
 import { TALENT_MAX } from "../kern/talent.js";
-import { aktuellerManager, aktuellerVerein, zustand } from "./zustand.js";
+import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
 import { trikotfarben } from "./trikot.js";
@@ -255,6 +255,10 @@ export const ergebnisliste = (zeilen) =>
         `<div class="gm ${neu ? "new" : ""}"><span>${sicher(zustand.spiel.clubs[h].s)}</span><b>${erg.join(":")}</b><span>${sicher(zustand.spiel.clubs[a].s)}</span></div>`,
     )
     .join("");
+
+/** Name des Spielstands und der Weg zurück zur Startseite. */
+export const spielstandwahl = () =>
+  `<p class="dim">Spielstand: ${sicher(standname(zustand.spiel))}. ${zustand.ungesichert ? '<span class="r">Der Browser speichert gerade nicht. Vielleicht ist sein Speicher voll oder das Fenster privat.</span>' : "Gespeichert wird von selbst."}</p><button data-a="menue" class="breit">Spielstand wechseln</button>`;
 
 export function fussleiste(b) {
   return `<div class="foot"><div>${b}</div></div>`;

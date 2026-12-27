@@ -19,6 +19,11 @@ const AKTIONEN = { ...anzeige, ...start, ...buero, ...team, ...geld, ...markt, .
 const OHNE_SPRUNG = [
   "num",
   "start",
+  "sumb",
+  "sfrag",
+  "szu",
+  "sname",
+  "sweg",
   "spon",
   "bande",
   "ev",
@@ -73,15 +78,18 @@ app.addEventListener("input", (e) => {
     aktuellerVerein().price = +feld.value;
     $("#prv").textContent = feld.value + " Mark";
     speicher.set();
-  } else if (feld.id.startsWith("nm")) zustand.einrichtung.names[i] = feld.value;
+  } else if (feld.id === "stand") zustand.einrichtung.stand = feld.value;
+  else if (feld.id === "umbau") zustand.umbau.name = feld.value;
+  else if (feld.id.startsWith("nm")) zustand.einrichtung.names[i] = feld.value;
   else if (feld.id.startsWith("cl")) zustand.einrichtung.cl[i] = +feld.value;
 });
 
-zustand.gespeichert = speicher.get();
+speicher.liesAlle();
 
 /* Nur im Claude-Artefakt vorhanden: Stand beim Aktualisieren der Seite behalten */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({
+  platz: zustand.platz,
   S: zustand.partie ? speicher.get() : zustand.spiel,
   setup: zustand.einrichtung,
   tab: zustand.reiter,
@@ -91,6 +99,7 @@ const starte = (d) => {
   if (d && d.setup) {
     zustand.einrichtung = d.setup;
     zustand.spiel = aktualisiereSpielstand(d.S) || null;
+    zustand.platz = d.platz || 0;
     zustand.reiter = d.tab || "buero";
     zustand.bereit = !!d.ready;
   }

@@ -159,6 +159,11 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - `{v}` und `{b}` sind Verein und Spieler, um die es geht, `{g}`, `{d}` und `{k}` Verein, Feldspieler und Torwart des Gegners.
 - Ein Spruch steht sechs Spielminuten oder bis zum nächsten Ereignis. Er darf keine Chance ankündigen, und in `alle` nichts über Spielstand, Minute oder Wettbewerb behaupten. Höchstens 65 Zeichen.
 
+## Spielstände
+
+- Drei Plätze im `localStorage` (`SPEICHERNAMEN` in `src/oberflaeche/zustand.js`). Der erste trägt den Schlüssel aus Version 1.0 und darf nie anders heißen.
+- `S.name` ist der Name, ohne ihn stehen die Namen der Manager da. Ein neues Spiel nimmt den ersten freien Platz und überschreibt nie etwas. Sind alle belegt, muss erst einer gelöscht werden.
+
 ## Bauen und testen
 
 Einmalig `npm install`, danach:

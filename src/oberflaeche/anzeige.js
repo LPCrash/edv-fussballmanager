@@ -1,6 +1,6 @@
 /* Entscheidet, welche Seite zu sehen ist */
 import { aktuellerManager, aktuellerVerein, neueMarktseite, ordneTabellenseite, zustand } from "./zustand.js";
-import { alsMark, app, fussleiste, sicher } from "./bausteine.js";
+import { alsMark, app, fussleiste, sicher, spielstandwahl } from "./bausteine.js";
 import { anpfiff, zeichneSpieltag } from "../bereiche/spieltag.js";
 import { ansicht as buero } from "../bereiche/buero.js";
 import { ansicht as geld } from "../bereiche/geld.js";
@@ -38,7 +38,7 @@ export function kopfzeile() {
 }
 
 export function ansichtUebergabe() {
-  return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div>`;
+  return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
 }
 
 export function zeichne(keep) {
