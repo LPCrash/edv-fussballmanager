@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.7** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.7.1** (Beta)
 
 | Start | Büro | Team | Markt | Spieltag | Stats |
 | --- | --- | --- | --- | --- | --- |
@@ -44,13 +44,19 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 ## Spielstände
 
-Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät. Es gibt drei Speicherplätze mit eigenem Namen, zum Beispiel einen für dich allein und einen für die Runde mit Freunden. Im Büro ganz unten führt „Spielstand wechseln“ zurück zur Auswahl. Wer die Browserdaten löscht, löscht auch die Saison.
+Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät, auch mitten im Spiel. Es gibt drei Speicherplätze mit eigenem Namen, zum Beispiel einen für dich allein und einen für die Runde mit Freunden. Im Büro ganz unten führt „Spielstand wechseln“ zurück zur Auswahl. Wer die Browserdaten löscht, löscht auch die Saison.
 
 **Offline spielen:** [index.html](https://raw.githubusercontent.com/LPCrash/edv-fussballmanager/main/index.html) mit „Speichern unter“ sichern und im Browser öffnen. Mehr als diese eine Datei braucht es nicht.
 
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.7.1 (28. Dezember 2026)
+
+- Fehler behoben: Wer während eines Spiels die Seite neu lud, verlor das laufende Spiel. Jetzt geht es über „Weiterspielen“ in derselben Minute weiter. Schlechte Spiele lassen sich damit leider auch nicht mehr wegladen
+
+Laufende Spielstände gehen weiter.
 
 ### 0.2.7 (28. Dezember 2026)
 

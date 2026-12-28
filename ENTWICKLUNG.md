@@ -207,7 +207,7 @@ npm test
 ## Version und Veröffentlichung
 
 - Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`.
-- Das Spiel ist eine Beta, die Nummern lauten `0.x.y`. Neue Funktionen und Korrekturen erhöhen `y`, ein großer Umbau `x`. 1.0.0 gibt es erst, wenn die Beta ausdrücklich beendet wird.
-- Ablauf: `npm version 0.2.8 --no-git-tag-version`, Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, alles zusammen committen. Die Tests prüfen, ob die README die aktuelle Version nennt.
+- Das Spiel ist eine Beta, die Nummern lauten `0.x.y`. Neue Funktionen erhöhen `y`, ein großer Umbau `x`. Reine Fehlerkorrekturen hängen eine vierte Zahl an, zum Beispiel `0.2.7.1`. 1.0.0 gibt es erst, wenn die Beta ausdrücklich beendet wird.
+- Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, alles zusammen committen. Die Tests prüfen, ob die README die aktuelle Version nennt.
 - GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
 - Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.
