@@ -9,7 +9,11 @@ export const zustand = {
   reiter: "buero",
   /** Gewählte Tabelle: Liga oder Pokal, null für die eigene Liga */
   wettbewerb: null,
-  /** Reiter einer Liga: "tabelle", "vor", "spieltag" oder "tore" */
+  /** Gewählte Saison, null für die laufende */
+  saison: null,
+  /** Gewählter Spieltag, null für den letzten gespielten */
+  spieltag: null,
+  /** Reiter einer Liga: "tabelle", "spieltag" oder "tore" */
   tabellenteil: "tabelle",
   /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
   hilfe: false,
@@ -39,9 +43,16 @@ export function neueMarktseite(teil = "kaufen") {
 }
 neueMarktseite();
 
-/** Die Tabellenseite beginnt wieder bei der eigenen Liga. */
+/** Die Tabellenseite beginnt wieder bei der eigenen Liga in der laufenden Saison. */
 export function ordneTabellenseite() {
-  Object.assign(zustand, { wettbewerb: null, tabellenteil: "tabelle", hilfe: false, runden: {} });
+  Object.assign(zustand, {
+    wettbewerb: null,
+    saison: null,
+    spieltag: null,
+    tabellenteil: "tabelle",
+    hilfe: false,
+    runden: {},
+  });
 }
 
 /** Nicht ändern, sonst findet das Spiel alte Spielstände nicht mehr. Auf dem ersten Platz lag bis
@@ -62,13 +73,18 @@ export const speicher = {
       return null;
     }
   },
+  /** Ist der Speicher des Browsers voll, weichen die ältesten Saisons aus dem Archiv. */
   set(S = zustand.spiel, platz = zustand.platz) {
-    try {
-      localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(S));
-      zustand.ungesichert = false;
-    } catch {
-      zustand.ungesichert = true;
-    }
+    for (;;)
+      try {
+        localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(S));
+        zustand.ungesichert = false;
+        return;
+      } catch (e) {
+        zustand.ungesichert = true;
+        if (e?.name !== "QuotaExceededError" || !(S?.archiv?.length > 1)) return;
+        S.archiv.shift();
+      }
   },
   loesche(platz) {
     try {

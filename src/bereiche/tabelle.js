@@ -1,12 +1,35 @@
-/* Tabelle: Ligen, Pokale und Ausland, je Liga Tabelle, Vorsaison, Spieltag und Torjäger */
-import { AUFSTEIGER, DEUTSCHE_LIGEN, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
+/* Tabellen: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger */
+import { beendeteSaison, saisons, torjaeger } from "../kern/archiv.js";
+import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
 import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { europafelder, rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 
-const manager = () => new Map(zustand.spiel.hum.map((h) => [h.club, h.n]));
+/** Die gezeigte Saison: `ligen` und `eu` wie im Spielstand, `hum` als [Verein, Name], `davor` für die
+    Zeichen der Vorsaison. `tab` gibt es erst, wenn sie zu Ende ist. */
+function gezeigteSaison() {
+  const S = zustand.spiel,
+    season = zustand.saison ?? S.season,
+    hum = S.hum.map((h) => [h.club, h.n]);
+  if (season === S.season)
+    return {
+      ...(S.phase === "end" && rueckblick(S)),
+      season,
+      laufend: true,
+      ligen: S.ligen,
+      eu: S.eu,
+      hum,
+      davor: S.vor,
+    };
+  return { hum, ...beendeteSaison(S, season), davor: beendeteSaison(S, season - 1) };
+}
+
+/** Wird bei jedem Zeichnen neu gesetzt. */
+let blatt = null;
+
+const manager = () => new Map(blatt.hum);
 
 const istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
 
@@ -51,6 +74,34 @@ function kopf(k) {
   )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${hilfeknopf()}</div>`;
 }
 
+/** Pfeile und Auswahlliste für Saison oder Spieltag. `liste` sind Paare aus Wert und Text. */
+function blaettern(aktion, name, wert, liste) {
+  const i = liste.findIndex(([v]) => v === wert),
+    pfeil = (ziel, zeichen, text) =>
+      `<button data-a="${aktion}" data-v="${ziel?.[0]}" aria-label="${text}" ${ziel ? "" : "disabled"}>${zeichen}</button>`;
+  return `<div class="schritt">${pfeil(liste[i - 1], "&lt;", `${name} zurück`)}<select data-wahl="${aktion}" aria-label="${name}">${liste
+    .map(([v, text]) => `<option value="${v}" ${v === wert ? "selected" : ""}>${text}</option>`)
+    .join("")}</select>${pfeil(liste[i + 1], "&gt;", `${name} vor`)}</div>`;
+}
+
+/** Zeile mit der Saison und, wenn es Spieltage 1 bis `tage` gibt, dem Spieltag. */
+const zeitwahl = (tag, tage) =>
+  `<div class="zeit">${blaettern(
+    "saisonwahl",
+    "Saison",
+    blatt.season,
+    saisons(zustand.spiel).map((n) => [n, `Saison ${n}`]),
+  )}${
+    tage
+      ? blaettern(
+          "tagwahl",
+          "Spieltag",
+          tag,
+          Array.from({ length: tage }, (_, k) => [k + 1, `Tag ${k + 1}`]),
+        )
+      : ""
+  }</div>`;
+
 /* ---------- Zeichen und Farbstreifen ---------- */
 
 const pokalzeichen = (k, farbe) => [POKALE[k].kurz[0], farbe, `${POKALE[k].kurz}-Sieger`];
@@ -70,7 +121,7 @@ const ERFOLGE = {
 /** Mehr Zeichen passen auf dem Handy nicht neben den Vereinsnamen. */
 const HOECHSTENS = 2;
 
-const erfolge = (i) => vorjahreserfolge(zustand.spiel, i).slice(0, HOECHSTENS);
+const erfolge = (i) => vorjahreserfolge(zustand.spiel, i, blatt.davor || null).slice(0, HOECHSTENS);
 
 const zeichen = (k) => `<b class="erfolg ${ERFOLGE[k][1]}" title="${ERFOLGE[k][2]}">${ERFOLGE[k][0]}</b>`;
 
@@ -98,8 +149,7 @@ function streifen(id, tabelle, abschluss) {
 }
 
 function hilfeLiga(id, tabelle, farben) {
-  const S = zustand.spiel,
-    da = new Set(tabelle.flatMap((r) => erfolge(r.i))),
+  const da = new Set(tabelle.flatMap((r) => erfolge(r.i))),
     { uffplaetze } = ligadaten(id),
     pokal = istDeutsch(id) ? `${POKALE.P.kurz}-Sieger` : "Pokalsieger",
     text = ["Drei Punkte pro Sieg."];
@@ -112,7 +162,7 @@ function hilfeLiga(id, tabelle, farben) {
     .map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`)
     .join(" ")}</p>${
     da.size
-      ? `<p class="legende"><span class="dim">Saison ${S.vor.season}:</span> ${Object.keys(ERFOLGE)
+      ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE)
           .filter((k) => da.has(k))
           .map((k) => `<span>${zeichen(k)} ${ERFOLGE[k][2]}</span>`)
           .join(" ")}</p>`
@@ -133,60 +183,58 @@ function vereinstabelle(tabelle, farben) {
     .join("")}</tbody></table>`;
 }
 
-function pokalsieger() {
-  const S = zustand.spiel;
-  return `<h2 style="margin-top:16px">Pokalsieger Saison ${S.vor.season}</h2>${Object.entries(POKALE)
-    .map(
-      ([k, p]) =>
-        `<p>${zeichen(k)} ${p.name}: <span class="y">${S.vor.sieger[k] == null ? "nicht ausgespielt" : sicher(S.clubs[S.vor.sieger[k]].n)}</span>${k === "P" && S.vor.pokal?.d1 ? ` <span class="dim">(Finale gegen ${sicher(S.clubs[S.vor.pokal.d1[1]].s)})</span>` : ""}</p>`,
-    )
-    .join("")}`;
-}
-
-function torjaeger(liga) {
-  const liste = liga.cl
-    .map((i) => zustand.spiel.clubs[i])
-    .flatMap((c) => c.pl.map((p) => [p, c]))
-    .filter(([p]) => p.g)
-    .sort((a, b) => b[0].g - a[0].g)
-    .slice(0, 15);
+function torjaegerliste(id) {
+  const liste = blatt.laufend
+    ? torjaeger(
+        zustand.spiel,
+        blatt.ligen.find((l) => l.id === id),
+      )
+    : blatt.tore?.[id] || [];
   return liste.length
     ? liste
         .map(
-          ([p, c]) =>
-            `<div style="display:flex;justify-content:space-between"><span>${sicher(p.n)} <span class="dim">${sicher(c.s)}</span></span><span class="y">${p.g}</span></div>`,
+          ([name, verein, tore]) =>
+            `<div style="display:flex;justify-content:space-between"><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein].s)}</span></span><span class="y">${tore}</span></div>`,
         )
         .join("")
-    : "<p>Noch hat niemand getroffen.</p>";
+    : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
 }
 
-function letzterSpieltag(liga) {
-  const n = liga.res.length;
-  return n
-    ? `<h2>${n}. Spieltag</h2>${ergebnisliste(liga.fx[n - 1].map(([h, a], i) => ({ h, a, erg: liga.res[n - 1][i] })))}`
-    : "<p>Noch wurde nicht gespielt.</p>";
-}
+/** Ergebnisse eines Spieltags, vor dem Anpfiff nur die Paarungen. */
+const spieltag = (liga, tag) =>
+  `<h2>${tag}. Spieltag</h2>${ergebnisliste(
+    liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
+  )}`;
+
+/** Sieger und Finalist eines Pokals, wenn seine Runden nicht zu sehen sind. */
+const pokalsieger = ([sieger, finalist]) => {
+  const { clubs } = zustand.spiel;
+  return `<p>Pokalsieger: <span class="y">${sicher(clubs[sieger].n)}</span>${finalist == null ? "" : ` <span class="dim">(Finale gegen ${sicher(clubs[finalist].s)})</span>`}</p>`;
+};
 
 function ansichtLiga(id) {
   const S = zustand.spiel,
-    liga = S.ligen.find((l) => l.id === id),
-    teile = { tabelle: "Tabelle", vor: "Vorsaison", spieltag: "Spieltag" };
+    liga = blatt.ligen?.find((l) => l.id === id),
+    teile = { tabelle: "Tabelle" };
+  if (liga) teile.spieltag = "Spieltag";
   /* Im Ausland laufen die Spiele ohne einzelne Schützen */
-  if (istDeutsch(id)) teile.tore = "Torjäger";
+  if (liga && istDeutsch(id)) teile.tore = "Torjäger";
   const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle",
-    alt = teil === "vor" && S.vor,
-    abschluss = alt || (S.phase === "end" && rueckblick(S)),
-    t = alt ? alt.tab[id] : berechneTabelle(S, liga),
-    farben = streifen(id, t, abschluss);
+    gespielt = liga?.res.length ?? 0,
+    /* Eine Tabelle gibt es nur für gespielte Tage, Paarungen für alle */
+    tage = !liga || teil === "tore" ? 0 : teil === "spieltag" ? SPIELTAGE : gespielt,
+    tag = Math.min(zustand.spieltag ?? (gespielt || 1), tage),
+    zuletzt = teil !== "tabelle" || tag === gespielt,
+    t = liga ? berechneTabelle(S, liga, teil === "tabelle" ? tag : gespielt) : blatt.tab[id],
+    farben = streifen(id, t, zuletzt && blatt.tab && blatt);
   let inhalt;
-  if (teil === "spieltag") inhalt = letzterSpieltag(liga);
-  else if (teil === "tore") inhalt = torjaeger(liga);
-  else if (teil === "vor")
-    inhalt = alt
-      ? `<h2>Abschlusstabelle Saison ${alt.season}</h2>${vereinstabelle(t, farben)}${pokalsieger()}`
-      : "<p>Die Vorsaison ist in diesem Spielstand erst ab der nächsten Saison dabei.</p>";
-  else inhalt = vereinstabelle(t, farben);
-  return `${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
+  if (teil === "spieltag") inhalt = spieltag(liga, tag);
+  else if (teil === "tore") inhalt = torjaegerliste(id);
+  else
+    inhalt = `${zuletzt ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben)}${
+      zuletzt && !istDeutsch(id) && blatt.pokal?.[id] ? `<div class="unten">${pokalsieger(blatt.pokal[id])}</div>` : ""
+    }${liga ? "" : '<p class="dim unten">Von dieser Saison ist nur die Abschlusstabelle erhalten.</p>'}`;
+  return `${zeitwahl(tag, tage)}${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
 }
 
 /* ---------- Pokale ---------- */
@@ -194,8 +242,8 @@ function ansichtLiga(id) {
 function pokalpaarung(p, k, einzeln) {
   const S = zustand.spiel,
     hu = manager(),
-    /* Im PUH-Pokal die heutige Liga, in Europa das Land */
-    herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(S, i).id)[k === "P" ? "name" : "land"],
+    /* Im PUH-Pokal die Liga in dieser Saison, in Europa das Land */
+    herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(blatt, i).id)[k === "P" ? "name" : "land"],
     zeile = (i, hin, rueck, zus) =>
       `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
   return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
@@ -204,10 +252,10 @@ function pokalpaarung(p, k, einzeln) {
 /** Die Runde, die zuerst zu sehen ist: direkt nach dem Spiel die gespielte, sonst die laufende. */
 function aktuelleRunde(k) {
   const S = zustand.spiel,
-    { runden } = S.eu[k],
+    { runden } = blatt.eu[k],
     letzte = runden.length - 1,
     neu = letzte > 0 && runden[letzte].every((p) => !p.hin);
-  return neu && S.phase === "result" && S.ergebnis === k ? letzte - 1 : letzte;
+  return neu && blatt.laufend && S.phase === "result" && S.ergebnis === k ? letzte - 1 : letzte;
 }
 
 const HILFE_POKAL = {
@@ -220,12 +268,19 @@ const HILFE_POKAL = {
 function ansichtPokal(k) {
   const S = zustand.spiel,
     p = POKALE[k],
-    e = S.eu?.[k],
+    e = blatt.eu?.[k],
     hu = manager(),
     hilfe = zustand.hilfe
       ? `<div class="hilfe"><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
       : "";
-  if (!e) return `${hilfe}<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>`;
+  if (!e)
+    return `${zeitwahl()}${hilfe}${
+      blatt.laufend
+        ? "<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>"
+        : blatt.sieger[k] == null
+          ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>"
+          : `${pokalsieger([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`
+    }`;
   const aktuell = aktuelleRunde(k),
     einzeln = (i) => p.einzelspiel || (p.einzelfinale && rundenname(k, i) === "Finale"),
     eigene = (q) => hu.has(q.a) || hu.has(q.b),
@@ -240,11 +295,11 @@ function ansichtPokal(k) {
           (c) => `<p class="dim">${sicher(S.clubs[c].s)} ist raus, letzte Station: ${rundenname(k, i)}.</p>`,
         ),
     );
-  return `${hilfe}${
+  return `${zeitwahl()}${hilfe}${
     e.sieger != null
       ? `<p>Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span></p>`
-      : S.vor?.sieger[k] != null
-        ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[S.vor.sieger[k]].n)}</span></p>`
+      : blatt.davor?.sieger[k] != null
+        ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[blatt.davor.sieger[k]].n)}</span></p>`
         : ""
   }${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden
     .map((r, i) => {
@@ -275,6 +330,7 @@ let gezeigt = null;
 
 /** `wb` gibt den Wettbewerb vor, sonst gilt die Auswahl oder die Liga des Managers. */
 export function ansicht(wb) {
+  blatt = gezeigteSaison();
   const k = (gezeigt = zustand.wettbewerb || wb || eigeneLiga());
   return `<div class="box tafel">${kopf(k)}${POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
 }
@@ -288,6 +344,13 @@ export const aktionen = {
   wb: waehle,
   gruppe(v) {
     waehle({ liga: eigeneLiga, pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0] }[v]());
+  },
+  saisonwahl(v) {
+    zustand.saison = +v === zustand.spiel.season ? null : +v;
+    zustand.runden = {};
+  },
+  tagwahl(v) {
+    zustand.spieltag = +v;
   },
   teil(v) {
     zustand.tabellenteil = v;

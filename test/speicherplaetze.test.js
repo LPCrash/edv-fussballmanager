@@ -74,3 +74,23 @@ test("Kann der Browser nicht speichern, bleibt das Spiel offen und warnt", () =>
   aktionen.menue();
   assert.equal(zustand.spiel, null);
 });
+
+test("Ist der Speicher voll, weichen die ältesten Saisons aus dem Archiv", () => {
+  const S = { hum: [], archiv: [0, 1, 2, 3].map((season) => ({ season, ligen: "x".repeat(1000) })) },
+    { setItem } = localStorage;
+  localStorage.setItem = (k, text) => {
+    if (text.length > 2500) throw Object.assign(new Error("voll"), { name: "QuotaExceededError" });
+    setItem.call(localStorage, k, text);
+  };
+  try {
+    speicher.set(S, 2);
+  } finally {
+    localStorage.setItem = setItem;
+  }
+  assert.deepEqual(
+    S.archiv.map((a) => a.season),
+    [2, 3],
+  );
+  assert.equal(zustand.ungesichert, false);
+  localStorage.removeItem(SPEICHERNAMEN[2]);
+});

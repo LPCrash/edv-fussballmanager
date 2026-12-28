@@ -22,7 +22,7 @@ export const BEREICHE = {
   team: { titel: "Team", ansicht: team },
   markt: { titel: "Markt", ansicht: markt },
   geld: { titel: "Geld", ansicht: geld },
-  tab: { titel: "Tabelle", ansicht: tabelle },
+  tab: { titel: "Tabellen", ansicht: tabelle },
 };
 
 export function kopfzeile() {

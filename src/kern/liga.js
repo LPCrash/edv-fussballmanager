@@ -1,6 +1,7 @@
 /* Ligen: Spielplan, Tabelle, neues Spiel, neue Saison mit Auf- und Abstieg */
 import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
+import { archivVon, packeSaison } from "./archiv.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { neueJugend } from "./jugend.js";
@@ -69,7 +70,9 @@ export function neuesSpiel(hum) {
     log: [],
   };
   S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
-  S.vor = erfindeVorsaison(S);
+  const { vor, damals } = erfindeVorsaison(S);
+  S.vor = vor;
+  S.archiv = [packeSaison(damals, vor)];
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   hum.forEach((h) => {
@@ -92,10 +95,11 @@ export const nachStaerke = (S, l) => [...l.cl].sort((a, b) => S.clubs[b].base - 
 /** Platz, den der Vorstand erwartet: höchstens der letzte Nichtabstiegsplatz. */
 export const saisonziel = (S, i) => Math.min(15, nachStaerke(S, ligaVon(S, i)).indexOf(i) + 2);
 
-/** Tabelle einer Liga. Vor dem ersten Spieltag zählt die Stärke. */
-export function berechneTabelle(S, liga) {
+/** Tabelle einer Liga nach dem Spieltag `bis`. Vor dem ersten Spieltag zählt die Stärke, bei einer
+    Liga aus dem Archiv (`fest`) die Reihenfolge der Vereine. */
+export function berechneTabelle(S, liga, bis = liga.res.length) {
   const t = new Map(liga.cl.map((i) => [i, { i, sp: 0, p: 0, gf: 0, ga: 0 }]));
-  liga.res.forEach((r, k) =>
+  liga.res.slice(0, bis).forEach((r, k) =>
     r.forEach(([x, y], j) => {
       const [h, a] = liga.fx[k][j],
         H = t.get(h),
@@ -116,7 +120,7 @@ export function berechneTabelle(S, liga) {
   );
   return [...t.values()].sort(
     (a, b) =>
-      b.p - a.p || b.gf - b.ga - (a.gf - a.ga) || b.gf - a.gf || S.clubs[b.i].base - S.clubs[a.i].base,
+      b.p - a.p || b.gf - b.ga - (a.gf - a.ga) || b.gf - a.gf || (liga.fest ? 0 : S.clubs[b.i].base - S.clubs[a.i].base),
   );
 }
 
@@ -192,8 +196,10 @@ function altereKader(c, manager) {
 export function neueSaison(S) {
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
   const wechsel = aufUndAbstieg(S),
-    neu = new Map();
+    neu = new Map(),
+    archiv = archivVon(S);
   S.vor = rueckblick(S);
+  archiv.push(packeSaison(S, S.vor));
   delete S.auslandspokal;
   for (const w of wechsel) {
     const oben = S.ligen.find((l) => l.id === w.oben),

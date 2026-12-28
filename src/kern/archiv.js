@@ -1,0 +1,112 @@
+/* Archiv: jede beendete Saison mit allen Spieltagen, Pokalrunden und Torjägern, platzsparend im Spielstand */
+import { DEUTSCHE_LIGEN, berechneTabelle } from "./liga.js";
+
+/** So viele Torjäger stehen je Liga in der Liste. */
+const TORJAEGER = 15;
+
+/** Torjäger einer Liga als [Name, Vereinsnummer, Tore], die besten zuerst. */
+export const torjaeger = (S, liga) =>
+  liga.cl
+    .flatMap((i) => S.clubs[i].pl.filter((p) => p.g).map((p) => [p.n, i, p.g]))
+    .sort((a, b) => b[2] - a[2])
+    .slice(0, TORJAEGER);
+
+/* ---------- Packen ---------- */
+
+/** Jede Zahl wird ein Zeichen, zur Basis 36. */
+const zeichen = (n) => Math.min(n, 35).toString(36),
+  zahl = (z) => parseInt(z, 36);
+
+/** Vereine in der Reihenfolge der Abschlusstabelle, Paarungen der Hinrunde und alle Ergebnisse. Die
+    Rückrunde ist die Hinrunde mit getauschtem Heimrecht. */
+function packeLiga(liga, tab) {
+  const cl = tab.map((z) => z.i),
+    nr = new Map(cl.map((i, k) => [i, k])),
+    text = (tage, f) =>
+      tage
+        .flat(2)
+        .map((x) => zeichen(f(x)))
+        .join("");
+  return [cl, text(liga.fx.slice(0, liga.fx.length / 2), (i) => nr.get(i)), text(liga.res, (x) => x)];
+}
+
+function entpackeLiga(id, [cl, hinrunde, ergebnisse]) {
+  /* Zwei Zeichen je Partie, eine Partie je zwei Vereine */
+  const tage = (text, f) =>
+      (text.match(new RegExp(`.{${cl.length}}`, "g")) || []).map((tag) =>
+        tag.match(/../g).map((p) => [...p].map((z) => f(zahl(z)))),
+      ),
+    hin = tage(hinrunde, (k) => cl[k]);
+  return {
+    id,
+    cl,
+    /* Bei Gleichstand zählt die Reihenfolge von `cl`, denn die Vereinsstärke von damals fehlt */
+    fest: true,
+    fx: hin.concat(hin.map((g) => g.map(([a, b]) => [b, a]))),
+    res: tage(ergebnisse, (x) => x),
+  };
+}
+
+const packePokale = (eu) =>
+  eu &&
+  Object.fromEntries(
+    Object.entries(eu).map(([k, e]) => [
+      k,
+      e.runden.map((r) => r.map((p) => [p.a, p.b, p.hin, p.rueck, p.w, p.zus])),
+    ]),
+  );
+
+const entpackePokale = (eu, sieger) =>
+  eu &&
+  Object.fromEntries(
+    Object.entries(eu).map(([k, runden]) => [
+      k,
+      {
+        sieger: sieger[k],
+        runden: runden.map((r) => r.map(([a, b, hin, rueck, w, zus]) => ({ a, b, hin, rueck, w, zus }))),
+      },
+    ]),
+  );
+
+/** Packt eine beendete Saison. `S` braucht nur Vereine, Ligen, Pokale und Manager, `vor` ist ihr
+    Rückblick aus vorsaison.js. */
+export function packeSaison(S, { tab, ...vor }) {
+  return {
+    ...vor,
+    hum: S.hum.map((h) => [h.club, h.n]),
+    ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
+    eu: packePokale(S.eu),
+    tore: Object.fromEntries(
+      S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).map((l) => [l.id, torjaeger(S, l)]),
+    ),
+  };
+}
+
+/* ---------- Lesen ---------- */
+
+/** Alle beendeten Saisons, die älteste zuerst. Spielstände bis Version 2.5 kennen nur den Rückblick auf
+    die letzte. */
+export const archivVon = (S) => (S.archiv ??= S.vor ? [S.vor] : []);
+
+/** Die Saisons, durch die man blättern kann. */
+export const saisons = (S) => [...archivVon(S).map((a) => a.season), S.season];
+
+/* Beim Zeichnen wird dieselbe Saison oft gelesen */
+const gelesen = new WeakMap();
+
+/** Eine beendete Saison mit Tabellen `tab`, Ligen und Pokalen im selben Aufbau wie die laufende.
+    `ligen` und `eu` fehlen, wenn nur der Rückblick vorhanden ist. */
+export function beendeteSaison(S, season) {
+  const a = archivVon(S).find((x) => x.season === season);
+  if (!a?.ligen) return a;
+  if (!gelesen.has(a)) {
+    const ligen = Object.entries(a.ligen).map(([id, l]) => entpackeLiga(id, l));
+    gelesen.set(a, {
+      ...a,
+      ligen,
+      tab: Object.fromEntries(ligen.map((l) => [l.id, berechneTabelle(S, l)])),
+      eu: entpackePokale(a.eu, a.sieger),
+    });
+  }
+  return gelesen.get(a);
+}

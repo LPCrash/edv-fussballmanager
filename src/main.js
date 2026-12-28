@@ -38,6 +38,8 @@ const OHNE_SPRUNG = [
   "wb",
   "gruppe",
   "teil",
+  "saisonwahl",
+  "tagwahl",
   "hilfe",
   "runde",
   "posten",
@@ -82,6 +84,14 @@ app.addEventListener("input", (e) => {
   else if (feld.id === "umbau") zustand.umbau.name = feld.value;
   else if (feld.id.startsWith("nm")) zustand.einrichtung.names[i] = feld.value;
   else if (feld.id.startsWith("cl")) zustand.einrichtung.cl[i] = +feld.value;
+});
+
+/* Auswahllisten zum Blättern tragen data-wahl="name" statt data-a */
+app.addEventListener("change", (e) => {
+  const { wahl } = e.target.dataset;
+  if (!wahl) return;
+  AKTIONEN[wahl](e.target.value);
+  zeichne(true);
 });
 
 speicher.liesAlle();
