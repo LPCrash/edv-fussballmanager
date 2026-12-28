@@ -2,7 +2,7 @@
 import { aktuellerManager, aktuellerVerein, neueMarktseite, ordneTabellenseite, zustand } from "./zustand.js";
 import { alsMark, app, fussleiste, sicher, spielstandwahl } from "./bausteine.js";
 import { anpfiff, zeichneSpieltag } from "../bereiche/spieltag.js";
-import { ansicht as buero } from "../bereiche/buero.js";
+import { ansicht as buero, passeZeitungskopfAn } from "../bereiche/buero.js";
 import { ansicht as geld } from "../bereiche/geld.js";
 import { ansicht as markt } from "../bereiche/markt.js";
 import { ansicht as start } from "../bereiche/start.js";
@@ -63,6 +63,7 @@ export function zeichne(keep) {
   }
   app.innerHTML = h;
   maleTitelbild();
+  passeZeitungskopfAn();
   scrollTo(0, keep ? y : 0);
 }
 

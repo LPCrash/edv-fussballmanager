@@ -3,7 +3,7 @@ import { $, app } from "./oberflaeche/bausteine.js";
 import { aktionen as anzeige, zeichne } from "./oberflaeche/anzeige.js";
 import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zustand } from "./oberflaeche/zustand.js";
 import { aktualisiereSpielstand } from "./kern/liga.js";
-import { aktionen as buero } from "./bereiche/buero.js";
+import { aktionen as buero, passeZeitungskopfAn } from "./bereiche/buero.js";
 import { aktionen as geld } from "./bereiche/geld.js";
 import { aktionen as markt } from "./bereiche/markt.js";
 import { aktionen as saison } from "./bereiche/saison.js";
@@ -109,6 +109,10 @@ addEventListener("beforeunload", () => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && zustand.partie && Date.now() - verlassen > 1000) speicher.set();
 });
+
+/* Dreht jemand das Handy oder kommt die Schrift erst nach der ersten Seite an, ändert sich die Breite */
+addEventListener("resize", passeZeitungskopfAn);
+document.fonts?.ready.then(passeZeitungskopfAn);
 
 speicher.liesAlle();
 

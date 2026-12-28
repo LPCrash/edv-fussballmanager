@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
 import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, alsStaerke, balken, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { $, alsMark, alsStaerke, balken, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
@@ -125,6 +125,21 @@ function geuebte(c) {
   );
 }
 
+/** Hält den Zeitungskopf in einer Zeile. Gemessen statt gerechnet: Handys vergrößern Schrift, ohne dass
+    CSS davon weiß. Weil sie kleine Schrift anders vergrößern können, wird nachgemessen. */
+export function passeZeitungskopfAn() {
+  const kopf = $(".zeitung .kopf"),
+    text = kopf?.firstElementChild;
+  if (!text) return;
+  let groesse = 20;
+  for (let i = 0; i < 4; i++) {
+    text.style.fontSize = groesse + "px";
+    const passt = kopf.clientWidth / text.getBoundingClientRect().width;
+    if (!(passt < 1)) return;
+    groesse *= passt * 0.995;
+  }
+}
+
 /** Das letzte Ergebnis, klein zwischen Zeitungskopf und Schlagzeile. Fehlt bis zum ersten Spiel. */
 function ergebniskasten(b) {
   if (!b) return "";
@@ -145,7 +160,7 @@ export function ansicht() {
       betrag = (v) => (v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "");
     ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
   }
-  return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf">Der Abstauber · Fachblatt für Halbwissen</p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
+  return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
     .join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
