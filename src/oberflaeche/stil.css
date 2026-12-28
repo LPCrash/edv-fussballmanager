@@ -222,6 +222,18 @@ canvas {
   color: var(--dim);
   white-space: nowrap;
 }
+.karte {
+  display: inline-block;
+  margin-left: 0.25em;
+  width: 0.5em;
+  height: 0.7em;
+  background: var(--yel);
+  outline: 1px solid #000;
+  vertical-align: -0.04em;
+}
+.hilfe .karte {
+  margin-left: 0;
+}
 .pl small {
   font-size: 16px;
   color: var(--dim);

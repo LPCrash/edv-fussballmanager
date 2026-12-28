@@ -133,6 +133,9 @@ export const faehigkeitszeile = (p) =>
 /** Kürzel einer Position in ihrer Farbe, überall dieselbe. */
 export const kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
 
+/** Kleine Gelbe Karte für alle, die im laufenden Spiel schon verwarnt sind. */
+const GELBE_KARTE = '<span class="karte" role="img" aria-label="hat Gelb" title="In diesem Spiel verwarnt"></span>';
+
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
 export function spielerzeile(p, slot, { dis, passt } = {}) {
   const hinweise = [
@@ -146,8 +149,9 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
     .filter(Boolean)
     .join(" ");
   /* Während eines Spiels zählt das Talent nicht */
-  const talent = zustand.partie ? "" : talentsterne(p, "co");
-  return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
+  const talent = zustand.partie ? "" : talentsterne(p, "co"),
+    verwarnt = zustand.partie?.bench?.yel.includes(p.id);
+  return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
 }
 
 export const listenkopf = (t) =>
@@ -157,7 +161,7 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const HILFE_ELF = `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Bei der fünften Gelben ist ein Spiel Pause, deshalb wird die vierte <span class="r">rot</span>. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Bei der fünften Gelben ist ein Spiel Pause, deshalb wird die vierte <span class="r">rot</span>. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {
@@ -217,7 +221,7 @@ export function aufstellungsliste(xi, sl, c, bn, dis) {
         return spielerzeile(p, "", { dis: aus, passt: !aus && passt(p.id) });
       })
       .join("");
-  return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? HILFE_ELF : ""}${listenkopf("")}${elf}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bank}</div></div>`;
+  return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeElf() : ""}${listenkopf("")}${elf}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bank}</div></div>`;
 }
 
 export const knopfleiste = (a, cur, o) =>

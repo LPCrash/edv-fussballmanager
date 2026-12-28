@@ -45,7 +45,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Karten, Karriereende, Entlassung
 
-- **Karten:** Die fünfte Gelbe sperrt ein Spiel, Rot zwei. Kommt Rot nach der fünften Gelben, zählt nur Rot, und der Spieler steht wieder bei vier (`pflegePersonal` in `woche.js`). Gelbe stehen ab der ersten unter dem Namen, ab vier in Rot.
+- **Karten:** Die fünfte Gelbe sperrt ein Spiel, Rot zwei. Kommt Rot nach der fünften Gelben, zählt nur Rot, und der Spieler steht wieder bei vier (`pflegePersonal` in `woche.js`). Gelbe stehen ab der ersten unter dem Namen, ab vier in Rot. Wer im laufenden Spiel verwarnt ist (`x.yel`), hat auf der Trainerbank eine kleine Gelbe Karte neben dem Namen.
 - **Karriereende:** Mit 36 ist Schluss. Zur Winterpause steht es in der Zeitung und danach unter dem Namen (`hoertAuf`). Bei Computervereinen rückt Nachwuchs nach, bei Managern niemand: Kaderplanung ist ihre Sache. Das Büro warnt in der Vorbereitung. Fehlen am 1. Spieltag immer noch Spieler zu den Mindestzahlen (`fehlendeSpieler`), hilft je Lücke ein Amateur mit höchstens 2,0 Stärke aus.
 - **Entlassung** (`src/kern/amt.js`): Der Vorstand prüft nur nach Ligaspielen, auch nach dem letzten. Bei 0 % übernimmt der Manager den schlechtesten Computerverein der Liga, am Saisonende den schlechtesten, der drin bleibt. Wer bleiben darf, bekommt im Sommer 10 Punkte dazu. Wer aus der 3. Liga absteigt, wird entlassen und übernimmt einen Aufsteiger.
 - **Tore** zählen für die Liga, in der sie gefallen sind. Wechselt jemand die Liga, bleiben sie dort in `liga.weg` stehen (`lasseToreDa` in `kader.js`). Jeder neue Weg aus einem Kader muss das aufrufen.
