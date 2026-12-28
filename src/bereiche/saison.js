@@ -1,7 +1,7 @@
 /* Seiten nach dem Spieltag und am Saisonende */
 import { ansicht as tabelle } from "./tabelle.js";
 import { POKALE } from "../datenbank/index.js";
-import { europafelder, istPuhWoche, naechsterDran, rundenname, rundennummer } from "../kern/europa.js";
+import { europafelder, naechsterDran, rundenname, rundennummer } from "../kern/europa.js";
 import {
   AMATEURE,
   aufUndAbstieg,
@@ -22,7 +22,7 @@ import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
 export function ansichtErgebnis() {
   const S = zustand.spiel,
     titel = S.ergebnis ? `${POKALE[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`;
-  return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? (istPuhWoche(S) ? "Zum PUH-Pokal" : "Zur Europawoche") : "Nächste Woche"}</button>`)}`;
+  return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.ergebnis ? "Nächste Woche" : "Zum Büro"}</button>`)}`;
 }
 
 function testbericht(h) {
