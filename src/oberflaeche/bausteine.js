@@ -271,14 +271,18 @@ export function scoutbericht(h) {
     : "";
 }
 
-/** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. */
-export const ergebnisliste = (zeilen) =>
-  zeilen
+/** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. Die Vereine der Manager (`eigene`) sind
+    kräftig markiert, ihre Gegner schwächer. */
+export function ergebnisliste(zeilen, eigene = zustand.spiel.hum.map((h) => h.club)) {
+  const verein = (i, gegner) =>
+    `<span class="${eigene.includes(i) ? "me" : eigene.includes(gegner) ? "gegner" : ""}">${sicher(zustand.spiel.clubs[i].s)}</span>`;
+  return zeilen
     .map(
       ({ h, a, erg, neu }) =>
-        `<div class="gm ${neu ? "new" : ""}"><span>${sicher(zustand.spiel.clubs[h].s)}</span><b>${erg.join(":")}</b><span>${sicher(zustand.spiel.clubs[a].s)}</span></div>`,
+        `<div class="gm ${neu ? "new" : ""}">${verein(h, a)}<b>${erg.join(":")}</b>${verein(a, h)}</div>`,
     )
     .join("");
+}
 
 /** Name des Spielstands und der Weg zurück zur Startseite. */
 export const spielstandwahl = () =>

@@ -729,10 +729,11 @@ tr.me td {
 .gm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
-  gap: 8px;
+  gap: 2px;
   padding: 2px 0;
 }
 .gm span {
+  padding: 0 3px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -744,6 +745,14 @@ tr.me td {
   text-align: center;
   color: var(--yel);
   font-weight: 400;
+}
+/* Eigener Verein wie in der Tabelle, sein Gegner schwächer */
+.gm .me {
+  background: var(--yel);
+  color: #000;
+}
+.gm .gegner {
+  background: #6b6420;
 }
 .gm.new b {
   background: var(--yel);

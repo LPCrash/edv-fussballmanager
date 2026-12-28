@@ -238,6 +238,7 @@ function torjaegerliste(id) {
 const spieltag = (liga, tag) =>
   `<h2>${tag}. Spieltag</h2>${ergebnisliste(
     liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
+    [...manager().keys()],
   )}`;
 
 /** Sieger und Finalist eines Pokals, wenn seine Runden nicht zu sehen sind. */
