@@ -94,6 +94,12 @@ export function anpfiff() {
   taktgeber();
 }
 
+/** So lange (in Millisekunden) dauert eine Spielminute, in der nichts passiert. */
+const RUHIGE_MINUTE = 380;
+
+/** So viele Millisekunden bleibt ein Szenentext stehen: lange genug zum Lesen, mindestens `w`. */
+export const lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length);
+
 /** Plant den nächsten Schritt, solange nicht pausiert ist. */
 export function taktgeber() {
   clearTimeout(zustand.partie.tm);
@@ -144,7 +150,7 @@ export function zeigeZeile(l) {
   }
   if (l.hu) zustand.partie.show = l.g;
   if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
-  zustand.partie.wait = l.w || (l.hu ? 1600 : 500);
+  zustand.partie.wait = l.hu ? lesezeit(l) : l.w || 500;
   zustand.partie.sz = l.hu ? l : null;
   zustand.partie.fresh = !!l.hu;
   if (l.stop && zustand.partie.skip) wechsleVerletzte(l.stop);
@@ -234,7 +240,7 @@ function starteElfmeter() {
 
 export function berechneMinute() {
   zustand.partie.min++;
-  zustand.partie.wait = 280;
+  zustand.partie.wait = RUHIGE_MINUTE;
   zustand.partie.sz = null;
   /* Jeder Spruch bleibt sechs Minuten stehen, sonst kann ihn keiner lesen */
   for (const g of zustand.partie.hg)
@@ -625,7 +631,7 @@ export function tippeText() {
     if (n >= laenge) clearInterval(schreibtakt);
   };
   f();
-  schreibtakt = setInterval(f, 42);
+  schreibtakt = setInterval(f, 50);
 }
 
 export const aktionen = {

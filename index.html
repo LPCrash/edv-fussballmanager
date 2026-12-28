@@ -10006,6 +10006,8 @@ button.breit {
     zeichne();
     taktgeber();
   }
+  var RUHIGE_MINUTE = 380;
+  var lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length);
   function taktgeber() {
     clearTimeout(zustand.partie.tm);
     if (zustand.partie.pause || zustand.partie.end || zustand.partie.bench) return;
@@ -10045,7 +10047,7 @@ button.breit {
     }
     if (l.hu) zustand.partie.show = l.g;
     if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
-    zustand.partie.wait = l.w || (l.hu ? 1600 : 500);
+    zustand.partie.wait = l.hu ? lesezeit(l) : l.w || 500;
     zustand.partie.sz = l.hu ? l : null;
     zustand.partie.fresh = !!l.hu;
     if (l.stop && zustand.partie.skip) wechsleVerletzte(l.stop);
@@ -10121,7 +10123,7 @@ button.breit {
   }
   function berechneMinute() {
     zustand.partie.min++;
-    zustand.partie.wait = 280;
+    zustand.partie.wait = RUHIGE_MINUTE;
     zustand.partie.sz = null;
     for (const g of zustand.partie.hg)
       if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
@@ -10401,7 +10403,7 @@ button.breit {
       if (n >= laenge) clearInterval(schreibtakt);
     };
     f();
-    schreibtakt = setInterval(f, 42);
+    schreibtakt = setInterval(f, 50);
   }
   var aktionen = {
     bench(v) {

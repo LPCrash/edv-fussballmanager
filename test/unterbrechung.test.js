@@ -11,19 +11,23 @@ globalThis.localStorage = {
 globalThis.document = { querySelector: () => null };
 const { speicher, zustand } = await import("../src/oberflaeche/zustand.js"),
   { aktionen: start, ansicht } = await import("../src/bereiche/start.js"),
-  { berechneMinute, zeigeZeile } = await import("../src/bereiche/spieltag.js"),
+  { berechneMinute, lesezeit, zeigeZeile } = await import("../src/bereiche/spieltag.js"),
   { neuesSpiel } = await import("../src/kern/liga.js"),
   { starteSpieltag } = await import("../src/kern/spielberechnung.js"),
   { schliesseSpieltagAb } = await import("../src/kern/woche.js");
 
 /** Eine laufende Partie wie nach dem Anpfiff. */
 function beginne() {
-  const S = neuesSpiel([
-    { n: "Anna", club: 0 },
-    { n: "Bernd", club: 1 },
-  ]);
-  delete S.vorb;
-  const d = starteSpieltag(S);
+  let S, d;
+  /* Die Manager sollen zwei verschiedene Partien haben, nicht gegeneinander spielen */
+  do {
+    S = neuesSpiel([
+      { n: "Anna", club: 0 },
+      { n: "Bernd", club: 1 },
+    ]);
+    delete S.vorb;
+    d = starteSpieltag(S);
+  } while (d.some((m) => m.s.every((x) => x.hu)));
   zustand.spiel = S;
   zustand.platz = 0;
   zustand.partie = {
@@ -113,4 +117,10 @@ test("Ein unterbrochenes Spiel von einem anderen Spieltag oder Format wird verwo
     assert.equal(zustand.partie, null);
     assert.ok(!("live" in zustand.spiel));
   }
+});
+
+test("Lange Texte bleiben länger stehen, kurze mindestens ihre feste Zeit", () => {
+  assert.equal(lesezeit({ t: "Tor!", w: 3600 }), 3600);
+  assert.ok(lesezeit({ t: "x".repeat(75), w: 1700 }) >= 2700);
+  assert.ok(lesezeit({ t: "x".repeat(75) }) > lesezeit({ t: "x".repeat(50) }));
 });
