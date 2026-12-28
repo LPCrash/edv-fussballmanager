@@ -1,4 +1,4 @@
-/* Daten: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger, dazu die
+/* Stats: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger, dazu die
    Ehrentafel */
 import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../kern/archiv.js";
 import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
