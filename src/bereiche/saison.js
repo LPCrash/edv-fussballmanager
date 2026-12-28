@@ -3,6 +3,7 @@ import { ansicht as tabelle } from "./tabelle.js";
 import { POKALE } from "../datenbank/index.js";
 import { europafelder, istPuhWoche, naechsterDran, rundenname, rundennummer } from "../kern/europa.js";
 import {
+  AMATEURE,
   aufUndAbstieg,
   berechneTabelle,
   ligaVon,
@@ -12,6 +13,7 @@ import {
   tabellenplatz,
 } from "../kern/liga.js";
 import { alsMark, fussleiste, sicher } from "../oberflaeche/bausteine.js";
+import { torjaeger } from "../kern/archiv.js";
 import { planeGegner } from "../kern/beobachtung.js";
 import { rueckblick } from "../kern/vorsaison.js";
 import { WOCHEN, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
@@ -44,10 +46,13 @@ function fazit(q, wechsel, felder) {
   const S = zustand.spiel,
     k = tabellenplatz(S, q.club),
     liga = ligadaten(ligaVon(S, q.club).id),
+    runter = wechsel.find((w) => w.ab.includes(q.club)),
     text = wechsel.some((w) => w.auf.includes(q.club))
       ? "AUFSTIEG! Der Rathausbalkon ist reserviert."
-      : wechsel.some((w) => w.ab.includes(q.club))
-        ? "Abstieg. Der Vorstand möchte „mal reden“. Laut."
+      : runter
+        ? runter.unten === AMATEURE
+          ? "Abstieg zu den Amateuren! Dein Schreibtisch steht schon auf dem Parkplatz. Nächste Saison musst du woanders anfangen."
+          : "Abstieg. Der Vorstand möchte „mal reden“. Laut."
         : k === 1
           ? "Bierdusche! Der Anzug ist hin."
           : k <= saisonziel(S, q.club)
@@ -55,6 +60,8 @@ function fazit(q, wechsel, felder) {
             : "Der Vorstand möchte „mal reden“.",
     pokal = Object.keys(felder).find((p) => felder[p].includes(q.club)),
     europa = pokal ? ` Nächste Saison: ${POKALE[pokal].name}.` : "";
+  if (q.gefeuert)
+    return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: <span class="r">ENTLASSEN!</span> Der Vorstand von ${sicher(q.gefeuert.von)} hatte kein Vertrauen mehr. Nächste Saison sitzt du auf der Bank von ${sicher(S.clubs[q.club].n)}.</p>`;
   return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
 }
 
@@ -62,13 +69,13 @@ export function ansichtSaisonende() {
   const S = zustand.spiel,
     erste = S.ligen[0],
     meister = (l) => S.clubs[berechneTabelle(S, l)[0].i],
-    top = erste.cl.flatMap((i) => S.clubs[i].pl).sort((a, b) => b.g - a.g)[0],
+    [[koenig, , treffer]] = torjaeger(S, erste),
     wechsel = aufUndAbstieg(S),
     ende = rueckblick(S),
     felder = europafelder(ende),
     namen = (l) => l.map((i) => sicher(S.clubs[i].s)).join(", ");
-  return `<div class="box"><h1>Meister: ${sicher(meister(erste).n)}</h1><p style="margin-top:8px">Torschützenkönig: ${sicher(top.n)} mit ${top.g} Treffern.</p>${S.hum.map((q) => fazit(q, wechsel, felder)).join("")}</div>
- <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten).name}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
+  return `<div class="box"><h1>Meister: ${sicher(meister(erste).n)}</h1><p style="margin-top:8px">Torschützenkönig: ${sicher(koenig)} mit ${treffer} Treffern.</p>${S.hum.map((q) => fazit(q, wechsel, felder)).join("")}</div>
+ <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten)?.name || "Amateure"}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
  <div class="box"><h2>Pokale und Ausland</h2>${
    S.eu
      ? Object.entries(POKALE)

@@ -1,8 +1,8 @@
 /* Prüft Spielweisen, Ausrichtung, Rufe und Halbzeitansprache */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RUFE, SPIELTEXTE, SPIELWEISEN } from "../src/datenbank/index.js";
-import { bericht, planeGegner } from "../src/kern/beobachtung.js";
+import { MITARBEITER, RUFE, SPIELTEXTE, SPIELWEISEN } from "../src/datenbank/index.js";
+import { beobachte, bericht, planeGegner } from "../src/kern/beobachtung.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { RUFE_PRO_SPIEL, halteAnsprache, rufe, stimmwirkung, verhalle } from "../src/kern/rufe.js";
 import { mannschaftswerte, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -44,21 +44,113 @@ test("Konter lebt von „Alle vor“, Kurzpass von Eingespieltheit", () => {
   assert.ok(verhaeltnis(30) < 1 && verhaeltnis(50) === 1);
 });
 
-test("Computervereine planen, reagieren, und der Scout meldet den Plan", () => {
+test("Computervereine planen und reagieren auf den Spielstand", () => {
   const { S, x, y } = partie(),
     plan = planDesComputers(S, y.ci, x.ci);
   assert.ok(SPIELWEISEN[plan.sw] && [-1, 0, 1].includes(plan.aus));
   x.tac.sw = "kurz";
   y.tac = { ...y.tac, sw: "lang", aus: 0 };
-  assert.deepEqual(reagiere(y, x, -1), ["umvor", "umflug"]);
+  reagiere(y, x, -1);
   assert.deepEqual([y.tac.aus, y.tac.sw], [1, "flug"]);
-  planeGegner(S);
-  S.hum[0].mit = { scout: "lupe" };
-  const b = bericht(S, S.hum[0]),
-    gegner = starteSpieltag(S)
-      .flatMap((m) => m.s)
-      .find((q) => q.ci === S.hum[0].geg.ci);
-  assert.deepEqual([gegner.tac.sw, gegner.tac.aus], [b.sw, b.aus]);
+});
+
+test("Der Scout meldet das Übliche, meistens spielt der Gegner auch so", () => {
+  const { S } = partie(),
+    [h] = S.hum;
+  h.mit = { scout: "lupe" };
+  let wieGemeldet = 0;
+  const N = 300;
+  for (let n = 0; n < N; n++) {
+    delete h.geg;
+    planeGegner(S);
+    const b = bericht(S, h),
+      gegner = starteSpieltag(S)
+        .flatMap((m) => m.s)
+        .find((q) => q.ci === h.geg.ci);
+    assert.deepEqual([gegner.tac.f, gegner.tac.sw, gegner.tac.aus], [h.geg.f, h.geg.sw, h.geg.aus]);
+    wieGemeldet += b.sw === gegner.tac.sw && b.system === gegner.tac.f;
+    /* Bericht und Wahrheit passen jeweils in sich zusammen */
+    for (const q of [h.geg, h.geg.meld, h.geg.irrtum]) {
+      if (q.s === "konter") assert.equal(q.aus, 1);
+      if (q.s === "spitzen") assert.ok(["4-4-2", "3-5-2", "5-3-2"].includes(q.f), q.f);
+    }
+  }
+  assert.ok(wieGemeldet > N * 0.7 && wieGemeldet < N * 0.9, `${wieGemeldet} von ${N}`);
+});
+
+test("Der Co-Trainer erkennt die Taktik irgendwann, der bessere früher", () => {
+  const minuten = (co) => {
+    const { S, m, x, y } = partie();
+    S.hum[0].mit = co && { co };
+    let summe = 0;
+    for (let n = 0; n < 400; n++) {
+      x.erkannt = undefined;
+      let min = 0;
+      while (min < 90 && !beobachte(S, m, ++min).length);
+      summe += min;
+      if (x.erkannt) assert.equal(x.erkannt.sw, y.tac.sw);
+    }
+    return summe / 400;
+  };
+  const nach = (k) => MITARBEITER.personen.find((p) => p.posten === "co" && p.koennen === k).id,
+    [ohne, eins, zwei, drei] = [null, nach(1), nach(2), nach(3)].map(minuten);
+  assert.equal(ohne, 90, "Ohne Co-Trainer erfährt man nichts");
+  assert.ok(ohne > eins && eins > zwei && zwei > drei, [eins, zwei, drei].join(" "));
+
+  const { S, m, x, y } = partie();
+  S.hum[0].mit = { co: nach(3) };
+  while (!beobachte(S, m, 1).length);
+  assert.equal(beobachte(S, m, 2).length, 0, "Er sagt es nur einmal");
+  const alt = x.erkannt.sw;
+  y.tac = { ...y.tac, sw: alt === "lang" ? "flug" : "lang" };
+  assert.equal(x.erkannt.sw, alt, "Bis er es merkt, gilt das Alte");
+  let zeile = [];
+  while (!zeile.length) zeile = beobachte(S, m, 3);
+  assert.equal(x.erkannt.sw, y.tac.sw);
+  assert.ok(!/[{}]/.test(zeile[0].t), zeile[0].t);
+});
+
+test("Für jede Lage gibt es passende Antworten auf Rufe", () => {
+  const erreicht = new Set();
+  for (const k of Object.keys(RUFE.rufe))
+    for (const d of [-2, -1, 0, 1, 2])
+      for (const [s, neutral] of [[0], [1], [0, true]])
+        for (let n = 0; n < 12; n++) {
+          const { m, x } = partie();
+          m.s = s === m.s.indexOf(x) ? m.s : [...m.s].reverse();
+          m.g = s ? [2, 2 + d] : [2 + d, 2];
+          m.neutral = neutral;
+          for (let mal = 1; mal <= RUFE_PRO_SPIEL; mal++) {
+            const a = rufe(m, x, k);
+            if (x.tribuene) break;
+            assert.ok(a.t && !/undefined/.test(a.t), `${k} ${d} ${s}`);
+            const schluessel = Object.keys(SPIELTEXTE).filter(
+              (q) =>
+                q.startsWith("ruf" + k) &&
+                SPIELTEXTE[q].some((t) => t.split(/{\w}/).every((stueck) => a.t.includes(stueck))),
+            );
+            for (const q of schluessel) erreicht.add(q);
+            const passt = schluessel.some((q) =>
+              mal > 1 && q.endsWith("nochmal")
+                ? true
+                : !/(fuehrung|remis|rueckstand|heim|gast|neutral|nochmal)$/.test(q) ||
+                  q.endsWith(d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis") ||
+                  q.endsWith(neutral ? "neutral" : s ? "gast" : "heim"),
+            );
+            assert.ok(passt, `${a.t}: ${schluessel} bei ${d}, Seite ${s}, Mal ${mal}`);
+          }
+        }
+  const alle = Object.keys(SPIELTEXTE).filter((q) => /^ruf(?!tribuene)/.test(q));
+  assert.deepEqual(alle.filter((q) => !erreicht.has(q)), [], "Texte, die nie zu sehen sind");
+});
+
+test("„Schießt doch mal!“: Vorteil und Nachteil halbieren sich beim Wiederholen", () => {
+  const { m, x } = partie();
+  for (const rest of [1, 0.5, 0.25]) {
+    rufe(m, x, "schiesst");
+    assert.ok(Math.abs(x.ruf.chancen - (1 + 0.35 * rest)) < 1e-9);
+    assert.ok(Math.abs(x.ruf.treffer - (1 - 0.15 * rest)) < 1e-9);
+  }
 });
 
 test("Rufe hängen von der Lage ab, nutzen sich ab und sind begrenzt", () => {
@@ -109,9 +201,6 @@ test("Ansprache wirkt einmal, nach Spielstand, und alle Antworten haben Texte", 
   };
   assert.ok(lage("loben", 1) > 1 && lage("loben", -1) < 1);
   assert.ok(lage("eimer", -1) > 1 && lage("eimer", 1) < 1);
-  for (const k of Object.keys(RUFE.rufe))
-    for (const t of ["gut", "matt", "nix"]) assert.ok(SPIELTEXTE["ruf" + k + t]);
-  for (const k of Object.keys(SPIELWEISEN)) assert.ok(SPIELTEXTE["um" + k]);
 });
 
 test("Spielstand ohne Spielweisen bekommt welche", () => {

@@ -40,6 +40,7 @@ const OHNE_SPRUNG = [
   "teil",
   "saisonwahl",
   "tagwahl",
+  "elfer",
   "hilfe",
   "runde",
   "posten",
@@ -83,7 +84,10 @@ app.addEventListener("input", (e) => {
   } else if (feld.id === "stand") zustand.einrichtung.stand = feld.value;
   else if (feld.id === "umbau") zustand.umbau.name = feld.value;
   else if (feld.id.startsWith("nm")) zustand.einrichtung.names[i] = feld.value;
-  else if (feld.id.startsWith("cl")) zustand.einrichtung.cl[i] = +feld.value;
+  else if (feld.id.startsWith("cl")) {
+    zustand.einrichtung.cl[i] = +feld.value;
+    zustand.hinweis = $("#hinweis").textContent = "";
+  }
 });
 
 /* Auswahllisten zum Blättern tragen data-wahl="name" statt data-a */

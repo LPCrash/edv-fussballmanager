@@ -10,17 +10,21 @@ import { schaetzeTalent } from "./talent.js";
 import { aendereAlle, aendereStimmung } from "./verein.js";
 
 /* Alle Werte nach Können: Platz 0 heißt „Posten unbesetzt“, danach ein bis drei Sterne. */
-/** Co-Trainer: zusätzlicher Lerneffekt, wie viel die anderen Systeme noch verlernen, Form pro Woche. */
+/** Co-Trainer: zusätzlicher Lerneffekt, wie viel die anderen Systeme noch verlernen, Form pro Woche und
+    Chance je Spielminute, die Taktik des Gegners zu erkennen. */
 const CO_LERNEN = [0, 0.03, 0.05, 0.08],
   CO_VERLERNEN = [1, 0.8, 0.6, 0.4],
-  CO_FORM = [0, 0.03, 0.06, 0.1];
-/** Chance auf eine Woche weniger Verletzung und zusätzliche Fitness pro Woche. */
-const PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75],
+  CO_FORM = [0, 0.03, 0.06, 0.1],
+  CO_BLICK = [0, 0.02, 0.05, 0.1];
+/** Physio: Chance, eine frische Verletzung sofort zu lindern, dann jede Woche auf eine Woche weniger,
+    dazu zusätzliche Fitness pro Woche. */
+const PHYSIO_FRISCH = [0, 0.1, 0.2, 0.3],
+  PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75],
   PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8];
 /** Wöchentliche Chance auf +0,1 Stärke für Spieler unter 24 und Zuschlag für Nachrücker. */
 const JUGEND_TALENT = [0, 0.05, 0.08, 0.12],
   JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
-/** Wie oft der Scout die richtige Schwachstelle meldet. */
+/** Wie oft der Scout nicht danebenliegt. Ob der Gegner dann auch so spielt, weiß selbst der beste nicht. */
 const SCOUT_TREFFER = [0, 0.7, 0.85, 1];
 /** Chance pro Woche und Mitarbeiter, dass eine Macke zuschlägt. Höchstens eine pro Woche. */
 const MACKE = 0.08;
@@ -69,6 +73,9 @@ export function entlasse(S, h, posten) {
 
 export const trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
 
+/** Chance je Spielminute, dass der Co-Trainer sieht, was der Gegner spielt. */
+export const blickDesCoTrainers = (h) => CO_BLICK[koennen(h, "co")];
+
 export const verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
 
 export const nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
@@ -90,11 +97,29 @@ export function arbeite(h, c) {
   for (const p of c.pl) {
     aendereForm(p, form);
     p.fit = begrenze(p.fit + PHYSIO_FITNESS[physio], 30, 100);
-    /* `nu`: im letzten Spiel verletzt, da hilft auch der beste Physio noch nicht */
-    if (p.inj && !p.nu && zufall() < PHYSIO_HEILUNG[physio]) p.inj--;
     if (p.age < 24 && zufall() < talent) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
   }
 }
+
+/** Nach einem Spiel legt der Physio Hand an. `p.nu` heißt: gerade erst verletzt. Liefert Meldungen für
+    die Zeitung, wenn er eine frische Verletzung lindert oder jemanden früher gesund bekommt. */
+export function behandle(h, c, nurFrisch) {
+  const physio = mitarbeiterAuf(h, "physio"),
+    news = [];
+  if (!physio) return news;
+  for (const p of c.pl) {
+    /* Die letzte Woche heilt von selbst */
+    if (!p.inj || (!p.nu && (nurFrisch || p.inj === 1)) || zufall() >= (p.nu ? PHYSIO_FRISCH : PHYSIO_HEILUNG)[physio.koennen]) continue;
+    p.inj--;
+    if (p.nu) news.push(fuelleMeldung(p.inj ? "gelindert" : "sofort", physio, p));
+    /* In dieser Woche heilt ohnehin eine Woche ab, siehe `pflegePersonal` */
+    else if (p.inj === 1) news.push(fuelleMeldung("frueher", physio, p));
+  }
+  return news;
+}
+
+const fuelleMeldung = (art, physio, p) =>
+  waehle(MITARBEITER.behandlung[art]).replace("{n}", physio.name).replace("{p}", p.n);
 
 /** Ab und zu schlägt eine Macke zu. Liefert die Meldung für die Zeitung oder null. */
 export function macke(S, h) {

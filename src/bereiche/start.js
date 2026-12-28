@@ -56,8 +56,8 @@ export function ansicht() {
    (_, i) =>
      `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select></div>`,
  ).join("")}</div>
- <p class="r" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${belegt ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
- <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Aus der 3. Liga geht es immerhin nicht weiter runter. Alle Vereine und Personen sind erfunden.</p></div>`}`;
+ <p class="r" id="hinweis" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${belegt ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
+ <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
 }
 
 /** Ein anderes Spiel beginnt: Nichts von der Anzeige des vorigen bleibt übrig. */
@@ -105,6 +105,7 @@ export const aktionen = {
   },
   num(v) {
     zustand.einrichtung.n = +v;
+    zustand.hinweis = "";
   },
   start() {
     const platz = freierPlatz();

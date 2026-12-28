@@ -4,8 +4,9 @@ import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
 import { merke } from "./uebung.js";
-import { mische, zufall } from "./helfer.js";
+import { begrenze, mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
+import { amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
 import { kurzesEreignis } from "./kurztexte.js";
 import { spieltext } from "./spieltexte.js";
@@ -32,7 +33,7 @@ const TERMINE = {
 export const rundenname = (k, nr) =>
   ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
 
-const elfmeterschiessenMaximum = 5;
+export const elfmeterschiessenMaximum = 5;
 
 /* ---------- Teilnehmer und Auslosung ---------- */
 
@@ -70,10 +71,13 @@ export function europafelder({ tab, sieger, pokal = {} }) {
 
 const vereineMit = (liga) => VEREINE.flatMap((v, i) => (v.liga === liga ? [i] : []));
 
-/** Alle 54 Vereine der drei Ligen in der Reihenfolge der Vorsaison, dazu zufällige Amateurvereine. */
-function pokalfeld(tab) {
-  const profis = LIGEN.filter((l) => l.land === "Deutschland").flatMap((l) => tab[l.id].map((z) => z.i));
-  return profis.concat(mische(vereineMit("amateur")).slice(0, POKALE.P.teilnehmer - profis.length));
+/** Alle 54 Vereine der drei Ligen in der Reihenfolge der Vorsaison, zuletzt die Aufsteiger der Amateure,
+    dazu zufällige Amateurvereine. */
+function pokalfeld(S, tab) {
+  const folge = LIGEN.filter((l) => l.land === "Deutschland").flatMap((l) => tab[l.id].map((z) => z.i)),
+    heute = deutscheVereine(S),
+    profis = [...folge.filter((i) => heute.includes(i)), ...heute.filter((i) => !folge.includes(i))];
+  return profis.concat(mische(amateure(S)).slice(0, POKALE.P.teilnehmer - profis.length));
 }
 
 /** Lost alle Pokale aus. Es zählt die Vorsaison (siehe vorsaison.js); ist sie unbekannt, die Stärke. */
@@ -91,7 +95,7 @@ export function neuePokalsaison(S, vor) {
   vor.pokal ||= Object.fromEntries(
     Object.entries(vor.tab).map(([id, t]) => [id, t.slice(1, 3).map((z) => z.i)]),
   );
-  const felder = { P: pokalfeld(vor.tab), ...europafelder(vor) },
+  const felder = { P: pokalfeld(S, vor.tab), ...europafelder(vor) },
     /* Auch ein Gast kann Titelverteidiger sein und ist dann schon dabei */
     gaeste = mische(vereineMit("gast")).filter((i) => !Object.values(felder).flat().includes(i));
   S.eu = {};
@@ -108,7 +112,7 @@ export function neuePokalsaison(S, vor) {
 function losaus(S, k, feld) {
   const e = S.eu[k],
     erste = !e.runden.length,
-    amateur = (i) => VEREINE[i].liga === "amateur",
+    amateur = (i) => !S.ligen.some((l) => l.cl.includes(i)),
     land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
   let t;
   if (k === "P") {
@@ -227,23 +231,40 @@ export function starteVerlaengerung(S, d) {
   return offen.length > 0;
 }
 
+const feldspieler = (x) =>
+  x.xi
+    .slice(1)
+    .map((id) => spielerVon(x.c, id))
+    .filter(Boolean);
+
+/** Wer in welcher Reihenfolge schießt: erst die vom Manager gewählten `x.schuetzen`, dann der Rest, wie
+    ihn der Co-Trainer aufschreiben würde. Eiskalte schießen zuerst, wer Chancen verhext, zuletzt. */
+export function schuetzenfolge(x) {
+  const rang = (p) => (p.t === "eis") - (p.t === "tod"),
+    gewaehlt = (x.schuetzen || []).map((id) => spielerVon(x.c, id)).filter(Boolean),
+    rest = feldspieler(x)
+      .filter((p) => !gewaehlt.includes(p))
+      .sort((a, b) => rang(b) - rang(a) || effektiveStaerke(b, "") - effektiveStaerke(a, ""));
+  return [...gewaehlt, ...rest];
+}
+
+/** So viel ändert ein Punkt Stärke gegenüber dem Schnitt der Mitspieler an der Trefferquote vom Punkt,
+    und die Grenze davon. Form und müde Beine zählen mit, sonst wäre die Wahl der Schützen egal. */
+const NERVEN = 0.04,
+  NERVEN_MAX = 0.08;
+
+function nervenstaerke(x, p) {
+  if (!p) return 0;
+  const alle = feldspieler(x).map((q) => effektiveStaerke(q, "")),
+    schnitt = alle.reduce((s, v) => s + v, 0) / alle.length;
+  return begrenze((effektiveStaerke(p, "") - schnitt) * NERVEN, -NERVEN_MAX, NERVEN_MAX);
+}
+
 /** Schießt den Sieger aus und liefert die Textzeilen dazu (im Hintergrund keine). */
 export function elfmeterschiessen(m, min) {
   const zeilen = [],
     stand = [0, 0],
-    schuetzen = m.s.map((x) =>
-      m.schnell
-        ? []
-        : x.xi
-            .slice(1)
-            .map((id) => spielerVon(x.c, id))
-            .filter(Boolean)
-            /* Wer eiskalt ist, schießt zuerst */
-            .sort(
-              (a, b) =>
-                (b.t === "eis") - (a.t === "eis") || effektiveStaerke(b, "") - effektiveStaerke(a, ""),
-            ),
-    ),
+    schuetzen = m.s.map((x) => (m.schnell ? [] : schuetzenfolge(x))),
     sichtbar = m.s.some((x) => x.hu),
     entschieden = (n, i) => {
       if (n >= elfmeterschiessenMaximum) return i === 1 && stand[0] !== stand[1];
@@ -262,7 +283,8 @@ export function elfmeterschiessen(m, min) {
         a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null;
         k = spielerVon(y.c, y.xi[0]);
         quote +=
-          (x.c.pen ? 0.1 : 0) -
+          0.1 * (x.c.pen || 0) +
+          nervenstaerke(x, a) -
           (k?.t === "kil" ? 0.2 * grad(k) : 0) -
           (a?.t === "tod" ? 0.15 * grad(a) : 0) +
           (a?.t === "eis" ? 0.15 * grad(a) : 0);

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { FORMATIONEN, TRAINING } from "../src/datenbank/index.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { mannschaftswerte, starteSpieltag } from "../src/kern/spielberechnung.js";
+import { trainiereVorDemSpiel } from "../src/kern/training.js";
 import { schliesseSpieltagAb } from "../src/kern/woche.js";
 
 const spiel = () => neuesSpiel([{ n: "Anna", club: 0 }]);
@@ -14,6 +15,8 @@ function woche(S, training, system) {
   c.tr = training;
   c.tac.f = system;
   c.eing = Object.fromEntries(Object.keys(FORMATIONEN).map((f) => [f, 50]));
+  S.vorb = 0;
+  trainiereVorDemSpiel(S);
   schliesseSpieltagAb(S, starteSpieltag(S));
   return c;
 }
@@ -33,15 +36,13 @@ test("Eingespielte Mannschaften sind stärker", () => {
   for (const k of ["T", "D", "M", "A"]) assert.ok(werte(90)[k] > werte(50)[k] && werte(50)[k] > werte(20)[k]);
 });
 
-test("Torschuss und Elfmeterschießen gelten genau ein Spiel, Erholung verkürzt Verletzungen", () => {
-  const S = spiel();
-  assert.equal(woche(S, "schuss", "4-4-2").schuss, 1);
-  const c = woche(S, "elf", "4-4-2");
-  assert.deepEqual([c.schuss, c.pen], [0, 1]);
-  S.europawoche = false;
-  c.pl[0].inj = 3;
+test("Erholung verkürzt ältere Verletzungen, frische nicht", () => {
+  const S = spiel(),
+    [p, q] = S.clubs[0].pl;
+  p.inj = 3;
+  Object.assign(q, { inj: 3, nu: 1 });
   woche(S, "erholung", "4-4-2");
-  assert.equal(c.pl[0].inj, 1);
+  assert.deepEqual([p.inj, q.inj], [1, 3]);
 });
 
 test("Spielstand mit Grillabend als Training bekommt Eingespieltheit", () => {

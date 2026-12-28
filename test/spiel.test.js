@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { POKALE, VEREINE } from "../src/datenbank/index.js";
 import {
   aktualisiereSpielstand,
+  AMATEURE,
   aufUndAbstieg,
   berechneTabelle,
   ligaVon,
@@ -70,7 +71,7 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
     pruefeEndstand(spiel);
     for (const e of Object.values(spiel.eu)) assert.ok(e.sieger != null);
     const ids = spiel.clubs.flatMap((c) => c.pl.map((p) => p.id));
-    assert.equal(ids.length >= 54 * 18, true);
+    assert.ok(ids.length >= 51 * 18 + 3 * 16, "Bei Managern rückt niemand von selbst nach");
 
     const wechsel = aufUndAbstieg(spiel),
       meister = berechneTabelle(spiel, spiel.ligen[0])[0].i;
@@ -78,7 +79,7 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
     for (const w of wechsel) {
       assert.equal(w.auf.length, 3);
       for (const i of w.auf) assert.equal(ligaVon(spiel, i).id, w.oben);
-      for (const i of w.ab) assert.equal(ligaVon(spiel, i).id, w.unten);
+      for (const i of w.ab) assert.equal(ligaVon(spiel, i)?.id || AMATEURE, w.unten);
     }
     assert.ok(spiel.ligen.every((l) => new Set(l.cl).size === 18));
     assert.ok(spiel.eu.L.runden[0].some((p) => p.a === meister || p.b === meister));

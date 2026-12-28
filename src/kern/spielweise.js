@@ -1,6 +1,6 @@
 /* Spielweise und Ausrichtung: was sie bewirken und wie Computervereine sie wählen */
 import { SPIELWEISEN } from "../datenbank/index.js";
-import { systemDesComputers } from "./eingespieltheit.js";
+import { eingespieltestes, stammsystem, systemDesComputers } from "./eingespieltheit.js";
 import { waehle, zufall } from "./helfer.js";
 import { vereinsstaerke } from "./verein.js";
 
@@ -78,16 +78,25 @@ export function planDesComputers(S, ci, gegner) {
   return { f, aus, sw };
 }
 
-/** Computervereine reagieren in der Schlussphase auf den Spielstand `d` (eigene minus gegnerische Tore).
-    Liefert, was sich geändert hat, als Kürzel der Texte. */
+/** Computervereine reagieren in der Schlussphase auf den Spielstand `d` (eigene minus gegnerische Tore). */
 export function reagiere(x, y, d) {
-  const aus = d < 0 ? 1 : d > 0 ? -1 : x.plan,
-    neu = [];
-  if (aus !== x.tac.aus && aus) neu.push(aus > 0 ? "umvor" : "ummauer");
-  x.tac.aus = aus;
-  if (d < 0 && SPIELWEISEN[y.tac.sw].schlaegt === x.tac.sw) {
-    x.tac.sw = mittelGegen(y.tac.sw);
-    neu.push("um" + x.tac.sw);
-  }
-  return neu;
+  x.tac.aus = d < 0 ? 1 : d > 0 ? -1 : x.plan;
+  if (d < 0 && SPIELWEISEN[y.tac.sw].schlaegt === x.tac.sw) x.tac.sw = mittelGegen(y.tac.sw);
 }
+
+/** Wie oft ein Gegner anders spielt, als er es sonst tut. */
+const ABWEICHUNG = 0.2;
+
+/** Was ein Computerverein üblicherweise spielt (`plan`) und was er im nächsten Spiel wirklich tut. */
+export function ueberrasche(plan) {
+  if (zufall() >= ABWEICHUNG) return plan;
+  return {
+    f: zufall() < 0.5 ? stammsystem() : plan.f,
+    aus: waehle([-1, 0, 1]),
+    sw: waehle(STAMMWEISEN.filter((k) => k !== plan.sw)),
+  };
+}
+
+/** Spielweise und Ausrichtung in Worten, zum Beispiel „auf Konter und mauert“. */
+export const beschreibeTaktik = ({ sw, aus }) =>
+  SPIELWEISEN[sw].text + (aus > 0 ? " und stürmt mit allen Mann" : aus < 0 ? " und mauert" : "");

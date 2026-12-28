@@ -2,7 +2,7 @@
 {"text":"{p} verlangt goldene Schuhe. Die alten seien „farblich nicht mehr vermittelbar“.","antworten":[
 {"knopf":"Kaufen","wirkung":{"geld":-40,"p":{"form":2}},"ergebnis":"{p} glänzt im Training. Wörtlich."},
 {"knopf":"Schuhcreme anbieten","wirkung":{"p":{"form":-2}},"ergebnis":"{p} schmollt und grüßt nur noch den Zeugwart."}]},
-{"text":"Der Bratwurstlieferant ist pleite. Am Samstag kommen Zuschauer, und zwar hungrige.","antworten":[
+{"wenn":{"heim":true},"text":"Der Bratwurstlieferant ist pleite. Am Samstag kommen Zuschauer, und zwar hungrige.","antworten":[
 {"knopf":"Eilwurst ordern","wirkung":{"geld":-25,"fan":5},"ergebnis":"Die Kurve singt ein Lied über die Wurst."},
 {"knopf":"Es gibt Rohkost","wirkung":{"fan":-7},"ergebnis":"Es fliegen Radieschen."}]},
 {"text":"Ein Möbelhaus will die Mannschaft einen ganzen Tag auf Sofas fotografieren.","antworten":[
@@ -23,7 +23,7 @@
 {"text":"Eine Wahrsagerin bietet an, die Mannschaft auszupendeln.","antworten":[
 {"knopf":"Pendeln lassen","wirkung":{"geld":-5},"faelle":[{"wirkung":{"form":1},"ergebnis":"Das Pendel sagt: Sieg! Die Mannschaft glaubt ihm mehr als dir."},{"wirkung":{"form":-0.7},"ergebnis":"Das Pendel ist umgefallen. Seitdem flüstern alle."}]},
 {"knopf":"An Taktik glauben","wirkung":{},"ergebnis":"Sie wusste, dass du das sagst."}]},
-{"text":"Der Fanklub „Kurvendiskussion“ fordert billigere Karten.","antworten":[
+{"wenn":{"preis":15},"text":"Der Fanklub „Kurvendiskussion“ fordert billigere Karten.","antworten":[
 {"knopf":"2 Mark runter","wirkung":{"preis":-2,"fan":9},"ergebnis":"Du bekommst einen selbst gestrickten Schal."},
 {"knopf":"Auf die Inflation verweisen","wirkung":{"fan":-6},"ergebnis":"Der Schal wird wieder aufgeribbelt."}]},
 {"text":"Der Mannschaftsbus springt nicht mehr an. Er ist älter als {p}.","antworten":[
@@ -60,7 +60,7 @@
 {"text":"Das Lokalradio will, dass du die Vereinshymne live singst. Alle Strophen.","antworten":[
 {"knopf":"Singen","wirkung":{},"faelle":[{"wirkung":{"fan":7},"ergebnis":"Du liegst daneben, aber mit Herz. Die Leute rufen an und weinen."},{"wirkung":{"fan":-3,"board":-2},"ergebnis":"Der Sender bittet um Entschuldigung. Du hast die Hymne vom Nachbarverein erwischt."}]},
 {"knopf":"Heiserkeit vortäuschen","wirkung":{"fan":-2,"board":1},"ergebnis":"Du krächzt überzeugend. Es kommen Hustenbonbons, kiloweise."}]},
-{"text":"Der Stadionsprecher hat keine Stimme mehr. Am Samstag muss jemand ran.","antworten":[
+{"wenn":{"heim":true},"text":"Der Stadionsprecher hat keine Stimme mehr. Am Samstag muss jemand ran.","antworten":[
 {"knopf":"Profi mieten","wirkung":{"geld":-20,"fan":3},"ergebnis":"Eine Stimme wie Samt. Drei Heiratsanträge."},
 {"knopf":"Der Platzwart macht das","wirkung":{},"faelle":[{"wirkung":{"fan":6},"ergebnis":"Er nennt alle beim Vornamen und warnt vor dem Rasen. Kult!"},{"wirkung":{"fan":-4},"ergebnis":"Er hat 90 Minuten lang nur Parksünder verlesen."}]}]},
 {"text":"Das Finanzamt hat Fragen zu einem Beleg über 187 Currywürste. „Arbeitsessen, zwei Personen“.","antworten":[
@@ -407,7 +407,7 @@
 {"wenn":{"spieler":{"gelb":3}},"text":"{p} sammelt Gelbe Karten und hat schon {gelb}. Zu Hause klebt er sie in ein Album.","antworten":[
 {"knopf":"Benimmkurs","wirkung":{"geld":-15,"p":{"gelb":-1,"form":-0.5}},"ergebnis":"Nach Einsicht und Handkuss streicht der Verband eine Karte."},
 {"knopf":"Album signieren lassen","wirkung":{"fan":3,"board":-2,"p":{"form":1}},"ergebnis":"Drei Schiedsrichter haben unterschrieben. Einer mit Herzchen."}]},
-{"wenn":{"spieler":{"form":"schlecht"}},"text":"{p} trifft seit Wochen nichts, nicht mal den Parkplatz. Seine Mutter hat angerufen.","antworten":[
+{"wenn":{"spieler":{"form":"schlecht","pos":"MS"}},"text":"{p} trifft seit Wochen nichts, nicht mal den Parkplatz. Seine Mutter hat angerufen.","antworten":[
 {"knopf":"Mutter einladen","wirkung":{"geld":-5,"p":{"form":2.5},"q":{"form":-0.5}},"ergebnis":"Sie steht an der Seitenlinie und ruft „Gerade halten!“. Es wirkt."},
 {"knopf":"Torwandtraining","wirkung":{"p":{"form":1,"fit":-7}},"ergebnis":"Nach vier Stunden ging einer unten rechts rein. Gezielt war oben links."}]},
 {"wenn":{"spieler":{"form":"gut"}},"text":"{p} ist in Bombenform und soll das Gesicht der städtischen Müllabfuhr werden.","antworten":[

@@ -429,7 +429,7 @@ tr.me td {
   color: #0002;
 }
 .pl.mit {
-  grid-template-columns: 28px minmax(0, 1fr) 42px 20px 18px 40px;
+  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 18px 40px;
   column-gap: 5px;
 }
 #sz {
@@ -1001,6 +1001,10 @@ td[class^="s-"] {
 .buch td:nth-child(2),
 .buch th:nth-child(2) {
   text-align: right;
+}
+/* Vor dem Elfmeterschießen: Nummer, Name, Stärke heute */
+.schuetzen .pl {
+  grid-template-columns: 28px minmax(0, 1fr) 34px;
 }
 /* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
 .pl.handel {

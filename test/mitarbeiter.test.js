@@ -74,14 +74,14 @@ test("Der Scoutbericht stimmt, und die passende Taktik macht stärker", () => {
   assert.equal(bericht(S, h), null, "Ohne Scout kein Bericht");
   h.mit = { scout: "lupe" };
   const b = bericht(S, h);
-  assert.equal(b.kennung, h.geg.s, "Drei Sterne irren nie");
+  assert.deepEqual([b.kennung, b.sw], [h.geg.meld.s, h.geg.meld.sw], "Drei Sterne irren sich nie");
   const vorher = JSON.stringify(h.geg);
   planeGegner(S);
   assert.equal(JSON.stringify(h.geg), vorher, "Der Plan steht für die ganze Woche fest");
   const m = starteSpieltag(S).find((q) => q.s.some((x) => x.hu)),
     ich = m.s.find((x) => x.hu),
     gegner = m.s.find((x) => !x.hu);
-  assert.equal(gegner.tac.f, b.system);
+  assert.equal(gegner.tac.f, h.geg.f);
   const staerke = (tac, ziel) => mannschaftswerte({ ...ich, tac: { ...ich.tac, ...tac }, ziel }).M;
   assert.ok(staerke({ aus: 1 }, "abwehr") > staerke({ aus: 0 }, "abwehr"));
   assert.ok(staerke({ f: "3-5-2" }, "mitte") > staerke({ f: "4-4-2" }, "mitte"));

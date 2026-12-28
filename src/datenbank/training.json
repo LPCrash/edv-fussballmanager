@@ -21,7 +21,7 @@
   },
   "elf": {
     "name": "Elfmeterschießen",
-    "wirkung": "Elfer sitzen besser, etwas Form"
+    "wirkung": "Im nächsten Spiel sitzen Elfmeter besser. Etwas Form"
   },
   "lauf": {
     "name": "Waldlauf",
@@ -29,6 +29,6 @@
   },
   "erholung": {
     "name": "Erholung",
-    "wirkung": "Etwas Fitness, Verletzte werden eine Woche früher gesund"
+    "wirkung": "Etwas Fitness, und wer schon länger verletzt ist, wird eine Woche früher gesund"
   }
 }

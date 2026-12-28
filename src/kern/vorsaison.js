@@ -1,7 +1,10 @@
 /* Vorsaison: Abschlusstabellen, Meister, Pokalsieger, Auf- und Absteiger der letzten Saison */
+import { mische } from "./helfer.js";
 import { puhFinale, spieleAuslandspokale, spielePokaleDurch } from "./europa.js";
 import {
+  AMATEURE,
   AUFSTEIGER,
+  amateure,
   DEUTSCHE_LIGEN,
   aufUndAbstieg,
   berechneTabelle,
@@ -43,17 +46,18 @@ function ordne(tabelle, auf, ab) {
 }
 
 /** Saison 0 für ein neues Spiel. Sie wird rückwärts aufgebaut: Die schwächsten Vereine einer Liga sind
-    gerade aufgestiegen, die stärksten der Liga darunter gerade abgestiegen. So führt die Saison 0 genau
+    gerade aufgestiegen, die stärksten der Liga darunter gerade abgestiegen, bei den Amateuren drei
+    zufällige. So führt die Saison 0 genau
     zu den Ligen der Saison 1. Gespielt wird sie im Hintergrund, bei jedem neuen Spiel anders.
     Liefert den Rückblick `vor` und die gespielte Saison `damals`. */
 export function erfindeVorsaison(S) {
   const deutsch = DEUTSCHE_LIGEN.map((id) => S.ligen.find((l) => l.id === id)),
     reihen = deutsch.map((l) => nachStaerke(S, l)),
-    wechsel = deutsch.slice(1).map((unten, k) => ({
-      oben: deutsch[k].id,
-      unten: unten.id,
+    wechsel = deutsch.map((oben, k) => ({
+      oben: oben.id,
+      unten: deutsch[k + 1]?.id || AMATEURE,
       auf: reihen[k].slice(-AUFSTEIGER),
-      ab: reihen[k + 1].slice(0, AUFSTEIGER),
+      ab: (reihen[k + 1] || mische(amateure(S))).slice(0, AUFSTEIGER),
     })),
     /* Dieselben Vereine und Kader, aber die Ligen von damals */
     damals = {

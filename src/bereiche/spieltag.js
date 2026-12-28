@@ -2,9 +2,12 @@
 import {
   $,
   app,
+  alsStaerke,
   aufstellungsliste,
+  faehigkeitszeile,
+  kuerzel,
   tauschhinweis,
-  beschreibeTaktik,
+  trennbar,
   ergebnisliste,
   fussleiste,
   kachelleiste,
@@ -18,15 +21,21 @@ import {
 import { POKALE, RUFE } from "../datenbank/index.js";
 import {
   elfmeterschiessen,
+  elfmeterschiessenMaximum,
   rundenname,
   rundennummer,
+  schuetzenfolge,
   siegerVon,
   starteEuropa,
   starteVerlaengerung,
 } from "../kern/europa.js";
-import { bankspieler, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
-import { bericht, planeGegner, trifft } from "../kern/beobachtung.js";
+import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
+import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
 import { ligadaten } from "../kern/liga.js";
+import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
+import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
+import { beschreibeTaktik } from "../kern/spielweise.js";
+import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { VERLAENGERUNG } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
@@ -36,15 +45,13 @@ import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
-/** Ab dieser Minute erkennt man von der Bank aus, was der Gegner vorhat. */
-const DURCHSCHAUT = 15;
-
 /** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des PUH-Pokals. */
 const VIELE_PARTIEN = 30;
 
 export function anpfiff() {
   speicher.set();
   planeGegner(zustand.spiel);
+  trainiereVorDemSpiel(zustand.spiel);
   const d = zustand.spiel.europawoche ? starteEuropa(zustand.spiel) : starteSpieltag(zustand.spiel);
   zustand.partie = {
     d,
@@ -63,6 +70,8 @@ export function anpfiff() {
     /** 0 reguläre Spielzeit, 1 Verlängerung, 2 Elfmeterschießen */
     abschnitt: 0,
     elf: d.map(() => null),
+    /** Mannschaften der Manager, die vor dem Elfmeterschießen noch ihre Schützen wählen */
+    elfwahl: null,
     nw: -1,
     tm: 0,
     note: "",
@@ -81,21 +90,8 @@ export function anpfiff() {
     k: "y",
     t: "Anpfiff auf allen Plätzen!",
   });
-  for (const x of d.flatMap((m) => m.s)) if (x.hu) meldePlan(x);
   zeichne();
   taktgeber();
-}
-
-/** Sagt nach dem Anpfiff, ob der Rat des Scouts aufgeht. */
-function meldePlan(x) {
-  const h = zustand.spiel.hum.find((q) => q.club === x.ci),
-    b = bericht(zustand.spiel, h);
-  if (!b || !trifft(x.tac, b.kennung)) return;
-  zustand.partie.lines.push(
-    b.kennung === x.ziel
-      ? mannschaftszeile(x, "g", ["Scout lag richtig"])
-      : mannschaftszeile(x, "r", ["Scout lag daneben"]),
-  );
 }
 
 /** Plant den nächsten Schritt, solange nicht pausiert ist. */
@@ -151,11 +147,20 @@ export function zeigeZeile(l) {
   zustand.partie.wait = l.w || (l.hu ? 1600 : 500);
   zustand.partie.sz = l.hu ? l : null;
   zustand.partie.fresh = !!l.hu;
-  if (l.stop && !zustand.partie.skip) {
+  if (l.stop && zustand.partie.skip) wechsleVerletzte(l.stop);
+  else if (l.stop) {
     zustand.partie.pause = true;
     zustand.partie.note =
       zustand.spiel.hum.find((h) => h.club === l.stop.ci).n + ": Verletzung! Willst du wechseln?";
   }
+}
+
+/** Wer zum Abpfiff springt, überlässt dem Co-Trainer die Wechsel für Verletzte. */
+function wechsleVerletzte(x) {
+  for (const { raus, rein } of ersetzeVerletzte(x))
+    zustand.partie.lines.push(
+      mannschaftszeile(x, "g", [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }]),
+    );
 }
 
 export const spielminute = (n) =>
@@ -198,18 +203,33 @@ function naechsterAbschnitt() {
   if (P.abschnitt < 2) {
     const offen = P.d.map((m, g) => g).filter((g) => siegerVon(P.d[g]) === -1);
     P.abschnitt = 2;
-    for (const g of offen)
-      P.q.push(...elfmeterschiessen(P.d[g], P.max).map((l) => ({ ...l, g, hu: menschlich(g) })));
-    if (P.q.length) {
-      P.pause = !P.skip;
-      P.note = anlass("elfmeterhinweis");
+    if (offen.length) {
       setzeAnlass("elfmeterschiessen");
-      P.show = P.q[0].g;
       P.lines.push({ min: P.max, k: "y", t: "Elfmeterschießen!" });
+      P.elfwahl = offen.flatMap((g) => P.d[g].s.filter((x) => x.hu));
+      if (P.skip || !P.elfwahl.length) return starteElfmeter();
+      for (const x of P.elfwahl) x.schuetzen = [];
+      P.pause = true;
+      P.note = anlass("elfmeterhinweis");
+      P.show = offen.find(menschlich);
       return true;
     }
   }
-  return false;
+  /* „Zum Abpfiff“, während noch Schützen gesucht werden: Der Co-Trainer schreibt den Zettel */
+  return !!P.elfwahl && P.skip && starteElfmeter();
+}
+
+/** Alle Schützen stehen fest, die Elfmeter werden geschossen. */
+function starteElfmeter() {
+  const P = zustand.partie;
+  P.elfwahl = null;
+  P.d.forEach((m, g) => {
+    if (siegerVon(m) !== -1) return;
+    P.q.push(...elfmeterschiessen(m, P.max).map((l) => ({ ...l, g, hu: menschlich(g) })));
+  });
+  P.note = "";
+  P.show = P.q.find((l) => l.hu)?.g ?? P.show;
+  return P.q.length > 0;
 }
 
 export function berechneMinute() {
@@ -231,6 +251,7 @@ export function berechneMinute() {
   zustand.partie.d.forEach((m, g) => {
     if (m.aus) return;
     const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
+    if (menschlich(g)) ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
     zustand.partie.ball[g] = m.ball;
     const hu = menschlich(g);
     for (const l of ls) {
@@ -286,6 +307,8 @@ export function naechsterSchritt() {
 export function springeZumAbpfiff() {
   zustand.partie.skip = true;
   clearTimeout(zustand.partie.tm);
+  for (const g of zustand.partie.hg)
+    if (!zustand.partie.d[g].aus) for (const x of zustand.partie.d[g].s) if (x.hu) wechsleVerletzte(x);
   do {
     while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
     while (zustand.partie.min < zustand.partie.max) {
@@ -452,17 +475,19 @@ function rufwahl(x) {
   )}<p class="dim erklaerung">Ein Ruf wirkt zwölf Minuten, ein neuer ersetzt ihn.</p>`;
 }
 
-/** Was man dem Gegner nach einer Weile ansieht. */
+const managerVon = (x) => zustand.spiel.hum.find((h) => h.club === x.ci);
+
+/** Beim Öffnen der Trainerbank: der Spruch des Co-Trainers, falls er noch nichts erkannt hat. */
+const ratlosigkeit = (x) => (mitarbeiterAuf(managerVon(x), "co") && !x.erkannt ? ratlos(managerVon(x)) : "");
+
+/** Was der Co-Trainer über den Gegner weiß. Stellt der um, gilt das Alte, bis er es merkt. */
 function gegnerblick(x) {
-  const y = partieMit(x).s.find((q) => q !== x);
-  return zustand.partie.min < DURCHSCHAUT
-    ? bericht(
-        zustand.spiel,
-        zustand.spiel.hum.find((h) => h.club === x.ci),
-      )?.sw
-      ? ""
-      : `<p class="dim">Was ${sicher(y.c.s)} vorhat, siehst du nach einer Viertelstunde.</p>`
-    : `<p class="c">${sicher(y.c.s)} spielt ${beschreibeTaktik(y.tac)}.</p>`;
+  const g = sicher(partieMit(x).s.find((q) => q !== x).c.s);
+  return x.erkannt
+    ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(x.erkannt)}.</p>`
+    : zustand.partie.ratlos
+      ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>`
+      : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
 }
 
 const inDerKabine = () => {
@@ -488,6 +513,26 @@ const ansprachen = (hs, nm) =>
     )
     .join("");
 
+/** Ohne fünf Feldspieler schießen eben alle, die noch da sind. */
+const anzahlSchuetzen = (x) => Math.min(elfmeterschiessenMaximum, schuetzenfolge(x).length);
+
+/** Vor dem Elfmeterschießen wählt jeder Manager seine fünf Schützen in der Reihenfolge des Antippens. */
+const schuetzenwahl = (nm) =>
+  zustand.partie.elfwahl
+    .map((x) => {
+      const n = anzahlSchuetzen(x),
+        da = x.schuetzen.length,
+        /* Die Liste bleibt beim Antippen stehen, wie sie ist */
+        liste = schuetzenfolge({ ...x, schuetzen: [] });
+      return `<div class="box"><h2>${zustand.partie.elfwahl.length > 1 ? nm(x) + ": " : ""}Wer schießt?</h2><p>${da < n ? `Tippe Schütze Nummer ${da + 1} von ${n} an.` : "Der Zettel ist voll. Noch mal antippen streicht einen Namen."}</p><p class="dim erklaerung">Stärke, Form und frische Beine helfen vom Punkt, manche Fähigkeit noch mehr. Danach geht es mit den übrigen weiter.</p><div class="schuetzen">${liste
+        .map((p) => {
+          const k = x.schuetzen.indexOf(p.id);
+          return `<button class="pl ${k < 0 ? "" : "passt"}" data-a="elfer" data-v="${x.ci}/${p.id}" aria-pressed="${k >= 0}" ${k < 0 && da >= n ? "disabled" : ""}><b class="y">${k < 0 ? "–" : k + 1 + "."}</b><span>${kuerzel(p.pos)} ${sicher(p.n)}</span><i class="y" title="Stärke heute">${alsStaerke(effektiveStaerke(p, ""))}</i>${faehigkeitszeile(p)}</button>`;
+        })
+        .join("")}</div><div class="row"><button data-a="elfauto" data-v="${x.ci}">Vorschlag übernehmen</button></div></div>`;
+    })
+    .join("");
+
 export function zeichneSpieltag() {
   const m = zustand.partie.d[zustand.partie.show],
     [a, b] = m.s,
@@ -497,7 +542,7 @@ export function zeichneSpieltag() {
     hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)),
     nm = (x) => sicher(zustand.spiel.hum.find((h) => h.club === x.ci).n),
     l = zustand.partie.sz;
-  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${sicher(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${sicher(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || inDerKabine() ? "" : szene(l)}`;
+  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${trennbar(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${trennbar(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
     top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
   let h;
@@ -513,7 +558,8 @@ export function zeichneSpieltag() {
         ? `<p class="box y">${sicher(zustand.partie.note)}</p>`
         : "") +
       (inDerKabine() ? ansprachen(hs, nm) : "") +
-      `<div class="row" style="margin-top:14px">${zustand.partie.end ? "" : hs.map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
+      (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") +
+      `<div class="row" style="margin-top:14px">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : hs.filter((x) => !partieMit(x).aus).map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
    zustand.partie.d
      .map((q, g) => ({
@@ -524,7 +570,7 @@ export function zeichneSpieltag() {
        neu: zustand.partie.nw === g,
      }))
      .filter((z) => z.wb === m.wb),
- )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : `<button class="go" data-a="pause">${zustand.partie.pause ? (zustand.partie.min === 45 ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+ )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const fa = document.activeElement?.dataset?.a;
   const ball = ballstelle();
   app.innerHTML = h;
@@ -574,6 +620,7 @@ export const aktionen = {
   bench(v) {
     zustand.partie.bench = zustand.partie.d.flatMap((m) => m.s).find((x) => x.ci == v);
     zustand.partie.show = zustand.partie.d.findIndex((m) => m.s.includes(zustand.partie.bench));
+    zustand.partie.ratlos = ratlosigkeit(zustand.partie.bench);
     zustand.partie.note = "";
     zustand.markiert = null;
     clearTimeout(zustand.partie.tm);
@@ -585,7 +632,7 @@ export const aktionen = {
     zustand.partie.bench = null;
     zustand.partie.note = "";
     zustand.markiert = null;
-    if (zustand.partie.min !== 45 || zustand.partie.q.length) zustand.partie.pause = false;
+    if (!inDerKabine()) zustand.partie.pause = false;
     taktgeber();
   },
   ruf(k) {
@@ -604,6 +651,22 @@ export const aktionen = {
     if (!a) return;
     x.redeantwort = a;
     hoereAntwort(x, a);
+  },
+  elfer(v) {
+    const [ci, id] = v.split("/").map(Number),
+      x = zustand.partie.elfwahl.find((q) => q.ci === ci);
+    x.schuetzen = x.schuetzen.includes(id) ? x.schuetzen.filter((q) => q !== id) : [...x.schuetzen, id];
+  },
+  elfauto(v) {
+    const x = zustand.partie.elfwahl.find((q) => q.ci === +v);
+    x.schuetzen = schuetzenfolge({ ...x, schuetzen: [] })
+      .slice(0, anzahlSchuetzen(x))
+      .map((p) => p.id);
+  },
+  elfstart() {
+    starteElfmeter();
+    zustand.partie.pause = false;
+    taktgeber();
   },
   pause() {
     zustand.partie.pause = !zustand.partie.pause;

@@ -2,11 +2,11 @@
   "posten": {
     "co": {
       "name": "Co-Trainer",
-      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto genauer."
+      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Im Spiel sagt er dir, was der Gegner vorhat, sobald er es erkennt. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto schneller und genauer."
     },
     "physio": {
       "name": "Physio",
-      "nutzen": "Verletzte werden oft eine Woche früher gesund, und alle erholen sich etwas besser."
+      "nutzen": "Verletzte werden oft eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
     },
     "jugend": {
       "name": "Jugendleiter",
@@ -14,8 +14,22 @@
     },
     "scout": {
       "name": "Scout",
-      "nutzen": "Verrät vor jedem Spiel System und Schwachstelle des Gegners. Schätzt am Markt das Talent fremder Spieler. Je mehr Sterne, desto seltener falsch."
+      "nutzen": "Beobachtet, was der nächste Gegner meistens spielt und wo er schwach ist. Am Spieltag kann der es sich anders überlegen. Schätzt am Markt das Talent fremder Spieler. Je mehr Sterne, desto seltener falsch."
     }
+  },
+  "behandlung": {
+    "sofort": [
+      "{n} hat einmal gedrückt, es hat geknackt, und {p} kann wieder laufen. Für das nächste Spiel ist alles gut.",
+      "Halb so wild: {n} hat {p} mit Eis und gutem Zureden sofort wieder hinbekommen."
+    ],
+    "gelindert": [
+      "{n} war schnell zur Stelle: {p} fehlt eine Woche kürzer als befürchtet.",
+      "Schreck in der Arztpraxis: Dank {n} braucht {p} eine Woche weniger."
+    ],
+    "frueher": [
+      "{n} hat Wunder gewirkt: {p} ist eine Woche früher fit.",
+      "{p} wirft die Krücken weg, eine Woche zu früh. {n} nickt zufrieden."
+    ]
   },
   "personen": [
     {

@@ -1,55 +1,70 @@
-/* Gegnerbeobachtung: Jeder Gegner eines Managers hat in jedem Spiel eine Schwachstelle.
-   Wer sie mit seiner Taktik trifft, spielt stärker. Der Scout verrät sie vorher. */
-import { SCHWACHSTELLEN } from "../datenbank/index.js";
+/* Gegnerbeobachtung: Jeder Gegner eines Managers hat in jedem Spiel eine Schwachstelle. Wer sie mit
+   seiner Taktik trifft, spielt stärker. Der Scout meldet vorher, was der Gegner üblicherweise spielt,
+   der Co-Trainer sieht im Spiel, was er wirklich spielt. Irren können sich beide. */
+import { FORMATIONEN, SCHWACHSTELLEN, SPIELTEXTE } from "../datenbank/index.js";
+import { eingespieltestes } from "./eingespieltheit.js";
 import { istDran, naechstePartie } from "./europa.js";
 import { waehle, zufall } from "./helfer.js";
-import { mitarbeiterAuf, trefferquote } from "./mitarbeiter.js";
-import { planDesComputers } from "./spielweise.js";
+import { blickDesCoTrainers, mitarbeiterAuf, trefferquote } from "./mitarbeiter.js";
+import { fuelle, waehleFrisch } from "./spieltexte.js";
+import { beschreibeTaktik, planDesComputers, stammspielweise, ueberrasche } from "./spielweise.js";
 
 /** So viel stärker spielt eine Mannschaft, deren Taktik die Schwachstelle trifft.
     Ein Systemwechsel kostet Eingespieltheit und bringt deshalb mehr. */
 const TREFFER = 1.06,
   TREFFER_SYSTEM = 1.12;
 
+/** Schwachstellen, die es nur bei passender Taktik des Gegners gibt. */
+const NUR_WENN = {
+  konter: ({ aus }) => aus > 0,
+  spitzen: ({ f }) => FORMATIONEN[f][2] === 2,
+};
+
+/** Alle Schwachstellen, die zu dieser Taktik passen. Ohne `plan`, also bei Managern, nur die, die
+    immer gehen. */
+export const moeglicheSchwachstellen = (plan) =>
+  Object.keys(SCHWACHSTELLEN).filter((k) => !NUR_WENN[k] || (!!plan && NUR_WENN[k](plan)));
+
 /** Legt Taktik und Schwachstelle der nächsten Gegner fest, falls noch nicht geschehen.
-    `f` System, `aus` Ausrichtung, `sw` Spielweise, `s` Schwachstelle, `irrtum` was ein irrender Scout meldet, `r` sein Würfelwurf */
+    `f` System, `aus` Ausrichtung, `sw` Spielweise und `s` Schwachstelle sind die Wahrheit im Spiel.
+    `meld` ist, was ein guter Scout meldet, `irrtum`, was ein irrender meldet, `r` sein Würfelwurf. */
 export function planeGegner(S) {
   if (S.vorb) return;
   for (const h of S.hum) {
     if (!istDran(S, h)) continue;
     const wann = [S.season, S.rd, S.europawoche ? 1 : 0, h.club].join("/");
-    if (h.geg?.wann === wann) continue;
+    /* Bis Version 2.6 gab es `meld` nicht, dann wird neu geplant */
+    if (h.geg?.wann === wann && h.geg.meld) continue;
     const g = naechstePartie(S, h.club),
       ci = g.h === h.club ? g.a : g.h,
-      s = waehle(Object.keys(SCHWACHSTELLEN));
+      mensch = S.hum.some((q) => q.club === ci),
+      mitSchwaeche = (plan, ausser) => ({
+        ...plan,
+        s: waehle(moeglicheSchwachstellen(!mensch && plan).filter((k) => k !== ausser)),
+      }),
+      ueblich = { ...planDesComputers(S, ci, h.club), f: eingespieltestes(S.clubs[ci]) },
+      meld = mitSchwaeche(ueblich),
+      plan = ueberrasche(ueblich),
+      passt = moeglicheSchwachstellen(!mensch && plan).includes(meld.s);
     h.geg = {
       wann,
       ci,
-      ...planDesComputers(S, ci, h.club),
-      s,
-      irrtum: waehle(Object.keys(SCHWACHSTELLEN).filter((k) => k !== s)),
+      ...(passt ? { ...plan, s: meld.s } : mitSchwaeche(plan)),
+      meld,
+      irrtum: mitSchwaeche({ f: ueblich.f, aus: waehle([-1, 0, 1]), sw: stammspielweise() }, meld.s),
       r: zufall(),
     };
   }
 }
 
-/** Der Bericht des Scouts oder null: { system, sicher, aus, sw, schwach, kennung }.
+/** Der Bericht des Scouts oder null: { system, aus, sw, schwach, kennung }.
     Ausrichtung und Spielweise eines anderen Managers verrät er nicht. */
 export function bericht(S, h) {
   const g = h.geg;
-  if (S.vorb || !g || !mitarbeiterAuf(h, "scout")) return null;
-  const kennung = g.r < trefferquote(h) ? g.s : g.irrtum,
-    mensch = S.hum.find((q) => q.club === g.ci),
-    c = S.clubs[g.ci],
-    /* Mitspieler am Gerät stellen selbst auf: Da kennt der Scout nur das eingespielteste System. */
-    system = mensch ? Object.keys(c.eing).reduce((a, b) => (c.eing[b] > c.eing[a] ? b : a)) : g.f;
-  return {
-    system,
-    sicher: !mensch,
-    ...(!mensch && { aus: g.aus, sw: g.sw }),
-    kennung,
-    schwach: SCHWACHSTELLEN[kennung],
-  };
+  if (S.vorb || !g?.meld || !mitarbeiterAuf(h, "scout")) return null;
+  const { f, aus, sw, s } = g.r < trefferquote(h) ? g.meld : g.irrtum,
+    mensch = S.hum.some((q) => q.club === g.ci);
+  return { system: f, ...(!mensch && { aus, sw }), kennung: s, schwach: SCHWACHSTELLEN[s] };
 }
 
 /** Trifft diese Taktik die Schwachstelle? */
@@ -62,3 +77,42 @@ export function trifft(tac, kennung) {
 /** Faktor auf alle Mannschaftsteile. */
 export const planwirkung = (tac, kennung) =>
   !trifft(tac, kennung) ? 1 : SCHWACHSTELLEN[kennung].systeme ? TREFFER_SYSTEM : TREFFER;
+
+/* ---------- Co-Trainer im Spiel ---------- */
+
+const gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus;
+
+/** Füllt einen Spruch des Co-Trainers: {n} sein Name, {g} der Gegner, {x} dessen Taktik in Worten. */
+function spruch(sorte, name, x, y, seite, sichtbar) {
+  const vorlage = waehleFrisch(SPIELTEXTE[sorte], sichtbar)
+    .replace("{n}", name)
+    .replace("{x}", `${y.tac.f} ${beschreibeTaktik(y.tac)}`);
+  return fuelle(vorlage, { v: x.c.s, g: y.c.s }, seite);
+}
+
+/** Jede Minute schaut der Co-Trainer jedes Managers hin. Erkennt er etwas Neues, merkt er es sich in
+    `x.erkannt` und sagt Bescheid. Nach jeder Umstellung des Gegners fängt er von vorn an.
+    Liefert Tickerzeilen. */
+export function beobachte(S, m, min) {
+  return m.s.flatMap((x, i) => {
+    const h = x.hu && S.hum.find((q) => q.club === x.ci),
+      y = m.s[1 - i];
+    if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
+    const neu = !!x.erkannt;
+    x.erkannt = { sw: y.tac.sw, aus: y.tac.aus };
+    return [
+      {
+        min,
+        ci: x.ci,
+        k: "c",
+        w: 2600,
+        ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
+        kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null },
+      },
+    ];
+  });
+}
+
+/** Was der Co-Trainer sagt, wenn man ihn fragt und er noch nichts erkannt hat. */
+export const ratlos = (h) =>
+  waehleFrisch(SPIELTEXTE.coratlos).replace("{n}", mitarbeiterAuf(h, "co").name);

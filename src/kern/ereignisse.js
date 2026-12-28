@@ -64,6 +64,8 @@ const BEDINGUNGEN = {
   liga: (S, h, w) => w.includes(liga(S, h).id),
   pokal: (S, h, w) => (w === "puh" ? ["P"] : ["L", "C", "U"]).some((k) => imPokal(S, k, h.club)),
   fan: (S, h, w) => (w === "tief" ? S.clubs[h.club].fan < 30 : S.clubs[h.club].fan > 80),
+  /* Das nächste Ligaspiel ist zu Hause */
+  heim: (S, h) => ligaVon(S, h.club).fx[S.rd]?.some(([heim]) => heim === h.club) ?? false,
   preis: (S, h, w) => S.clubs[h.club].price >= w,
   mehrere: (S) => S.hum.length > 1,
   sponsor: (S, h) => S.clubs[h.club].sp != null,

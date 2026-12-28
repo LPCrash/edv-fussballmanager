@@ -8,11 +8,11 @@ import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
 import { ausDreiStufen, gibTalent, talentSpaeter } from "./talent.js";
 import { stammspielweise } from "./spielweise.js";
-import { neuerVerein, vereinsstaerke } from "./verein.js";
+import { neuerVerein, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
 import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.js";
 import { neuePokalsaison } from "./europa.js";
-import { nachwuchsbonus } from "./mitarbeiter.js";
+import { uebernimmVerein, umzug } from "./amt.js";
 import { schnellePartie } from "./spielberechnung.js";
 import { neueMarktwoche } from "./transfers.js";
 import { beginneVorbereitung } from "./vorbereitung.js";
@@ -27,6 +27,18 @@ export const ligadaten = (id) => LIGEN.find((l) => l.id === id);
 
 /** Die deutschen Ligen von oben nach unten. */
 export const DEUTSCHE_LIGEN = LIGEN.filter((l) => l.land === "Deutschland").map((l) => l.id);
+
+/** Vereinsnummern der drei deutschen Ligen. */
+export const deutscheVereine = (S) => S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).flatMap((l) => l.cl);
+
+/** Unter der 3. Liga: kein Spielbetrieb, nur ein Topf, aus dem Aufsteiger und Pokalgegner kommen. */
+export const AMATEURE = "amateur";
+
+/** Alle deutschen Vereine, die gerade in keiner Liga spielen. */
+export const amateure = (S) =>
+  VEREINE.flatMap((v, i) =>
+    (v.liga === AMATEURE || DEUTSCHE_LIGEN.includes(v.liga)) && !ligaVon(S, i) ? [i] : [],
+  );
 
 /** Hin- und Rückrunde; die Einträge sind Vereinsnummern. */
 export function erstelleSpielplan(vereine) {
@@ -136,7 +148,11 @@ export function spieleHintergrund(S, liga) {
   );
 }
 
-/** Auf- und Absteiger: je Grenze zwischen zwei deutschen Ligen, wer rauf und wer runter geht. */
+/** Welche Amateurvereine aufsteigen, entscheidet am Saisonende das Los. Es gilt bis zur neuen Saison. */
+export const loseAufsteiger = (S) => (S.rauf ??= mische(amateure(S)).slice(0, AUFSTEIGER));
+
+/** Auf- und Absteiger: je Grenze zwischen zwei deutschen Ligen und unter der 3. Liga, wer rauf und wer
+    runter geht. */
 export function aufUndAbstieg(S) {
   const t = DEUTSCHE_LIGEN.map((id) =>
     berechneTabelle(
@@ -144,27 +160,32 @@ export function aufUndAbstieg(S) {
       S.ligen.find((l) => l.id === id),
     ).map((z) => z.i),
   );
-  return t.slice(1).map((unten, k) => ({
+  return t.map((oben, k) => ({
     oben: DEUTSCHE_LIGEN[k],
-    unten: DEUTSCHE_LIGEN[k + 1],
-    ab: t[k].slice(-AUFSTEIGER),
-    auf: unten.slice(0, AUFSTEIGER),
+    unten: DEUTSCHE_LIGEN[k + 1] || AMATEURE,
+    ab: oben.slice(-AUFSTEIGER),
+    auf: t[k + 1]?.slice(0, AUFSTEIGER) || loseAufsteiger(S),
   }));
 }
 
-/** Wer ab 30 noch keine Eigenschaft hat, wird mit dieser Chance im Sommer zum Vereinsurgestein. */
+/** Wer ab 30 noch keine Fähigkeit hat, wird mit dieser Chance im Sommer zum Vereinsurgestein. */
 const URGESTEIN = 0.06;
 
 /** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
-    damit die Ligen über viele Jahre ihr Niveau behalten. */
+    damit die Ligen über viele Jahre ihr Niveau behalten. Bei Managern rückt niemand von selbst nach.
+    Liefert dafür Meldungen für die Zeitung. */
 function altereKader(c, manager) {
-  const nachwuchs = manager ? nachwuchsbonus(manager) : 0;
+  const news = [];
   const neue = [],
     lehrmeister = c.pl.some((p) => p.t === "stein");
-  c.pl = c.pl.map((p) => {
+  c.pl = c.pl.flatMap((p) => {
     p.age++;
     if (p.age > 35) {
-      const q = neuerSpieler(p.pos, c.base - 1.3 + nachwuchs, zufallszahl(18, 20), undefined, [...c.pl, ...neue], c.base);
+      if (manager) {
+        news.push(`${p.n} hängt mit ${p.age} die Schuhe an den Nagel. Der Nagel hält, das Knie nicht mehr.`);
+        return [];
+      }
+      const q = neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20), undefined, [...c.pl, ...neue], c.base);
       neue.push(q);
       return q;
     }
@@ -177,7 +198,10 @@ function altereKader(c, manager) {
       9.9,
     ).toFixed(1);
     /* Sonst stürben die Urgesteine mit den Jahren aus */
-    if (!p.t && p.age >= URGESTEIN_AB && zufall() < URGESTEIN) p.t = "stein";
+    if (!p.t && p.age >= URGESTEIN_AB && zufall() < URGESTEIN) {
+      p.t = "stein";
+      news.push(`${p.n} ist jetzt ein Vereinsurgestein. Die Kurve übt schon den Sprechchor.`);
+    }
     Object.assign(p, {
       form: zufallszahl(-1, 1),
       fit: zufallszahl(88, 100),
@@ -188,12 +212,20 @@ function altereKader(c, manager) {
     });
     return p;
   });
-  if (manager) return;
+  if (manager) return news;
   const abstand = (c.base + 0.4 - vereinsstaerke(c)) * 0.5;
   for (const p of c.pl) p.s = +begrenze(p.s + abstand, 1.5, 9.9).toFixed(1);
 }
 
+/** Wer im Amt bleiben darf, bekommt vom Vorstand im Sommer so viele Punkte dazu. */
+const VERTRAUEN = 10;
+/** Plätze, die ein Aufsteiger der Amateure mindestens hat, notfalls auf einer Stahlrohrtribüne. */
+const STAHLROHR = 8000;
+/** `land` der Vereine ohne Liga. */
+const LAND_AMATEURE = "Amateure";
+
 export function neueSaison(S) {
+  const gefeuert = (h) => h.gefeuert?.season === S.season - 1;
   setzeIds(Math.max(...S.clubs.flatMap((c) => c.pl.map((p) => p.id))) + 1);
   const wechsel = aufUndAbstieg(S),
     neu = new Map(),
@@ -201,11 +233,12 @@ export function neueSaison(S) {
   S.vor = rueckblick(S);
   archiv.push(packeSaison(S, S.vor));
   delete S.auslandspokal;
+  delete S.rauf;
   for (const w of wechsel) {
     const oben = S.ligen.find((l) => l.id === w.oben),
       unten = S.ligen.find((l) => l.id === w.unten);
     oben.cl = oben.cl.filter((i) => !w.ab.includes(i)).concat(w.auf);
-    unten.cl = unten.cl.filter((i) => !w.auf.includes(i)).concat(w.ab);
+    if (unten) unten.cl = unten.cl.filter((i) => !w.auf.includes(i)).concat(w.ab);
     for (const i of w.auf) {
       S.clubs[i].base = +(S.clubs[i].base + 0.3).toFixed(1);
       neu.set(i, "Aufgestiegen! Der Zeugwart hat vor Freude die Trikots gebügelt. ");
@@ -214,21 +247,21 @@ export function neueSaison(S) {
       S.clubs[i].base = +(S.clubs[i].base - 0.3).toFixed(1);
       neu.set(i, "Abgestiegen. Die Auswärtsfahrten werden kürzer, die Gesichter länger. ");
     }
+    if (w.unten === AMATEURE) tauscheMitAmateuren(S, w, neu);
   }
+  const sommer = new Map(),
+    deutsche = deutscheVereine(S);
   S.clubs.forEach((c, i) => {
     c.sp = null;
     delete c.bande;
-    c.board = Math.max(50, c.board);
-    const liga = ligaVon(S, i);
-    if (liga && DEUTSCHE_LIGEN.includes(liga.id)) {
-      altereKader(
-        c,
-        S.hum.find((h) => h.club === i),
-      );
+    const h = S.hum.find((q) => q.club === i);
+    if (deutsche.includes(i)) {
+      sommer.set(i, altereKader(c, h));
       sommerpause(c);
       c.xi = besteElf(c);
     } else {
-      /* Ausländische Vereine: neue Kader bei Bedarf, Stärke pendelt um den Wert der Datenbank */
+      /* Amateure und ausländische Vereine: neue Kader bei Bedarf, Stärke pendelt um den Wert der
+         Datenbank */
       c.pl = [];
       c.xi = [];
       c.base = +(c.base + (VEREINE[i].staerke - c.base) * 0.3 + (zufall() - 0.5) * 0.7).toFixed(1);
@@ -244,19 +277,52 @@ export function neueSaison(S) {
   S.hum.forEach((h) => {
     h.bill = null;
     h.folgen = [];
-    h.vorbuch = h.buch;
+    /* Wer gerade erst übernommen hat, startet mit frischem Vertrauen */
+    if (gefeuert(h)) delete h.vorbuch;
+    else {
+      h.vorbuch = h.buch;
+      S.clubs[h.club].board = Math.min(100, S.clubs[h.club].board + VERTRAUEN);
+    }
     h.buch = neuesKassenbuch(S);
     neueVertraege(S, h);
     zieheEreignis(S, h);
     h.news = [
-      (neu.get(h.club) || "Neue Saison, neues Glück, alter Kaffee. ") +
+      (neu.get(h.club) ||
+        (h.gefeuert ? "Neuer Verein, neues Glück, alter Kaffee. " : "Neue Saison, neues Glück, alter Kaffee. ")) +
         "Ziel des Vorstands: Platz " +
         saisonziel(S, h.club) +
         ".",
+      ...(sommer.get(h.club) || []),
     ];
+    delete h.gefeuert;
     neueJugend(S, h);
   });
   neueMarktwoche(S);
+}
+
+/** Vereine wechseln zwischen 3. Liga und Amateuren. Ein Manager, der dabei absteigt, wird entlassen und
+    übernimmt einen Aufsteiger. */
+function tauscheMitAmateuren(S, { auf, ab }, neu) {
+  for (const i of auf) {
+    const c = S.clubs[i];
+    sorgeFuerKader(c);
+    delete c.land;
+    c.cap = Math.max(c.cap, STAHLROHR);
+    Object.assign(c, { board: 60, fan: 60 });
+  }
+  for (const i of ab) {
+    S.clubs[i].land = LAND_AMATEURE;
+    const h = S.hum.find((q) => q.club === i);
+    if (!h) continue;
+    const ziel = auf.find((k) => !S.hum.some((q) => q.club === k)),
+      [von, nach] = [S.clubs[i].n, S.clubs[ziel].n];
+    uebernimmVerein(S, h, ziel);
+    h.gefeuert = { season: S.season, von };
+    neu.set(
+      ziel,
+      `ENTLASSEN! ${von} spielt jetzt bei den Amateuren, da macht der Platzwart alles allein. Aufsteiger ${nach} sucht dich.${umzug(h)} `,
+    );
+  }
 }
 
 /** Bringt ältere Spielstände auf den heutigen Aufbau.

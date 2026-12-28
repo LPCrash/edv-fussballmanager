@@ -100,62 +100,125 @@
     "DRIN! {k} war richtig unterwegs, nur zu spät.",
     "DRIN! {a} mit verbundenen Nerven."
   ],
-  "rufaufgut": [
+  "rufaufgutrueckstand": [
     "{v} hört dich bis zur Eckfahne. {b} krempelt die Ärmel hoch.",
-    "{b} klatscht in die Hände: „Ihr habt den Trainer gehört!“"
+    "{b} holt den Ball selbst aus dem Netz und rennt zum Anstoßkreis.",
+    "{b} klatscht in die Hände: „Ihr habt den Trainer gehört, da geht noch was!“"
   ],
-  "rufaufmatt": [
+  "rufaufgutnochmal": [
+    "Noch einmal der gleiche Ruf. {b} grinst und rennt trotzdem los.",
+    "{v} kennt den Spruch schon, aber hinten liegen will keiner."
+  ],
+  "rufaufmattremis": [
     "{b} nickt. Etwas mehr Schwung ist da.",
-    "{v} legt einen Gang zu. Es war der zweite."
+    "{v} legt einen Gang zu. Es war der zweite.",
+    "Unentschieden ist {b} auch zu wenig. {v} rückt fünf Meter vor."
   ],
-  "rufaufnix": [
+  "rufaufmattnochmal": [
+    "{b} ruft zurück: „Ja doch!“ Ein bisschen hilft es noch.",
+    "Der Spruch hat schon mal besser gezogen. {v} trabt immerhin."
+  ],
+  "rufaufnixfuehrung": [
     "{b} zeigt fragend auf die Anzeigetafel. Ihr führt doch.",
-    "„Auf geht’s? Wohin denn noch?“, fragt {b}."
+    "„Auf geht’s? Wohin denn noch?“, fragt {b}.",
+    "{v} liegt vorn und winkt freundlich zurück. Mehr passiert nicht."
   ],
-  "rufruhiggut": [
+  "rufaufnixnochmal": [
+    "„Den hatten wir heute schon“, ruft {b}.",
+    "{v} hört nur noch Rauschen von der Bank."
+  ],
+  "rufruhiggutfuehrung": [
     "{b} nimmt das Tempo raus. {v} spielt wie beim Kaffeekränzchen, nur besser.",
-    "{v} atmet durch. Der Ball läuft, der Gegner auch."
+    "{v} atmet durch. Der Ball läuft, der Gegner auch.",
+    "{b} setzt den Fuß auf den Ball. Der knappe Vorsprung fühlt sich gleich dicker an."
   ],
-  "rufruhigmatt": [
+  "rufruhigmattfuehrung": [
+    "Bei dem Vorsprung war {b} schon ruhig. Jetzt noch etwas mehr.",
+    "{v} lässt den Ball laufen. {b} pfeift dabei ein Lied."
+  ],
+  "rufruhigmattremis": [
     "{b} hebt den Daumen. Es wird etwas geordneter.",
     "{v} sortiert sich. Sogar die Stutzen sitzen."
   ],
-  "rufruhignix": [
+  "rufruhigmattnochmal": [
+    "{b} ist schon so ruhig, dass der Platzwart nachschaut.",
+    "Noch ruhiger? {v} versucht es im Flüsterton."
+  ],
+  "rufruhignixrueckstand": [
     "Ruhig? Ihr liegt hinten! {b} schüttelt den Kopf.",
-    "{v} wird so ruhig, dass {b} gähnt."
+    "{v} soll ruhig bleiben und liegt hinten. {b} sucht die versteckte Kamera."
+  ],
+  "rufruhignixnochmal": [
+    "„Noch ruhiger, und ich schlafe“, ruft {b}.",
+    "{v} ist ruhig. Das war schon das ganze Problem."
   ],
   "rufschiesstgut": [
     "{b} zieht jetzt aus allen Lagen ab. Der Ballholer lässt grüßen.",
     "{v} schießt ab sofort auf alles, was wie ein Tor aussieht."
   ],
-  "rufschiesstmatt": [
-    "{b} schießt. Aber die Zielscheibe hat er im Bus gelassen.",
-    "{v} schießt noch mal öfter. Die Frage ist, wohin."
+  "rufschiesstgutrueckstand": [
+    "{v} liegt hinten und schießt jetzt, sobald das Tor am Horizont auftaucht."
   ],
-  "rufschiesstnix": [
-    "{b} schießt sich einen Schuh vom Fuß. Mehr war nicht drin."
+  "rufschiesstgutfuehrung": [
+    "{v} führt und will mehr. {b} zielt schon beim Einwurf aufs Tor."
+  ],
+  "rufschiesstgutremis": [
+    "Von allein fällt hier nichts. {b} lädt durch."
+  ],
+  "rufschiesstmattnochmal": [
+    "{v} schießt noch mal öfter. Die Frage ist, wohin.",
+    "{b} schießt ja schon. Die Zielscheibe liegt noch im Bus."
+  ],
+  "rufschiesstnixnochmal": [
+    "{b} schießt sich einen Schuh vom Fuß. Mehr war nicht drin.",
+    "„Womit denn noch?“, ruft {b}. Alle Bälle liegen im Nachbargarten."
   ],
   "ruflauftgut": [
     "{v} rennt wie auf der Flucht. {b} flucht auch.",
     "{b} sprintet los und murmelt etwas über deine Mutter."
   ],
-  "ruflauftmatt": [
+  "ruflauftgutrueckstand": [
+    "{v} läuft dem Rückstand hinterher, jetzt aber mit Tempo."
+  ],
+  "ruflauftgutfuehrung": [
+    "{b} führt und rennt trotzdem. Aus Angst, sagt er."
+  ],
+  "ruflauftgutremis": [
+    "{b} rennt los, als gäbe es nach dem Abpfiff nur eine Dusche."
+  ],
+  "ruflauftgutnochmal": [
+    "„Graupen“ zum Zweiten. {b} rennt, aber jetzt mit Hass im Blick.",
+    "{v} läuft wieder. Die Zungen laufen mit."
+  ],
+  "ruflauftmattnochmal": [
     "{b} rennt, aber nur noch aus Trotz.",
-    "{v} läuft. Die Zungen laufen mit."
+    "{v} läuft. {b} hört dabei das eigene Herz."
   ],
-  "ruflauftnix": [
-    "{b} hört nur noch das eigene Herz. Da rennt keiner mehr."
-  ],
-  "rufschirigut": [
+  "rufschirigutheim": [
     "Die Kurve pfeift mit! {v} wächst einen halben Kopf.",
-    "Das ganze Stadion sucht jetzt die Brille vom Schiri. {v} bekommt Flügel."
+    "Das ganze Stadion sucht jetzt die Brille vom Schiri. {v} bekommt Flügel.",
+    "Der Heimblock singt vom Optiker. {b} singt mit und grätscht im Takt."
   ],
-  "rufschirimatt": [
-    "Ein paar Fans von {v} pfeifen mit. Einer mit der Trillerpfeife.",
-    "Die mitgereisten Fans von {v} schimpfen mit. Der Schiri zuckt die Schultern."
+  "rufschirigutgast": [
+    "Der Gästeblock von {v} ist klein, aber jetzt sehr laut.",
+    "Die mitgereisten Fans reichen eine Lesebrille durch den Zaun. {b} bedankt sich.",
+    "Alle gegen {v}, sogar der Schiri! {b} spielt jetzt aus Trotz."
   ],
-  "rufschirinix": [
-    "Den Witz kennt die Kurve schon. {b} auch."
+  "rufschirigutneutral": [
+    "Der Block von {v} fordert im Chor einen Sehtest. {b} dirigiert.",
+    "Halb der Platz lacht, der Block von {v} tobt. {b} ist hellwach."
+  ],
+  "rufschirigutnochmal": [
+    "Wieder die Brille! Der Block von {v} hat inzwischen eine zweite Strophe.",
+    "Der Schiri putzt sich demonstrativ die Augen. Die Fans von {v} toben noch einmal."
+  ],
+  "rufschirimattnochmal": [
+    "Ein paar Fans von {v} pfeifen noch mit. Einer mit der Trillerpfeife.",
+    "Die Fans von {v} schimpfen aus Gewohnheit mit. Der Schiri zuckt die Schultern."
+  ],
+  "rufschirinixnochmal": [
+    "Den Witz kennen die Fans schon. {b} auch.",
+    "Der Schiri trägt jetzt wirklich eine Brille. Der Spruch ist damit durch."
   ],
   "ruftribuene": [
     "Der Schiri hat sehr gute Ohren. Der Trainer von {v} muss auf die Tribüne. Dort gibt es wenigstens Wurst."
@@ -183,17 +246,21 @@
     "Der Eimer fliegt, {b} ist beleidigt. Dabei lief es doch.",
     "{v} schleicht aus der Kabine. Der Eimer hatte recht wenig getan."
   ],
-  "umkurz": [
-    "{v} stellt um und spielt jetzt mit Kurzpässen."
+  "coerkannt": [
+    "{n} tippt dir auf die Schulter: {g} spielt {x}.",
+    "{n} klappt das Notizbuch zu: {g} spielt {x}. Ganz sicher. Fast.",
+    "{n} hat genug gesehen: {g} spielt {x}."
   ],
-  "umflug": [
-    "{v} stellt um: Ab jetzt geht es über die Flügel."
+  "coumgestellt": [
+    "{n} springt auf: {g} hat umgestellt! Jetzt {x}.",
+    "{n} radiert wild: {g} spielt jetzt {x}."
   ],
-  "umkonter": [
-    "{v} stellt um und lauert jetzt auf Konter."
-  ],
-  "umlang": [
-    "{v} stellt um: Ab jetzt lang und weit. Köpfe einziehen!"
+  "coratlos": [
+    "{n} kratzt sich am Kopf. Entweder ist das ein Geheimplan oder gar keiner.",
+    "{n} murmelt: „Die spielen Fußball. Mehr weiß ich noch nicht.“",
+    "{n} hat drei Theorien und keinen Beweis.",
+    "{n} hält das Fernglas noch falsch herum.",
+    "{n} schaut aufs Klemmbrett. Dort steht nur „Milch, Eier, Brot“."
   ],
   "rotwechsel": [
     "{v} stellt nach dem Platzverweis um: {b} kommt, {a} muss dafür runter.",
@@ -202,12 +269,6 @@
   "rotruecken": [
     "{v} sortiert sich zu zehnt neu. {a} hilft jetzt woanders aus.",
     "{v} verschiebt das Loch: {a} bekommt einen neuen Arbeitsplatz."
-  ],
-  "umvor": [
-    "{v} wirft alles nach vorn. Hinten ist jetzt Platz für Konter."
-  ],
-  "ummauer": [
-    "{v} mauert jetzt. Der Maurermeister auf der Tribüne nickt."
   ],
   "jubelheimeigen": [
     "Geschenke nimmt man an. Das Stadion tobt.",

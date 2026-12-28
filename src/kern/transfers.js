@@ -11,6 +11,7 @@ import {
   entferne,
   frischeIds,
   kenntNamen,
+  lasseToreDa,
   marktwert,
   nimmAuf,
   ordneKader,
@@ -260,7 +261,8 @@ function begruesse(S, h, p) {
   ergaenzeElf(c);
 }
 
-function verabschiede(S, h, p) {
+/** `nach` ist der neue Verein, leer bei einem Abgang ohne Ziel. */
+function verabschiede(S, h, p, nach) {
   const c = verein(S, h);
   if (istStar(c, p)) aendereStimmung(c, "fan", -4);
   if (istUrgestein(p)) aendereStimmung(c, "fan", -FANTRAUER);
@@ -269,6 +271,7 @@ function verabschiede(S, h, p) {
   /* Alle anderen Angebote für ihn sind hinfällig */
   h.kauf = (h.kauf || []).filter((a) => a.id !== p.id);
   S.markt.gebote = S.markt.gebote.filter((g) => g.id !== p.id || g.club !== h.club);
+  lasseToreDa(S, h.club, p, nach);
   entferne(c, p);
   ergaenzeElf(c);
 }
@@ -289,6 +292,7 @@ export function unterschreibe(S, h, nr) {
   for (const q of S.hum) if (q.verh) delete q.verh[nr];
   if (!e.p) {
     if (istUrgestein(p)) aendereStimmung(alt, "fan", -FANTRAUER);
+    lasseToreDa(S, e.club, p, h.club);
     entferne(alt, p);
     frischeIds(S);
     besorgeErsatz(alt, p);
@@ -374,11 +378,12 @@ export function verkaufe(S, h, nr) {
   if (!p || a.aus || !marktOffen(S) || istFrisch(S, p) || abgangVerboten(c, p)) return false;
   const neu = S.clubs[a.club],
     abschied = abschiedstext(c, p);
-  verabschiede(S, h, p);
+  verabschiede(S, h, p, a.club);
   buche(S, h, "verkauf", a.betrag);
   /* Deutsche Vereine sortieren dafür jemanden aus, im Ausland gibt es keine festen Kader */
   if (computervereine(S).includes(a.club)) {
     const q = neu.pl.find((x) => x.pos === p.pos && kenntNamen({ pl: [x] }, p)) || schwaechster(neu, p.pos);
+    lasseToreDa(S, a.club, q);
     entferne(neu, q);
     frischeIds(S);
     nimmAuf(neu, p);
@@ -399,7 +404,7 @@ export function lasseZiehen(S, h, id) {
     p = spielerVon(c, id);
   if (!p || !marktOffen(S) || abgangVerboten(c, p)) return false;
   verabschiede(S, h, p);
-  buche(S, h, "personal", -abfindungFuer(p));
+  buche(S, h, "gehalt", -abfindungFuer(p));
   melde(S, `${p.n} (${p.age}) verlässt ${c.s} mit einem Blumenstrauß.${abschiedstext(c, p)}`);
   return true;
 }
@@ -474,7 +479,7 @@ export function schlageEin(S, h, nr) {
   if (nein) return nein;
   if (verein(S, kaeufer).cash < g.betrag) return `Der Scheck von ${kaeufer.n} ist nicht gedeckt.`;
   const abschied = abschiedstext(S.clubs[g.club], p);
-  verabschiede(S, verkaeufer, p);
+  verabschiede(S, verkaeufer, p, kaeufer.club);
   buche(S, verkaeufer, "verkauf", g.betrag);
   buche(S, kaeufer, "kauf", -g.betrag);
   begruesse(S, kaeufer, p);
@@ -503,9 +508,12 @@ function computerwechsel(S) {
     return i !== von && d > 0.2 && d < 1.6 && q.s < p.s - 0.3 && !kenntNamen(b, p, q) && !kenntNamen(a, q, p);
   });
   if (!ziele.length) return "";
-  const b = S.clubs[waehle(ziele)],
+  const nach = waehle(ziele),
+    b = S.clubs[nach],
     q = schwaechster(b, p.pos),
     betrag = rundeBetrag(marktwert(p) * zwischen(ANGEBOT_ANRUF));
+  lasseToreDa(S, von, p, nach);
+  lasseToreDa(S, nach, q, von);
   entferne(a, p);
   entferne(b, q);
   frischeIds(S);
@@ -575,7 +583,7 @@ export function neueMarktwoche(S, leise = false) {
 export function raeumeMarkt(S, h, alterVerein) {
   if (!S.markt) return;
   frischeIds(S);
-  ordneKader(S.clubs[alterVerein]);
+  ordneKader(S, alterVerein);
   h.verh = {};
   h.kauf = [];
   delete h.zug;

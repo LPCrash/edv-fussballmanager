@@ -8,6 +8,7 @@ import { neuesSpiel } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { grad } from "../src/kern/spieler.js";
 import { aendereUebung, lerneFaehigkeit, uebeFaehigkeiten, verarbeiteErlebnisse } from "../src/kern/uebung.js";
+import { trainiere, trainiereVorDemSpiel } from "../src/kern/training.js";
 import { schliesseSpieltagAb } from "../src/kern/woche.js";
 
 globalThis.document ??= { querySelector: () => null };
@@ -102,11 +103,18 @@ test("Neue Trainings gelten genau ein Spiel, Zweikampf nimmt dem Gegner Chancen"
   S.vorb = 0;
   const woche = (t) => {
     c.tr = t;
+    S.europawoche = false;
+    trainiereVorDemSpiel(S);
+    const boni = [c.schuss, c.std, c.zwk, c.pen];
     schliesseSpieltagAb(S, starteSpieltag(S));
-    return [c.schuss, c.std, c.zwk];
+    S.europawoche = false;
+    assert.deepEqual([c.schuss, c.std, c.zwk, c.pen], [0, 0, 0, 0], "Nach dem Abpfiff ist alles vorbei");
+    return boni;
   };
-  assert.deepEqual(woche("standard"), [0, 1, 0]);
-  assert.deepEqual(woche("zwei"), [0, 0, 1]);
+  assert.deepEqual(woche("standard"), [0, 1, 0, 0], "Schon im ersten Spiel nach dem Training");
+  assert.deepEqual(woche("zwei"), [0, 0, 1, 0]);
+  assert.deepEqual(woche("schuss"), [1, 0, 0, 0]);
+  assert.deepEqual(woche("elf"), [0, 0, 0, 1]);
   const chancen = (zwk) => {
     let n = 0;
     for (let i = 0; i < 400; i++) {
@@ -120,6 +128,25 @@ test("Neue Trainings gelten genau ein Spiel, Zweikampf nimmt dem Gegner Chancen"
     return n;
   };
   assert.ok(chancen(1) < chancen(0));
+});
+
+test("In der Pokalwoche wirkt das Training halb, und nichts rostet", () => {
+  const S = neuesSpiel([{ n: "Anna", club: 0 }]),
+    c = S.clubs[0],
+    p = c.pl[5],
+    lerne = (kraft) => {
+      Object.assign(p, { t: "frei", ks: 50, inj: 0, fit: 50, form: 0 });
+      trainiere(c, "standard", kraft);
+      uebeFaehigkeiten(c, "standard", kraft);
+      return [c.std, p.ks - 50];
+    };
+  assert.deepEqual(lerne(1), [1, 10]);
+  assert.deepEqual(lerne(0.5), [0.5, 5]);
+  p.ks = 50;
+  uebeFaehigkeiten(c, "lauf", 0.5);
+  assert.equal(p.ks, 50);
+  uebeFaehigkeiten(c, "lauf");
+  assert.ok(p.ks < 50);
 });
 
 test("Ereignisse können Fähigkeiten geben, nehmen und verändern", () => {

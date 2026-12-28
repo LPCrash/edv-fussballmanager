@@ -5,10 +5,12 @@ import { rueckblick } from "./vorsaison.js";
 /** So viele Torjäger stehen je Liga in der Liste. */
 const TORJAEGER = 15;
 
-/** Torjäger einer Liga als [Name, Vereinsnummer, Tore], die besten zuerst. */
+/** Torjäger einer Liga als [Name, Vereinsnummer, Tore], die besten zuerst. `weg` sind Spieler, die die
+    Liga während der Saison verlassen haben, mit ihrem Verein von damals. */
 export const torjaeger = (S, liga) =>
   liga.cl
     .flatMap((i) => S.clubs[i].pl.filter((p) => p.g).map((p) => [p.n, i, p.g]))
+    .concat(liga.weg || [])
     .sort((a, b) => b[2] - a[2])
     .slice(0, TORJAEGER);
 

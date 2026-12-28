@@ -9,17 +9,19 @@ import {
 } from "./eingespieltheit.js";
 import { buche } from "./finanzen.js";
 import { planeGegner } from "./beobachtung.js";
-import { begrenze, waehle } from "./helfer.js";
-import { DEUTSCHE_LIGEN, ligadaten, ligaVon } from "./liga.js";
+import { besteElf } from "./aufstellung.js";
+import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
+import { fehlendeSpieler, frischeIds } from "./kader.js";
+import { DEUTSCHE_LIGEN, deutscheVereine, ligadaten, ligaVon } from "./liga.js";
 import { zieheEreignis } from "./ereignisse.js";
 import { schliesseJugend } from "./jugend.js";
-import { arbeite } from "./mitarbeiter.js";
-import { zufallskader } from "./spieler.js";
+import { arbeite, behandle } from "./mitarbeiter.js";
+import { MANNSCHAFTSTEILE, neuerSpieler, zufallskader } from "./spieler.js";
 import { neueMarktwoche } from "./transfers.js";
 import { neuePartie, spieleMinute } from "./spielberechnung.js";
 import { aendereAlle, aendereStimmung, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { pendleUebung, uebeFaehigkeiten } from "./uebung.js";
-import { trainiere } from "./woche.js";
+import { erhole, trainiere, vergissTraining } from "./training.js";
 
 export const WOCHEN = 2;
 /** Fitness, die im Urlaub verloren geht. */
@@ -29,8 +31,6 @@ const MUEDE = 0.5,
   MUEDE_COMPUTER = 7;
 const LERNEN_COMPUTER = 3;
 const DORFSTAERKE = 2;
-
-const deutscheVereine = (S) => S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).flatMap((l) => l.cl);
 
 const istMensch = (S, i) => S.hum.some((h) => h.club === i);
 
@@ -114,14 +114,17 @@ function wocheEinesManagers(S, h) {
     t = TESTSPIELE.arten[art],
     f = c.tac.f,
     vor = { eing: eingespieltheit(c), fit: fitness(c) },
+    geuebt = (trainiere(c, c.tr), uebeFaehigkeiten(c, c.tr)),
     m = art === "frei" ? null : spieleTest(S, h, art),
     d = m ? m.g[0] - m.g[1] : 0,
     geld = m ? Math.max(5, Math.round((t.geld * ligadaten(ligaVon(S, h.club).id).geld) / 5) * 5) : 0,
     neuVerletzt = c.pl.filter((p) => p.nu).map((p) => p.n);
   for (let i = 0; i < t.lernen; i++) uebeImSpiel(c, f);
-  trainiere(c, c.tr);
-  const geuebt = uebeFaehigkeiten(c, c.tr);
+  vergissTraining(c);
+  erhole(c);
   arbeite(h, c);
+  if (c.tr === "erholung") for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
+  const versorgt = behandle(h, c);
   if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
   if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
   buche(S, h, "sonst", geld);
@@ -140,7 +143,7 @@ function wocheEinesManagers(S, h) {
     eing: [vor.eing, eingespieltheit(c)].map(Math.round),
     fit: [vor.fit, fitness(c)],
   };
-  h.news = [schlagzeile(c, h.testergebnis, art, d), ...geuebt];
+  h.news = [schlagzeile(c, h.testergebnis, art, d), ...versorgt, ...geuebt];
 }
 
 function schlagzeile(c, e, art, d) {
@@ -165,12 +168,32 @@ export function spieleVorbereitungswoche(S) {
       f = systemDesComputers(c);
     for (const p of c.pl) if (c.xi.includes(p.id)) p.fit = begrenze(p.fit - MUEDE_COMPUTER, 30, 100);
     for (let k = 0; k < LERNEN_COMPUTER; k++) uebeImSpiel(c, f);
-    trainiere(c, trainingDesComputers(c, f), f);
+    trainiere(c, trainingDesComputers(c, f));
+    erhole(c);
     pendleUebung(c);
   }
   for (const h of S.hum) wocheEinesManagers(S, h);
   S.turn = 0;
   S.phase = "test";
+}
+
+/** Stärke der Amateure, die einspringen. Wer seinen Kader selbst plant, fährt immer besser. */
+const AUSHILFE = 2;
+
+/** Notnagel: Fehlen am Ende der Vorbereitung Spieler, hilft je Lücke ein sehr schwacher Amateur aus. */
+function holeAushilfen(S, h) {
+  const c = S.clubs[h.club];
+  frischeIds(S);
+  for (const pos of fehlendeSpieler(c)) {
+    const p = neuerSpieler(pos, AUSHILFE, zufallszahl(22, 31), undefined, c.pl);
+    Object.assign(p, { s: +(AUSHILFE - 0.5 + zufall() * 0.5).toFixed(1), t: "" });
+    delete p.ks;
+    c.pl.push(p);
+    h.news.push(
+      `Notnagel: Im Kader fehlte jemand (${MANNSCHAFTSTEILE[pos]}). ${p.n} von der Thekenmannschaft hilft aus und bringt eigene Schuhe mit.`,
+    );
+  }
+  c.xi = besteElf(c);
 }
 
 /** Zur zweiten Woche oder zum 1. Spieltag. */
@@ -189,6 +212,7 @@ export function naechsteVorbereitungswoche(S) {
     delete h.testergebnis;
     h.news.push("Die Vorbereitung ist vorbei. Ab jetzt zählt es.");
     schliesseJugend(h);
+    holeAushilfen(S, h);
   }
   neueMarktwoche(S);
   planeGegner(S);

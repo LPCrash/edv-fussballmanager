@@ -1,28 +1,47 @@
-/* Was zwischen zwei Spieltagen passiert: Geld, Training, Stimmung, Ereignisse */
+/* Was zwischen zwei Spieltagen passiert: Geld, Erholung, Stimmung, Ereignisse */
 import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
-import { arbeite, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
+import { uebernimmVerein, umzug } from "./amt.js";
+import { arbeite, behandle, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
 import { grad } from "./spieler.js";
-import { pendleUebung, uebeFaehigkeiten, verarbeiteErlebnisse } from "./uebung.js";
+import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
 import { PUBLIKUM } from "./eigenschaften.js";
 import { aendereStimmung } from "./verein.js";
 import {
   bucheAbrechnung,
   heimspielzeilen,
   neueBandenrunde,
-  neueVertraege,
-  neuesKassenbuch,
   pokalfernsehgeld,
   rueckrundeBeginnt,
   spieltagszeilen,
 } from "./finanzen.js";
 import { neueEreigniswoche } from "./ereignisse.js";
-import { trainingDesComputers, uebeAnDerTafel, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
+import { uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
+import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
-import { neueMarktwoche, raeumeMarkt } from "./transfers.js";
+import { neueMarktwoche } from "./transfers.js";
 import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
-import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon, saisonziel, spieleHintergrund } from "./liga.js";
+import {
+  AUFSTEIGER,
+  SPIELTAGE,
+  loseAufsteiger,
+  berechneTabelle,
+  ligadaten,
+  ligaVon,
+  saisonziel,
+  spieleHintergrund,
+} from "./liga.js";
 
-/** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, Sperren gelten für das nächste Spiel. */
+/** Bei so vielen Gelben Karten ist ein Spiel Pause. */
+export const GELBSPERRE = 5;
+/** Spieler hören mit 36 auf, die mit 35 kündigen es zur Winterpause an. */
+const LETZTE_SAISON = 35;
+
+/** Hat dieser Spieler sein Karriereende schon angekündigt? */
+export const hoertAuf = (S, p) => p.age >= LETZTE_SAISON && !S.vorb && S.rd >= SPIELTAGE / 2;
+
+/** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, Sperren gelten für das nächste Spiel.
+    Rot sperrt für zwei Spiele, die fünfte Gelbe für eins. Kommt beides zusammen, zählt nur Rot, und
+    der Spieler steht wieder bei vier Gelben. */
 function pflegePersonal(vereine, europa) {
   for (const c of vereine)
     for (const p of c.pl) {
@@ -31,9 +50,10 @@ function pflegePersonal(vereine, europa) {
       if (p.sus) p.sus--;
       if (p.red) {
         p.sus = 2;
+        p.yel = Math.min(p.yel, GELBSPERRE - 1);
         delete p.red;
       }
-      if (p.yel >= 5) {
+      if (p.yel >= GELBSPERRE) {
         p.yel = 0;
         p.sus = 1;
       }
@@ -50,41 +70,49 @@ const schlagzeile = (d, c, o, h) =>
     .replace("{o}", o.s)
     .replace("{m}", h.n);
 
-/** Eine Trainingswoche. `gespielt` und `ausgang` (1, 0, -1) beschreiben das Pflichtspiel davor. */
-export function trainiere(c, t, system = c.tac.f, gespielt = null, ausgang = 0) {
-  c.pen = t === "elf" ? 1 : 0;
-  c.schuss = t === "schuss" ? 1 : 0;
-  c.std = t === "standard" ? 1 : 0;
-  c.zwk = t === "zwei" ? 1 : 0;
-  if (t === "taktik") uebeAnDerTafel(c, system);
-  for (const p of c.pl) {
-    let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3);
-    if (gespielt) f += gespielt.has(p.id) ? ausgang * 0.35 : -0.1;
-    p.fit = begrenze(p.fit + 13, 30, 100);
-    if (t === "ball") {
-      f += 0.3;
-      if (p.age < 24 && zufall() < 0.07) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
-    }
-    if (t === "lauf") {
-      p.fit = begrenze(p.fit + 9, 30, 100);
-      f -= 0.2;
-    }
-    if (["elf", "schuss", "taktik", "standard", "zwei"].includes(t)) f += 0.12;
-    if (t === "erholung") {
-      p.fit = begrenze(p.fit + 5, 30, 100);
-      if (p.inj) p.inj--;
-    }
-    p.form = begrenze(f, -3, 3);
-  }
+/** Der Physio behandelt nach einem Spiel, nach Pokalspielen nur frisch Verletzte. „Erholung“ verkürzt
+    ältere Verletzungen in Ligawochen.
+    Liefert die Meldungen des Physios. */
+function versorge(S, i, europa) {
+  const h = S.hum.find((q) => q.club === i),
+    c = S.clubs[i];
+  if (!europa && c.tr === "erholung") for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
+  return h ? behandle(h, c, europa) : [];
 }
 
-/** Bucht nach dem Abpfiff Ergebnisse, Geld, Training und Stimmung. */
+/** Zur Winterpause: Wer im Sommer aufhört. */
+function abschiede(c) {
+  const wer = c.pl.filter((p) => p.age >= LETZTE_SAISON).map((p) => p.n);
+  if (!wer.length) return [];
+  const liste = [wer.slice(0, -1).join(", "), wer.at(-1)].filter(Boolean).join(" und ");
+  return [
+    `Im Sommer ${wer.length > 1 ? "hören" : "hört"} ${liste} auf. ${wer.length > 1 ? "Die Knie haben" : "Das Knie hat"} abgestimmt. Von selbst rückt niemand nach.`,
+  ];
+}
+
+/** Der Vorstand ist bei 0 %: Der Manager übernimmt den schlechtesten Computerverein der Liga. Am
+    letzten Spieltag ist es der schlechteste, der drin bleibt. `tb` ist die Tabelle. */
+function entlasse(S, h, tb) {
+  const letzter = S.rd === SPIELTAGE - 1,
+    alt = S.clubs[h.club],
+    frei = (letzter ? tb.slice(0, -AUFSTEIGER) : tb).filter((q) => !S.hum.some((z) => z.club === q.i)),
+    neu = S.clubs[frei.at(-1).i];
+  uebernimmVerein(S, h, frei.at(-1).i);
+  /* Am Saisonende steht es auf der Abschlussseite, denn eine Zeitung gibt es dort nicht */
+  if (letzter) h.gefeuert = { season: S.season, von: alt.n };
+  h.news = [
+    `ENTLASSEN! ${alt.s} hat dein Büro geräumt. Zum Glück sucht ${neu.n} jemanden, der nicht viele Fragen stellt.${umzug(h)}`,
+  ];
+}
+
+/** Bucht nach dem Abpfiff Ergebnisse, Geld, Erholung und Stimmung. */
 export function schliesseSpieltagAb(S, day) {
   for (const l of S.ligen) {
     const partien = day.filter((m) => m.wb === l.id);
     if (partien.length) l.res.push(partien.map((m) => [...m.g]));
     else spieleHintergrund(S, l);
   }
+  const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
   pflegePersonal(S.clubs);
   const tabellen = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)]));
   day.forEach((m) =>
@@ -93,18 +121,18 @@ export function schliesseSpieltagAb(S, day) {
         d = m.g[i] - m.g[1 - i],
         o = m.s[1 - i].c,
         f = x.tac.f,
-        t = x.hu ? c.tr : trainingDesComputers(c, f);
+        chef = x.hu && S.hum.find((q) => q.club === x.ci);
       uebeImSpiel(c, f);
-      trainiere(c, t, f, x.played, Math.sign(d));
-      const geuebt = verarbeiteErlebnisse(x, d, m.g[1 - i]);
-      if (x.hu) geuebt.push(...uebeFaehigkeiten(c, t));
-      else pendleUebung(c);
-      const chef = x.hu && S.hum.find((q) => q.club === x.ci);
+      vergissTraining(c);
+      erhole(c, x.played, Math.sign(d));
+      const geuebt = [...(chef?.geuebt || []), ...verarbeiteErlebnisse(x, d, m.g[1 - i])];
+      if (!chef) pendleUebung(c);
       vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
-      if (chef) arbeite(chef, c);
-      if (!x.hu) return;
+      if (!chef) return;
+      arbeite(chef, c);
+      delete chef.geuebt;
       const tb = tabellen[m.wb],
-        h = S.hum.find((q) => q.club === x.ci),
+        h = chef,
         rk = tb.findIndex((q) => q.i === x.ci) + 1,
         zielErreicht = rk <= saisonziel(S, x.ci),
         b = [];
@@ -128,50 +156,31 @@ export function schliesseSpieltagAb(S, day) {
         "board",
         (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
-      h.news = [schlagzeile(d, c, o, h), ...geuebt];
+      h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...geuebt];
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
       if (c.cash < 0)
         h.news.push(
           "Die Bank ruft an. Dauernd. Minus auf dem Konto kostet dich das Vertrauen des Vorstands.",
         );
-      if (c.board <= 0 && S.rd < SPIELTAGE - 1) {
-        const alt = [...tb].reverse().find((q) => !S.hum.some((z) => z.club === q.i));
-        const nc = S.clubs[alt.i],
-          vorher = h.club;
-        h.club = alt.i;
-        raeumeMarkt(S, h, vorher);
-        h.folgen = [];
-        Object.assign(nc, {
-          board: 55,
-          fan: 55,
-          cash: 900,
-        });
-        neueVertraege(S, h);
-        h.buch = neuesKassenbuch(S);
-        h.buch.ab++;
-        delete h.vorbuch;
-        h.bill = null;
-        h.news = [
-          "ENTLASSEN! " +
-            c.s +
-            " hat dein Büro geräumt. Zum Glück sucht " +
-            nc.n +
-            " jemanden, der nicht viele Fragen stellt." +
-            (Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : ""),
-        ];
-      }
+      if (c.board <= 0) entlasse(S, h, tb);
     }),
   );
   S.rd++;
   S.turn = 0;
   S.phase = S.rd >= SPIELTAGE ? "end" : "result";
-  if (S.phase === "end") S.auslandspokal = spieleAuslandspokale(S);
+  if (S.phase === "end") {
+    S.auslandspokal = spieleAuslandspokale(S);
+    loseAufsteiger(S);
+  }
   S.ergebnis = null;
   if (rueckrundeBeginnt(S))
     S.hum.forEach((h) => {
       neueBandenrunde(S, h);
-      h.news.push("Hinrunde vorbei: Die Werbebanden sind wieder frei, der Platzwart sucht den Kleister.");
+      h.news.push(
+        "Hinrunde vorbei: Die Werbebanden sind wieder frei, der Platzwart sucht den Kleister.",
+        ...abschiede(S.clubs[h.club]),
+      );
     });
   S.hum.forEach((h) => neueEreigniswoche(S, h));
   neueMarktwoche(S);
@@ -190,10 +199,11 @@ export function schliesseEuropawocheAb(S, d) {
   const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
     sieger = trageEuropaEin(S, d);
+  const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
   pflegePersonal(beteiligt, true);
   for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
   for (const x of d.flatMap((m) => m.s)) {
-    x.c.pen = x.c.schuss = x.c.std = x.c.zwk = 0;
+    vergissTraining(x.c);
     if (x.tac) uebeImSpiel(x.c, x.tac.f);
   }
   for (const m of d) {
@@ -210,6 +220,8 @@ export function schliesseEuropawocheAb(S, d) {
         o = m.s[1 - i].c,
         tore = m.g[i] - m.g[1 - i],
         b = [];
+      geuebt.unshift(...versorgt.get(x.ci), ...(h.geuebt || []));
+      delete h.geuebt;
       if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
       else if (!i || national) {
         /* Im PUH-Pokal teilen sich beide Vereine die Einnahmen */

@@ -36,7 +36,7 @@ const verlerne = (c, f, v) =>
 
 export const uebeImSpiel = (c, f) => lerne(c, f, LERNEN_SPIEL);
 
-export const uebeAnDerTafel = (c, f) => lerne(c, f, LERNEN_TAFEL);
+export const uebeAnDerTafel = (c, f, kraft = 1) => lerne(c, f, LERNEN_TAFEL * kraft);
 
 /** `faktor` unter 1: Ein Co-Trainer hält die anderen Systeme frisch. */
 export function vergissAndere(c, gespielt, faktor = 1) {
@@ -52,9 +52,11 @@ export function mischeKader(c, verlust) {
   for (const f in c.eing) verlerne(c, f, verlust);
 }
 
+export const eingespieltestes = (c) => Object.keys(c.eing).reduce((a, b) => (c.eing[b] > c.eing[a] ? b : a));
+
 /** Computervereine spielen, was sie am besten können, und probieren selten etwas anderes. */
 export const systemDesComputers = (c) =>
-  zufall() < 0.1 ? stammsystem() : Object.keys(c.eing).reduce((a, b) => (c.eing[b] > c.eing[a] ? b : a));
+  zufall() < 0.1 ? stammsystem() : eingespieltestes(c);
 
 /** Computervereine gehen an die Tafel, wenn ihr System noch wackelt. */
 export const trainingDesComputers = (c, f) => (c.eing[f] < 65 && zufall() < 0.5 ? "taktik" : "ball");

@@ -165,6 +165,9 @@ const STREIFEN = {
   ab: "Abstieg",
 };
 
+/** Bis Version 2.6 stieg aus der 3. Liga niemand ab, in alten Saisons bleibt das so. */
+const steigtAb = (tabelle) => !blatt.ab || tabelle.some((r) => blatt.ab.includes(r.i));
+
 /** Streifen je Tabellenplatz. Nach dem letzten Spieltag steht fest, wer in Europa spielt; vorher zählt
     nur der Platz. */
 function streifen(id, tabelle, abschluss) {
@@ -173,7 +176,7 @@ function streifen(id, tabelle, abschluss) {
     felder = abschluss?.pokal && europafelder(abschluss);
   return tabelle.map((r, k) => {
     if (stufe > 0 && k < AUFSTEIGER) return "auf";
-    if (stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1 && k >= tabelle.length - AUFSTEIGER) return "ab";
+    if (stufe >= 0 && k >= tabelle.length - AUFSTEIGER && steigtAb(tabelle)) return "ab";
     if (felder) return Object.keys(felder).find((p) => felder[p].includes(r.i)) || "";
     return !uffplaetze || k > uffplaetze ? "" : k ? "U" : "L";
   });
@@ -273,8 +276,12 @@ function ansichtLiga(id) {
 function pokalpaarung(p, k, einzeln) {
   const S = zustand.spiel,
     hu = manager(),
-    /* Im PUH-Pokal die Liga in dieser Saison, in Europa das Land */
-    herkunft = (i) => S.clubs[i].land || ligadaten(ligaVon(blatt, i).id)[k === "P" ? "name" : "land"],
+    /* Im PUH-Pokal die Liga in jener Saison, in Europa das Land. Ohne Liga ist es ein Gast oder ein
+       Amateurverein, der seither aufgestiegen sein kann. */
+    herkunft = (i) => {
+      const l = ligaVon(blatt, i);
+      return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
+    },
     zeile = (i, hin, rueck, zus) =>
       `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
   return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;

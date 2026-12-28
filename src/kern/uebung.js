@@ -125,8 +125,9 @@ const lernbar = (p, training) =>
     );
   });
 
-/** Eine Trainingswoche für die Fähigkeiten einer Managermannschaft. Verletzte setzen aus. */
-export function uebeFaehigkeiten(c, training) {
+/** Eine Trainingswoche für die Fähigkeiten einer Managermannschaft. Verletzte setzen aus. Eine Pokalwoche
+    (`kraft` unter 1) kommt zur normalen Woche dazu: Sie bringt weniger, und nichts rostet zweimal. */
+export function uebeFaehigkeiten(c, training, kraft = 1) {
   const news = [],
     platz = platzFuerNeue(c);
   for (const p of c.pl) {
@@ -135,10 +136,11 @@ export function uebeFaehigkeiten(c, training) {
       const { macke, training: passend } = EIGENSCHAFTEN[p.t],
         ks = uebungsstand(p);
       if (macke) {
-        if (training === passend) news.push(...aendereUebung(p, -ABGEWOEHNEN));
-        else if (ks < NORMAL) aendereUebung(p, RUECKFALL);
-      } else news.push(...aendereUebung(p, training === passend ? (100 - ks) * LERNEN : -ROSTEN));
-    } else if (!p.t && zufall() < ENTDECKEN * platz * (p.age < 24 ? 2 : 1)) {
+        if (training === passend) news.push(...aendereUebung(p, -ABGEWOEHNEN * kraft));
+        else if (ks < NORMAL && kraft === 1) aendereUebung(p, RUECKFALL);
+      } else if (training === passend) news.push(...aendereUebung(p, (100 - ks) * LERNEN * kraft));
+      else if (kraft === 1) news.push(...aendereUebung(p, -ROSTEN));
+    } else if (!p.t && zufall() < ENTDECKEN * kraft * platz * (p.age < 24 ? 2 : 1)) {
       const t = waehle(lernbar(p, training));
       if (t) news.push(lerneFaehigkeit(p, t));
     }

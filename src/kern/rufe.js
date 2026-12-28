@@ -1,6 +1,6 @@
 /* Rufe von der Trainerbank und die Ansprache in der Halbzeit */
-import { RUFE as TEXTE } from "../datenbank/index.js";
-import { spieltext } from "./spieltexte.js";
+import { RUFE as TEXTE, SPIELTEXTE } from "../datenbank/index.js";
+import { fuelle, waehleFrisch } from "./spieltexte.js";
 import { aendereForm, spielerVon } from "./spieler.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { vereinsstaerke } from "./verein.js";
@@ -44,11 +44,25 @@ function kostet(x, { fit = 0, form = 0 }) {
   }
 }
 
+/** Texte für einen Ruf. Hinter Ruf und Ton steht im Schlüssel die Lage, zu der sie passen: `fuehrung`,
+    `remis`, `rueckstand`, `heim`, `gast`, `neutral` oder nichts, dann passen sie immer. Beim zweiten Mal
+    im selben Spiel gelten nur die mit `nochmal`. */
+export function ruftexte(k, ton, { d, s, neutral, mal }) {
+  const lagen = [
+      "",
+      d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis",
+      neutral ? "neutral" : s ? "gast" : "heim",
+    ],
+    suche = (l) => l.flatMap((lage) => SPIELTEXTE["ruf" + k + ton + lage] || []),
+    nochmal = mal > 1 ? suche(["nochmal"]) : [];
+  return nochmal.length ? nochmal : suche(lagen);
+}
+
 /** Antwort der Mannschaft als Tickerzeile ohne Minute. */
-function antwort(m, x, sorte) {
+function antwort(m, x, texte) {
   const feld = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]),
     s = m.s.indexOf(x);
-  return spieltext(sorte, { v: x.c.s, b: (waehle(feld) || { n: "Der Zeugwart" }).n }, s);
+  return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld) || { n: "Der Zeugwart" }).n }, s);
 }
 
 /** Ruft etwas aufs Feld. Liefert { t, teile, kurz, gut } oder null, wenn keine Rufe mehr übrig sind. */
@@ -60,23 +74,24 @@ export function rufe(m, x, k) {
     x.rufe = 0;
     x.tribuene = true;
     x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
-    return { ...antwort(m, x, "ruftribuene"), kurz: "Trainer auf der Tribüne", gut: false };
+    return { ...antwort(m, x, SPIELTEXTE.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
   }
   const mal = (x.gerufen[k] = (x.gerufen[k] || 0) + 1),
-    w = RUFE[k](vorsprung(m, x), m.s.indexOf(x), m.neutral),
+    lage = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal },
+    w = RUFE[k](lage.d, lage.s, lage.neutral),
     rest = ABNUTZUNG ** (mal - 1);
   x.ruf = {
     rest: MINUTEN,
     kraft: w.kraft * rest,
     chancen: 1 + (w.chancen || 0) * rest,
-    treffer: 1 + (w.treffer || 0),
+    treffer: 1 + (w.treffer || 0) * rest,
     karten: w.karten,
     danach: w.danach,
   };
   const staerke = (w.kraft + (w.chancen || 0) / 5) * rest,
     ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
   return {
-    ...antwort(m, x, "ruf" + k + ton),
+    ...antwort(m, x, ruftexte(k, ton, lage)),
     kurz: `„${TEXTE.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
     gut: ton !== "nix",
   };
@@ -91,7 +106,7 @@ export function halteAnsprache(m, x, k) {
   kostet(x, w);
   const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
   return {
-    ...antwort(m, x, "rede" + k + ton),
+    ...antwort(m, x, SPIELTEXTE["rede" + k + ton]),
     kurz: `${TEXTE.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
     gut: ton !== "schlecht",
   };

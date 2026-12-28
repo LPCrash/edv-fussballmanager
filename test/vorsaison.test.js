@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { LIGEN, POKALE, VEREINE } from "../src/datenbank/index.js";
 import {
+  AMATEURE,
   DEUTSCHE_LIGEN,
   aufUndAbstieg,
   berechneTabelle,
@@ -35,9 +36,9 @@ function pruefeVorsaison(S) {
     const stufe = DEUTSCHE_LIGEN.indexOf(id);
     t.forEach((z, k) => {
       const rauf = stufe > 0 && k < 3,
-        runter = stufe >= 0 && stufe < DEUTSCHE_LIGEN.length - 1 && k >= 15,
-        neu = rauf ? DEUTSCHE_LIGEN[stufe - 1] : runter ? DEUTSCHE_LIGEN[stufe + 1] : id;
-      assert.equal(ligaVon(S, z.i).id, neu);
+        runter = stufe >= 0 && k >= 15,
+        neu = rauf ? DEUTSCHE_LIGEN[stufe - 1] : runter ? DEUTSCHE_LIGEN[stufe + 1] || AMATEURE : id;
+      assert.equal(ligaVon(S, z.i)?.id || AMATEURE, neu);
       assert.equal(auf.includes(z.i), rauf);
       assert.equal(ab.includes(z.i), runter);
       assert.equal(vorjahreserfolge(S, z.i).includes("meister"), k === 0 && stufe < 1);
@@ -103,18 +104,16 @@ test("Ohne Vorsaison gibt es keine Markierungen, nach dem Saisonende schon", () 
 });
 
 test("PUH-Pokal: Töpfe, Heimrecht der Amateure", () => {
-  const amateur = (i) => VEREINE[i].liga === "amateur";
   for (let n = 0; n < 40; n++) {
     const S = neuesSpiel([{ n: "Anna", club: 0 }]),
+      amateur = (i) => !ligaVon(S, i),
       { tab } = S.vor,
       oben = [...tab.d1, ...tab.d2.slice(0, 14)].map((z) => z.i),
-      unten = [...tab.d2.slice(14), ...tab.d3].map((z) => z.i),
       runde = S.eu.P.runden[0];
     assert.equal(runde.length, 32);
     assert.equal(runde.flatMap((p) => [p.a, p.b]).filter(amateur).length, 10);
     for (const p of runde) {
       assert.equal([p.a, p.b].filter((i) => oben.includes(i)).length, 1);
-      assert.equal([p.a, p.b].filter((i) => unten.includes(i) || amateur(i)).length, 1);
       assert.ok(!amateur(p.b), "Amateure spielen zu Hause");
     }
   }

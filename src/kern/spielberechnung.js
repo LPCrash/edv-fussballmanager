@@ -238,9 +238,12 @@ function verteidiger(x, ohne = []) {
   return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
 }
 
-/** Was das Training der Woche im nächsten Spiel bringt, als Faktoren auf Trefferquote und Chancen.
+/** Was das Training der Woche in diesem Spiel bringt, als Faktoren auf Trefferquote und Chancen.
     `standard` steht für Freistöße, Ecken und Einwürfe. */
 const TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0.75, zweikampf: 0.85 };
+
+/** Faktor nach Training mit `kraft` 1, in Pokalwochen weniger, ohne dieses Training 0. */
+const trainiert = (art, kraft = 0) => 1 + (TRAINIERT[art] - 1) * kraft;
 
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
     im Ticker nur Zeilen mit der Zusammenfassung `kurz`. */
@@ -310,8 +313,8 @@ export function spieleMinute(S, m, min) {
       ruf = x.ruf;
     verhalle(x, min);
     if (!x.hu && min === 70) {
-      const neu = reagiere(x, y, m.g[i] - m.g[1 - i]);
-      if (y.hu) for (const k of neu) say(k, {});
+      /* Ob der Gegner das merkt, liegt an seinem Co-Trainer, siehe `beobachte` */
+      reagiere(x, y, m.g[i] - m.g[1 - i]);
       wechsleAutomatisch(x);
     }
     const pc =
@@ -319,7 +322,7 @@ export function spieleMinute(S, m, min) {
       (r[i].M / r[1 - i].M) ** 0.7 *
       chancenfaktor(x, y) *
       eigenschaftenChancen(eig[i], eig[1 - i]) *
-      (y.c.zwk ? TRAINIERT.zweikampf : 1) *
+      trainiert("zweikampf", y.c.zwk) *
       (ruf?.chancen || 1) *
       (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
@@ -370,13 +373,13 @@ export function spieleMinute(S, m, min) {
         (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
         (0.6 + (0.4 * effektiveStaerke(a, "")) / Math.max(3, x.c.base));
-      if (ty === "elfer") pg = 0.75 + (x.c.pen ? 0.1 : 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
+      if (ty === "elfer") pg = 0.75 + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
       pg *= trefferfaktor(ty, a, b, k);
       if (ty === "konter") pg *= 1.25;
       const szene = waehleSzene(ty, x.tac.sw),
         standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard;
-      if (ty !== "elfer") pg *= (x.c.schuss ? TRAINIERT.schuss : 1) * (y.c.schuss ? TRAINIERT.torwart : 1);
-      if (standard) pg *= (x.c.std ? TRAINIERT.standard : 1) * (y.c.std ? TRAINIERT.gegenStandard : 1);
+      if (ty !== "elfer") pg *= trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
+      if (standard) pg *= trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
       const o = {
         a: a.n,
         b: b.n,
@@ -638,13 +641,30 @@ export function ordneNachRot(x, y, i) {
   return { a, rein: best.rein };
 }
 
+/** Bester Ersatz von der Bank für Platz `i`, Torhüter nur fürs Tor. */
+const ersatzFuer = (x, i) =>
+  bankspieler(x)
+    .filter((b) => (b.pos === "T") === (x.sl[i] === "T"))
+    .sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
+
+/** Wechselt nur Verletzte aus, solange es Wechsel und Ersatz gibt. Liefert [{ raus, rein }]. */
+export function ersetzeVerletzte(x) {
+  const wechsel = [];
+  x.xi.forEach((id, i) => {
+    const raus = spielerVon(x.c, id),
+      rein = raus?.inj && x.subs > 0 && ersatzFuer(x, i);
+    if (!rein) return;
+    wechsle(x, i, rein.id);
+    wechsel.push({ raus, rein });
+  });
+  return wechsel;
+}
+
 export function wechsleAutomatisch(x) {
   x.xi.forEach((id, i) => {
     const p = spielerVon(x.c, id);
     if (!p || !x.subs) return;
-    const q = bankspieler(x)
-      .filter((b) => (b.pos === "T") === (x.sl[i] === "T"))
-      .sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
+    const q = ersatzFuer(x, i);
     if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
       wechsle(x, i, q.id);
   });

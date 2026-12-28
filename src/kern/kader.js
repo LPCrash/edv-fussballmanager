@@ -1,6 +1,7 @@
 /* Kader: Marktwert, Grenzen für Größe und Positionen, Vereinswechsel eines Spielers */
 import { besteElf } from "./aufstellung.js";
 import { begrenze, neueId, setzeIds, zufall, zufallszahl } from "./helfer.js";
+import { ligaVon } from "./liga.js";
 import { istUrgestein, nachname, neuerSpieler } from "./spieler.js";
 
 /** Grenzen für Manager. Computervereine bleiben immer bei ihren 18 Spielern. */
@@ -60,6 +61,18 @@ export const marktwert = (p) =>
 
 export const anzahl = (c, pos) => c.pl.filter((p) => p.pos === pos).length;
 
+/** Welche Positionen einem Manager bis zur Mindestgröße fehlen, je fehlendem Spieler ein Eintrag. */
+export function fehlendeSpieler(c) {
+  const fehlen = Object.entries(JE_POSITION).flatMap(([pos, [min]]) =>
+      Array(Math.max(0, min - anzahl(c, pos))).fill(pos),
+    ),
+    /* Reicht es dann noch nicht, kommen Feldspieler dorthin, wo am ehesten Platz ist */
+    da = (pos) => anzahl(c, pos) + fehlen.filter((x) => x === pos).length;
+  while (c.pl.length + fehlen.length < KADER_MIN)
+    fehlen.push([..."AMS"].reduce((a, b) => (JE_POSITION[b][1] - da(b) > JE_POSITION[a][1] - da(a) ? b : a)));
+  return fehlen;
+}
+
 export const kenntNamen = (c, p, ausser) =>
   c.pl.some((q) => q !== ausser && q !== p && nachname(q) === nachname(p));
 
@@ -83,6 +96,15 @@ export function zugangVerboten(c, p) {
 /** Nummern gelten im ganzen Spiel, auch nach dem Laden eines Spielstands. */
 export const frischeIds = (S) =>
   setzeIds(S.clubs.reduce((m, c) => c.pl.reduce((x, p) => Math.max(x, p.id), m), 0) + 1);
+
+/** Tore gelten für die Liga, in der sie gefallen sind. Verlässt ein Spieler sie, bleiben seine Tore dort
+    in `liga.weg` stehen, und er fängt bei null an. `nach` ist der neue Verein oder leer. */
+export function lasseToreDa(S, von, p, nach) {
+  const alt = ligaVon(S, von);
+  if (!p.g || !alt || (nach != null && ligaVon(S, nach) === alt)) return;
+  (alt.weg ??= []).push([p.n, von, p.g]);
+  p.g = 0;
+}
 
 /** Nimmt einen Spieler aus dem Kader. */
 export function entferne(c, p) {
@@ -112,9 +134,14 @@ export const schwaechster = (c, pos) =>
   c.pl.filter((p) => p.pos === pos).reduce((a, b) => (b.s < a.s ? b : a));
 
 /** Nach einem Managerwechsel hat ein Computerverein wieder die übliche Mischung. */
-export function ordneKader(c) {
+export function ordneKader(S, i) {
+  const c = S.clubs[i];
   for (const [pos, n] of Object.entries(COMPUTERKADER)) {
-    while (anzahl(c, pos) > n) entferne(c, schwaechster(c, pos));
+    while (anzahl(c, pos) > n) {
+      const p = schwaechster(c, pos);
+      lasseToreDa(S, i, p);
+      entferne(c, p);
+    }
     while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, undefined, c.pl, c.base));
   }
   for (const p of c.pl) {
