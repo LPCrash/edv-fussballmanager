@@ -32,11 +32,11 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele.
 3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und zwei Wochen im Winter ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Zum Abpfiff“ kürzen ab.
-5. **Im Amt bleiben:** Fällt der Vorstand auf 0 %, bist du deinen Job los.
+5. **Im Amt bleiben:** Steht der Vorstand nach einem Ligaspiel bei 0 % oder steigst du aus der 3. Liga ab, bist du deinen Job los.
 
 **Tipps**
 
-- Jede Spielweise schlägt genau eine andere. Ein Scout verrät dir vorher, was der Gegner plant.
+- Jede Spielweise schlägt genau eine andere. Ein Scout sagt dir vorher, was der Gegner meistens spielt, ein Co-Trainer im Spiel, was er wirklich tut.
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Ein Freistoßgott will Standards üben. Wer seine Stärke nie trainiert, verliert sie irgendwann.

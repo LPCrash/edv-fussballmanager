@@ -171,6 +171,16 @@ export function aufUndAbstieg(S) {
 /** Wer ab 30 noch keine Fähigkeit hat, wird mit dieser Chance im Sommer zum Vereinsurgestein. */
 const URGESTEIN = 0.06;
 
+/** Der Reihe nach, damit zwei Abschiede im selben Sommer nicht gleich klingen. */
+const ABSCHIEDE = [
+  "Die Schuhe hängen am Nagel, der Nagel hält, das Knie nicht mehr.",
+  "Zum Abschied gab es eine Uhr und einen Gutschein für den Orthopäden.",
+  "Der Platzwart hat ein Stück Rasen eingepackt, zum Mitnehmen.",
+  "Künftig wird nur noch vom Sofa aus gemeckert.",
+];
+let naechsterAbschied = 0;
+const abschied = () => ABSCHIEDE[naechsterAbschied++ % ABSCHIEDE.length];
+
 /** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
     damit die Ligen über viele Jahre ihr Niveau behalten. Bei Managern rückt niemand von selbst nach.
     Liefert dafür Meldungen für die Zeitung. */
@@ -182,7 +192,7 @@ function altereKader(c, manager) {
     p.age++;
     if (p.age > 35) {
       if (manager) {
-        news.push(`${p.n} hängt mit ${p.age} die Schuhe an den Nagel. Der Nagel hält, das Knie nicht mehr.`);
+        news.push(`${p.n} hört mit ${p.age} auf. ${abschied()}`);
         return [];
       }
       const q = neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20), undefined, [...c.pl, ...neue], c.base);

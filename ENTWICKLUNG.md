@@ -18,13 +18,13 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 ## Ligen und Europapokale
 
-- **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Aus der 3. Liga steigt niemand ab. Drei Punkte pro Sieg.
+- **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Drei Punkte pro Sieg. Aus der 3. Liga geht es zu den Amateuren (`amateure` in `liga.js`): kein Spielbetrieb, nur ein Topf aus 24 Vereinen. Drei davon steigen am Saisonende per Los auf (`loseAufsteiger`), Absteiger können zurückkehren. Heutige Amateure erkennt man an der fehlenden Liga, nie an `liga` in `vereine.json`.
 - **Ausland:** Erste Ligen aus England, Spanien, Italien, Frankreich, den Niederlanden, Portugal, Belgien, der Türkei und Schottland laufen im Hintergrund, nur mit Ergebnissen.
 - **OHA-Pokal (Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
 - **HUI-Pokal (Pokal der Pokalsieger):** 16 Teilnehmer: Pokalsieger, Titelverteidiger und Gäste. Spielt der Pokalsieger schon im OHA-Pokal, rückt der Finalist nach. Format wie im OHA-Pokal. Im Ausland laufen die Landespokale am Saisonende unsichtbar.
 - Wer für UFF-Plätze schon anderweitig qualifiziert ist, macht Platz für den Nächsten der Liga. Niemand spielt in zwei Europapokalen.
 - **UFF-Pokal:** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`uffplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
-- **PUH-Pokal (deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im HUI-Pokal.
+- **PUH-Pokal (deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen (Aufsteiger der Amateure zuletzt) und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im HUI-Pokal.
 - Bei Gleichstand zählen in Europa Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison zählt dafür die Saison 0.
 
 Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
@@ -32,7 +32,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Vorsaison
 
 - `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Seite „Stats“ markiert damit die Erfolge. Farbstreifen, Zeichen und Reiter der Tabellenseite stehen in `src/bereiche/tabelle.js`.
-- Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
+- Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, dazu drei der 3. Liga und drei zufällige Amateurvereine, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
 - Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
 
 ## Aufstellung
@@ -43,14 +43,22 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Computervereine machen das nach denselben Regeln sofort selbst (`ordneNachRot` in `src/kern/spielberechnung.js`) und wechseln dabei, wenn es sich lohnt. Gegen einen Manager steht es im Ticker.
 - Jeder leere Platz in der Abwehr kostet hinten zusätzlich 35 % (`LOCH`). Laut Simulation bringen Lücke hinten und Lücke im Sturm dadurch etwa gleich viele Punkte: hinten offen heißt mehr Tore auf beiden Seiten, vorn offen weniger. Ein Loch im Mittelfeld ist am schlechtesten.
 
-## Eigenschaften der Spieler
+## Karten, Karriereende, Entlassung
 
-- Etwa vier von zehn Spielern haben eine Eigenschaft, nie mehr als eine. Name, Positionen und Erklärung stehen in `eigenschaften.json`, Werte und Wirkung im Spiel in `src/kern/eigenschaften.js`. Allrounder (`kannPosition`), Gläserne Knochen (`effektiveStaerke`) und Vereinsurgestein (`gehaltVon`, `sommerwachstum`) stehen in `spieler.js`.
-- **Regel:** Keine Eigenschaft ist nur schlecht. Wer einen Nachteil hat, bekommt auch eine starke Seite.
+- **Karten:** Die fünfte Gelbe sperrt ein Spiel, Rot zwei. Kommt Rot nach der fünften Gelben, zählt nur Rot, und der Spieler steht wieder bei vier (`pflegePersonal` in `woche.js`). Gelbe stehen ab der ersten unter dem Namen, ab vier in Rot.
+- **Karriereende:** Mit 36 ist Schluss. Zur Winterpause steht es in der Zeitung und danach unter dem Namen (`hoertAuf`). Bei Computervereinen rückt Nachwuchs nach, bei Managern niemand: Kaderplanung ist ihre Sache. Das Büro warnt in der Vorbereitung. Fehlen am 1. Spieltag immer noch Spieler zu den Mindestzahlen (`fehlendeSpieler`), hilft je Lücke ein Amateur mit höchstens 2,0 Stärke aus.
+- **Entlassung** (`src/kern/amt.js`): Der Vorstand prüft nur nach Ligaspielen, auch nach dem letzten. Bei 0 % übernimmt der Manager den schlechtesten Computerverein der Liga, am Saisonende den schlechtesten, der drin bleibt. Wer bleiben darf, bekommt im Sommer 10 Punkte dazu. Wer aus der 3. Liga absteigt, wird entlassen und übernimmt einen Aufsteiger.
+- **Tore** zählen für die Liga, in der sie gefallen sind. Wechselt jemand die Liga, bleiben sie dort in `liga.weg` stehen (`lasseToreDa` in `kader.js`). Jeder neue Weg aus einem Kader muss das aufrufen.
+- **Elfmeterschießen:** Vor dem ersten Schuss wählt jeder Manager fünf Schützen (`x.schuetzen`), danach folgt der Rest nach `schuetzenfolge`. Ein Punkt Stärke gegenüber dem Schnitt der Mitspieler ändert die Quote um 4 Punkte, höchstens 8.
+
+## Fähigkeiten der Spieler
+
+- Etwa vier von zehn Spielern haben eine Fähigkeit, nie mehr als eine. Name, Positionen und Erklärung stehen in `eigenschaften.json`, Werte und Wirkung im Spiel in `src/kern/eigenschaften.js`. Allrounder (`kannPosition`), Gläserne Knochen (`effektiveStaerke`) und Vereinsurgestein (`gehaltVon`, `sommerwachstum`) stehen in `spieler.js`.
+- **Regel:** Keine Fähigkeit ist nur schlecht. Wer einen Nachteil hat, bekommt auch eine starke Seite.
 - **Großes Spiel** für die Diva: jedes Pokalspiel und in der Liga jeder Gegner, der gerade auf Platz 1 bis 3 steht.
 - **Heißsporn und Abräumer** senken die Zahl der gegnerischen Chancen, zusammen höchstens um 20 %.
-- **Vereinsurgestein** wird man erst ab 30. Jeden Sommer trifft es 6 % der älteren Spieler ohne Eigenschaft, sonst stürbe die Sorte aus. Mehrere im Kader zählen beim Lernen nicht doppelt. Beim Vereinswechsel endet es (`nimmAuf`), und die Fans des alten Vereins verlieren 8 Punkte Stimmung, bei einem Star zusätzlich 4.
-- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Eigenschaft hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Eigenschaften liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Zauberfuß, Knipser und Turbo liegen zwischen 0,05 und 0,1, „Eiskalt“ bei 0,03 und dafür im Elfmeterschießen vorn. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
+- **Vereinsurgestein** wird man erst ab 30. Jeden Sommer trifft es 6 % der älteren Spieler ohne Fähigkeit, sonst stürbe die Sorte aus. Mehrere im Kader zählen beim Lernen nicht doppelt. Beim Vereinswechsel endet es (`nimmAuf`), und die Fans des alten Vereins verlieren 8 Punkte Stimmung, bei einem Star zusätzlich 4.
+- **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Fähigkeit hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Fähigkeiten liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Zauberfuß, Knipser und Turbo liegen zwischen 0,05 und 0,1, „Eiskalt“ bei 0,03 und dafür im Elfmeterschießen vorn. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
 
 ## Übung: Fähigkeiten verändern sich
 
@@ -66,25 +74,29 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Training und Eingespieltheit
 
-- Acht Trainingsarten. Torschuss, Standards und Zweikampf wirken genau im nächsten Spiel (`TRAINIERT` in `spielberechnung.js`): Torschuss 15 % mehr eigene und 5 % weniger gegnerische Treffer, Standards 50 % mehr eigene und 25 % weniger gegnerische Treffer nach Freistoß, Ecke, Halbfeldflanke und Einwurf, Zweikampf 15 % weniger gegnerische Chancen. Das sind rund 0,2, 0,15 und 0,15 Tore pro Spiel.
+- **Ablauf:** Trainiert wird in der Woche vor dem Spiel, gerechnet direkt vor dem Anpfiff (`trainiereVorDemSpiel` in `src/kern/training.js`). Die Boni gelten bis zum Abpfiff. In Pokalwochen wirkt alles halb (`POKALWOCHE`). Erholung nach dem Spiel (`erhole`) ist davon getrennt.
+- Acht Trainingsarten. Torschuss, Standards, Zweikampf und Elfmeterschießen wirken genau in diesem Spiel (`TRAINIERT` in `spielberechnung.js`): Torschuss 15 % mehr eigene und 5 % weniger gegnerische Treffer, Standards 50 % mehr eigene und 25 % weniger gegnerische Treffer nach Freistoß, Ecke, Halbfeldflanke und Einwurf, Zweikampf 15 % weniger gegnerische Chancen. Das sind rund 0,2, 0,15 und 0,15 Tore pro Spiel.
 - Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.
 - Jedes Spiel und die Taktiktafel verbessern das gespielte System. Jeder Liga-Spieltag ohne Einsatz kostet ein System 1,5 Punkte (nicht unter 20), die Sommerpause alle 15.
 - Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.
-- Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/woche.js`, ihre Namen in `training.json`.
+- Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/training.js`, ihre Namen in `training.json`.
 
 ## Spielweisen, Rufe, Halbzeitansprache
 
 - **Spielweise** (`spielweisen.json`, Werte in `src/kern/spielweise.js`): Kurzpass, Flügel, Konter, Lang und weit. Jede schlägt genau eine andere (`schlaegt`) und bringt dann 5 % Stärke. Dazu hat jede eigene Vor- und Nachteile bei Zahl und Güte der Chancen, Fitness und Art der Szenen.
 - **Ausrichtung:** „Alle vor“ bringt dem Gegner anteilig fast so viel wie einem selbst. Es lohnt sich bei Rückstand oder gegen Schwächere, „Mauern“ bei Führung oder gegen Stärkere.
-- **Computervereine** haben eine Stammspielweise (`tac.sw`), planen Ausrichtung und Spielweise vor dem Spiel (`planDesComputers`) und reagieren in Minute 70. Auf Manager stellen sie sich häufiger ein, wenn die immer dasselbe spielen. Der Scout meldet den Plan, ohne ihn sieht man ihn auf der Bank ab Minute 15.
-- **Rufe** (`rufe.json`, Werte in `src/kern/rufe.js`): drei pro Spiel, je zwölf Minuten. Derselbe Ruf wirkt jedes weitere Mal halb so stark. „Schiri, Brille!“ führt mit 30 % auf die Tribüne, dann sind alle Rufe weg.
-- **Halbzeitansprache:** einmal pro Spiel und Manager, wirkt bis Minute 90. Antworten der Mannschaft stehen als `ruf…` und `rede…` in `spieltexte.json`.
+- **Computervereine** haben eine Stammspielweise (`tac.sw`), planen Ausrichtung und Spielweise vor dem Spiel (`planDesComputers`) und reagieren in Minute 70. Auf Manager stellen sie sich häufiger ein, wenn die immer dasselbe spielen. Was davon der Manager erfährt, steht unter „Gegnerbeobachtung“.
+- **Rufe** (`rufe.json`, Werte in `src/kern/rufe.js`): drei pro Spiel, je zwölf Minuten. Derselbe Ruf wirkt jedes weitere Mal halb so stark, im Guten wie im Schlechten. „Schiri, Brille!“ führt mit 30 % auf die Tribüne, dann sind alle Rufe weg.
+- **Halbzeitansprache:** einmal pro Spiel und Manager, wirkt bis Minute 90. Antworten der Mannschaft stehen als `ruf…` und `rede…` in `spieltexte.json`. Hinter Ruf und Ton steht die Lage, zu der sie passen (`fuehrung`, `remis`, `rueckstand`, `heim`, `gast`, `neutral`, `nochmal`), ohne Zusatz passen sie immer. Ein Test prüft jede Lage.
 - Beim Ändern der Werte die Balance in Simulationen prüfen: Keine Spielweise und kein Ruf soll immer die beste Wahl sein.
 
 ## Mitarbeiter, Gegnerbeobachtung, Vorbereitung
 
 - **Mitarbeiter** (`mitarbeiter.json`): Co-Trainer, Physio, Jugendleiter und Scout, je mit ein bis drei Sternen, Wochengehalt (in der 2. und 3. Liga weniger) und Macke. Sie gehören zum Manager und ziehen bei einer Entlassung mit um. Die Wirkung steht in `src/kern/mitarbeiter.js`.
-- **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Regeln in `src/kern/beobachtung.js`.
+- **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Schwachstelle und Taktik passen zusammen: „konter“ nur gegen „Alle vor“, „spitzen“ nur gegen zwei Stürmer. Regeln in `src/kern/beobachtung.js`.
+- **Scout:** meldet, was der Gegner üblicherweise spielt, und irrt sich je nach Können in 30, 15 oder 0 % der Fälle. In jedem fünften Spiel weicht der Gegner davon ab (`ueberrasche`), das weiß auch der beste nicht.
+- **Co-Trainer:** erkennt im Spiel die wirkliche Taktik mit 2, 5 oder 10 % je Minute (`beobachte`). Nach jeder Umstellung beginnt er von vorn, bis dahin gilt sein alter Stand. Ohne Co-Trainer erfährt man nichts.
+- **Physio:** lindert eine frische Verletzung mit 10, 20 oder 30 % sofort um eine Woche, später jede Woche mit 30, 50 oder 75 %. Es steht dann in der Zeitung. „Erholung“ verkürzt nur ältere Verletzungen.
 - **Vorbereitung** (`testspiele.json`): Zwei Wochen vor dem 1. Spieltag, je ein Training und ein Testspiel. Karten und Tore zählen nicht, Verletzungen schon. Gehälter fallen keine an. Computervereine bereiten sich ebenfalls vor. Regeln in `src/kern/vorbereitung.js`.
 
 ## Finanzen
@@ -100,7 +112,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Transfermarkt
 
 - **Fenster:** offen in beiden Wochen der Vorbereitung und vor den ersten zwei Spieltagen der Rückrunde. `neueMarktwoche` läuft nach jedem Liga-Spieltag und jeder Woche der Vorbereitung. Alles zum Markt steht in `S.markt`, Verhandlungen eines Managers in `h.verh`, Angebote für seine Spieler in `h.kauf`.
-- **Marktwert** (`src/kern/kader.js`): wächst mit der Stärke, jeder Punkt mehr kostet gut das Doppelte. Talente kosten Aufschlag, ab 30 fällt der Wert. Eigenschaften machen wenige Prozent aus.
+- **Marktwert** (`src/kern/kader.js`): wächst mit der Stärke, jeder Punkt mehr kostet gut das Doppelte. Talente kosten Aufschlag, ab 30 fällt der Wert. Fähigkeiten machen wenige Prozent aus.
 - **Kaufen:** Die Liste zeigt jedem Manager mindestens 14 Spieler, die zur Stärke seiner Mannschaft passen. Erst wird mit dem Verein um die Ablöse gefeilscht, dann mit dem Berater ums Handgeld. Höchstens vier Neue je Fenster.
 - **Verkaufen:** Computervereine bieten für Spieler auf der Verkaufsliste 72 bis 100 % des Marktwerts, unaufgefordert 100 bis 120 %. Wer im laufenden Fenster kam, darf erst im nächsten weiter. Kaufpreis und Handgeld liegen im Schnitt über dem Erlös, ein Test prüft das.
 - **Unter Managern:** Ein Gebot geht hin und her (`dran`), bis einer annimmt oder ablehnt. Nach dem Ende des Fensters gilt es noch eine Woche.
@@ -113,7 +125,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Angebot:** Zu Beginn jeder Saison, auch der ersten, stehen jedem Manager ein bis zwei Spieler (17 oder 18 Jahre) zur Übernahme bereit. Sie stehen in `h.jugend` und verfallen nach der Vorbereitung. Regeln in `src/kern/jugend.js`, Texte in `jugend.json`.
 - **Stärke und Talent:** Die Stärke liegt gut anderthalb Punkte unter der Mannschaft, ein Jugendleiter hebt sie an. Wer mehr Talent hat, ist anfangs etwas schwächer. Das Urteil (`urteil`, Nummer des Spruchs) passt zur Schätzung des Jugendleiters, nicht zum wahren Talent.
 - **Übernehmen:** kostet keine Ablöse und keine Eingespieltheit und zählt nicht zu den vier Neuen je Fenster. Es gelten die Kadergrenzen. In der ersten Saison (`lehre`) ist ein Verkauf gesperrt, damit niemand die Jugend sofort zu Geld macht.
-- Computervereine bekommen keine Angebote, ihr Nachwuchs rückt weiter in `altereKader` nach.
+- Computervereine bekommen keine Angebote, ihr Nachwuchs rückt in `altereKader` nach.
 
 ## Talent
 
@@ -138,7 +150,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **`szenen`:** 15 Szenenarten. Wie oft welche vorkommt, hängt von der Spielweise ab (`HAEUFIGKEIT`). `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
 - **`umschalten`:** Ein Teil der Konter beginnt als Angriff des Gegners und kippt dann. `{s}` ist der Angreifer, der den Ball verliert, `{t}` und `{h}` sind Torwart und Abwehrspieler der Kontermannschaft. Das passiert öfter mit der Spielweise Konter und gegen „Alle vor“ (`kippt`). Der erste Teil nutzt normale Szenentexte, damit der Wechsel überrascht.
 - **`wendungen`:** `text`, dann der passende Ausgang. `gewicht` steuert die Häufigkeit. Beim Eigentor zählt der Treffer für keinen Spieler.
-- **`lagen`:** Texte zu Minute, Spielstand, Spielweise, Pokal oder Eigenschaft des Schützen. Die Bedingungen stehen in `lagenVon`.
+- **`lagen`:** Texte zu Minute, Spielstand, Spielweise, Pokal oder Fähigkeit des Schützen. Die Bedingungen stehen in `lagenVon`.
 - **`alle`:** Texte, die zu jeder Szene außer dem Elfmeter passen.
 - **Abwechslung:** `waehleFrisch` nimmt einen Text, der lange nicht zu sehen war. Das Gedächtnis gilt bis zum Neuladen und steht nicht im Spielstand.
 - **Neue Texte:** Vereinsnamen ohne Artikel und ohne Genitiv verwenden, Längen prüft `test/szenen.test.js`.
@@ -146,7 +158,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Ereignisse im Büro
 
 - **Ablauf:** Nach jedem Liga-Spieltag klopft es mit 75 %, ebenso vor beiden Wochen der Vorbereitung ab der zweiten Saison und vor der zweiten Woche in der ersten. Regeln in `src/kern/ereignisse.js`, Inhalte in `ereignisse.json`.
-- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`). Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`.
+- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`), `heim` heißt: Das nächste Ligaspiel ist zu Hause. Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`.
 - **Antworten:** immer zwei, beide mit Vor- und Nachteil. `wirkung` gilt sofort, `faelle` lost einen Ausgang aus (`gewicht`, sonst 1).
 - **Wirkung:** `geld` in Tausend Mark der 1. Liga (darunter weniger), `fan`, `board`, `form`, `fit`, `eing`, `preis` sowie `p` und `q` für einzelne Spieler. Geld aus `wirkung` steht automatisch auf dem Knopf, bei `faelle` und Spätfolgen muss `{geld}` im Text stehen.
 - **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
@@ -182,9 +194,9 @@ npm test
 
 ## Datenbank pflegen
 
-- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur` für den PUH-Pokal. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
+- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur`, jeweils zu Beginn eines neuen Spiels. `silben` trennt lange Namen für die Anzeigetafel („Schwarzwald|heim“), Teile höchstens elf Zeichen. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
 - **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`. Jeder Nachname kommt im Kader nur einmal vor, jeder volle Name im ganzen Spiel nur einmal; Tests melden Dopplungen.
-- **Nachnamen** (`nachnamen.json`): Daraus entstehen die Nachwuchsspieler, die am Saisonende nachrücken.
+- **Nachnamen** (`nachnamen.json`): Daraus entstehen Nachwuchs, Amateure und Aushilfen.
 - **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.
 - Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.
 - Spielstände merken sich Vereine und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Ereignisse nur am Ende anfügen. Firmen dürfen sich ändern, laufende Verträge stehen im Spielstand. Firmennamen sind erfunden, keine echten Marken.

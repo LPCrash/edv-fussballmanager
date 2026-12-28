@@ -429,8 +429,8 @@ tr.me td {
   color: #0002;
 }
 .pl.mit {
-  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 18px 40px;
-  column-gap: 5px;
+  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 16px 38px;
+  column-gap: 4px;
 }
 #sz {
   position: relative;

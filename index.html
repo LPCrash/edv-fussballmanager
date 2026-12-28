@@ -435,8 +435,8 @@ tr.me td {
   color: #0002;
 }
 .pl.mit {
-  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 18px 40px;
-  column-gap: 5px;
+  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 16px 38px;
+  column-gap: 4px;
 }
 #sz {
   position: relative;
@@ -7784,7 +7784,7 @@ button.breit {
     if (!p || !v || v.stufe !== 2 || v.aus || kaufhindernis(S, h, p)) return false;
     const c = verein(S, h), preis = v.abloese + v.hand, alt = S.clubs[e.club];
     if (c.cash < preis) return false;
-    const abschied = abschiedstext(alt, p);
+    const abschied2 = abschiedstext(alt, p);
     buche(S, h, "kauf", -preis);
     S.markt.liste = S.markt.liste.filter((x) => x !== e);
     for (const q of S.hum) if (q.verh) delete q.verh[nr];
@@ -7796,7 +7796,7 @@ button.breit {
       besorgeErsatz(alt, p);
     }
     begruesse(S, h, p);
-    const text = `${p.n} (${p.age}) wechselt für ${mark(v.abloese)} von ${alt.s} zu ${c.s}.${abschied}`;
+    const text = `${p.n} (${p.age}) wechselt für ${mark(v.abloese)} von ${alt.s} zu ${c.s}.${abschied2}`;
     melde(S, text);
     for (const q of S.hum) if (q !== h) q.news.push(text);
     return true;
@@ -7853,7 +7853,7 @@ button.breit {
   function verkaufe(S, h, nr) {
     const a = (h.kauf || []).find((x) => x.nr === nr), c = verein(S, h), p = a && spielerVon(c, a.id);
     if (!p || a.aus || !marktOffen(S) || istFrisch(S, p) || abgangVerboten(c, p)) return false;
-    const neu = S.clubs[a.club], abschied = abschiedstext(c, p);
+    const neu = S.clubs[a.club], abschied2 = abschiedstext(c, p);
     verabschiede(S, h, p, a.club);
     buche(S, h, "verkauf", a.betrag);
     if (computervereine(S).includes(a.club)) {
@@ -7865,7 +7865,7 @@ button.breit {
       p.seit = fenster(S);
       neu.xi = besteElf(neu);
     }
-    const text = `${p.n} (${p.age}) wechselt für ${mark(a.betrag)} von ${c.s} zu ${neu.s}.${abschied}`;
+    const text = `${p.n} (${p.age}) wechselt für ${mark(a.betrag)} von ${c.s} zu ${neu.s}.${abschied2}`;
     melde(S, text);
     for (const q of S.hum) if (q !== h) q.news.push(text);
     return true;
@@ -7920,12 +7920,12 @@ button.breit {
     const { g, p, kaeufer, verkaeufer } = x, nein = handelshindernis(S, kaeufer, verkaeufer, p);
     if (nein) return nein;
     if (verein(S, kaeufer).cash < g.betrag) return `Der Scheck von ${kaeufer.n} ist nicht gedeckt.`;
-    const abschied = abschiedstext(S.clubs[g.club], p);
+    const abschied2 = abschiedstext(S.clubs[g.club], p);
     verabschiede(S, verkaeufer, p, kaeufer.club);
     buche(S, verkaeufer, "verkauf", g.betrag);
     buche(S, kaeufer, "kauf", -g.betrag);
     begruesse(S, kaeufer, p);
-    const text = `${p.n} (${p.age}) wechselt für ${mark(g.betrag)} von ${S.clubs[g.club].s} zu ${S.clubs[g.von].s}.${abschied}`;
+    const text = `${p.n} (${p.age}) wechselt für ${mark(g.betrag)} von ${S.clubs[g.club].s} zu ${S.clubs[g.von].s}.${abschied2}`;
     melde(S, text);
     for (const q of S.hum) if (q !== h) q.news.push(text);
     return "";
@@ -8315,6 +8315,14 @@ button.breit {
     }));
   }
   var URGESTEIN = 0.06;
+  var ABSCHIEDE = [
+    "Die Schuhe hängen am Nagel, der Nagel hält, das Knie nicht mehr.",
+    "Zum Abschied gab es eine Uhr und einen Gutschein für den Orthopäden.",
+    "Der Platzwart hat ein Stück Rasen eingepackt, zum Mitnehmen.",
+    "Künftig wird nur noch vom Sofa aus gemeckert."
+  ];
+  var naechsterAbschied = 0;
+  var abschied = () => ABSCHIEDE[naechsterAbschied++ % ABSCHIEDE.length];
   function altereKader(c, manager2) {
     const news = [];
     const neue = [], lehrmeister = c.pl.some((p) => p.t === "stein");
@@ -8322,7 +8330,7 @@ button.breit {
       p.age++;
       if (p.age > 35) {
         if (manager2) {
-          news.push(`${p.n} hängt mit ${p.age} die Schuhe an den Nagel. Der Nagel hält, das Knie nicht mehr.`);
+          news.push(`${p.n} hört mit ${p.age} auf. ${abschied()}`);
           return [];
         }
         const q = neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20), void 0, [...c.pl, ...neue], c.base);
