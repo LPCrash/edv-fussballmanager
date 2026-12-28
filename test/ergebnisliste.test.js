@@ -49,7 +49,7 @@ test("Tabelle, Spieltag, Torjäger, Pokal und Ehre markieren die Vereine von dam
     return ansicht();
   };
   const marke = (html, club) =>
-    new RegExp(`--mf:(#\\w+)"[^]{0,60}?>${S.clubs[club].s}\\b`).exec(html)?.[1];
+    new RegExp(`--mf:(#\\w+)"(?:(?!<span)[^]){0,60}?>${S.clubs[club].s}\\b`).exec(html)?.[1];
   for (const teil of ["tabelle", "spieltag"]) {
     const html = zeige("d1", teil);
     assert.equal(marke(html, 0), GELB, teil);
