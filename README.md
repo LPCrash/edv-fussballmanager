@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.8.1** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.9** (Beta)
 
 | Start | Büro | Team | Markt | Spieltag | Stats |
 | --- | --- | --- | --- | --- | --- |
@@ -40,6 +40,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Ein Freistoßgott will Standards üben. Wer seine Stärke nie trainiert, verliert sie irgendwann.
+- Schau vor dem Wechseln auf der Trainerbank nach der kleinen gelben Karte: Wer sie neben dem Namen hat, dem droht Rot.
 - Das „?“ neben Aufstellung und Tabelle erklärt Kürzel und Farben.
 
 ## Spielstände
@@ -51,6 +52,10 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.9 (28. Dezember 2026)
+
+- Wer im laufenden Spiel schon Gelb hat, trägt auf der Trainerbank eine kleine gelbe Karte neben dem Namen. So siehst du, wen du besser auswechselst, bevor der Schiri das erledigt
 
 ### 0.2.8.1 (28. Dezember 2026)
 
