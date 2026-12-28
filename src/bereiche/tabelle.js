@@ -1,5 +1,6 @@
-/* Tabellen: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger */
-import { beendeteSaison, saisons, torjaeger } from "../kern/archiv.js";
+/* Daten: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger, dazu die
+   Ehrentafel */
+import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../kern/archiv.js";
 import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
 import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
@@ -35,10 +36,39 @@ const istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
 
 /* ---------- Kopf: Reiter, Blättern, Hilfe ---------- */
 
+/** Seiten der Ehrentafel: je Zeile Name des Titels und wie man seinen Sieger in einem Eintrag findet. */
+const EHRENTAFEL = Object.fromEntries([
+  [
+    "ehre-de",
+    {
+      name: "Deutschland",
+      titel: [
+        ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id]]),
+        [POKALE.P.kurz, (e) => e.sieger.P],
+      ],
+    },
+  ],
+  [
+    "ehre-eu",
+    { name: "Europa", titel: ["L", "C", "U"].map((k) => [POKALE[k].kurz, (e) => e.sieger[k]]) },
+  ],
+  ...LIGEN.filter((l) => !istDeutsch(l.id)).map(({ id, land }) => [
+    `ehre-${id}`,
+    {
+      name: land,
+      titel: [
+        ["Meister", (e) => e.meister[id]],
+        ["Pokal", (e) => e.pokal[id]?.[0]],
+      ],
+    },
+  ]),
+]);
+
 const GRUPPEN = {
   liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
   pokale: { name: "Pokale", ids: Object.keys(POKALE) },
   ausland: { name: "Ausland", ids: LIGEN.map((l) => l.id).filter((id) => !istDeutsch(id)) },
+  ehre: { name: "Ehre", ids: Object.keys(EHRENTAFEL) },
 };
 
 const gruppeVon = (k) => Object.keys(GRUPPEN).find((g) => GRUPPEN[g].ids.includes(k));
@@ -53,6 +83,7 @@ const reiter = (aktion, aktiv, liste) =>
 
 /** Name des Wettbewerbs und, falls nötig, eine zweite Zeile. */
 function titel(k) {
+  if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
   if (POKALE[k]) return [POKALE[k].name, POKALE[k].untertitel || ""];
   const l = ligadaten(k);
   return istDeutsch(k) ? [l.name, ""] : [l.land, l.name];
@@ -71,7 +102,7 @@ function kopf(k) {
     "gruppe",
     g,
     Object.entries(GRUPPEN).map(([id, { name }]) => [id, name]),
-  )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${hilfeknopf()}</div>`;
+  )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${g === "ehre" ? "" : hilfeknopf()}</div>`;
 }
 
 /** Pfeile und Auswahlliste für Saison oder Spieltag. `liste` sind Paare aus Wert und Text. */
@@ -314,6 +345,23 @@ function ansichtPokal(k) {
     .join("")}`;
 }
 
+/* ---------- Ehrentafel ---------- */
+
+function ansichtEhrentafel(k) {
+  const { clubs } = zustand.spiel,
+    zeile = (e, [name, sieger]) => {
+      const i = sieger(e),
+        verein = i == null ? "–" : sicher(clubs[i].s);
+      return `<div><small>${name}</small><span>${e.hum.some(([c]) => c === i) ? `<b>${verein}</b>` : verein}</span></div>`;
+    };
+  return ehrentafel(zustand.spiel)
+    .map(
+      (e) =>
+        `<div class="ehre"><h2>Saison ${e.season}</h2>${EHRENTAFEL[k].titel.map((t) => zeile(e, t)).join("")}</div>`,
+    )
+    .join("") || "<p>Noch ist kein Titel vergeben. Der Schrank ist aber schon abgestaubt.</p>";
+}
+
 /* ---------- Seite ---------- */
 
 const eigeneLiga = () => ligaVon(zustand.spiel, aktuellerManager().club).id;
@@ -332,7 +380,7 @@ let gezeigt = null;
 export function ansicht(wb) {
   blatt = gezeigteSaison();
   const k = (gezeigt = zustand.wettbewerb || wb || eigeneLiga());
-  return `<div class="box tafel">${kopf(k)}${POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
+  return `<div class="box tafel">${kopf(k)}${EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
 }
 
 function waehle(k) {
@@ -343,7 +391,7 @@ function waehle(k) {
 export const aktionen = {
   wb: waehle,
   gruppe(v) {
-    waehle({ liga: eigeneLiga, pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0] }[v]());
+    waehle({ liga: eigeneLiga, pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0], ehre: () => "ehre-de" }[v]());
   },
   saisonwahl(v) {
     zustand.saison = +v === zustand.spiel.season ? null : +v;

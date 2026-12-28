@@ -1,5 +1,6 @@
 /* Archiv: jede beendete Saison mit allen Spieltagen, Pokalrunden und Torjägern, platzsparend im Spielstand */
 import { DEUTSCHE_LIGEN, berechneTabelle } from "./liga.js";
+import { rueckblick } from "./vorsaison.js";
 
 /** So viele Torjäger stehen je Liga in der Liste. */
 const TORJAEGER = 15;
@@ -109,4 +110,28 @@ export function beendeteSaison(S, season) {
     });
   }
   return gelesen.get(a);
+}
+
+/** Alle Titel, die neueste Saison zuerst: `meister` je Liga, `sieger` je Pokal der Datenbank, `pokal` je
+    Land als [Sieger, Finalist]. Die laufende Saison ist dabei, sobald ein Titel vergeben ist. */
+export function ehrentafel(S) {
+  const erste = (ligen, f) => Object.fromEntries(Object.entries(ligen).map(([id, l]) => [id, f(l)])),
+    tafel = archivVon(S).map((a) => ({
+      season: a.season,
+      hum: a.hum || [],
+      sieger: a.sieger,
+      pokal: a.pokal || {},
+      /* Die Vereine einer gepackten Liga stehen in der Reihenfolge der Abschlusstabelle */
+      meister: a.ligen ? erste(a.ligen, ([cl]) => cl[0]) : erste(a.tab, (t) => t[0].i),
+    })),
+    hum = S.hum.map((h) => [h.club, h.n]);
+  if (S.phase === "end") {
+    const { tab, sieger, pokal } = rueckblick(S);
+    tafel.push({ season: S.season, hum, sieger, pokal, meister: erste(tab, (t) => t[0].i) });
+  } else {
+    const sieger = erste(S.eu || {}, (e) => e.sieger);
+    if (Object.values(sieger).some((i) => i != null))
+      tafel.push({ season: S.season, hum, sieger, pokal: {}, meister: {} });
+  }
+  return tafel.reverse();
 }

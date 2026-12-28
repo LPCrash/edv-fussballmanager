@@ -31,7 +31,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Vorsaison
 
-- `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Seite „Tabellen“ markiert damit die Erfolge. Farbstreifen, Zeichen und Reiter der Tabellenseite stehen in `src/bereiche/tabelle.js`.
+- `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Seite „Daten“ markiert damit die Erfolge. Farbstreifen, Zeichen und Reiter der Tabellenseite stehen in `src/bereiche/tabelle.js`.
 - Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
 - Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
 
@@ -157,6 +157,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - `archiv` im Spielstand enthält jede beendete Saison: alle Spieltage und Pokalrunden, die 15 besten Torjäger je deutscher Liga und die Vereine der Manager. Gepackt und gelesen wird es nur in `src/kern/archiv.js`, eine Saison braucht rund 17 KB. Die Tabelle eines Spieltags wird beim Anzeigen berechnet.
 - Neue Spiele beginnen mit einer vollständigen Saison 0, nur ohne Torjäger. Spielstände bis Version 2.5 kennen aus ihrer letzten Saison nur den Rückblick (`vor`).
+- Die Ehrentafel (`ehrentafel` in `src/kern/archiv.js`) liest Meister und Pokalsieger aller Saisons aus dem Archiv.
 - Ist der Speicher des Browsers voll, löscht `speicher.set` die ältesten Saisons dieses Spielstands, damit das Spiel weiter speichern kann.
 
 ## Leerlauf

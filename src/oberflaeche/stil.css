@@ -729,7 +729,8 @@ input[type="range"] {
 .ko .w {
   color: var(--lime);
 }
-.ko span b {
+.ko span b,
+.ehre b {
   font-weight: 400;
   background: var(--yel);
   color: #000;
@@ -877,6 +878,22 @@ h2 small {
   .schritt select {
     font-size: 19px;
   }
+}
+.ehre {
+  padding: 8px 0;
+  border-top: 1px solid #2a3190;
+}
+.ehre h2 {
+  margin: 0;
+}
+.ehre > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: baseline;
+}
+.ehre small {
+  font-size: 18px;
+  color: var(--dim);
 }
 .unten {
   margin-top: 10px;

@@ -1,7 +1,7 @@
 /* Prüft das Archiv: jede beendete Saison lässt sich Spieltag für Spieltag nachlesen */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { beendeteSaison, saisons, torjaeger } from "../src/kern/archiv.js";
+import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../src/kern/archiv.js";
 import { spielePokaleDurch } from "../src/kern/europa.js";
 import { berechneTabelle, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 
@@ -68,4 +68,23 @@ test("Ältere Spielstände behalten den Rückblick auf ihre letzte Saison", () =
   assert.equal(beendeteSaison(S, 0), vor);
   assert.equal(beendeteSaison(S, 0).ligen, undefined);
   assert.equal(beendeteSaison(S, 1).ligen.length, S.ligen.length);
+});
+
+test("Die Ehrentafel nennt alle Meister und Pokalsieger, auch die der laufenden Saison", () => {
+  const S = neuesSpiel([{ n: "Anna", club: 0 }]);
+  assert.deepEqual(
+    ehrentafel(S).map((e) => e.season),
+    [0],
+  );
+  spieleSaison(S);
+  const pokale = Object.fromEntries(Object.entries(S.eu).map(([k, e]) => [k, e.sieger]));
+  assert.deepEqual(ehrentafel(S)[0].sieger, pokale, "Pokale stehen vor dem Saisonende fest");
+  assert.deepEqual(ehrentafel(S)[0].meister, {});
+  S.phase = "end";
+  const vorher = ehrentafel(S);
+  assert.equal(vorher[0].meister.d1, berechneTabelle(S, S.ligen[0])[0].i);
+  neueSaison(S);
+  assert.deepEqual(ehrentafel(S), vorher, "Aus dem Archiv kommt dasselbe wie am Saisonende");
+  delete S.archiv;
+  assert.deepEqual(ehrentafel(S)[0].meister, vorher[0].meister);
 });
