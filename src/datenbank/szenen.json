@@ -208,6 +208,9 @@
       ]
     },
     "patzer": {
+      "ohne": [
+        "abseits"
+      ],
       "auf": [
         "{g} baut in Ruhe auf, {v} lauert …",
         "{v} stört früh, {d} wird nervös …",
@@ -669,38 +672,94 @@
     },
     "pfosten": {
       "gewicht": 14,
-      "text": [
-        "Innenpfosten! Und dann …",
-        "Pfosten! Der Ball springt zurück ins Feld …",
-        "PENG! An den Pfosten! Der Ball ist noch heiß …"
-      ],
-      "tor": [
-        "Vom Pfosten ins Tor! TOR für {v}! {a} küsst das Aluminium!",
-        "Erst Pfosten, dann {a}, dann drin! TOR für {v}!",
-        "TOR für {v}! Der Pfosten spielt heute mit {a}!"
-      ],
-      "nix": [
-        "Pfosten! Und von da in die Arme von {k}. So ein Dusel.",
-        "Nur der Pfosten! {a} tritt dagegen. Der Pfosten gewinnt wieder.",
-        "Pfosten und raus! {d} drischt den Ball weg."
+      "faelle": [
+        {
+          "text": "Innenpfosten! Und dann …",
+          "torquote": 50,
+          "tor": [
+            "… drin! TOR für {v}! {a} küsst das Aluminium!",
+            "… rollt der Ball über die Linie! TOR für {v} durch {a}!",
+            "… an den anderen Pfosten und rein! TOR für {v}! {a} hat beide gebraucht."
+          ],
+          "nix": [
+            "… springt er wieder raus! {a} kann es nicht glauben.",
+            "… rollt er die Linie entlang und am anderen Pfosten vorbei!",
+            "… direkt in die Arme von {k}. So ein Dusel."
+          ]
+        },
+        {
+          "text": "Pfosten! Der Ball springt zurück ins Feld …",
+          "torquote": 15,
+          "abstauber": true,
+          "tor": [
+            "{a} ist zuerst da und staubt ab! TOR für {v}!",
+            "Genau vor die Füße von {a}! TOR für {v}!"
+          ],
+          "nix": [
+            "{d} drischt den Ball weg. Durchatmen bei {g}.",
+            "{b} kommt angerauscht und schießt drüber.",
+            "Er prallt ab bis zur Mittellinie. Auch ein Kunststück."
+          ]
+        },
+        {
+          "text": "PENG! An den Pfosten! Wohin springt der Ball? …",
+          "torquote": 30,
+          "tor": [
+            "Ins Netz! TOR für {v}! Der Pfosten spielt heute mit {a}!",
+            "An den Rücken von {k} und rein! TOR für {v}! {a} nimmt es gern."
+          ],
+          "nix": [
+            "Ins Aus. {a} tritt gegen den Pfosten. Der Pfosten gewinnt wieder.",
+            "An den Rücken von {k} und vorbei! {k} tut, als wäre das Absicht.",
+            "Zurück zu {b}, und der schießt {d} an."
+          ]
+        }
       ]
     },
     "latte": {
       "gewicht": 14,
-      "text": [
-        "LATTE! Das ganze Tor wackelt …",
-        "An die Unterkante der Latte! Und jetzt …",
-        "Latte! Der Ball steigt senkrecht in die Höhe …"
-      ],
-      "tor": [
-        "Latte, Linie, drin! TOR für {v}! {a} dreht jubelnd ab!",
-        "Von der Latte zurück zu {a}, und der trifft! TOR für {v}!",
-        "TOR für {v}! {a} trifft mit Hilfe der Latte!"
-      ],
-      "nix": [
-        "Nur die Latte! Sie wackelt noch, {a} auch.",
-        "Latte und drüber! Der Zimmermann prüft das Tor.",
-        "Latte! Der Ball fällt {k} in die Hände. Glück muss man haben."
+      "faelle": [
+        {
+          "text": "An die Unterkante der Latte! Und jetzt …",
+          "torquote": 50,
+          "tor": [
+            "… hinter die Linie! TOR für {v}! {a} dreht jubelnd ab!",
+            "… drin! Sagt jedenfalls der Schiri. TOR für {v} durch {a}!"
+          ],
+          "nix": [
+            "… vor die Linie! {a} jubelt, der Schiri nicht.",
+            "… springt er wieder raus! {d} drischt ihn weg.",
+            "… tropft er {k} in die Hände. Glück muss man haben."
+          ]
+        },
+        {
+          "text": "LATTE! Das ganze Tor wackelt …",
+          "torquote": 15,
+          "abstauber": true,
+          "tor": [
+            "Der Ball prallt zurück zu {a}, und der trifft! TOR für {v}!",
+            "{a} köpft den Abpraller rein! TOR für {v}!"
+          ],
+          "nix": [
+            "Der Ball prallt ab bis an die Strafraumgrenze. {d} räumt auf.",
+            "Der Ball ist weg, die Latte wackelt noch. {a} auch.",
+            "Drüber! Der Zimmermann prüft das Tor."
+          ]
+        },
+        {
+          "text": "Latte! Der Ball steigt senkrecht in die Höhe …",
+          "torquote": 20,
+          "abstauber": true,
+          "tor": [
+            "Er kommt wieder runter, und {a} steht richtig! TOR für {v}!",
+            "{k} schaut noch nach oben, {a} drückt ihn rein! TOR für {v}!"
+          ],
+          "nix": [
+            "Und landet auf dem Tornetz. Da liegt er gut.",
+            "{k} wartet geduldig und fängt ihn. Dusel mit Ansage.",
+            "Er kommt mit Schnee zurück. {d} köpft ihn weg."
+          ]
+        }
       ]
     },
     "linie": {
@@ -723,10 +782,25 @@
     },
     "nachschuss": {
       "gewicht": 14,
-      "text": [
-        "{k} pariert! Aber der Ball ist noch frei …",
-        "{k} lässt nach vorn abprallen! {a} setzt nach …",
-        "Abgeblockt! Der Ball kommt zurück zu {a} …"
+      "faelle": [
+        {
+          "text": "{k} pariert! Aber der Ball ist noch frei …",
+          "nix": [
+            "{k} hält noch mal! Und bestellt sich selbst ein Denkmal."
+          ]
+        },
+        {
+          "text": "{k} lässt nach vorn abprallen! {a} setzt nach …",
+          "nix": [
+            "{k} hält auch den zweiten Ball! Wie viele Hände sind das?"
+          ]
+        },
+        {
+          "text": "Abgeblockt! Der Ball kommt zurück zu {a} …",
+          "nix": [
+            "{d} blockt auch den zweiten Versuch! Mit einer anderen Rippe."
+          ]
+        }
       ],
       "tor": [
         "Im Nachsetzen! TOR für {v}! {a} gibt nicht auf!",
@@ -735,7 +809,6 @@
       ],
       "nix": [
         "Auch der zweite Versuch geht daneben! {a} fasst es nicht.",
-        "{k} hält noch mal! Und bestellt sich selbst ein Denkmal.",
         "{d} räumt auf. {a} hätte gern einen dritten Versuch."
       ]
     },

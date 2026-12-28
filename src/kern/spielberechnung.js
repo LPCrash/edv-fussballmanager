@@ -21,7 +21,7 @@ import {
   trefferfaktor,
   zuschlag,
 } from "./eigenschaften.js";
-import { fuelle, spieltext } from "./spieltexte.js";
+import { fuelle, spieltext, waehleFrisch } from "./spieltexte.js";
 import {
   abwurftext,
   istEigentor,
@@ -29,11 +29,11 @@ import {
   lagenVon,
   szenentext,
   umschalttext,
+  waehleFall,
   waehleFehlalarm,
   waehleScheinangriff,
   waehleSzene,
   waehleWendung,
-  wendungstext,
 } from "./szenen.js";
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
@@ -417,17 +417,19 @@ export function spieleMinute(S, m, min) {
         }),
       );
       const wendung = !el && zufall() < 0.24 ? waehleWendung(szene) : null,
-        ausgang = (schritt) => (wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt));
-      if (wendung)
+        trifft = zufall() < begrenze(pg, 0.04, 0.92),
+        fall = wendung && waehleFall(wendung, szene, trifft, sichtbar),
+        ausgang = (schritt) => (fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt));
+      if (fall)
         zeige(
-          wendungstext(wendung, "text", sichtbar),
+          fall.text,
           "",
           0,
           z1(4, 1900, {
             konter: gekippt,
           }),
         );
-      if (zufall() < begrenze(pg, 0.04, 0.92)) {
+      if (trifft) {
         m.g[i]++;
         const eigentor = istEigentor(wendung),
           wer = eigentor ? o.d : a.n;

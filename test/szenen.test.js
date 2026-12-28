@@ -5,13 +5,19 @@ import { SPIELWEISEN, SZENEN } from "../src/datenbank/index.js";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { waehleFrisch } from "../src/kern/spieltexte.js";
-import { waehleSzene, waehleWendung } from "../src/kern/szenen.js";
+import { waehleFall, waehleSzene, waehleWendung } from "../src/kern/szenen.js";
 
 const listen = ["szenen", "wendungen", "lagen"].flatMap((art) =>
   Object.entries(SZENEN[art]).flatMap(([name, s]) =>
     Object.entries(s)
-      .filter(([k, l]) => Array.isArray(l) && k !== "ohne")
+      .filter(([k, l]) => Array.isArray(l) && k !== "ohne" && k !== "faelle")
       .map(([schritt, texte]) => ({ wo: `${art}.${name}.${schritt}`, schritt, texte })),
+  ),
+);
+const faelle = Object.entries(SZENEN.wendungen).flatMap(([name, w]) => (w.faelle || []).map((f) => ({ name, ...f })));
+listen.push(
+  ...faelle.flatMap(({ name, text, tor = [], nix = [] }) =>
+    Object.entries({ text: [text], tor, nix }).map(([schritt, texte]) => ({ wo: `wendungen.${name}.${schritt}`, schritt, texte })),
   ),
 );
 listen.push(
@@ -159,4 +165,32 @@ test("Schusszähler und Ticker erzählen dasselbe", () => {
           chancen[m.s.findIndex((x) => x.ci === (l.kurz.ci ?? l.ci))]++;
     assert.deepEqual(chancen, m.s.map((x) => x.shots));
   }
+});
+
+test("Nach Pfosten und Latte kommt nur, was zum ersten Text passt, und so oft wie vorgesehen", () => {
+  const TORE = 0.28,
+    N = 60000;
+  for (const wendung of ["pfosten", "latte"]) {
+    const zahl = {};
+    for (let n = 0; n < N; n++) {
+      const trifft = Math.random() < TORE,
+        f = waehleFall(wendung, "kombi", trifft, false),
+        vorlage = SZENEN.wendungen[wendung].faelle.find((q) => q.text === f.text);
+      assert.deepEqual([f.tor, f.nix], [vorlage.tor, vorlage.nix]);
+      const z = (zahl[f.text] ??= [0, 0]);
+      z[0]++;
+      z[1] += trifft;
+    }
+    for (const { text, torquote } of SZENEN.wendungen[wendung].faelle)
+      assert.ok(Math.abs((100 * zahl[text][1]) / zahl[text][0] - torquote) < 7, `${text} ${zahl[text]}`);
+  }
+});
+
+test("Kein Abstauber des Schützen beim direkten Freistoß, kein Abseits nach Fehlpass des Gegners", () => {
+  for (const wendung of ["pfosten", "latte"]) {
+    const verboten = SZENEN.wendungen[wendung].faelle.filter((f) => f.abstauber).map((f) => f.text);
+    assert.ok(verboten.length);
+    for (let n = 0; n < 500; n++) assert.ok(!verboten.includes(waehleFall(wendung, "frei", n % 2 > 0, n % 3 > 0).text));
+  }
+  assert.ok(SZENEN.szenen.patzer.ohne.includes("abseits"));
 });

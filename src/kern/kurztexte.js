@@ -7,9 +7,9 @@ const AUSGAENGE = [
   ["Abseits", /^Abseits|^Fahne oben/],
   ["geklärt", /Umfang drüber|{d} (blockt|kratzt|grätscht|ist noch dazwischen|drischt den Ball aus|räumt|holt|bügelt|ist mit dem Kopf)/],
   ["Mauer", /^In die Mauer/],
-  ["Latte", /^(Nur die |An die )?Latte/],
+  ["Latte", /^An die Latte/],
   ["drüber", /drüber|über die Latte|Wolken|aufs Tornetz|Flutlicht|Parkplatz|war hoch/i],
-  ["Pfosten", /^(Nur der )?Pfosten/],
+  ["Pfosten", /^Pfosten/],
   ["vorbei", /vorbei|daneben|Außennetz|Bandenwerbung/i],
   [
     "gehalten",
@@ -17,13 +17,16 @@ const AUSGAENGE = [
   ],
 ];
 
+/** Bei diesen Wendungen steht der Ausgang fest, der letzte Text nennt das Aluminium nicht mehr. */
+const ALUMINIUM = { pfosten: "Pfosten", latte: "Latte" };
+
 const ausgang = (vorlage) => AUSGAENGE.find(([, muster]) => muster.test(vorlage))?.[0] || "vergeben";
 
 /** Zusammenfassung einer vergebenen Chance, etwa „Kopfball Huber, gehalten“. `vorlage` ist der Text,
     der in der Szene steht, damit Ticker und Szene dasselbe erzählen. */
 export function kurzeChance(szene, wendung, vorlage, namen, seite) {
   const sonderfall = KURZTEXTE.wendungen[wendung];
-  return fuelle(sonderfall || `${KURZTEXTE.szenen[szene]} {a}, ${ausgang(vorlage)}`, namen, seite);
+  return fuelle(sonderfall || `${KURZTEXTE.szenen[szene]} {a}, ${ALUMINIUM[wendung] || ausgang(vorlage)}`, namen, seite);
 }
 
 /** Zusammenfassung einer Chance, aus der ein Konter des Gegners entstand. */

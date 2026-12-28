@@ -36,7 +36,7 @@ const OFFEN = new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "fl
 
 const KOPFBALL = Object.keys(HAEUFIGKEIT.kopf.lang);
 
-/** Zieht einen Schlüssel aus { schluessel: gewicht }. */
+/** Zieht einen Schlüssel aus { schluessel: gewicht }, bei einer Liste von Gewichten den Index. */
 function ziehe(gewichte) {
   let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
   return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
@@ -125,9 +125,22 @@ export function szenentext(szene, schritt, lagen, sichtbar) {
   return waehleFrisch(liste, sichtbar);
 }
 
-/** Vorlage für eine Wendung (`text`) oder ihren Ausgang (`tor`, `nix`). */
-export const wendungstext = (wendung, schritt, sichtbar) =>
-  waehleFrisch(SZENEN.wendungen[wendung][schritt], sichtbar);
+/** Texte für eine Wendung: `text`, dazu die passenden Ausgänge `tor` und `nix`. Hat sie mehrere
+    `faelle`, hängt die Wahl davon ab, ob ein Tor fällt (`trifft`): So folgt auf den Innenpfosten öfter
+    eins als auf einen Abpraller, ohne dass sich die Zahl der Tore ändert. */
+export function waehleFall(wendung, szene, trifft, sichtbar) {
+  const w = SZENEN.wendungen[wendung];
+  if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
+  /* Beim direkten Freistoß darf der Schütze den Abpraller vom Aluminium nicht selbst verwerten */
+  const moeglich = w.faelle.filter((f) => !(f.abstauber && szene === "frei")),
+    quote = (f) => f.torquote ?? 50,
+    fall = moeglich[ziehe(moeglich.map((f) => (trifft ? quote(f) : 100 - quote(f))))];
+  return {
+    text: fall.text,
+    tor: [...(w.tor || []), ...(fall.tor || [])],
+    nix: [...(w.nix || []), ...(fall.nix || [])],
+  };
+}
 
 export const istEigentor = (wendung) => !!SZENEN.wendungen[wendung]?.eigentor;
 

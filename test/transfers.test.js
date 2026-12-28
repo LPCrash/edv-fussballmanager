@@ -45,9 +45,10 @@ function pruefeKader(S, namen = true) {
       if (namen) assert.equal(new Set(c.pl.map(nachname)).size, c.pl.length, "Nachnamen eindeutig: " + c.s);
       assert.equal(new Set(c.pl.map((p) => p.id)).size, c.pl.length, "Nummern eindeutig: " + c.s);
       if (S.hum.some((h) => h.club === i)) {
-        assert.ok(c.pl.length >= KADER_MIN);
+        /* In der Vorbereitung darf nach Karriereenden noch jemand fehlen, Aushilfen kommen zum 1. Spieltag */
+        if (!S.vorb) assert.ok(c.pl.length >= KADER_MIN);
         for (const [pos, [min, max]] of Object.entries(JE_POSITION))
-          assert.ok(anzahl(c, pos) >= min && anzahl(c, pos) <= max);
+          assert.ok((S.vorb || anzahl(c, pos) >= min) && anzahl(c, pos) <= max);
       } else assert.deepEqual([..."TAMS"].map((k) => anzahl(c, k)), [2, 6, 6, 4], c.s);
     }
 }

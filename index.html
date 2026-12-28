@@ -4760,6 +4760,9 @@ button.breit {
         ]
       },
       patzer: {
+        ohne: [
+          "abseits"
+        ],
         auf: [
           "{g} baut in Ruhe auf, {v} lauert …",
           "{v} stört früh, {d} wird nervös …",
@@ -5221,38 +5224,94 @@ button.breit {
       },
       pfosten: {
         gewicht: 14,
-        text: [
-          "Innenpfosten! Und dann …",
-          "Pfosten! Der Ball springt zurück ins Feld …",
-          "PENG! An den Pfosten! Der Ball ist noch heiß …"
-        ],
-        tor: [
-          "Vom Pfosten ins Tor! TOR für {v}! {a} küsst das Aluminium!",
-          "Erst Pfosten, dann {a}, dann drin! TOR für {v}!",
-          "TOR für {v}! Der Pfosten spielt heute mit {a}!"
-        ],
-        nix: [
-          "Pfosten! Und von da in die Arme von {k}. So ein Dusel.",
-          "Nur der Pfosten! {a} tritt dagegen. Der Pfosten gewinnt wieder.",
-          "Pfosten und raus! {d} drischt den Ball weg."
+        faelle: [
+          {
+            text: "Innenpfosten! Und dann …",
+            torquote: 50,
+            tor: [
+              "… drin! TOR für {v}! {a} küsst das Aluminium!",
+              "… rollt der Ball über die Linie! TOR für {v} durch {a}!",
+              "… an den anderen Pfosten und rein! TOR für {v}! {a} hat beide gebraucht."
+            ],
+            nix: [
+              "… springt er wieder raus! {a} kann es nicht glauben.",
+              "… rollt er die Linie entlang und am anderen Pfosten vorbei!",
+              "… direkt in die Arme von {k}. So ein Dusel."
+            ]
+          },
+          {
+            text: "Pfosten! Der Ball springt zurück ins Feld …",
+            torquote: 15,
+            abstauber: true,
+            tor: [
+              "{a} ist zuerst da und staubt ab! TOR für {v}!",
+              "Genau vor die Füße von {a}! TOR für {v}!"
+            ],
+            nix: [
+              "{d} drischt den Ball weg. Durchatmen bei {g}.",
+              "{b} kommt angerauscht und schießt drüber.",
+              "Er prallt ab bis zur Mittellinie. Auch ein Kunststück."
+            ]
+          },
+          {
+            text: "PENG! An den Pfosten! Wohin springt der Ball? …",
+            torquote: 30,
+            tor: [
+              "Ins Netz! TOR für {v}! Der Pfosten spielt heute mit {a}!",
+              "An den Rücken von {k} und rein! TOR für {v}! {a} nimmt es gern."
+            ],
+            nix: [
+              "Ins Aus. {a} tritt gegen den Pfosten. Der Pfosten gewinnt wieder.",
+              "An den Rücken von {k} und vorbei! {k} tut, als wäre das Absicht.",
+              "Zurück zu {b}, und der schießt {d} an."
+            ]
+          }
         ]
       },
       latte: {
         gewicht: 14,
-        text: [
-          "LATTE! Das ganze Tor wackelt …",
-          "An die Unterkante der Latte! Und jetzt …",
-          "Latte! Der Ball steigt senkrecht in die Höhe …"
-        ],
-        tor: [
-          "Latte, Linie, drin! TOR für {v}! {a} dreht jubelnd ab!",
-          "Von der Latte zurück zu {a}, und der trifft! TOR für {v}!",
-          "TOR für {v}! {a} trifft mit Hilfe der Latte!"
-        ],
-        nix: [
-          "Nur die Latte! Sie wackelt noch, {a} auch.",
-          "Latte und drüber! Der Zimmermann prüft das Tor.",
-          "Latte! Der Ball fällt {k} in die Hände. Glück muss man haben."
+        faelle: [
+          {
+            text: "An die Unterkante der Latte! Und jetzt …",
+            torquote: 50,
+            tor: [
+              "… hinter die Linie! TOR für {v}! {a} dreht jubelnd ab!",
+              "… drin! Sagt jedenfalls der Schiri. TOR für {v} durch {a}!"
+            ],
+            nix: [
+              "… vor die Linie! {a} jubelt, der Schiri nicht.",
+              "… springt er wieder raus! {d} drischt ihn weg.",
+              "… tropft er {k} in die Hände. Glück muss man haben."
+            ]
+          },
+          {
+            text: "LATTE! Das ganze Tor wackelt …",
+            torquote: 15,
+            abstauber: true,
+            tor: [
+              "Der Ball prallt zurück zu {a}, und der trifft! TOR für {v}!",
+              "{a} köpft den Abpraller rein! TOR für {v}!"
+            ],
+            nix: [
+              "Der Ball prallt ab bis an die Strafraumgrenze. {d} räumt auf.",
+              "Der Ball ist weg, die Latte wackelt noch. {a} auch.",
+              "Drüber! Der Zimmermann prüft das Tor."
+            ]
+          },
+          {
+            text: "Latte! Der Ball steigt senkrecht in die Höhe …",
+            torquote: 20,
+            abstauber: true,
+            tor: [
+              "Er kommt wieder runter, und {a} steht richtig! TOR für {v}!",
+              "{k} schaut noch nach oben, {a} drückt ihn rein! TOR für {v}!"
+            ],
+            nix: [
+              "Und landet auf dem Tornetz. Da liegt er gut.",
+              "{k} wartet geduldig und fängt ihn. Dusel mit Ansage.",
+              "Er kommt mit Schnee zurück. {d} köpft ihn weg."
+            ]
+          }
         ]
       },
       linie: {
@@ -5275,10 +5334,25 @@ button.breit {
       },
       nachschuss: {
         gewicht: 14,
-        text: [
-          "{k} pariert! Aber der Ball ist noch frei …",
-          "{k} lässt nach vorn abprallen! {a} setzt nach …",
-          "Abgeblockt! Der Ball kommt zurück zu {a} …"
+        faelle: [
+          {
+            text: "{k} pariert! Aber der Ball ist noch frei …",
+            nix: [
+              "{k} hält noch mal! Und bestellt sich selbst ein Denkmal."
+            ]
+          },
+          {
+            text: "{k} lässt nach vorn abprallen! {a} setzt nach …",
+            nix: [
+              "{k} hält auch den zweiten Ball! Wie viele Hände sind das?"
+            ]
+          },
+          {
+            text: "Abgeblockt! Der Ball kommt zurück zu {a} …",
+            nix: [
+              "{d} blockt auch den zweiten Versuch! Mit einer anderen Rippe."
+            ]
+          }
         ],
         tor: [
           "Im Nachsetzen! TOR für {v}! {a} gibt nicht auf!",
@@ -5287,7 +5361,6 @@ button.breit {
         ],
         nix: [
           "Auch der zweite Versuch geht daneben! {a} fasst es nicht.",
-          "{k} hält noch mal! Und bestellt sich selbst ein Denkmal.",
           "{d} räumt auf. {a} hätte gern einen dritten Versuch."
         ]
       },
@@ -6537,19 +6610,20 @@ button.breit {
     ["Abseits", /^Abseits|^Fahne oben/],
     ["geklärt", /Umfang drüber|{d} (blockt|kratzt|grätscht|ist noch dazwischen|drischt den Ball aus|räumt|holt|bügelt|ist mit dem Kopf)/],
     ["Mauer", /^In die Mauer/],
-    ["Latte", /^(Nur die |An die )?Latte/],
+    ["Latte", /^An die Latte/],
     ["drüber", /drüber|über die Latte|Wolken|aufs Tornetz|Flutlicht|Parkplatz|war hoch/i],
-    ["Pfosten", /^(Nur der )?Pfosten/],
+    ["Pfosten", /^Pfosten/],
     ["vorbei", /vorbei|daneben|Außennetz|Bandenwerbung/i],
     [
       "gehalten",
       /gehalten|{k} (fischt|hält|lenkt|pariert|hat ihn!|wirft sich|faustet|begräbt|rettet und|fängt|boxt|pflückt|macht das Tor|gewinnt|hat die Ecke|krallt|packt|dreht sich|nimmt|gähnt|sagt danke|ist einen Schritt)|schießt {k} an|kullert zu {k}/i
     ]
   ];
+  var ALUMINIUM = { pfosten: "Pfosten", latte: "Latte" };
   var ausgang = (vorlage) => AUSGAENGE.find(([, muster]) => muster.test(vorlage))?.[0] || "vergeben";
   function kurzeChance(szene2, wendung, vorlage, namen, seite) {
     const sonderfall = kurztexte_default.wendungen[wendung];
-    return fuelle(sonderfall || `${kurztexte_default.szenen[szene2]} {a}, ${ausgang(vorlage)}`, namen, seite);
+    return fuelle(sonderfall || `${kurztexte_default.szenen[szene2]} {a}, ${ALUMINIUM[wendung] || ausgang(vorlage)}`, namen, seite);
   }
   var kurzeAbwehr = (szene2, namen, seite) => fuelle(`${kurztexte_default.szenen[szene2]} {a}, geklärt`, namen, seite);
   function kurzesTor(szene2, eigentor, namen, seite) {
@@ -6891,7 +6965,16 @@ button.breit {
     const liste = eigene2.length && (!allgemeine.length || zufall() < EIGENE) ? eigene2 : allgemeine;
     return waehleFrisch(liste, sichtbar);
   }
-  var wendungstext = (wendung, schritt, sichtbar) => waehleFrisch(szenen_default.wendungen[wendung][schritt], sichtbar);
+  function waehleFall(wendung, szene2, trifft2, sichtbar) {
+    const w = szenen_default.wendungen[wendung];
+    if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
+    const moeglich = w.faelle.filter((f) => !(f.abstauber && szene2 === "frei")), quote = (f) => f.torquote ?? 50, fall = moeglich[ziehe(moeglich.map((f) => trifft2 ? quote(f) : 100 - quote(f)))];
+    return {
+      text: fall.text,
+      tor: [...w.tor || [], ...fall.tor || []],
+      nix: [...w.nix || [], ...fall.nix || []]
+    };
+  }
   var istEigentor = (wendung) => !!szenen_default.wendungen[wendung]?.eigentor;
   var waehleFehlalarm = (tac) => waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
   var UMSCHALTEN = 0.35;
@@ -7536,7 +7619,7 @@ button.breit {
     for (const f of faellig) {
       const { ereignis, faelle } = ereignisse_default[f.i].antworten[f.a - 1].spaeter;
       if (!ereignis) {
-        const fall = waehleFall(faelle);
+        const fall = waehleFall2(faelle);
         h.news.push(fuelle2(S, h, fall.meldung, f.n, fall.wirkung));
         wende(S, h, fall.wirkung, f);
       } else if (h.ev) h.folgen.push({ ...f, rd: S.rd + 1 });
@@ -7553,7 +7636,7 @@ button.breit {
     const handeltVon = (f, k) => f[k] === id && JSON.stringify(ereignisse_default[f.i].antworten[f.a - 1].spaeter).includes(`{${k}}`);
     h.folgen = (h.folgen || []).filter((f) => !handeltVon(f, "p") && !handeltVon(f, "q"));
   }
-  function waehleFall(faelle) {
+  function waehleFall2(faelle) {
     const g = (f) => f.gewicht ?? 1;
     let x = zufall() * faelle.reduce((s, f) => s + g(f), 0);
     return faelle.find((f) => (x -= g(f)) < 0) ?? faelle.at(-1);
@@ -7604,7 +7687,7 @@ button.breit {
     const { wirkung: wirkung2, faelle, spaeter } = ereignisse_default[ev.i].antworten[nr - 1];
     wende(S, h, wirkung2, ev);
     if (faelle) {
-      const fall = waehleFall(faelle);
+      const fall = waehleFall2(faelle);
       ev.aus = faelle.indexOf(fall);
       wende(S, h, fall.wirkung, ev);
     }
@@ -8764,17 +8847,17 @@ button.breit {
             konter: gekippt
           })
         );
-        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, ausgang2 = (schritt) => wendung ? wendungstext(wendung, schritt, sichtbar) : text(schritt);
-        if (wendung)
+        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, trifft2 = zufall() < begrenze(pg, 0.04, 0.92), fall = wendung && waehleFall(wendung, szene2, trifft2, sichtbar), ausgang2 = (schritt) => fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt);
+        if (fall)
           zeige(
-            wendungstext(wendung, "text", sichtbar),
+            fall.text,
             "",
             0,
             z1(4, 1900, {
               konter: gekippt
             })
           );
-        if (zufall() < begrenze(pg, 0.04, 0.92)) {
+        if (trifft2) {
           m.g[i]++;
           const eigentor = istEigentor(wendung), wer = eigentor ? o.d : a.n;
           if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
