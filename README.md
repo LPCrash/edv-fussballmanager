@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.5**
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.6**
 
-| Start | Büro | Team | Markt | Spieltag | Tabelle |
+| Start | Büro | Team | Markt | Spieltag | Stats |
 | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, Ereignis und Stimmung](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle der 1. Liga mit Markierungen](bilder/tabelle.png) |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, Ereignis und Stimmung](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle einer früheren Saison mit Auswahl von Saison und Spieltag](bilder/tabelle.png) |
 
 ## Das steckt drin
 
@@ -23,6 +23,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
+- **Stats:** Alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
 - **Büro und Geld:** Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 168 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
@@ -48,6 +49,14 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 **Offline spielen:** [index.html](https://raw.githubusercontent.com/LPCrash/edv-fussballmanager/main/index.html) mit „Speichern unter“ sichern und im Browser öffnen. Mehr als diese eine Datei braucht es nicht.
 
 ## Versionen
+
+### 2.6 (28. Dezember 2026)
+
+- „Tabelle“ heißt jetzt „Stats“ und reicht durch alle Saisons: Jeder Spieltag, jede Tabelle von damals, jede Pokalrunde und die Torjäger lassen sich durchblättern, auch die Paarungen der kommenden Spieltage
+- Neue Ehrentafel mit allen Meistern und Pokalsiegern in Deutschland, Europa und neun weiteren Ländern
+- Neue Spiele bringen die Saison vor eurem Amtsantritt gleich mit
+
+Laufende Spiele gehen weiter. Aus ihrer letzten Saison sind dort nur Abschlusstabellen und Pokalsieger erhalten, ab der aktuellen Saison bleibt alles gespeichert.
 
 ### 2.5 (28. Dezember 2026)
 
