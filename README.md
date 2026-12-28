@@ -6,24 +6,24 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.9** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.10** (Beta)
 
 | Start | Büro | Team | Markt | Spieltag | Stats |
 | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle einer früheren Saison mit Auswahl von Saison und Spieltag](bilder/tabelle.png) |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle mit den Vereinen mehrerer Manager, jeder in seiner Farbe](bilder/tabelle.png) |
 
 ## Das steckt drin
 
 - **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Unter der 3. Liga warten die Amateure. Du kannst in jeder Liga anfangen.
 - **Vier Pokale:** PUH-Pokal in Deutschland, dazu OHA-, HUI- und UFF-Pokal in Europa. Neun ausländische Ligen spielen im Hintergrund mit.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
-- **Taktik:** Fünf Spielsysteme, vier Spielweisen, Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache. Im Elfmeterschießen bestimmst du die Schützen.
+- **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache. Im Elfmeterschießen bestimmst du die Schützen.
 - **Typen statt Nummern:** 23 Fähigkeiten vom Kopfballungeheuer bis zum Fliegenfänger. Sie werden besser oder schlechter, gehen verloren oder entstehen neu, je nach Training, Spielen und Zwischenfällen.
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
-- **Stats:** Alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
+- **Stats:** Alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison. Jeder Manager hat seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
 - **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 168 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
@@ -36,7 +36,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 **Tipps**
 
-- Jede Spielweise schlägt genau eine andere. Ein Scout sagt dir vorher, was der Gegner meistens spielt, ein Co-Trainer im Spiel, was er wirklich tut.
+- Jede Spielweise schlägt genau eine andere. Ein Scout sagt dir vorher, was der Gegner meistens spielt, ein Co-Trainer im Spiel, was er wirklich tut. Seine Hinweise kannst du auf der Trainerbank nachlesen.
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Ein Freistoßgott will Standards üben. Wer seine Stärke nie trainiert, verliert sie irgendwann.
@@ -52,6 +52,12 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.10 (29. Dezember 2026)
+
+- Jeder Manager hat jetzt eine eigene Farbe: Gelb, Türkis, Rosa oder Orange. In ihr steht sein Verein überall unter „Stats“, von der Tabelle über Spieltag, Torjäger und Pokale bis zur Ehrentafel, und in der Konferenz am Spieltag
+- Neuer Ruf „Hinten dicht!“: zwölf Minuten lang weniger Chancen, vor allem für den Gegner. Gut bei Führung, bei Rückstand eher peinlich
+- Die Hinweise des Co-Trainers bleiben doppelt so lange stehen. Wer trotzdem gerade Bratwurst holte, liest sie auf der Trainerbank nach, alle mit Minute
 
 ### 0.2.9 (28. Dezember 2026)
 
