@@ -1,5 +1,6 @@
 /* Saisonvorbereitung: zwei Wochen mit Training und je einem Testspiel vor dem 1. Spieltag */
 import { TESTSPIELE } from "../datenbank/index.js";
+import { spielbericht } from "./spielbericht.js";
 import {
   eingespieltheit,
   neueEingespieltheit,
@@ -143,6 +144,7 @@ function wocheEinesManagers(S, h) {
     eing: [vor.eing, eingespieltheit(c)].map(Math.round),
     fit: [vor.fit, fitness(c)],
   };
+  h.bericht = m && spielbericht(m, "Testspiel");
   h.news = [schlagzeile(c, h.testergebnis, art, d), ...versorgt, ...geuebt];
 }
 

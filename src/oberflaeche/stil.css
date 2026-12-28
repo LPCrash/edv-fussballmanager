@@ -378,6 +378,51 @@ tr.me td {
   border-left: 0.2em solid var(--zw);
   outline: 1px solid var(--sc);
 }
+/* Die ganze Zeitung führt zu den Stats, der Knopf darin ist für Tastatur und Vorlesehilfe */
+.zeitung {
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+}
+.zeitung button {
+  display: block;
+  min-height: 0;
+  margin: 8px 0 0 auto;
+  padding: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 17px;
+}
+/* Ergebnis in der Zeitung, außen je ein Balken in den Trikotfarben */
+.ergebnis {
+  padding: 6px 0;
+  border-bottom: 1px solid #000;
+  font-size: 17px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+.ergebnis div {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto minmax(0, 1fr) 9px;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 1px;
+  font-size: 20px;
+  line-height: 1;
+}
+.ergebnis b {
+  font-size: 28px;
+  font-weight: 400;
+}
+.ergebnis i {
+  align-self: stretch;
+  background: linear-gradient(90deg, var(--fl) 6px, var(--zw) 6px);
+  outline: 1px solid #000;
+}
+.ergebnis i:last-child {
+  transform: scaleX(-1);
+}
 .fest {
   white-space: nowrap;
 }

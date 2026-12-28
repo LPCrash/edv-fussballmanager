@@ -19,6 +19,7 @@ import { uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { neueMarktwoche } from "./transfers.js";
+import { spielbericht } from "./spielbericht.js";
 import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
 import {
   AUFSTEIGER,
@@ -156,6 +157,7 @@ export function schliesseSpieltagAb(S, day) {
         "board",
         (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
+      h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
       h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...geuebt];
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
@@ -236,6 +238,19 @@ export function schliesseEuropawocheAb(S, d) {
       if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
       const tv = pokalfernsehgeld(m.wb, nr);
       if (tv) b.push(["Fernsehen", tv, "tv"]);
+      h.bericht = spielbericht(
+        m,
+        [
+          `${pokal.name}, ${rundenname(m.wb, nr)}`,
+          m.pokal.einzeln
+            ? !m.pokal.neutral && (i ? "Auswärtsspiel" : "Heimspiel")
+            : m.pokal.spiel === 1
+              ? "Hinspiel"
+              : "Rückspiel",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
       h.news = [schlagzeile(tore, c, o, h), ...geuebt];
       aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
       if (w === i) {

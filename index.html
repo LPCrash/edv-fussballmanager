@@ -384,6 +384,51 @@ tr.me td {
   border-left: 0.2em solid var(--zw);
   outline: 1px solid var(--sc);
 }
+/* Die ganze Zeitung führt zu den Stats, der Knopf darin ist für Tastatur und Vorlesehilfe */
+.zeitung {
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+}
+.zeitung button {
+  display: block;
+  min-height: 0;
+  margin: 8px 0 0 auto;
+  padding: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 17px;
+}
+/* Ergebnis in der Zeitung, außen je ein Balken in den Trikotfarben */
+.ergebnis {
+  padding: 6px 0;
+  border-bottom: 1px solid #000;
+  font-size: 17px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+.ergebnis div {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto minmax(0, 1fr) 9px;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 1px;
+  font-size: 20px;
+  line-height: 1;
+}
+.ergebnis b {
+  font-size: 28px;
+  font-weight: 400;
+}
+.ergebnis i {
+  align-self: stretch;
+  background: linear-gradient(90deg, var(--fl) 6px, var(--zw) 6px);
+  outline: 1px solid #000;
+}
+.ergebnis i:last-child {
+  transform: scaleX(-1);
+}
 .fest {
   white-space: nowrap;
 }
@@ -8103,6 +8148,20 @@ button.breit {
   }
   var umzug = (h) => Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : "";
 
+  // src/kern/spielbericht.js
+  function schuetzen(m, i) {
+    const tore = /* @__PURE__ */ new Map();
+    for (const [, seite, name] of m.sc) if (seite === i) tore.set(name, (tore.get(name) || 0) + 1);
+    return [...tore].map(([n, zahl2]) => zahl2 > 1 ? `${n} (${zahl2})` : n).join(", ");
+  }
+  var spielbericht = (m, anlass2) => ({
+    anlass: anlass2,
+    s: m.s.map(({ c }) => ({ s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
+    g: [...m.g],
+    zusatz: m.elf ? `${m.elf.join(":")} n.E.` : m.nv ? "n.V." : "",
+    tore: [0, 1].map((i) => schuetzen(m, i))
+  });
+
   // src/kern/training.js
   var POKALWOCHE = 0.5;
   var ETWAS_FORM = ["elf", "schuss", "taktik", "standard", "zwei"];
@@ -8230,6 +8289,7 @@ button.breit {
       eing: [vor.eing, eingespieltheit(c)].map(Math.round),
       fit: [vor.fit, fitness2(c)]
     };
+    h.bericht = m && spielbericht(m, "Testspiel");
     h.news = [schlagzeile(c, h.testergebnis, art, d), ...versorgt, ...geuebt];
   }
   function schlagzeile(c, e, art, d) {
@@ -8492,6 +8552,7 @@ button.breit {
     beginneVorbereitung(S);
     S.hum.forEach((h) => {
       h.bill = null;
+      h.bericht = null;
       h.folgen = [];
       if (gefeuert(h)) delete h.vorbuch;
       else {
@@ -9204,7 +9265,7 @@ button.breit {
     return begrenze((effektiveStaerke(p, "") - schnitt) * NERVEN, -NERVEN_MAX, NERVEN_MAX);
   }
   function elfmeterschiessen(m, min) {
-    const zeilen = [], stand = [0, 0], schuetzen = m.s.map((x) => m.schnell ? [] : schuetzenfolge(x)), sichtbar = m.s.some((x) => x.hu), entschieden = (n, i) => {
+    const zeilen = [], stand = [0, 0], schuetzen2 = m.s.map((x) => m.schnell ? [] : schuetzenfolge(x)), sichtbar = m.s.some((x) => x.hu), entschieden = (n, i) => {
       if (n >= elfmeterschiessenMaximum) return i === 1 && stand[0] !== stand[1];
       const rest = [elfmeterschiessenMaximum - n - 1, elfmeterschiessenMaximum - n - (i ? 1 : 0)];
       return stand[0] > stand[1] + rest[1] || stand[1] > stand[0] + rest[0];
@@ -9214,7 +9275,7 @@ button.breit {
         const x = m.s[i], y = m.s[1 - i];
         let quote = 0.75, a, k, o;
         if (!m.schnell) {
-          a = schuetzen[i].length ? schuetzen[i][n % schuetzen[i].length] : null;
+          a = schuetzen2[i].length ? schuetzen2[i][n % schuetzen2[i].length] : null;
           k = spielerVon(y.c, y.xi[0]);
           quote += 0.1 * (x.c.pen || 0) + nervenstaerke(x, a) - (k?.t === "kil" ? 0.2 * grad(k) : 0) - (a?.t === "tod" ? 0.15 * grad(a) : 0) + (a?.t === "eis" ? 0.15 * grad(a) : 0);
           o = { v: x.c.s, a: a ? a.n : "Der Zeugwart", k: k ? k.n : "Der Aushilfstorwart" };
@@ -9477,6 +9538,7 @@ button.breit {
           "board",
           (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0)
         );
+        h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
         h.news = [schlagzeile2(d, c, o, h), ...versorgt.get(x.ci), ...geuebt];
         const panne = macke(S, h);
         if (panne) h.news.push(panne);
@@ -9542,6 +9604,13 @@ button.breit {
         if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
         const tv = pokalfernsehgeld(m.wb, nr);
         if (tv) b.push(["Fernsehen", tv, "tv"]);
+        h.bericht = spielbericht(
+          m,
+          [
+            `${pokal.name}, ${rundenname(m.wb, nr)}`,
+            m.pokal.einzeln ? !m.pokal.neutral && (i ? "Auswärtsspiel" : "Heimspiel") : m.pokal.spiel === 1 ? "Hinspiel" : "Rückspiel"
+          ].filter(Boolean).join(" · ")
+        );
         h.news = [schlagzeile2(tore, c, o, h), ...geuebt];
         aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
         if (w === i) {
@@ -10741,6 +10810,11 @@ button.breit {
     const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name} ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
     return (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") + (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "");
   }
+  function ergebniskasten(b) {
+    if (!b) return "";
+    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${trennbar(b.s[i].s)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – ");
+    return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
+  }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
     let ev = "";
@@ -10748,7 +10822,7 @@ button.breit {
       const t = ereignistexte(zustand.spiel, h), betrag2 = (v) => v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "";
       ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag2(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
     }
-    return `<div class="cols"><div><div class="box" style="background:#fff;color:#000"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p><p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}</div>
+    return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
  ${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
     ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${kaderluecke()}${jugend()}${ev}${hinweis()}</div>
@@ -11230,8 +11304,8 @@ button.breit {
     return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht5(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.europawoche ? istPuhWoche(S) ? "Zum PUH-Pokal" : "Zur Europawoche" : "Nächste Woche"}</button>`)}`;
   }
   function testbericht(h) {
-    const e = h.testergebnis, schuetzen = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "), wert = (name, [vor, nach]) => `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
-    return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${e.g ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen ? `<p>Tore: ${schuetzen}</p>` : ""}` : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"}<div style="margin-top:10px">${wert(`Eingespielt im ${e.f}`, e.eing)}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
+    const e = h.testergebnis, schuetzen2 = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "), wert = (name, [vor, nach]) => `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
+    return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${e.g ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen2 ? `<p>Tore: ${schuetzen2}</p>` : ""}` : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"}<div style="margin-top:10px">${wert(`Eingespielt im ${e.f}`, e.eing)}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
   }
   function ansichtTestspiele() {
     const S = zustand.spiel;

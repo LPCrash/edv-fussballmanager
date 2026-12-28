@@ -286,6 +286,7 @@ export function neueSaison(S) {
   beginneVorbereitung(S);
   S.hum.forEach((h) => {
     h.bill = null;
+    h.bericht = null;
     h.folgen = [];
     /* Wer gerade erst übernommen hat, startet mit frischem Vertrauen */
     if (gefeuert(h)) delete h.vorbuch;

@@ -1,7 +1,8 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
 import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, alsStaerke, balken, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { alsMark, alsStaerke, balken, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
@@ -124,6 +125,16 @@ function geuebte(c) {
   );
 }
 
+/** Das letzte Ergebnis, klein zwischen Zeitungskopf und Schlagzeile. Fehlt bis zum ersten Spiel. */
+function ergebniskasten(b) {
+  if (!b) return "";
+  const farben = trikots(...b.s),
+    streifen = (i) => `<i style="${trikotfarben(farben[i])}"></i>`,
+    name = (i) => `<span>${trennbar(b.s[i].s)}</span>`,
+    tore = b.tore.filter(Boolean).map(sicher).join(" – ");
+  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
+}
+
 export function ansicht() {
   const h = aktuellerManager(),
     c = aktuellerVerein(),
@@ -134,10 +145,10 @@ export function ansicht() {
       betrag = (v) => (v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "");
     ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
   }
-  return `<div class="cols"><div><div class="box" style="background:#fff;color:#000"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p><p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
+  return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p style="border-bottom:3px solid #000">Der Abstauber · Fachblatt für Halbwissen</p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
-    .join("")}</div>
+    .join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
  ${
    !c.sp && h.angebote
      ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote
