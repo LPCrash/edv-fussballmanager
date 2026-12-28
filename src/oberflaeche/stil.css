@@ -335,14 +335,23 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
-/* Farben aus markierung.js: Fläche, Schrift, Rand */
-tr.me {
-  outline: 2px solid var(--mr);
-  outline-offset: -2px;
-}
+/* Verein eines Managers in seiner Farbe, siehe markierung.js */
+.me,
 tr.me td {
   background: var(--mf);
-  color: var(--ms);
+  color: #000;
+}
+.me :is(small, .dim, .y):not(.erfolg) {
+  color: inherit;
+}
+p .me {
+  padding: 0 4px;
+}
+.schuetze > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
 }
 .meter {
   height: 14px;
@@ -751,14 +760,6 @@ tr.me td {
   color: var(--yel);
   font-weight: 400;
 }
-/* Eigener Verein wie in der Tabelle, sein Gegner schwächer */
-.gm .me,
-.gm .gegner {
-  background: var(--mf);
-  color: var(--ms);
-  outline: 2px solid var(--mr);
-  outline-offset: -2px;
-}
 .gm.new b {
   background: var(--yel);
   color: #000;
@@ -784,6 +785,7 @@ input[type="range"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22px 22px 74px;
   gap: 4px;
+  padding: 0 4px;
 }
 .ko.einzel > div {
   grid-template-columns: minmax(0, 1fr) 22px 74px;
@@ -803,13 +805,6 @@ input[type="range"] {
 }
 .ko .w {
   color: var(--lime);
-}
-.ko span b,
-.ehre b {
-  font-weight: 400;
-  background: var(--yel);
-  color: #000;
-  padding: 0 4px;
 }
 .row > .kachel {
   flex: 1 1 130px;
@@ -965,6 +960,9 @@ h2 small {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
   align-items: baseline;
+}
+.ehre span {
+  padding: 0 4px;
 }
 .ehre small {
   font-size: 18px;

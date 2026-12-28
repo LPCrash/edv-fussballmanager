@@ -17,7 +17,7 @@ import { WACKELT, uebbar } from "../kern/uebung.js";
 import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { reinerText } from "../kern/spieltexte.js";
-import { markierungen } from "./markierung.js";
+import { markierer } from "./markierung.js";
 import { trikotfarben } from "./trikot.js";
 
 export const $ = (q) => document.querySelector(q);
@@ -272,22 +272,14 @@ export function scoutbericht(h) {
     : "";
 }
 
-/** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. Die Vereine der Manager (`eigene`) sind
-    kräftig markiert, ihre Gegner schwächer. */
+/** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. `eigene` sind die Vereine der Manager. */
 export function ergebnisliste(zeilen, eigene) {
-  const farben = markierungen(eigene),
-    verein = (i, gegner) => {
-      const [klasse, stil] = farben.has(i)
-        ? ["me", farben.get(i).eigen]
-        : farben.has(gegner)
-          ? ["gegner", farben.get(gegner).gegner]
-          : ["", ""];
-      return `<span class="${klasse}" style="${stil}">${sicher(zustand.spiel.clubs[i].s)}</span>`;
-    };
+  const marke = markierer(eigene),
+    verein = (i) => `<span ${marke(i)}>${sicher(zustand.spiel.clubs[i].s)}</span>`;
   return zeilen
     .map(
       ({ h, a, erg, neu }) =>
-        `<div class="gm ${neu ? "new" : ""}">${verein(h, a)}<b>${erg.join(":")}</b>${verein(a, h)}</div>`,
+        `<div class="gm ${neu ? "new" : ""}">${verein(h)}<b>${erg.join(":")}</b>${verein(a)}</div>`,
     )
     .join("");
 }

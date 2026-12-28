@@ -341,14 +341,23 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
-/* Farben aus markierung.js: Fläche, Schrift, Rand */
-tr.me {
-  outline: 2px solid var(--mr);
-  outline-offset: -2px;
-}
+/* Verein eines Managers in seiner Farbe, siehe markierung.js */
+.me,
 tr.me td {
   background: var(--mf);
-  color: var(--ms);
+  color: #000;
+}
+.me :is(small, .dim, .y):not(.erfolg) {
+  color: inherit;
+}
+p .me {
+  padding: 0 4px;
+}
+.schuetze > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
 }
 .meter {
   height: 14px;
@@ -757,14 +766,6 @@ tr.me td {
   color: var(--yel);
   font-weight: 400;
 }
-/* Eigener Verein wie in der Tabelle, sein Gegner schwächer */
-.gm .me,
-.gm .gegner {
-  background: var(--mf);
-  color: var(--ms);
-  outline: 2px solid var(--mr);
-  outline-offset: -2px;
-}
 .gm.new b {
   background: var(--yel);
   color: #000;
@@ -790,6 +791,7 @@ input[type="range"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22px 22px 74px;
   gap: 4px;
+  padding: 0 4px;
 }
 .ko.einzel > div {
   grid-template-columns: minmax(0, 1fr) 22px 74px;
@@ -809,13 +811,6 @@ input[type="range"] {
 }
 .ko .w {
   color: var(--lime);
-}
-.ko span b,
-.ehre b {
-  font-weight: 400;
-  background: var(--yel);
-  color: #000;
-  padding: 0 4px;
 }
 .row > .kachel {
   flex: 1 1 130px;
@@ -971,6 +966,9 @@ h2 small {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
   align-items: baseline;
+}
+.ehre span {
+  padding: 0 4px;
 }
 .ehre small {
   font-size: 18px;
@@ -6744,9 +6742,9 @@ button.breit {
     return elf.length ? elf.reduce((s, p) => s + p.fit, 0) / elf.length : 100;
   };
   function planDesComputers(S, ci, gegner) {
-    const c = S.clubs[ci], g = S.clubs[gegner], q = vereinsstaerke(c) / vereinsstaerke(g), f = systemDesComputers(c), aus = q > UEBERLEGEN ? 1 : q < 1 / UEBERLEGEN ? -1 : 0, manager2 = S.hum.some((h) => h.club === gegner);
+    const c = S.clubs[ci], g = S.clubs[gegner], q = vereinsstaerke(c) / vereinsstaerke(g), f = systemDesComputers(c), aus = q > UEBERLEGEN ? 1 : q < 1 / UEBERLEGEN ? -1 : 0, manager = S.hum.some((h) => h.club === gegner);
     let sw = c.tac.sw;
-    if (zufall() < (manager2 ? STUDIERT_MANAGER : STUDIERT)) sw = mittelGegen(g.tac.sw);
+    if (zufall() < (manager ? STUDIERT_MANAGER : STUDIERT)) sw = mittelGegen(g.tac.sw);
     else if (aus < 0 && zufall() < 0.35) sw = "konter";
     else if (fitness(c) < PLATT) sw = "lang";
     if (sw === "kurz" && c.eing[f] < 45) sw = "flug";
@@ -8231,9 +8229,9 @@ button.breit {
     }
   }
   function trainiereVorDemSpiel(S) {
-    const kraft = S.europawoche ? POKALWOCHE : 1, manager2 = (i) => S.hum.find((h) => h.club === i), dran = S.europawoche ? pokalpartien(S).filter((p) => manager2(p.h) || manager2(p.a)).flatMap((p) => [p.h, p.a]) : deutscheVereine(S);
+    const kraft = S.europawoche ? POKALWOCHE : 1, manager = (i) => S.hum.find((h) => h.club === i), dran = S.europawoche ? pokalpartien(S).filter((p) => manager(p.h) || manager(p.a)).flatMap((p) => [p.h, p.a]) : deutscheVereine(S);
     for (const i of dran) {
-      const c = S.clubs[i], h = manager2(i);
+      const c = S.clubs[i], h = manager(i);
       trainiere(c, h ? c.tr : trainingDesComputers(c, c.tac.f), kraft);
       if (h) h.geuebt = uebeFaehigkeiten(c, c.tr, kraft);
     }
@@ -8502,13 +8500,13 @@ button.breit {
   ];
   var naechsterAbschied = 0;
   var abschied = () => ABSCHIEDE[naechsterAbschied++ % ABSCHIEDE.length];
-  function altereKader(c, manager2) {
+  function altereKader(c, manager) {
     const news = [];
     const neue = [], lehrmeister = c.pl.some((p) => p.t === "stein");
     c.pl = c.pl.flatMap((p) => {
       p.age++;
       if (p.age > 35) {
-        if (manager2) {
+        if (manager) {
           news.push(`${p.n} hört mit ${p.age} auf. ${abschied()}`);
           return [];
         }
@@ -8535,7 +8533,7 @@ button.breit {
       });
       return p;
     });
-    if (manager2) return news;
+    if (manager) return news;
     const abstand = (c.base + 0.4 - vereinsstaerke(c)) * 0.5;
     for (const p of c.pl) p.s = +begrenze(p.s + abstand, 1.5, 9.9).toFixed(1);
   }
@@ -9804,6 +9802,15 @@ button.breit {
   var aktuellerManager = () => zustand.spiel.hum[zustand.spiel.turn];
   var aktuellerVerein = () => zustand.spiel.clubs[aktuellerManager().club];
 
+  // src/oberflaeche/markierung.js
+  var MANAGERFARBEN = ["#ffe92e", "#3fe3ea", "#ff7de9", "#ff8a1f"];
+  function markierer(vereine = zustand.spiel.hum.map((h) => h.club)) {
+    return (verein2, klasse = "") => {
+      const i = vereine.indexOf(verein2);
+      return i < 0 ? `class="${klasse}"` : `class="me" style="--mf:${MANAGERFARBEN[i]}"`;
+    };
+  }
+
   // src/oberflaeche/trikot.js
   var WEISS = "#ffffff";
   var SCHWARZ = "#111111";
@@ -9839,40 +9846,6 @@ button.breit {
     return [trikot(heim.c1, heim.c2), trikot(flaeche, flaeche === gast.c1 ? gast.c2 : gast.c1)];
   }
   var trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--st:${t.streifen};--sc:${t.schrift}`;
-
-  // src/oberflaeche/markierung.js
-  var VEREINSFARBEN = false;
-  var MANAGERFARBEN = ["#ffe92e", "#3fe3ea", "#ff7de9", "#ff8a1f"];
-  var HINTERGRUND = "#10155e";
-  var WEISS2 = "#ffffff";
-  var VERSCHIEDEN2 = 0.2;
-  var AUFFAELLIG = 0.3;
-  var dunkler = (farbe2, anteil) => `#${[1, 3, 5].map(
-    (i) => Math.round(parseInt(farbe2.slice(i, i + 2), 16) * anteil).toString(16).padStart(2, "0")
-  ).join("")}`;
-  function schwach(farbe2) {
-    let anteil = 0.6;
-    while (kontrast(dunkler(farbe2, anteil), WEISS2) < 5.5) anteil -= 0.02;
-    return dunkler(farbe2, anteil);
-  }
-  var stil = (flaeche, schrift, rand) => `--mf:${flaeche};--ms:${schrift};--mr:${rand}`;
-  function markierungen(vereine = zustand.spiel.hum.map((h) => h.club)) {
-    const vergeben = [];
-    return new Map(
-      vereine.map((id, i) => {
-        if (!VEREINSFARBEN) {
-          const f = MANAGERFARBEN[i % MANAGERFARBEN.length];
-          return [id, { eigen: stil(f, "#000000", f), gegner: stil(schwach(f), WEISS2, schwach(f)) }];
-        }
-        const { c1, c2 } = zustand.spiel.clubs[id], frei = (f) => vergeben.every((v) => farbabstand(v, f) >= VERSCHIEDEN2), flaeche = [c1, c2].find(frei) || c1, hell = [flaeche, c1, c2].find((f) => farbabstand(f, HINTERGRUND) >= AUFFAELLIG) || WEISS2, matt = schwach(hell);
-        vergeben.push(flaeche);
-        return [
-          id,
-          { eigen: stil(flaeche, trikot(flaeche, flaeche === c1 ? c2 : c1).schrift, WEISS2), gegner: stil(matt, WEISS2, matt) }
-        ];
-      })
-    );
-  }
 
   // src/oberflaeche/bausteine.js
   var $ = (q) => document.querySelector(q);
@@ -9993,12 +9966,9 @@ button.breit {
     return b ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>` : "";
   }
   function ergebnisliste(zeilen, eigene2) {
-    const farben = markierungen(eigene2), verein2 = (i, gegner) => {
-      const [klasse, stil2] = farben.has(i) ? ["me", farben.get(i).eigen] : farben.has(gegner) ? ["gegner", farben.get(gegner).gegner] : ["", ""];
-      return `<span class="${klasse}" style="${stil2}">${sicher(zustand.spiel.clubs[i].s)}</span>`;
-    };
+    const marke = markierer(eigene2), verein2 = (i) => `<span ${marke(i)}>${sicher(zustand.spiel.clubs[i].s)}</span>`;
     return zeilen.map(
-      ({ h, a, erg, neu }) => `<div class="gm ${neu ? "new" : ""}">${verein2(h, a)}<b>${erg.join(":")}</b>${verein2(a, h)}</div>`
+      ({ h, a, erg, neu }) => `<div class="gm ${neu ? "new" : ""}">${verein2(h)}<b>${erg.join(":")}</b>${verein2(a)}</div>`
     ).join("");
   }
   var spielstandwahl = () => `<p class="dim">Spielstand: ${sicher(standname(zustand.spiel))}. ${zustand.ungesichert ? '<span class="r">Der Browser speichert gerade nicht. Vielleicht ist sein Speicher voll oder das Fenster privat.</span>' : "Gespeichert wird von selbst."}</p><button data-a="menue" class="breit">Spielstand wechseln</button>`;
@@ -11119,7 +11089,8 @@ button.breit {
     return { hum, ...beendeteSaison(S, season), davor: beendeteSaison(S, season - 1) };
   }
   var blatt = null;
-  var manager = () => new Map(blatt.hum);
+  var eigeneVereine = () => blatt.hum.map(([club]) => club);
+  var vereinsname = (i, feld2, klasse) => `<span ${markierer(eigeneVereine())(i, klasse)}>${sicher(zustand.spiel.clubs[i][feld2])}</span>`;
   var istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
   var EHRENTAFEL = Object.fromEntries([
     [
@@ -11229,27 +11200,26 @@ button.breit {
     return `<div class="hilfe"><p class="legende">${Object.keys(STREIFEN).filter((f) => farben.includes(f)).map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`).join(" ")}</p>${da.size ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE).filter((k) => da.has(k)).map((k) => `<span>${zeichen2(k)} ${ERFOLGE[k][2]}</span>`).join(" ")}</p>` : ""}<p class="dim">${text.join(" ")}</p></div>`;
   }
   function vereinstabelle(tabelle, farben) {
-    const S = zustand.spiel, eigene2 = markierungen([...manager().keys()]);
+    const S = zustand.spiel, marke = markierer(eigeneVereine());
     return `<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle.map(
-      (r, i) => `<tr class="${eigene2.has(r.i) ? "me" : ""}" style="${eigene2.get(r.i)?.eigen ?? ""}"><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen2).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
+      (r, i) => `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen2).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
     ).join("")}</tbody></table>`;
   }
   function torjaegerliste(id) {
     const liste = blatt.laufend ? torjaeger(
       zustand.spiel,
       blatt.ligen.find((l) => l.id === id)
-    ) : blatt.tore?.[id] || [];
+    ) : blatt.tore?.[id] || [], marke = markierer(eigeneVereine());
     return liste.length ? liste.map(
-      ([name, verein2, tore]) => `<div style="display:flex;justify-content:space-between"><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein2].s)}</span></span><span class="y">${tore}</span></div>`
+      ([name, verein2, tore]) => `<div class="schuetze"><div ${marke(verein2)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein2].s)}</span></span><span class="y">${tore}</span></div></div>`
     ).join("") : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
   }
   var spieltag = (liga3, tag) => `<h2>${tag}. Spieltag</h2>${ergebnisliste(
     liga3.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga3.res[tag - 1]?.[i] || ["–", "–"] })),
-    [...manager().keys()]
+    eigeneVereine()
   )}`;
   var pokalsieger2 = ([sieger, finalist]) => {
-    const { clubs } = zustand.spiel;
-    return `<p>Pokalsieger: <span class="y">${sicher(clubs[sieger].n)}</span>${finalist == null ? "" : ` <span class="dim">(Finale gegen ${sicher(clubs[finalist].s)})</span>`}</p>`;
+    return `<p>Pokalsieger: ${vereinsname(sieger, "n", "y")}${finalist == null ? "" : ` <span class="dim">(Finale gegen ${vereinsname(finalist, "s")})</span>`}</p>`;
   };
   function ansichtLiga(id) {
     const S = zustand.spiel, liga3 = blatt.ligen?.find((l) => l.id === id), teile = { tabelle: "Tabelle" };
@@ -11264,10 +11234,10 @@ button.breit {
     return `${zeitwahl(tag, tage)}${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
   }
   function pokalpaarung(p, k, einzeln) {
-    const S = zustand.spiel, hu = manager(), herkunft = (i) => {
+    const S = zustand.spiel, marke = markierer(eigeneVereine()), herkunft = (i) => {
       const l = ligaVon(blatt, i);
       return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
-    }, zeile3 = (i, hin, rueck, zus) => `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+    }, zeile3 = (i, hin, rueck, zus) => `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
     return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile3(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile3(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
   }
   function aktuelleRunde(k) {
@@ -11280,23 +11250,23 @@ button.breit {
     finale: " Das Finale ist ein einziges Spiel auf neutralem Platz."
   };
   function ansichtPokal(k) {
-    const S = zustand.spiel, p = pokale_default[k], e = blatt.eu?.[k], hu = manager(), hilfe = zustand.hilfe ? `<div class="hilfe"><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>` : "";
+    const S = zustand.spiel, p = pokale_default[k], e = blatt.eu?.[k], hu = new Set(eigeneVereine()), hilfe = zustand.hilfe ? `<div class="hilfe"><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>` : "";
     if (!e)
       return `${zeitwahl()}${hilfe}${blatt.laufend ? "<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>" : blatt.sieger[k] == null ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>" : `${pokalsieger2([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`}`;
     const aktuell = aktuelleRunde(k), einzeln = (i) => p.einzelspiel || p.einzelfinale && rundenname(k, i) === "Finale", eigene2 = (q) => hu.has(q.a) || hu.has(q.b), paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""), meine = e.runden[aktuell].filter(eigene2), raus = e.runden.slice(0, aktuell).flatMap(
       (r, i) => r.filter((q) => q.w != null).map((q) => q.w === q.a ? q.b : q.a).filter((c) => hu.has(c)).map(
-        (c) => `<p class="dim">${sicher(S.clubs[c].s)} ist raus, letzte Station: ${rundenname(k, i)}.</p>`
+        (c) => `<p class="dim">${vereinsname(c, "s")} ist raus, letzte Station: ${rundenname(k, i)}.</p>`
       )
     );
-    return `${zeitwahl()}${hilfe}${e.sieger != null ? `<p>Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span></p>` : blatt.davor?.sieger[k] != null ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[blatt.davor.sieger[k]].n)}</span></p>` : ""}${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden.map((r, i) => {
+    return `${zeitwahl()}${hilfe}${e.sieger != null ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>` : blatt.davor?.sieger[k] != null ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>` : ""}${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden.map((r, i) => {
       const offen = zustand.runden[i] ?? i === aktuell, liste = i === aktuell ? r.filter((q) => !eigene2(q)) : r;
       return liste.length ? `<button class="runde" data-a="runde" data-v="${i}" aria-expanded="${offen}"><span>${rundenname(k, i)}</span><span>${offen ? "−" : "+"}</span></button>${offen ? paarungen(i, liste) : ""}` : "";
     }).reverse().join("")}`;
   }
   function ansichtEhrentafel(k) {
     const { clubs } = zustand.spiel, zeile3 = (e, [name, sieger]) => {
-      const i = sieger(e), verein2 = i == null ? "–" : sicher(clubs[i].s);
-      return `<div><small>${name}</small><span>${e.hum.some(([c]) => c === i) ? `<b>${verein2}</b>` : verein2}</span></div>`;
+      const i = sieger(e), marke = markierer(e.hum.map(([c]) => c));
+      return `<div><small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
     };
     return ehrentafel(zustand.spiel).map(
       (e) => `<div class="ehre"><h2>Saison ${e.season}</h2>${EHRENTAFEL[k].titel.map((t) => zeile3(e, t)).join("")}</div>`

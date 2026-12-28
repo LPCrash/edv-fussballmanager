@@ -1,31 +1,67 @@
-/* Prüft die Markierung der eigenen Spiele in den Ergebnissen */
+/* Prüft, dass die Vereine der Manager überall unter „Stats“ in ihrer Farbe stehen */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { neuesSpiel } from "../src/kern/liga.js";
+import { spielePokaleDurch } from "../src/kern/europa.js";
+import { neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
-const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  { ergebnisliste } = await import("../src/oberflaeche/bausteine.js");
+const { ordneTabellenseite, zustand } = await import("../src/oberflaeche/zustand.js"),
+  { ergebnisliste } = await import("../src/oberflaeche/bausteine.js"),
+  { ansicht } = await import("../src/bereiche/tabelle.js");
 
-const klassen = (...args) =>
-  [...ergebnisliste(...args).matchAll(/<span class="([^"]*)"/g)].map((m) => m[1]);
+const GELB = "#ffe92e",
+  TUERKIS = "#3fe3ea";
 
-test("Eigene Vereine sind kräftig markiert, ihre Gegner schwächer", () => {
-  zustand.spiel = neuesSpiel([
+/** Farben der Elemente in Reihenfolge, leer ohne Markierung */
+const farben = (html) => [...html.matchAll(/<span class="(?:me" style="--mf:([^"]*))?"/g)].map((m) => m[1] || "");
+
+const spiel = () =>
+  neuesSpiel([
     { n: "A", club: 0 },
     { n: "B", club: 3 },
   ]);
-  const erg = [1, 0];
-  assert.deepEqual(
-    klassen([
+
+test("In den Ergebnissen hat jeder Manager seine Farbe, Gegner haben keine", () => {
+  zustand.spiel = spiel();
+  const erg = [1, 0],
+    spiele = [
       { h: 0, a: 1, erg },
       { h: 2, a: 3, erg },
-      { h: 4, a: 5, erg },
       { h: 3, a: 0, erg },
-    ]),
-    ["me", "gegner", "gegner", "me", "", "", "me", "me"],
-  );
+    ];
+  assert.deepEqual(farben(ergebnisliste(spiele)), [GELB, "", "", TUERKIS, TUERKIS, GELB]);
   /* Frühere Saison mit anderem Verein */
-  assert.deepEqual(klassen([{ h: 0, a: 5, erg }], [5]), ["gegner", "me"]);
+  assert.deepEqual(farben(ergebnisliste(spiele.slice(0, 1), [1])), ["", GELB]);
+});
+
+test("Tabelle, Spieltag, Torjäger, Pokal und Ehre markieren die Vereine von damals", () => {
+  const S = (zustand.spiel = spiel());
+  spielePokaleDurch(S);
+  for (const l of S.ligen) while (l.res.length < 34) spieleHintergrund(S, l);
+  S.clubs[0].pl[3].g = 99;
+  neueSaison(S);
+  /* Manager A wechselt danach den Verein */
+  S.hum[0].club = 5;
+  const zeige = (wettbewerb, tabellenteil) => {
+    ordneTabellenseite();
+    Object.assign(zustand, { wettbewerb, tabellenteil, saison: 1 });
+    return ansicht();
+  };
+  const marke = (html, club) =>
+    new RegExp(`--mf:(#\\w+)"[^]{0,60}?>${S.clubs[club].s}\\b`).exec(html)?.[1];
+  for (const teil of ["tabelle", "spieltag"]) {
+    const html = zeige("d1", teil);
+    assert.equal(marke(html, 0), GELB, teil);
+    assert.equal(marke(html, 3), TUERKIS, teil);
+    assert.equal(marke(html, 5), undefined, teil);
+  }
+  assert.match(zeige("d1", "tore"), new RegExp(`--mf:${GELB}`));
+  zeige("P", "tabelle");
+  const runden = S.archiv.at(-1);
+  assert.ok(runden);
+  zustand.runden = { 0: true, 1: true };
+  assert.match(ansicht(), new RegExp(`--mf:(${GELB}|${TUERKIS})`));
+  zustand.spiel.archiv.at(-1).hum[0][0] = zustand.spiel.vor.tab.d1[0].i;
+  assert.match(zeige("ehre-de", "tabelle"), new RegExp(`--mf:${GELB}`));
 });

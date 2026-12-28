@@ -6,7 +6,7 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { europafelder, rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
-import { markierungen } from "../oberflaeche/markierung.js";
+import { markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 
 /** Die gezeigte Saison: `ligen` und `eu` wie im Spielstand, `hum` als [Verein, Name], `davor` für die
@@ -31,7 +31,12 @@ function gezeigteSaison() {
 /** Wird bei jedem Zeichnen neu gesetzt. */
 let blatt = null;
 
-const manager = () => new Map(blatt.hum);
+/** Vereine der Manager in der gezeigten Saison */
+const eigeneVereine = () => blatt.hum.map(([club]) => club);
+
+/** Name eines Vereins im Fließtext, `feld` ist "n" für den langen oder "s" für den kurzen. */
+const vereinsname = (i, feld, klasse) =>
+  `<span ${markierer(eigeneVereine())(i, klasse)}>${sicher(zustand.spiel.clubs[i][feld])}</span>`;
 
 const istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
 
@@ -209,27 +214,28 @@ function hilfeLiga(id, tabelle, farben) {
 
 function vereinstabelle(tabelle, farben) {
   const S = zustand.spiel,
-    eigene = markierungen([...manager().keys()]);
+    marke = markierer(eigeneVereine());
   return `<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
     .map(
       (r, i) =>
-        `<tr class="${eigene.has(r.i) ? "me" : ""}" style="${eigene.get(r.i)?.eigen ?? ""}"><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
+        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
     )
     .join("")}</tbody></table>`;
 }
 
 function torjaegerliste(id) {
   const liste = blatt.laufend
-    ? torjaeger(
-        zustand.spiel,
-        blatt.ligen.find((l) => l.id === id),
-      )
-    : blatt.tore?.[id] || [];
+      ? torjaeger(
+          zustand.spiel,
+          blatt.ligen.find((l) => l.id === id),
+        )
+      : blatt.tore?.[id] || [],
+    marke = markierer(eigeneVereine());
   return liste.length
     ? liste
         .map(
           ([name, verein, tore]) =>
-            `<div style="display:flex;justify-content:space-between"><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein].s)}</span></span><span class="y">${tore}</span></div>`,
+            `<div class="schuetze"><div ${marke(verein)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein].s)}</span></span><span class="y">${tore}</span></div></div>`,
         )
         .join("")
     : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
@@ -239,13 +245,12 @@ function torjaegerliste(id) {
 const spieltag = (liga, tag) =>
   `<h2>${tag}. Spieltag</h2>${ergebnisliste(
     liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
-    [...manager().keys()],
+    eigeneVereine(),
   )}`;
 
 /** Sieger und Finalist eines Pokals, wenn seine Runden nicht zu sehen sind. */
 const pokalsieger = ([sieger, finalist]) => {
-  const { clubs } = zustand.spiel;
-  return `<p>Pokalsieger: <span class="y">${sicher(clubs[sieger].n)}</span>${finalist == null ? "" : ` <span class="dim">(Finale gegen ${sicher(clubs[finalist].s)})</span>`}</p>`;
+  return `<p>Pokalsieger: ${vereinsname(sieger, "n", "y")}${finalist == null ? "" : ` <span class="dim">(Finale gegen ${vereinsname(finalist, "s")})</span>`}</p>`;
 };
 
 function ansichtLiga(id) {
@@ -277,7 +282,7 @@ function ansichtLiga(id) {
 
 function pokalpaarung(p, k, einzeln) {
   const S = zustand.spiel,
-    hu = manager(),
+    marke = markierer(eigeneVereine()),
     /* Im PUH-Pokal die Liga in jener Saison, in Europa das Land. Ohne Liga ist es ein Gast oder ein
        Amateurverein, der seither aufgestiegen sein kann. */
     herkunft = (i) => {
@@ -285,7 +290,7 @@ function pokalpaarung(p, k, einzeln) {
       return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
     },
     zeile = (i, hin, rueck, zus) =>
-      `<div class="${p.w === i ? "w" : p.w != null ? "dim" : ""}"><span>${hu.has(i) ? `<b>${sicher(S.clubs[i].s)}</b>` : sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+      `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
   return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
 }
 
@@ -309,7 +314,7 @@ function ansichtPokal(k) {
   const S = zustand.spiel,
     p = POKALE[k],
     e = blatt.eu?.[k],
-    hu = manager(),
+    hu = new Set(eigeneVereine()),
     hilfe = zustand.hilfe
       ? `<div class="hilfe"><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
       : "";
@@ -332,14 +337,14 @@ function ansichtPokal(k) {
         .map((q) => (q.w === q.a ? q.b : q.a))
         .filter((c) => hu.has(c))
         .map(
-          (c) => `<p class="dim">${sicher(S.clubs[c].s)} ist raus, letzte Station: ${rundenname(k, i)}.</p>`,
+          (c) => `<p class="dim">${vereinsname(c, "s")} ist raus, letzte Station: ${rundenname(k, i)}.</p>`,
         ),
     );
   return `${zeitwahl()}${hilfe}${
     e.sieger != null
-      ? `<p>Sieger: <span class="y">${sicher(S.clubs[e.sieger].n)}</span></p>`
+      ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>`
       : blatt.davor?.sieger[k] != null
-        ? `<p>Titelverteidiger: <span class="c">${sicher(S.clubs[blatt.davor.sieger[k]].n)}</span></p>`
+        ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>`
         : ""
   }${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden
     .map((r, i) => {
@@ -360,8 +365,8 @@ function ansichtEhrentafel(k) {
   const { clubs } = zustand.spiel,
     zeile = (e, [name, sieger]) => {
       const i = sieger(e),
-        verein = i == null ? "–" : sicher(clubs[i].s);
-      return `<div><small>${name}</small><span>${e.hum.some(([c]) => c === i) ? `<b>${verein}</b>` : verein}</span></div>`;
+        marke = markierer(e.hum.map(([c]) => c));
+      return `<div><small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
     };
   return ehrentafel(zustand.spiel)
     .map(

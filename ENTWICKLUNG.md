@@ -32,6 +32,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Vorsaison
 
 - `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Seite „Stats“ markiert damit die Erfolge. Farbstreifen, Zeichen und Reiter der Tabellenseite stehen in `src/bereiche/tabelle.js`.
+- **Managerfarben** (`src/oberflaeche/markierung.js`): Manager 1 bis 4 haben Gelb, Türkis, Rosa und Orange. In dieser Farbe steht ihr Verein in allen Listen unter „Stats“ und in der Konferenz, in früheren Saisons der Verein von damals. Gegner bleiben ohne Farbe.
 - Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, dazu drei der 3. Liga und drei zufällige Amateurvereine, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
 - Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
 
