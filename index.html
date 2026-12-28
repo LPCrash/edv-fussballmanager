@@ -10703,11 +10703,11 @@ button.breit {
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "2.6.0"
+    version: "0.2.7"
   };
 
   // src/version.js
-  var VERSION = package_default.version.replace(/\.0$/, "");
+  var VERSION = package_default.version;
 
   // src/bereiche/start.js
   var freierPlatz = () => zustand.gespeichert.findIndex((S) => !S);

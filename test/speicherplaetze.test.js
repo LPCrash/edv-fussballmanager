@@ -25,7 +25,7 @@ function beginne(name, manager) {
 
 test("Drei benannte Spielstände nebeneinander, der alte bleibt erhalten", () => {
   assert.equal(SPEICHERNAMEN[0], "anstoss1530");
-  /* Ein Stand aus Version 2.4 kennt keinen Namen */
+  /* Ein Stand aus Version 0.2.4 kennt keinen Namen */
   inhalt.set("anstoss1530", JSON.stringify(neuesSpiel([{ n: "Anna", club: 0 }])));
   speicher.liesAlle();
   assert.match(ansicht(), /Anna[^]*Platz 2: frei[^]*Platz 3: frei/);

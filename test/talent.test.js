@@ -90,7 +90,7 @@ test("Je besser man die Spieler kennt, desto heller die Sterne, eigene besser al
   assert.deepEqual([team(), buero(), markt()].map(helle), [[4], [2], [1]]);
 });
 
-test("Spielstand aus Version 2.4: Alle bekommen Talent, Jugendspieler behalten ihres", () => {
+test("Spielstand aus Version 0.2.4: Alle bekommen Talent, Jugendspieler behalten ihres", () => {
   const S = spiel(20),
     [h] = S.hum,
     a = h.jugend[0];

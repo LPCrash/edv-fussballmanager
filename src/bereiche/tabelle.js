@@ -165,7 +165,7 @@ const STREIFEN = {
   ab: "Abstieg",
 };
 
-/** Bis Version 2.6 stieg aus der 3. Liga niemand ab, in alten Saisons bleibt das so. */
+/** Bis Version 0.2.6 stieg aus der 3. Liga niemand ab, in alten Saisons bleibt das so. */
 const steigtAb = (tabelle) => !blatt.ab || tabelle.some((r) => blatt.ab.includes(r.i));
 
 /** Streifen je Tabellenplatz. Nach dem letzten Spieltag steht fest, wer in Europa spielt; vorher zählt

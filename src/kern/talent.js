@@ -37,7 +37,7 @@ export function gibTalent(p, niveau) {
   return p;
 }
 
-/** Bis Version 2.4 hatten nur Jugendspieler Talent, in drei Stufen. */
+/** Bis Version 0.2.4 hatten nur Jugendspieler Talent, in drei Stufen. */
 export const ausDreiStufen = (tal) => [2, 3, 5][tal - 1];
 
 /** Geschätztes Talent (1 bis 5) durch jemanden, der den Spieler so gut kennt (0 bis 4). */

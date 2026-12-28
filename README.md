@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **2.6**
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.7** (Beta)
 
 | Start | Büro | Team | Markt | Spieltag | Stats |
 | --- | --- | --- | --- | --- | --- |
@@ -14,10 +14,10 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 ## Das steckt drin
 
-- **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Du kannst in jeder Liga anfangen.
+- **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Unter der 3. Liga warten die Amateure. Du kannst in jeder Liga anfangen.
 - **Vier Pokale:** PUH-Pokal in Deutschland, dazu OHA-, HUI- und UFF-Pokal in Europa. Neun ausländische Ligen spielen im Hintergrund mit.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
-- **Taktik:** Fünf Spielsysteme, vier Spielweisen, Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
+- **Taktik:** Fünf Spielsysteme, vier Spielweisen, Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache. Im Elfmeterschießen bestimmst du die Schützen.
 - **Typen statt Nummern:** 23 Fähigkeiten vom Kopfballungeheuer bis zum Fliegenfänger. Sie werden besser oder schlechter, gehen verloren oder entstehen neu, je nach Training, Spielen und Zwischenfällen.
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
@@ -50,7 +50,24 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 
 ## Versionen
 
-### 2.6 (28. Dezember 2026)
+Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.7 (28. Dezember 2026)
+
+- Training findet in der Woche vor dem Spiel statt und wirkt genau in diesem Spiel, in Pokalwochen halb so stark
+- Aus der 3. Liga geht es jetzt zu den Amateuren. Drei ausgeloste Amateurvereine steigen auf, Absteiger können wiederkommen. Wer als Manager absteigt, wird entlassen
+- Im Elfmeterschießen bestimmst du deine fünf Schützen und ihre Reihenfolge
+- Der Scout meldet, was der Gegner meistens spielt, und liegt auch mal daneben. Was wirklich gespielt wird, erkennt mit etwas Glück der Co-Trainer während des Spiels
+- Ein guter Physio hilft ab und zu schon bei frischen Verletzungen
+- Karriereenden kündigen sich im Winter an. Bei dir rückt niemand mehr von selbst nach, Kaderplanung ist Chefsache
+- Der Vorstand urteilt auch nach dem letzten Spieltag. Wer bleiben darf, startet mit etwas mehr Vertrauen in den Sommer
+- Gelbe Karten stehen unter dem Namen, die Stärke hat überall eine Nachkommastelle, Tore zählen je Liga
+- „Zum Abpfiff“ wechselt eigene Verletzte aus, Rufe und Ereignisse passen besser zur Lage
+- Dazu viele kleine Korrekturen an Texten und Anzeige
+
+Laufende Spiele gehen weiter. Der Abstieg aus der 3. Liga gilt dort schon am Ende der aktuellen Saison.
+
+### 0.2.6 (28. Dezember 2026)
 
 - „Tabelle“ heißt jetzt „Stats“ und reicht durch alle Saisons: Jeder Spieltag, jede Tabelle von damals, jede Pokalrunde und die Torjäger lassen sich durchblättern, auch die Paarungen der kommenden Spieltage
 - Neue Ehrentafel mit allen Meistern und Pokalsiegern in Deutschland, Europa und neun weiteren Ländern
@@ -58,7 +75,7 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 
 Laufende Spiele gehen weiter. Aus ihrer letzten Saison sind dort nur Abschlusstabellen und Pokalsieger erhalten, ab der aktuellen Saison bleibt alles gespeichert.
 
-### 2.5 (28. Dezember 2026)
+### 0.2.5 (28. Dezember 2026)
 
 - Fähigkeiten verändern sich: Training, Spiele und Zwischenfälle im Büro machen sie besser oder schlechter. Selten geht eine verloren oder entsteht neu
 - Zwei neue Trainings: Standards und Zweikampf. Torschuss hilft jetzt auch dem Torwart
@@ -71,7 +88,7 @@ Laufende Spiele gehen weiter. Aus ihrer letzten Saison sind dort nur Abschlussta
 
 Laufende Spiele gehen weiter und liegen auf dem ersten Speicherplatz.
 
-### 2.4 (27. Dezember 2026)
+### 0.2.4 (27. Dezember 2026)
 
 - Transfermarkt: Spieler kaufen, verkaufen, um Ablöse und Handgeld feilschen und mit anderen Managern handeln. Offen in der Vorbereitung und zwei Wochen im Winter
 - Jugend: Vor jeder Saison stehen ein bis zwei Talente zur Übernahme bereit. Talentsterne zeigen, wie schnell sie wachsen
@@ -84,7 +101,7 @@ Laufende Spiele gehen weiter und liegen auf dem ersten Speicherplatz.
 
 Laufende Spiele gehen weiter. Die Spieler behalten dort ihre alten Fähigkeiten, die neuen bringen erst Nachwuchs und Zugänge mit. Alle neuen Fähigkeiten gibt es sofort in einem neuen Spiel.
 
-### 2.3 (27. Dezember 2026)
+### 0.2.3 (27. Dezember 2026)
 
 - Viel mehr Sprüche, wenn auf dem Platz gerade nichts passiert: rund 210 statt 25, viele passend zu Spielstand, Minute, Wettbewerb, Spielweise und Stimmung im Stadion
 - Auch Anpfiff, Halbzeit, Verlängerung, Elfmeterschießen und Abpfiff klingen nicht mehr jedes Mal gleich
@@ -93,7 +110,7 @@ Laufende Spiele gehen weiter. Die Spieler behalten dort ihre alten Fähigkeiten,
 - Die Aufstellung zeigt, wer wohin gehört: Überschrift und Farbe für Tor, Abwehr, Mittelfeld und Sturm, dazu Hinweise wie „ST statt AB“
 - Beim Antippen eines Spielers sind passende Tauschpartner markiert, die Bank ist nach Positionen sortiert
 
-### 2.2 (27. Dezember 2026)
+### 0.2.2 (27. Dezember 2026)
 
 - Im Büro klopft es viel abwechslungsreicher: 156 Ereignisse statt 12
 - Viele passen zur Lage: Tabellenplatz, Serie, Kasse, Liga, Pokal, Jahreszeit, Vorbereitung, Eigenschaften der Spieler und Macken der Mitarbeiter
@@ -104,18 +121,14 @@ Laufende Spiele gehen weiter. Die Spieler behalten dort ihre alten Fähigkeiten,
 - In jeder Mannschaft kommt jeder Nachname nur einmal vor, auch beim Nachwuchs
 - Drei Vereine heißen neu: 1. FC Teufelsbraten, SC Kellerkind und RW Ackerfurt. Laufende Spiele behalten die alten Namen
 
-### 2.1 (27. Dezember 2026)
+### 0.2.1 (27. Dezember 2026)
 
 - Viel mehr Abwechslung in den Torszenen: 15 Szenenarten vom Fernschuss über den Alleingang bis zum Einwurf, der eine halbe Ecke ist
 - Überraschende Wendungen: Latte, Nachschuss, Torwartpatzer, Abseitstor und Eigentor
 - Konter, die man nicht kommen sieht: Eben greift noch der eine Verein an, plötzlich rennt der andere. Besonders oft, wenn jemand auf Konter spielt oder der Gegner „Alle vor“
 - Texte passen zu Minute, Spielstand, Spielweise und Eigenschaft des Schützen und wiederholen sich viel seltener
 
-### 2.0.1 (27. Dezember 2026)
-
-- In der Aufstellung steht jetzt bei jedem Spieler das Alter neben dem Namen. Verletzung oder Sperre, besondere Eigenschaft und Tore stehen darunter.
-
-### 2.0 (27. Dezember 2026)
+### 0.2.0 (27. Dezember 2026)
 
 - 1. bis 3. Liga mit neuen Vereinen und festen Kadern, Auslandsligen, PUH-Pokal und drei Europapokale
 - Drei Punkte pro Sieg
@@ -124,10 +137,11 @@ Laufende Spiele gehen weiter. Die Spieler behalten dort ihre alten Fähigkeiten,
 - Spielweisen, fünf Rufe und Halbzeitansprache
 - Neue Spieltagstexte, Trikotfarben und ein Gästeblock, der auch mal jubelt
 - Tabellen mit Vorsaison, Meister, Pokalsiegern, Auf- und Absteigern
+- In der Aufstellung steht bei jedem Spieler das Alter neben dem Namen. Verletzung oder Sperre, besondere Eigenschaft und Tore stehen darunter
 
-Spiele aus Version 1.0 laufen weiter und behalten ihre Vereine der 1. Liga. Pokale und Vorbereitung beginnen dort mit der nächsten Saison. Alle neuen Vereine gibt es in einem neuen Spiel.
+Spiele aus Version 0.1.0 laufen weiter und behalten ihre Vereine der 1. Liga. Pokale und Vorbereitung beginnen dort mit der nächsten Saison. Alle neuen Vereine gibt es in einem neuen Spiel.
 
-### 1.0 (27. Dezember 2026)
+### 0.1.0 (27. Dezember 2026)
 
 - Die erste Fassung: eine Liga, ein Trenchcoat, viel Dusel
 

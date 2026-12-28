@@ -168,7 +168,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Archiv
 
 - `archiv` im Spielstand enthält jede beendete Saison: alle Spieltage und Pokalrunden, die 15 besten Torjäger je deutscher Liga und die Vereine der Manager. Gepackt und gelesen wird es nur in `src/kern/archiv.js`, eine Saison braucht rund 17 KB. Die Tabelle eines Spieltags wird beim Anzeigen berechnet.
-- Neue Spiele beginnen mit einer vollständigen Saison 0, nur ohne Torjäger. Spielstände bis Version 2.5 kennen aus ihrer letzten Saison nur den Rückblick (`vor`).
+- Neue Spiele beginnen mit einer vollständigen Saison 0, nur ohne Torjäger. Spielstände bis Version 0.2.5 kennen aus ihrer letzten Saison nur den Rückblick (`vor`).
 - Die Ehrentafel (`ehrentafel` in `src/kern/archiv.js`) liest Meister und Pokalsieger aller Saisons aus dem Archiv.
 - Ist der Speicher des Browsers voll, löscht `speicher.set` die ältesten Saisons dieses Spielstands, damit das Spiel weiter speichern kann.
 
@@ -180,7 +180,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Spielstände
 
-- Drei Plätze im `localStorage` (`SPEICHERNAMEN` in `src/oberflaeche/zustand.js`). Der erste trägt den Schlüssel aus Version 1.0 und darf nie anders heißen.
+- Drei Plätze im `localStorage` (`SPEICHERNAMEN` in `src/oberflaeche/zustand.js`). Der erste trägt den Schlüssel aus Version 0.1.0 und darf nie anders heißen.
 - `S.name` ist der Name, ohne ihn stehen die Namen der Manager da. Ein neues Spiel nimmt den ersten freien Platz und überschreibt nie etwas. Sind alle belegt, muss erst einer gelöscht werden.
 
 ## Bauen und testen
@@ -204,8 +204,8 @@ npm test
 
 ## Version und Veröffentlichung
 
-- Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`. Aus `2.0.0` wird dort „2.0“.
-- Kleine Korrekturen erhöhen die letzte Zahl (2.0.1), neue Funktionen die mittlere (2.1.0), ein großer Umbau die erste (3.0.0).
-- Ablauf: `npm version 2.1.0 --no-git-tag-version`, Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, alles zusammen committen. Die Tests prüfen, ob die README die aktuelle Version nennt.
+- Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`.
+- Das Spiel ist eine Beta, die Nummern lauten `0.x.y`. Neue Funktionen und Korrekturen erhöhen `y`, ein großer Umbau `x`. 1.0.0 gibt es erst, wenn die Beta ausdrücklich beendet wird.
+- Ablauf: `npm version 0.2.8 --no-git-tag-version`, Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, alles zusammen committen. Die Tests prüfen, ob die README die aktuelle Version nennt.
 - GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
 - Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.

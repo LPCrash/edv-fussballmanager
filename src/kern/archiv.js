@@ -87,7 +87,7 @@ export function packeSaison(S, { tab, ...vor }) {
 
 /* ---------- Lesen ---------- */
 
-/** Alle beendeten Saisons, die älteste zuerst. Spielstände bis Version 2.5 kennen nur den Rückblick auf
+/** Alle beendeten Saisons, die älteste zuerst. Spielstände bis Version 0.2.5 kennen nur den Rückblick auf
     die letzte. */
 export const archivVon = (S) => (S.archiv ??= S.vor ? [S.vor] : []);
 

@@ -33,7 +33,7 @@ export function planeGegner(S) {
   for (const h of S.hum) {
     if (!istDran(S, h)) continue;
     const wann = [S.season, S.rd, S.europawoche ? 1 : 0, h.club].join("/");
-    /* Bis Version 2.6 gab es `meld` nicht, dann wird neu geplant */
+    /* Bis Version 0.2.6 gab es `meld` nicht, dann wird neu geplant */
     if (h.geg?.wann === wann && h.geg.meld) continue;
     const g = naechstePartie(S, h.club),
       ci = g.h === h.club ? g.a : g.h,

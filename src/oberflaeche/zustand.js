@@ -56,7 +56,7 @@ export function ordneTabellenseite() {
 }
 
 /** Nicht ändern, sonst findet das Spiel alte Spielstände nicht mehr. Auf dem ersten Platz lag bis
-    Version 2.4 der einzige Spielstand. */
+    Version 0.2.4 der einzige Spielstand. */
 export const SPEICHERNAMEN = ["anstoss1530", "anstoss1530-2", "anstoss1530-3"];
 
 /** Länge des Namens eines Spielstands. */
