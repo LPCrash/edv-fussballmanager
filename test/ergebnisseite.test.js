@@ -21,3 +21,9 @@ test("Nach dem Spieltag geht es ins Büro, auch vor einer Pokalwoche", () => {
   assert.equal(zustand.spiel.phase, "office");
   assert.equal(zustand.reiter, "buero");
 });
+
+test("Nach einem Pokalspiel geht es weiter zum Wochenende", () => {
+  const S = (zustand.spiel = neuesSpiel([{ n: "A", club: 0 }]));
+  Object.assign(S, { vorb: 0, rd: 1, phase: "result", ergebnis: "P", europawoche: false });
+  assert.equal(knopf(), "Weiter zum Wochenende");
+});

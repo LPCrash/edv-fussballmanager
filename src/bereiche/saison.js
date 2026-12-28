@@ -22,7 +22,7 @@ import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
 export function ansichtErgebnis() {
   const S = zustand.spiel,
     titel = S.ergebnis ? `${POKALE[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`;
-  return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.ergebnis ? "Nächste Woche" : "Zum Büro"}</button>`)}`;
+  return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.ergebnis ? "Weiter zum Wochenende" : "Zum Büro"}</button>`)}`;
 }
 
 function testbericht(h) {
