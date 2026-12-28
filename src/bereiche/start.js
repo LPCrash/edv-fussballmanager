@@ -7,6 +7,7 @@ import {
   NAME_MAX,
   neueMarktseite,
   ordneTabellenseite,
+  setzeSpiel,
   speicher,
   standname,
   zustand,
@@ -22,7 +23,7 @@ function speicherplatz(S, i) {
     offen = platz === i ? art : "",
     knopf = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`,
     vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
-  return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${S.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, S.rd + 1)}`}</p><p class="dim">${vereine}</p>${
+  return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${S.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, S.rd + 1)}`}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${
     offen === "name"
       ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf("sname", "Übernehmen", "go")}${knopf("szu", "Abbrechen")}</div>`
       : offen === "weg"
@@ -70,7 +71,7 @@ function beginne() {
 export const aktionen = {
   load(v) {
     zustand.platz = +v;
-    zustand.spiel = zustand.gespeichert[+v];
+    setzeSpiel(zustand.gespeichert[+v]);
     beginne();
     if (zustand.spiel.phase === "match") zustand.spiel.phase = "office";
   },

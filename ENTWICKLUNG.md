@@ -182,6 +182,8 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - Drei Plätze im `localStorage` (`SPEICHERNAMEN` in `src/oberflaeche/zustand.js`). Der erste trägt den Schlüssel aus Version 0.1.0 und darf nie anders heißen.
 - `S.name` ist der Name, ohne ihn stehen die Namen der Manager da. Ein neues Spiel nimmt den ersten freien Platz und überschreibt nie etwas. Sind alle belegt, muss erst einer gelöscht werden.
+- **Laufendes Spiel:** `S.live` enthält die Partien ab dem Anpfiff (`src/kern/unterbrechung.js`). Gesichert wird nach jedem Knopfdruck, während des Spiels alle zwei Sekunden und beim Verlassen der Seite (warum nicht bei `pagehide`, steht in `src/main.js`). „Weiterspielen“ setzt das Spiel pausiert an derselben Stelle fort. In `zustand.spiel` steht `live` nie, nur im Speicher.
+- Bekommt `zustand.partie` ein Feld, das auf Vereine, Spieler oder Mannschaften verweist, muss `packePartie` es durch eine Nummer ersetzen. Passen alte unterbrochene Spiele nicht mehr, `FORMAT` erhöhen: Dann beginnt der Spieltag wieder im Büro.
 
 ## Bauen und testen
 

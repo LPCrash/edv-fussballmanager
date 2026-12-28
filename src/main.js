@@ -1,7 +1,7 @@
 /* Start des Spiels: Klicks und Eingaben annehmen, erste Seite zeichnen */
 import { $, app } from "./oberflaeche/bausteine.js";
 import { aktionen as anzeige, zeichne } from "./oberflaeche/anzeige.js";
-import { aktuellerVerein, speicher, zustand } from "./oberflaeche/zustand.js";
+import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zustand } from "./oberflaeche/zustand.js";
 import { aktualisiereSpielstand } from "./kern/liga.js";
 import { aktionen as buero } from "./bereiche/buero.js";
 import { aktionen as geld } from "./bereiche/geld.js";
@@ -69,7 +69,7 @@ app.addEventListener("click", (e) => {
   if (!knopf || knopf.disabled) return;
   const a = knopf.dataset.a;
   AKTIONEN[a](knopf.dataset.v);
-  if (zustand.spiel && !zustand.partie) speicher.set();
+  if (zustand.spiel) speicher.set();
   zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
   if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
 });
@@ -98,13 +98,25 @@ app.addEventListener("change", (e) => {
   zeichne(true);
 });
 
+/* Beim Neuladen, Schließen oder Wegwischen das laufende Spiel auf die Minute genau sichern. Nicht erst
+   bei pagehide: Chrome findet sonst in der als Datei geöffneten Fassung nach dem Neuladen manchmal gar
+   keinen Spielstand. Aus demselben Grund zählt visibilitychange nicht mehr, sobald beforeunload kam. */
+let verlassen = 0;
+addEventListener("beforeunload", () => {
+  if (zustand.partie) speicher.set();
+  verlassen = Date.now();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && zustand.partie && Date.now() - verlassen > 1000) speicher.set();
+});
+
 speicher.liesAlle();
 
 /* Nur im Claude-Artefakt vorhanden: Stand beim Aktualisieren der Seite behalten */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({
   platz: zustand.platz,
-  S: zustand.partie ? speicher.get() : zustand.spiel,
+  S: fuerSpeicher(),
   setup: zustand.einrichtung,
   tab: zustand.reiter,
   ready: zustand.partie ? false : zustand.bereit,
@@ -112,7 +124,7 @@ hot?.snapshot?.(() => ({
 const starte = (d) => {
   if (d && d.setup) {
     zustand.einrichtung = d.setup;
-    zustand.spiel = aktualisiereSpielstand(d.S) || null;
+    setzeSpiel(aktualisiereSpielstand(d.S) || null);
     zustand.platz = d.platz || 0;
     zustand.reiter = d.tab || "buero";
     zustand.bereit = !!d.ready;

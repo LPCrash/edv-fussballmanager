@@ -274,6 +274,17 @@ export function berechneMinute() {
   });
 }
 
+/** Stürzt der Browser ab, fehlen höchstens so viele Millisekunden. Nicht bei jedem Schritt, das würde
+    langsame Handys bremsen. */
+const SICHERN_ALLE = 2000;
+let gesichert = 0;
+
+function sichereZwischendurch() {
+  if (Date.now() - gesichert < SICHERN_ALLE) return;
+  speicher.set();
+  gesichert = Date.now();
+}
+
 export function naechsterSchritt() {
   if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
   else if (zustand.partie.min === 45 && !zustand.partie.half) {
@@ -301,6 +312,7 @@ export function naechsterSchritt() {
     if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
   }
   zeichneSpieltag();
+  sichereZwischendurch();
   taktgeber();
 }
 

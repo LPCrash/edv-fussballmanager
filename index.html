@@ -9484,6 +9484,43 @@ button.breit {
     meldePokalsieger(S, sieger);
   }
 
+  // src/kern/unterbrechung.js
+  var FORMAT = 1;
+  var termin = (S) => [S.season, S.rd, S.europawoche ? 1 : 0].join("/");
+  var packeZeile = (l) => l?.stop ? { ...l, stop: l.stop.ci } : l;
+  var packePartie = (S, P) => ({
+    ...P,
+    format: FORMAT,
+    termin: termin(S),
+    tm: 0,
+    d: P.d.map((m) => ({
+      ...m,
+      s: m.s.map(({ c, ...x }) => x.played ? { ...x, played: [...x.played] } : x)
+    })),
+    q: P.q.map(packeZeile),
+    sz: packeZeile(P.sz),
+    bench: P.bench && P.bench.ci,
+    elfwahl: P.elfwahl && P.elfwahl.map((x) => x.ci)
+  });
+  function entpackePartie(S) {
+    const L = S?.live;
+    if (S) delete S.live;
+    if (!L || L.format !== FORMAT || L.termin !== termin(S)) return null;
+    const { format, termin: _, ...P } = L;
+    for (const m of P.d)
+      for (const x of m.s) {
+        x.c = S.clubs[x.ci];
+        if (x.played) x.played = new Set(x.played);
+      }
+    const mannschaft = (ci) => P.d.flatMap((m) => m.s).find((x) => x.ci === ci), zeile3 = (l) => l?.stop != null ? { ...l, stop: mannschaft(l.stop) } : l;
+    P.q = P.q.map(zeile3);
+    P.sz = zeile3(P.sz);
+    if (P.bench != null) P.bench = mannschaft(P.bench);
+    if (P.elfwahl) P.elfwahl = P.elfwahl.map(mannschaft);
+    for (const l of Object.values(P.leer)) l.seit ??= -Infinity;
+    return P;
+  }
+
   // src/oberflaeche/zustand.js
   var zustand = {
     spiel: null,
@@ -9535,6 +9572,15 @@ button.breit {
   var SPEICHERNAMEN = ["anstoss1530", "anstoss1530-2", "anstoss1530-3"];
   var NAME_MAX = 24;
   var standname = (S) => S.name || S.hum.map((h) => h.n).join(", ");
+  var fuerSpeicher = (S = zustand.spiel) => S && S === zustand.spiel && zustand.partie ? { ...S, live: packePartie(S, zustand.partie) } : S;
+  function setzeSpiel(S) {
+    const P = entpackePartie(S);
+    zustand.spiel = S;
+    zustand.partie = P;
+    if (!P || P.end) return;
+    P.pause = true;
+    if (!P.bench) P.note ||= "Das Spiel war unterbrochen. Der Schiri hat so lange auf den Ball aufgepasst.";
+  }
   var speicher = {
     get(platz = zustand.platz) {
       try {
@@ -9547,7 +9593,7 @@ button.breit {
     set(S = zustand.spiel, platz = zustand.platz) {
       for (; ; )
         try {
-          localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(S));
+          localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(fuerSpeicher(S)));
           zustand.ungesichert = false;
           return;
         } catch (e) {
@@ -10029,6 +10075,13 @@ button.breit {
       }
     });
   }
+  var SICHERN_ALLE = 2e3;
+  var gesichert = 0;
+  function sichereZwischendurch() {
+    if (Date.now() - gesichert < SICHERN_ALLE) return;
+    speicher.set();
+    gesichert = Date.now();
+  }
   function naechsterSchritt() {
     if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
     else if (zustand.partie.min === 45 && !zustand.partie.half) {
@@ -10056,6 +10109,7 @@ button.breit {
       if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
     }
     zeichneSpieltag();
+    sichereZwischendurch();
     taktgeber();
   }
   function springeZumAbpfiff() {
@@ -10714,7 +10768,7 @@ button.breit {
   function speicherplatz(S, i) {
     if (!S) return `<div class="akte"><p class="dim">Platz ${i + 1}: frei</p></div>`;
     const { art, platz, name } = zustand.umbau || {}, offen = platz === i ? art : "", knopf2 = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`, vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
-    return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${S.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, S.rd + 1)}`}</p><p class="dim">${vereine}</p>${offen === "name" ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf2("sname", "Übernehmen", "go")}${knopf2("szu", "Abbrechen")}</div>` : offen === "weg" ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf2("sweg", "Ja, löschen")}${knopf2("szu", "Behalten", "go")}</div>` : `${knopf2("load", "Weiterspielen", "go breit")}<div class="row">${knopf2("sumb", "Umbenennen")}${knopf2("sfrag", "Löschen")}</div>`}</div>`;
+    return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${S.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, S.rd + 1)}`}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${offen === "name" ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf2("sname", "Übernehmen", "go")}${knopf2("szu", "Abbrechen")}</div>` : offen === "weg" ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf2("sweg", "Ja, löschen")}${knopf2("szu", "Behalten", "go")}</div>` : `${knopf2("load", "Weiterspielen", "go breit")}<div class="row">${knopf2("sumb", "Umbenennen")}${knopf2("sfrag", "Löschen")}</div>`}</div>`;
   }
   function ansicht4() {
     const belegt = zustand.gespeichert.some(Boolean), frei = freierPlatz();
@@ -10744,7 +10798,7 @@ button.breit {
   var aktionen5 = {
     load(v) {
       zustand.platz = +v;
-      zustand.spiel = zustand.gespeichert[+v];
+      setzeSpiel(zustand.gespeichert[+v]);
       beginne();
       if (zustand.spiel.phase === "match") zustand.spiel.phase = "office";
     },
@@ -11388,7 +11442,7 @@ button.breit {
     if (!knopf2 || knopf2.disabled) return;
     const a = knopf2.dataset.a;
     AKTIONEN[a](knopf2.dataset.v);
-    if (zustand.spiel && !zustand.partie) speicher.set();
+    if (zustand.spiel) speicher.set();
     zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
     if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
   });
@@ -11412,11 +11466,19 @@ button.breit {
     AKTIONEN[wahl](e.target.value);
     zeichne(true);
   });
+  var verlassen = 0;
+  addEventListener("beforeunload", () => {
+    if (zustand.partie) speicher.set();
+    verlassen = Date.now();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && zustand.partie && Date.now() - verlassen > 1e3) speicher.set();
+  });
   speicher.liesAlle();
   var hot = window.claude?.hot;
   hot?.snapshot?.(() => ({
     platz: zustand.platz,
-    S: zustand.partie ? speicher.get() : zustand.spiel,
+    S: fuerSpeicher(),
     setup: zustand.einrichtung,
     tab: zustand.reiter,
     ready: zustand.partie ? false : zustand.bereit
@@ -11424,7 +11486,7 @@ button.breit {
   var starte = (d) => {
     if (d && d.setup) {
       zustand.einrichtung = d.setup;
-      zustand.spiel = aktualisiereSpielstand(d.S) || null;
+      setzeSpiel(aktualisiereSpielstand(d.S) || null);
       zustand.platz = d.platz || 0;
       zustand.reiter = d.tab || "buero";
       zustand.bereit = !!d.ready;

@@ -1,8 +1,10 @@
 /* Zustand der Sitzung und Spielstand im Browser */
 
 import { aktualisiereSpielstand } from "../kern/liga.js";
+import { entpackePartie, packePartie } from "../kern/unterbrechung.js";
 
-/** Alles, was sich während der Sitzung ändert. Gespeichert wird nur `spiel`. */
+/** Alles, was sich während der Sitzung ändert. Gespeichert werden `spiel` und die laufende
+    `partie`. */
 export const zustand = {
   spiel: null,
   partie: null,
@@ -65,6 +67,21 @@ export const NAME_MAX = 24;
 /** Name des Spielstands; ältere haben keinen und heißen nach ihren Managern. */
 export const standname = (S) => S.name || S.hum.map((h) => h.n).join(", ");
 
+/** Der Spielstand zum Speichern, mit dem laufenden Spiel. */
+export const fuerSpeicher = (S = zustand.spiel) =>
+  S && S === zustand.spiel && zustand.partie ? { ...S, live: packePartie(S, zustand.partie) } : S;
+
+/** Übernimmt einen Spielstand. Ein unterbrochenes Spiel geht weiter, sobald der Manager es will. */
+export function setzeSpiel(S) {
+  const P = entpackePartie(S);
+  zustand.spiel = S;
+  zustand.partie = P;
+  if (!P || P.end) return;
+  P.pause = true;
+  /* Halbzeit, Verletzung oder Schützenwahl haben schon ihren eigenen Hinweis */
+  if (!P.bench) P.note ||= "Das Spiel war unterbrochen. Der Schiri hat so lange auf den Ball aufgepasst.";
+}
+
 export const speicher = {
   get(platz = zustand.platz) {
     try {
@@ -77,7 +94,7 @@ export const speicher = {
   set(S = zustand.spiel, platz = zustand.platz) {
     for (;;)
       try {
-        localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(S));
+        localStorage.setItem(SPEICHERNAMEN[platz], JSON.stringify(fuerSpeicher(S)));
         zustand.ungesichert = false;
         return;
       } catch (e) {
