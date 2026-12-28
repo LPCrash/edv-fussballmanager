@@ -3,6 +3,7 @@
     "auf": { "name": "Auf geht’s!", "wirkung": "Hilft bei Rückstand" },
     "ruhig": { "name": "Ruhig, Männer!", "wirkung": "Hilft bei knapper Führung, weniger Karten" },
     "schiesst": { "name": "Schießt doch mal!", "wirkung": "Mehr, aber schlechtere Schüsse" },
+    "dicht": { "name": "Hinten dicht!", "wirkung": "Weniger Chancen, vor allem für den Gegner" },
     "lauft": { "name": "Lauft, ihr Graupen!", "wirkung": "Am stärksten, kostet Fitness und Form" },
     "schiri": { "name": "Schiri, Brille!", "wirkung": "Weckt die Kurve, vor allem daheim. Tribünengefahr!" }
   },

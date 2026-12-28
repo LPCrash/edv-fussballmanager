@@ -108,6 +108,38 @@ test("Der Co-Trainer erkennt die Taktik irgendwann, der bessere früher", () => 
   while (!zeile.length) zeile = beobachte(S, m, 3);
   assert.equal(x.erkannt.sw, y.tac.sw);
   assert.ok(!/[{}]/.test(zeile[0].t), zeile[0].t);
+  assert.deepEqual(
+    x.hinweise.map(({ min, sw }) => [min, sw]),
+    [
+      [1, alt],
+      [3, y.tac.sw],
+    ],
+    "Alle Hinweise bleiben zum Nachlesen stehen",
+  );
+});
+
+test("„Hinten dicht!“ senkt die Chancen beider Seiten, die des Gegners stärker", () => {
+  const { m, x } = partie();
+  for (const rest of [1, 0.5]) {
+    rufe(m, x, "dicht");
+    assert.ok(Math.abs(x.ruf.chancen - (1 - 0.25 * rest)) < 1e-9);
+    assert.ok(Math.abs(x.ruf.gegner - (1 - 0.3 * rest)) < 1e-9);
+  }
+  /* Hundert Spiele lang ruft einer dauernd, der andere nie */
+  const schuesse = (gegner) => {
+    let summe = 0;
+    for (let n = 0; n < 100; n++) {
+      const { S, m, i, x } = partie();
+      for (let min = 1; min <= 40; min++) {
+        x.ruf = { rest: 9, kraft: 0, gegner };
+        spieleMinute(S, m, min);
+      }
+      summe += m.s[1 - i].shots;
+    }
+    return summe;
+  };
+  /* Vor eigenen Kontern greift der Gegner weiter an, deshalb nicht ganz null */
+  assert.ok(schuesse(0) < schuesse(1) / 3, "Der Ruf wirkt auf den Gegner, egal wer daheim spielt");
 });
 
 test("Für jede Lage gibt es passende Antworten auf Rufe", () => {

@@ -828,19 +828,22 @@ input[type="range"] {
 .kacheln .kachel {
   padding-inline: 6px;
 }
-/* Beim fünften Ruf bleibt keine Lücke */
-.kacheln.rufe .kachel:last-child {
-  grid-column: 1 / -1;
+.hinweise {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hinweise li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
 }
 @media (min-width: 700px) {
   .kacheln {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .kacheln.rufe {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .kacheln.rufe .kachel:last-child {
-    grid-column: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .kacheln.drei {
     grid-template-columns: repeat(3, minmax(0, 1fr));

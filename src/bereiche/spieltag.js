@@ -97,8 +97,9 @@ export function anpfiff() {
 /** So lange (in Millisekunden) dauert eine Spielminute, in der nichts passiert. */
 const RUHIGE_MINUTE = 380;
 
-/** So viele Millisekunden bleibt ein Szenentext stehen: lange genug zum Lesen, mindestens `w`. */
-export const lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length);
+/** So viele Millisekunden bleibt ein Szenentext stehen: lange genug zum Lesen, mindestens `w`.
+    Hinweise des Co-Trainers bleiben mit `dauer` 2 doppelt so lange. */
+export const lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length) * (l.dauer || 1);
 
 /** Plant den nächsten Schritt, solange nicht pausiert ist. */
 export function taktgeber() {
@@ -476,7 +477,7 @@ function hoereAntwort(x, a) {
   });
 }
 
-/** Die fünf Rufe, solange der Schiri den Trainer auf der Bank duldet. */
+/** Die Rufe, solange der Schiri den Trainer auf der Bank duldet. */
 function rufwahl(x) {
   if (x.tribuene)
     return '<h2>Rufe</h2><p class="r">Du sitzt auf der Tribüne. Von hier hört dich nur der Wurstverkäufer. Taktik und Wechsel gehen noch per Handzeichen.</p>';
@@ -498,9 +499,18 @@ const managerVon = (x) => zustand.spiel.hum.find((h) => h.club === x.ci);
 /** Beim Öffnen der Trainerbank: der Spruch des Co-Trainers, falls er noch nichts erkannt hat. */
 const ratlosigkeit = (x) => (mitarbeiterAuf(managerVon(x), "co") && !x.erkannt ? ratlos(managerVon(x)) : "");
 
-/** Was der Co-Trainer über den Gegner weiß. Stellt der um, gilt das Alte, bis er es merkt. */
+/** Alle Hinweise des Co-Trainers in diesem Spiel, der letzte gilt. Stellt der Gegner um, steht das Alte
+    da, bis er es merkt. */
 function gegnerblick(x) {
   const g = sicher(partieMit(x).s.find((q) => q !== x).c.s);
+  if (x.hinweise?.length)
+    return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${x.hinweise
+      .map(
+        (h, i) =>
+          `<li class="${i < x.hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`,
+      )
+      .join("")}</ul>`;
+  /* Vor Version 0.2.10 unterbrochene Spiele kennen nur den letzten Stand */
   return x.erkannt
     ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(x.erkannt)}.</p>`
     : zustand.partie.ratlos

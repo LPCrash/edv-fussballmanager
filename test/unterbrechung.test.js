@@ -122,5 +122,6 @@ test("Ein unterbrochenes Spiel von einem anderen Spieltag oder Format wird verwo
 test("Lange Texte bleiben länger stehen, kurze mindestens ihre feste Zeit", () => {
   assert.equal(lesezeit({ t: "Tor!", w: 3600 }), 3600);
   assert.ok(lesezeit({ t: "x".repeat(75), w: 1700 }) >= 2700);
+  assert.equal(lesezeit({ t: "x".repeat(75), dauer: 2 }), 2 * lesezeit({ t: "x".repeat(75) }));
   assert.ok(lesezeit({ t: "x".repeat(75) }) > lesezeit({ t: "x".repeat(50) }));
 });

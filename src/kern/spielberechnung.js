@@ -76,6 +76,8 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
     gerufen: {},
     ruf: null,
     rede: null,
+    /** Was der Co-Trainer in diesem Spiel gemeldet hat: { min, f, sw, aus } */
+    hinweise: [],
     shots: 0,
     yel: [],
     played: new Set(c.xi),
@@ -258,7 +260,9 @@ export function spieleMinute(S, m, min) {
   const out = [],
     r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])),
     eig = m.s.map(eigenschaftenVon),
-    sichtbar = m.s.some((x) => x.hu);
+    sichtbar = m.s.some((x) => x.hu),
+    /* Vorab, denn ein Ruf verhallt mitten in der Minute und soll für beide Seiten gleich lang gelten */
+    gerufen = m.s.map((x) => x.ruf);
   for (const i of [0, 1]) {
     const x = m.s[i],
       y = m.s[1 - i],
@@ -310,7 +314,7 @@ export function spieleMinute(S, m, min) {
       return true;
     };
     const weise = spielweise(x.tac),
-      ruf = x.ruf;
+      ruf = gerufen[i];
     verhalle(x, min);
     if (!x.hu && min === 70) {
       /* Ob der Gegner das merkt, liegt an seinem Co-Trainer, siehe `beobachte` */
@@ -324,6 +328,7 @@ export function spieleMinute(S, m, min) {
       eigenschaftenChancen(eig[i], eig[1 - i]) *
       trainiert("zweikampf", y.c.zwk) *
       (ruf?.chancen || 1) *
+      (gerufen[1 - i]?.gegner ?? 1) *
       (i || m.neutral ? 1 : 1.18);
     if (zufall() < pc) {
       m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);

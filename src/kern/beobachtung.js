@@ -100,12 +100,14 @@ export function beobachte(S, m, min) {
     if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
     const neu = !!x.erkannt;
     x.erkannt = { sw: y.tac.sw, aus: y.tac.aus };
+    (x.hinweise ??= []).push({ min, f: y.tac.f, ...x.erkannt });
     return [
       {
         min,
         ci: x.ci,
         k: "c",
         w: 2600,
+        dauer: 2,
         ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
         kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null },
       },

@@ -834,19 +834,22 @@ input[type="range"] {
 .kacheln .kachel {
   padding-inline: 6px;
 }
-/* Beim fünften Ruf bleibt keine Lücke */
-.kacheln.rufe .kachel:last-child {
-  grid-column: 1 / -1;
+.hinweise {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hinweise li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
 }
 @media (min-width: 700px) {
   .kacheln {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .kacheln.rufe {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .kacheln.rufe .kachel:last-child {
-    grid-column: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .kacheln.drei {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4131,6 +4134,7 @@ button.breit {
       auf: { name: "Auf geht’s!", wirkung: "Hilft bei Rückstand" },
       ruhig: { name: "Ruhig, Männer!", wirkung: "Hilft bei knapper Führung, weniger Karten" },
       schiesst: { name: "Schießt doch mal!", wirkung: "Mehr, aber schlechtere Schüsse" },
+      dicht: { name: "Hinten dicht!", wirkung: "Weniger Chancen, vor allem für den Gegner" },
       lauft: { name: "Lauft, ihr Graupen!", wirkung: "Am stärksten, kostet Fitness und Form" },
       schiri: { name: "Schiri, Brille!", wirkung: "Weckt die Kurve, vor allem daheim. Tribünengefahr!" }
     },
@@ -4390,6 +4394,31 @@ button.breit {
     rufschiesstnixnochmal: [
       "{b} schießt sich einen Schuh vom Fuß. Mehr war nicht drin.",
       "„Womit denn noch?“, ruft {b}. Alle Bälle liegen im Nachbargarten."
+    ],
+    rufdichtgutfuehrung: [
+      "{v} parkt den Mannschaftsbus vor dem Tor. {b} zieht die Handbremse an.",
+      "{b} hängt ein Schild ans Tor: „Heute geschlossen.“",
+      "{v} verriegelt den Strafraum. {b} schluckt den Schlüssel."
+    ],
+    rufdichtgutnochmal: [
+      "Noch dichter? {b} steht schon auf der Torlinie und winkt.",
+      "{v} stellt einen zweiten Bus vor den ersten."
+    ],
+    rufdichtmattremis: [
+      "{v} macht hinten zu. Nach vorn geht jetzt auch nicht mehr viel.",
+      "{b} bleibt hinten. Das Spiel wird sicherer und etwas langweiliger."
+    ],
+    rufdichtmattnochmal: [
+      "Dichter wird es kaum. {b} findet trotzdem noch eine Ritze.",
+      "{v} rückt noch enger zusammen. {b} steht jemandem auf dem Fuß."
+    ],
+    rufdichtnixrueckstand: [
+      "{v} liegt hinten und verteidigt jetzt den Rückstand. {b} zuckt mit den Schultern.",
+      "Hinten dicht? Ihr liegt hinten! {b} schaut sehnsüchtig zum anderen Tor."
+    ],
+    rufdichtnixnochmal: [
+      "Noch dichter bringt nichts mehr. {b} klopft prüfend an den Pfosten.",
+      "{v} stand schon hinten drin. {b} fragt nach einem Klappstuhl."
     ],
     ruflauftgut: [
       "{v} rennt wie auf der Flucht. {b} flucht auch.",
@@ -6825,6 +6854,7 @@ button.breit {
     auf: (d) => ({ kraft: d < 0 ? 0.13 : d ? 0 : 0.04 }),
     ruhig: (d) => ({ kraft: d === 1 ? 0.1 : d < 0 ? 0 : 0.03, karten: 0.5 }),
     schiesst: () => ({ kraft: 0, chancen: 0.35, treffer: -0.15 }),
+    dicht: (d) => ({ kraft: 0, chancen: -0.25, gegner: -0.3, nutzen: d > 0 ? 0.12 : d ? 0 : 0.04 }),
     lauft: () => ({ kraft: 0.14, danach: { fit: -5, form: -0.3 } }),
     schiri: (d, s, neutral) => ({ kraft: s && !neutral ? 0.08 : 0.13 })
   };
@@ -6872,10 +6902,11 @@ button.breit {
       kraft: w.kraft * rest,
       chancen: 1 + (w.chancen || 0) * rest,
       treffer: 1 + (w.treffer || 0) * rest,
+      gegner: 1 + (w.gegner || 0) * rest,
       karten: w.karten,
       danach: w.danach
     };
-    const staerke2 = (w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
+    const staerke2 = (w.nutzen ?? w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
     return {
       ...antwort(m, x, ruftexte(k, ton, lage)),
       kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
@@ -8720,6 +8751,8 @@ button.breit {
       gerufen: {},
       ruf: null,
       rede: null,
+      /** Was der Co-Trainer in diesem Spiel gemeldet hat: { min, f, sw, aus } */
+      hinweise: [],
       shots: 0,
       yel: [],
       played: new Set(c.xi)
@@ -8841,7 +8874,7 @@ button.breit {
         m.g[i]++;
         return { min, sc: [...m.g] };
       });
-    const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), eig = m.s.map(eigenschaftenVon), sichtbar = m.s.some((x) => x.hu);
+    const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), eig = m.s.map(eigenschaftenVon), sichtbar = m.s.some((x) => x.hu), gerufen = m.s.map((x) => x.ruf);
     for (const i of [0, 1]) {
       const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
       const schuesse = () => m.s.map((q) => q.shots);
@@ -8878,13 +8911,13 @@ button.breit {
         );
         return true;
       };
-      const weise = spielweise(x.tac), ruf = x.ruf;
+      const weise = spielweise(x.tac), ruf = gerufen[i];
       verhalle(x, min);
       if (!x.hu && min === 70) {
         reagiere(x, y, m.g[i] - m.g[1 - i]);
         wechsleAutomatisch(x);
       }
-      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * (i || m.neutral ? 1 : 1.18);
+      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18);
       if (zufall() < pc) {
         m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
         const pool = angreifer(x);
@@ -9468,12 +9501,14 @@ button.breit {
       if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
       const neu = !!x.erkannt;
       x.erkannt = { sw: y.tac.sw, aus: y.tac.aus };
+      (x.hinweise ??= []).push({ min, f: y.tac.f, ...x.erkannt });
       return [
         {
           min,
           ci: x.ci,
           k: "c",
           w: 2600,
+          dauer: 2,
           ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
           kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null }
         }
@@ -10123,7 +10158,7 @@ button.breit {
     taktgeber();
   }
   var RUHIGE_MINUTE = 380;
-  var lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length);
+  var lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length) * (l.dauer || 1);
   function taktgeber() {
     clearTimeout(zustand.partie.tm);
     if (zustand.partie.pause || zustand.partie.end || zustand.partie.bench) return;
@@ -10441,6 +10476,10 @@ button.breit {
   var ratlosigkeit = (x) => mitarbeiterAuf(managerVon2(x), "co") && !x.erkannt ? ratlos(managerVon2(x)) : "";
   function gegnerblick(x) {
     const g = sicher(partieMit(x).s.find((q) => q !== x).c.s);
+    if (x.hinweise?.length)
+      return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${x.hinweise.map(
+        (h, i) => `<li class="${i < x.hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`
+      ).join("")}</ul>`;
     return x.erkannt ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(x.erkannt)}.</p>` : zustand.partie.ratlos ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>` : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
   }
   var inDerKabine = () => {

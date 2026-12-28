@@ -13,12 +13,14 @@ const TRIBUENE = 0.3,
   VERUNSICHERT = -0.04;
 
 /** Wirkung eines Rufs. `d` ist der eigene Vorsprung, `s` die Seite: 0 Heim, 1 Gast.
-    `kraft` Stärke, `chancen` und `treffer` Zahl und Güte der Chancen, `karten` Kartengefahr,
-    `danach` zahlen alle auf dem Platz, sobald der Ruf verhallt ist. */
+    `kraft` Stärke, `chancen` und `treffer` Zahl und Güte der Chancen, `gegner` Zahl der Chancen des
+    Gegners, `karten` Kartengefahr, `danach` zahlen alle auf dem Platz, sobald der Ruf verhallt ist.
+    `nutzen` bestimmt den Ton der Antwort, wenn Stärke und Chancen ihn nicht hergeben. */
 const RUFE = {
   auf: (d) => ({ kraft: d < 0 ? 0.13 : d ? 0 : 0.04 }),
   ruhig: (d) => ({ kraft: d === 1 ? 0.1 : d < 0 ? 0 : 0.03, karten: 0.5 }),
   schiesst: () => ({ kraft: 0, chancen: 0.35, treffer: -0.15 }),
+  dicht: (d) => ({ kraft: 0, chancen: -0.25, gegner: -0.3, nutzen: d > 0 ? 0.12 : d ? 0 : 0.04 }),
   lauft: () => ({ kraft: 0.14, danach: { fit: -5, form: -0.3 } }),
   schiri: (d, s, neutral) => ({ kraft: s && !neutral ? 0.08 : 0.13 }),
 };
@@ -85,10 +87,11 @@ export function rufe(m, x, k) {
     kraft: w.kraft * rest,
     chancen: 1 + (w.chancen || 0) * rest,
     treffer: 1 + (w.treffer || 0) * rest,
+    gegner: 1 + (w.gegner || 0) * rest,
     karten: w.karten,
     danach: w.danach,
   };
-  const staerke = (w.kraft + (w.chancen || 0) / 5) * rest,
+  const staerke = (w.nutzen ?? w.kraft + (w.chancen || 0) / 5) * rest,
     ton = staerke > 0.055 ? "gut" : staerke > 0.02 ? "matt" : "nix";
   return {
     ...antwort(m, x, ruftexte(k, ton, lage)),

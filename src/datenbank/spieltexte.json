@@ -173,6 +173,31 @@
     "{b} schießt sich einen Schuh vom Fuß. Mehr war nicht drin.",
     "„Womit denn noch?“, ruft {b}. Alle Bälle liegen im Nachbargarten."
   ],
+  "rufdichtgutfuehrung": [
+    "{v} parkt den Mannschaftsbus vor dem Tor. {b} zieht die Handbremse an.",
+    "{b} hängt ein Schild ans Tor: „Heute geschlossen.“",
+    "{v} verriegelt den Strafraum. {b} schluckt den Schlüssel."
+  ],
+  "rufdichtgutnochmal": [
+    "Noch dichter? {b} steht schon auf der Torlinie und winkt.",
+    "{v} stellt einen zweiten Bus vor den ersten."
+  ],
+  "rufdichtmattremis": [
+    "{v} macht hinten zu. Nach vorn geht jetzt auch nicht mehr viel.",
+    "{b} bleibt hinten. Das Spiel wird sicherer und etwas langweiliger."
+  ],
+  "rufdichtmattnochmal": [
+    "Dichter wird es kaum. {b} findet trotzdem noch eine Ritze.",
+    "{v} rückt noch enger zusammen. {b} steht jemandem auf dem Fuß."
+  ],
+  "rufdichtnixrueckstand": [
+    "{v} liegt hinten und verteidigt jetzt den Rückstand. {b} zuckt mit den Schultern.",
+    "Hinten dicht? Ihr liegt hinten! {b} schaut sehnsüchtig zum anderen Tor."
+  ],
+  "rufdichtnixnochmal": [
+    "Noch dichter bringt nichts mehr. {b} klopft prüfend an den Pfosten.",
+    "{v} stand schon hinten drin. {b} fragt nach einem Klappstuhl."
+  ],
   "ruflauftgut": [
     "{v} rennt wie auf der Flucht. {b} flucht auch.",
     "{b} sprintet los und murmelt etwas über deine Mutter."
