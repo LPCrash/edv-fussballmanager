@@ -6,6 +6,7 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { europafelder, rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
+import { markierungen } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 
 /** Die gezeigte Saison: `ligen` und `eu` wie im Spielstand, `hum` als [Verein, Name], `davor` für die
@@ -208,11 +209,11 @@ function hilfeLiga(id, tabelle, farben) {
 
 function vereinstabelle(tabelle, farben) {
   const S = zustand.spiel,
-    hu = manager();
+    eigene = markierungen([...manager().keys()]);
   return `<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
     .map(
       (r, i) =>
-        `<tr class="${hu.has(r.i) ? "me" : ""}"><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
+        `<tr class="${eigene.has(r.i) ? "me" : ""}" style="${eigene.get(r.i)?.eigen ?? ""}"><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
     )
     .join("")}</tbody></table>`;
 }

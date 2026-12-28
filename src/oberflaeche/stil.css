@@ -335,9 +335,14 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
+/* Farben aus markierung.js: Fläche, Schrift, Rand */
+tr.me {
+  outline: 2px solid var(--mr);
+  outline-offset: -2px;
+}
 tr.me td {
-  background: var(--yel);
-  color: #000;
+  background: var(--mf);
+  color: var(--ms);
 }
 .meter {
   height: 14px;
@@ -747,12 +752,12 @@ tr.me td {
   font-weight: 400;
 }
 /* Eigener Verein wie in der Tabelle, sein Gegner schwächer */
-.gm .me {
-  background: var(--yel);
-  color: #000;
-}
+.gm .me,
 .gm .gegner {
-  background: #6b6420;
+  background: var(--mf);
+  color: var(--ms);
+  outline: 2px solid var(--mr);
+  outline-offset: -2px;
 }
 .gm.new b {
   background: var(--yel);
@@ -1009,6 +1014,12 @@ h2 small {
 }
 td[class^="s-"] {
   box-shadow: inset 7px 0 var(--streifen);
+}
+/* Trennt den Streifen von einer gleichfarbigen Zeile */
+tr.me td[class^="s-"] {
+  box-shadow:
+    inset 7px 0 var(--streifen),
+    inset 9px 0 #000;
 }
 .s-L {
   --streifen: var(--cyan);

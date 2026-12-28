@@ -341,9 +341,14 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
+/* Farben aus markierung.js: Fläche, Schrift, Rand */
+tr.me {
+  outline: 2px solid var(--mr);
+  outline-offset: -2px;
+}
 tr.me td {
-  background: var(--yel);
-  color: #000;
+  background: var(--mf);
+  color: var(--ms);
 }
 .meter {
   height: 14px;
@@ -753,12 +758,12 @@ tr.me td {
   font-weight: 400;
 }
 /* Eigener Verein wie in der Tabelle, sein Gegner schwächer */
-.gm .me {
-  background: var(--yel);
-  color: #000;
-}
+.gm .me,
 .gm .gegner {
-  background: #6b6420;
+  background: var(--mf);
+  color: var(--ms);
+  outline: 2px solid var(--mr);
+  outline-offset: -2px;
 }
 .gm.new b {
   background: var(--yel);
@@ -1015,6 +1020,12 @@ h2 small {
 }
 td[class^="s-"] {
   box-shadow: inset 7px 0 var(--streifen);
+}
+/* Trennt den Streifen von einer gleichfarbigen Zeile */
+tr.me td[class^="s-"] {
+  box-shadow:
+    inset 7px 0 var(--streifen),
+    inset 9px 0 #000;
 }
 .s-L {
   --streifen: var(--cyan);
@@ -9829,6 +9840,40 @@ button.breit {
   }
   var trikotfarben = (t) => `--fl:${t.flaeche};--zw:${t.zweit};--st:${t.streifen};--sc:${t.schrift}`;
 
+  // src/oberflaeche/markierung.js
+  var VEREINSFARBEN = false;
+  var MANAGERFARBEN = ["#ffe92e", "#3fe3ea", "#ff7de9", "#ff8a1f"];
+  var HINTERGRUND = "#10155e";
+  var WEISS2 = "#ffffff";
+  var VERSCHIEDEN2 = 0.2;
+  var AUFFAELLIG = 0.3;
+  var dunkler = (farbe2, anteil) => `#${[1, 3, 5].map(
+    (i) => Math.round(parseInt(farbe2.slice(i, i + 2), 16) * anteil).toString(16).padStart(2, "0")
+  ).join("")}`;
+  function schwach(farbe2) {
+    let anteil = 0.6;
+    while (kontrast(dunkler(farbe2, anteil), WEISS2) < 5.5) anteil -= 0.02;
+    return dunkler(farbe2, anteil);
+  }
+  var stil = (flaeche, schrift, rand) => `--mf:${flaeche};--ms:${schrift};--mr:${rand}`;
+  function markierungen(vereine = zustand.spiel.hum.map((h) => h.club)) {
+    const vergeben = [];
+    return new Map(
+      vereine.map((id, i) => {
+        if (!VEREINSFARBEN) {
+          const f = MANAGERFARBEN[i % MANAGERFARBEN.length];
+          return [id, { eigen: stil(f, "#000000", f), gegner: stil(schwach(f), WEISS2, schwach(f)) }];
+        }
+        const { c1, c2 } = zustand.spiel.clubs[id], frei = (f) => vergeben.every((v) => farbabstand(v, f) >= VERSCHIEDEN2), flaeche = [c1, c2].find(frei) || c1, hell = [flaeche, c1, c2].find((f) => farbabstand(f, HINTERGRUND) >= AUFFAELLIG) || WEISS2, matt = schwach(hell);
+        vergeben.push(flaeche);
+        return [
+          id,
+          { eigen: stil(flaeche, trikot(flaeche, flaeche === c1 ? c2 : c1).schrift, WEISS2), gegner: stil(matt, WEISS2, matt) }
+        ];
+      })
+    );
+  }
+
   // src/oberflaeche/bausteine.js
   var $ = (q) => document.querySelector(q);
   var app = $("#app");
@@ -9947,8 +9992,11 @@ button.breit {
     const b = bericht(zustand.spiel, h);
     return b ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>` : "";
   }
-  function ergebnisliste(zeilen, eigene2 = zustand.spiel.hum.map((h) => h.club)) {
-    const verein2 = (i, gegner) => `<span class="${eigene2.includes(i) ? "me" : eigene2.includes(gegner) ? "gegner" : ""}">${sicher(zustand.spiel.clubs[i].s)}</span>`;
+  function ergebnisliste(zeilen, eigene2) {
+    const farben = markierungen(eigene2), verein2 = (i, gegner) => {
+      const [klasse, stil2] = farben.has(i) ? ["me", farben.get(i).eigen] : farben.has(gegner) ? ["gegner", farben.get(gegner).gegner] : ["", ""];
+      return `<span class="${klasse}" style="${stil2}">${sicher(zustand.spiel.clubs[i].s)}</span>`;
+    };
     return zeilen.map(
       ({ h, a, erg, neu }) => `<div class="gm ${neu ? "new" : ""}">${verein2(h, a)}<b>${erg.join(":")}</b>${verein2(a, h)}</div>`
     ).join("");
@@ -11181,9 +11229,9 @@ button.breit {
     return `<div class="hilfe"><p class="legende">${Object.keys(STREIFEN).filter((f) => farben.includes(f)).map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`).join(" ")}</p>${da.size ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE).filter((k) => da.has(k)).map((k) => `<span>${zeichen2(k)} ${ERFOLGE[k][2]}</span>`).join(" ")}</p>` : ""}<p class="dim">${text.join(" ")}</p></div>`;
   }
   function vereinstabelle(tabelle, farben) {
-    const S = zustand.spiel, hu = manager();
+    const S = zustand.spiel, eigene2 = markierungen([...manager().keys()]);
     return `<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle.map(
-      (r, i) => `<tr class="${hu.has(r.i) ? "me" : ""}"><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen2).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
+      (r, i) => `<tr class="${eigene2.has(r.i) ? "me" : ""}" style="${eigene2.get(r.i)?.eigen ?? ""}"><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen2).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
     ).join("")}</tbody></table>`;
   }
   function torjaegerliste(id) {

@@ -41,7 +41,7 @@ export function farbabstand(x, y) {
 }
 
 /** Schrift in der Zweitfarbe, wenn man sie lesen kann, sonst schwarz oder weiß. */
-function trikot(flaeche, zweit) {
+export function trikot(flaeche, zweit) {
   const schrift =
       kontrast(flaeche, zweit) >= LESBAR
         ? zweit
