@@ -1256,11 +1256,13 @@ h2 small {
 td[class^="s-"] {
   box-shadow: inset 7px 0 var(--streifen);
 }
-/* Trennt den Streifen von einer gleichfarbigen Zeile */
-tr.me td[class^="s-"] {
-  box-shadow:
-    inset 7px 0 var(--streifen),
-    inset 9px 0 #000;
+/* Die Managerfarbe beginnt erst rechts neben dem Streifen. Ohne Streifen bleibt der Platz leer,
+   die Lücke trennt auch gleiche Farben. */
+tr.me {
+  background: none;
+}
+tr.me td:first-child {
+  background: linear-gradient(to right, transparent 10px, var(--mf) 10px);
 }
 .s-L {
   --streifen: var(--cyan);
@@ -15176,7 +15178,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.14.1"
+    version: "0.2.14.2"
   };
 
   // src/version.js
