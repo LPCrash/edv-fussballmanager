@@ -83,15 +83,19 @@ test("Zwei Manager gegeneinander sind ein Los, Überspringen zeigt gleich alles"
   assert.match(ansicht(), /Weitere Paarungen/);
 });
 
-test("In der ersten Vorbereitungswoche verrät niemand die Paarungen, danach wird ausgelost", () => {
+test("In der Vorbereitung verrät niemand die Paarungen, danach wird ausgelost", () => {
   const S = neu(0),
     gruppe = (k) => {
       zustand.wettbewerb = k;
       return tabelle();
     };
   assert.ok(vorErsterAuslosung(S));
-  for (const k of Object.keys(POKALE)) assert.match(gruppe(k), /Ausgelost wird nach der ersten Woche/);
+  for (const k of Object.keys(POKALE)) assert.match(gruppe(k), /Ausgelost wird nach der Vorbereitung/);
   assert.doesNotMatch(gruppe("spiele"), /-Pokal, /);
+  spieleVorbereitungswoche(S);
+  assert.match(ansichtTestspiele(), /Zum Büro/);
+  naechsteVorbereitungswoche(S);
+  assert.ok(vorErsterAuslosung(S));
   spieleVorbereitungswoche(S);
   assert.match(ansichtTestspiele(), /Weiter zur Auslosung/);
   naechsteVorbereitungswoche(S);
@@ -100,11 +104,9 @@ test("In der ersten Vorbereitungswoche verrät niemand die Paarungen, danach wir
   S.lose = [];
   assert.match(gruppe("P"), /1\. Runde/);
   assert.match(gruppe("spiele"), /DAU-Pokal, 1\. Runde/);
-  /* Alter Spielstand in der ersten Woche: Die Paarungen waren schon zu sehen */
+  /* Alter Spielstand in der Vorbereitung: Die Paarungen waren schon zu sehen */
   S.vorb = 1;
   assert.match(gruppe("P"), /1\. Runde/);
-  spieleVorbereitungswoche(S);
-  assert.match(ansichtTestspiele(), /Zum Büro/);
   ordneTabellenseite();
 });
 

@@ -164,9 +164,9 @@ export const eigenePaarungen = (S, k) => [
 /** Pokale, deren neue Runde ausgelost ist, aber den Managern noch nicht gezeigt wurde. */
 export const offeneAuslosungen = (S) => (S.lose || []).filter((k) => eigenePaarungen(S, k).length);
 
-/** Erste Vorbereitungswoche im Sommer: Alle Pokale liegen noch in der Lostrommel. Ohne wartende Lose (alte
+/** Vorbereitung im Sommer: Alle Pokale liegen noch in der Lostrommel. Ohne wartende Lose (alte
     Spielstände) wurde schon alles gezeigt. */
-export const vorErsterAuslosung = (S) => S.vorb === 1 && !S.rd && !!S.lose?.length;
+export const vorErsterAuslosung = (S) => !!S.vorb && !S.rd && !!S.lose?.length;
 
 /** Nummer der laufenden Runde, ab 0. */
 export const rundennummer = (S, k) => S.eu[k].runden.length - 1;

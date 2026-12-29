@@ -40,7 +40,7 @@ function testbericht(h) {
 
 export function ansichtTestspiele() {
   const S = zustand.spiel,
-    weiter = vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
+    weiter = S.vorb === WOCHEN && vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
   return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${weiter}</button>`)}`;
 }
 

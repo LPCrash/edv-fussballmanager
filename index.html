@@ -9878,7 +9878,7 @@ button.breit {
     ...new Set(S.hum.flatMap((h) => S.eu[k].runden.at(-1).filter((p) => p.a === h.club || p.b === h.club)))
   ];
   var offeneAuslosungen = (S) => (S.lose || []).filter((k) => eigenePaarungen(S, k).length);
-  var vorErsterAuslosung = (S) => S.vorb === 1 && !S.rd && !!S.lose?.length;
+  var vorErsterAuslosung = (S) => !!S.vorb && !S.rd && !!S.lose?.length;
   var rundennummer = (S, k) => S.eu[k].runden.length - 1;
   function pokalpartien(S, rd = S.rd) {
     return Object.keys(pokale_default).flatMap((k) => {
@@ -12141,7 +12141,7 @@ button.breit {
       return `${zeitwahl()}${hilfe}${blatt.laufend ? "<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>" : blatt.sieger[k] == null ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>" : `${pokalsieger2([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`}`;
     const verteidiger2 = blatt.davor?.sieger[k] != null ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>` : "";
     if (!e.runden.length)
-      return `${zeitwahl()}${hilfe}${verteidiger2}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>`;
+      return `${zeitwahl()}${hilfe}${verteidiger2}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der Vorbereitung, vor der ersten Pokalwoche.</p>`;
     const aktuell2 = aktuelleRunde(k), einzeln = (i) => p.einzelspiel || p.einzelfinale && rundenname(k, i) === "Finale", eigene2 = (q) => hu.has(q.a) || hu.has(q.b), paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""), meine = e.runden[aktuell2].filter(eigene2), raus = e.runden.slice(0, aktuell2).flatMap(
       (r, i) => r.filter((q) => q.w != null).map((q) => q.w === q.a ? q.b : q.a).filter((c) => hu.has(c)).map(
         (c) => `<p class="dim">${vereinsname(c, "s")} ist raus, letzte Station: ${rundenname(k, i)}.</p>`
@@ -12275,7 +12275,7 @@ button.breit {
     return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${e.g ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen3 ? `<p>Tore: ${schuetzen3}</p>` : ""}` : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"}<div style="margin-top:10px">${wert(`Eingespielt im ${e.f}`, e.eing)}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
   }
   function ansichtTestspiele() {
-    const S = zustand.spiel, weiter = vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
+    const S = zustand.spiel, weiter = S.vorb === WOCHEN && vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
     return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${weiter}</button>`)}`;
   }
   function fazit(q, wechsel, felder) {

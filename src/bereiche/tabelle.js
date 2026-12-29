@@ -374,7 +374,7 @@ function ansichtPokal(k) {
       ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>`
       : "";
   if (!e.runden.length)
-    return `${zeitwahl()}${hilfe}${verteidiger}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>`;
+    return `${zeitwahl()}${hilfe}${verteidiger}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der Vorbereitung, vor der ersten Pokalwoche.</p>`;
   const aktuell = aktuelleRunde(k),
     einzeln = (i) => p.einzelspiel || (p.einzelfinale && rundenname(k, i) === "Finale"),
     eigene = (q) => hu.has(q.a) || hu.has(q.b),
