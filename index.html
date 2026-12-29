@@ -12263,8 +12263,8 @@ button.breit {
 
   // src/bereiche/saison.js
   function ansichtErgebnis() {
-    const S = zustand.spiel, titel2 = S.ergebnis ? `${pokale_default[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`;
-    return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht5(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${S.ergebnis ? "Weiter zum Wochenende" : "Zum Büro"}</button>`)}`;
+    const S = zustand.spiel, titel2 = S.ergebnis ? `${pokale_default[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`, weiter = offeneAuslosungen(S).length ? "Weiter zur Auslosung" : S.ergebnis ? "Weiter zum Wochenende" : "Zum Büro";
+    return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht5(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${weiter}</button>`)}`;
   }
   function testbericht(h) {
     const e = h.testergebnis, schuetzen3 = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "), wert = (name, [vor, nach]) => `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
