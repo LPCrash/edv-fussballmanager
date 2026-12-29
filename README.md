@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.10.1** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.11** (Beta)
 
 | Start | Büro | Team | Markt | Spieltag | Stats |
 | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Tabelle mit den Vereinen mehrerer Manager, jeder in seiner Farbe](bilder/tabelle.png) |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) |
 
 ## Das steckt drin
 
@@ -23,12 +23,12 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
-- **Stats:** Alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison. Jeder Manager hat seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
+- **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
 - **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 168 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
-1. **Anfangen:** Zahl der Manager, Namen und Vereine wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
+1. **Anfangen:** Zahl der Manager, Namen, Vereine und Farben wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele.
 3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und zwei Wochen im Winter ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Zum Abpfiff“ kürzen ab.
@@ -52,6 +52,12 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.11 (29. Dezember 2026)
+
+- „Stats“ öffnet jetzt mit dem neuen Reiter „Spiele“: alle Pflichtspiele deines Vereins der Reihe nach, Liga und Pokale gemischt, mit Ergebnis und farbigem S, U oder N. Darunter stehen blasser die kommenden Spiele. Bei mehreren Managern wählst du oben, wessen Spiele du siehst, und frühere Saisons gibt es auch
+- Jedes Pflichtspiel hat ein Datum: Liga samstags von August bis Mai, Pokale mittwochs, dazwischen eine Winterpause. Es steht bei den Spielen, am Spieltag, vor dem Anpfiff und im Büro beim nächsten Gegner
+- Jeder Manager sucht sich beim Spielstart eine von acht Farben aus und kann sie im Büro jederzeit ändern. Laufende Spielstände gehen weiter und behalten ihre Farben, bis jemand umlackiert
 
 ### 0.2.10.1 (29. Dezember 2026)
 
