@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
 import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { $, alsMark, alsStaerke, balken, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { $, alsMark, alsStaerke, balken, hilfeknopf, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
@@ -125,6 +125,22 @@ function geuebte(c) {
   );
 }
 
+/** Erklärt alle Trainings. Welche Fähigkeiten dazugehören, kommt aus `eigenschaften.json`. */
+function hilfeTraining() {
+  const namen = (k, macke) =>
+    Object.values(EIGENSCHAFTEN)
+      .filter((e) => e.training === k && !!e.macke === macke)
+      .map((e) => `<span class="fest">${e.name}</span>`)
+      .join(", ");
+  return `<div class="hilfe">${Object.entries(TRAINING)
+    .map(([k, t]) => {
+      const uebt = namen(k, false),
+        ab = namen(k, true);
+      return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${uebt ? `<p class="dim"><span class="g">Übt:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
+    })
+    .join("")}<p>In Pokalwochen bleibt nur Zeit für die Hälfte.</p><p>Fähigkeiten wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue. Abwechslung lohnt sich also.</p></div>`;
+}
+
 /** Hält den Zeitungskopf in einer Zeile. Gemessen statt gerechnet: Handys vergrößern Schrift, ohne dass
     CSS davon weiß. Weil sie kleine Schrift anders vergrößern können, wird nachgemessen. */
 export function passeZeitungskopfAn() {
@@ -179,7 +195,7 @@ export function ansicht() {
      : ""
  }${kaderluecke()}${jugend()}${ev}${markthinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Steht der Vorstand nach einem Ligaspiel bei 0 %, bist du weg. Nach Pokalspielen drückt er noch ein Auge zu.</p></div>
- <div class="box"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2><div class="row">${Object.entries(TRAINING)
+ <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(TRAINING)
    .map(
      ([k, t]) =>
        `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`,

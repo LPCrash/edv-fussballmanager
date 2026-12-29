@@ -1004,6 +1004,9 @@ h2 small {
 .hilfe p + p {
   margin-top: 4px;
 }
+.erklaert {
+  margin-bottom: 12px;
+}
 .legende {
   margin-bottom: 6px;
 }
@@ -5894,35 +5897,43 @@ button.breit {
   var training_default = {
     ball: {
       name: "Ballarbeit",
-      wirkung: "Form steigt, Talente lernen dazu"
+      wirkung: "Form steigt, Talente lernen dazu",
+      erklaerung: "Bringt am meisten Form. Wer unter 24 ist, wird ab und zu ein wenig stärker. Gut, wenn sonst nichts brennt."
     },
     taktik: {
       name: "Taktiktafel",
-      wirkung: "Euer Spielsystem wird eingespielter"
+      wirkung: "Euer Spielsystem wird eingespielter",
+      erklaerung: "Macht das Spielsystem, das unter „Team“ eingestellt ist, eingespielter. Ab 50 % spielt ihr damit stärker, darunter schwächer. Hält länger als ein Spiel, dazu gibt es etwas Form."
     },
     schuss: {
       name: "Torschuss",
-      wirkung: "Im nächsten Spiel gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form"
+      wirkung: "Im nächsten Spiel gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form",
+      erklaerung: "Im nächsten Spiel gehen eure Schüsse öfter rein, und euer Torwart hält etwas mehr. Dazu etwas Form."
     },
     standard: {
       name: "Standards",
-      wirkung: "Im nächsten Spiel sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form"
+      wirkung: "Im nächsten Spiel sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form",
+      erklaerung: "Im nächsten Spiel trefft ihr nach Freistößen, Ecken und Einwürfen viel öfter, der Gegner seltener. Dazu etwas Form."
     },
     zwei: {
       name: "Zweikampf",
-      wirkung: "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Etwas Form"
+      wirkung: "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Etwas Form",
+      erklaerung: "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Dazu etwas Form."
     },
     elf: {
       name: "Elfmeterschießen",
-      wirkung: "Im nächsten Spiel sitzen Elfmeter besser. Etwas Form"
+      wirkung: "Im nächsten Spiel sitzen Elfmeter besser. Etwas Form",
+      erklaerung: "Im nächsten Spiel verwandelt ihr Elfmeter sicherer, auch im Elfmeterschießen. Lohnt sich vor allem vor Pokalspielen. Dazu etwas Form."
     },
     lauf: {
       name: "Waldlauf",
-      wirkung: "Viel Fitness, wenig Freude"
+      wirkung: "Viel Fitness, wenig Freude",
+      erklaerung: "Bringt am meisten Fitness, drückt aber auf die Form. Richtig, wenn viele müde Beine haben."
     },
     erholung: {
       name: "Erholung",
-      wirkung: "Etwas Fitness, und wer schon länger verletzt ist, wird eine Woche früher gesund"
+      wirkung: "Etwas Fitness, und wer schon länger verletzt ist, wird eine Woche früher gesund",
+      erklaerung: "Bringt etwas Fitness, ohne die Laune zu verderben. Wer schon länger verletzt ist, wird eine Woche früher gesund, außer in Pokalwochen."
     }
   };
 
@@ -10896,6 +10907,13 @@ button.breit {
     const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name} ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
     return (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") + (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "");
   }
+  function hilfeTraining() {
+    const namen = (k, macke2) => Object.values(eigenschaften_default).filter((e) => e.training === k && !!e.macke === macke2).map((e) => `<span class="fest">${e.name}</span>`).join(", ");
+    return `<div class="hilfe">${Object.entries(training_default).map(([k, t]) => {
+      const uebt = namen(k, false), ab = namen(k, true);
+      return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${uebt ? `<p class="dim"><span class="g">Übt:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
+    }).join("")}<p>In Pokalwochen bleibt nur Zeit für die Hälfte.</p><p>Fähigkeiten wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue. Abwechslung lohnt sich also.</p></div>`;
+  }
   function passeZeitungskopfAn() {
     const kopf3 = $(".zeitung .kopf"), text = kopf3?.firstElementChild;
     if (!text) return;
@@ -10924,7 +10942,7 @@ button.breit {
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
     ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${kaderluecke()}${jugend()}${ev}${hinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Steht der Vorstand nach einem Ligaspiel bei 0 %, bist du weg. Nach Pokalspielen drückt er noch ein Auge zu.</p></div>
- <div class="box"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2><div class="row">${Object.entries(training_default).map(
+ <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
       ""
@@ -11013,7 +11031,7 @@ button.breit {
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.10"
+    version: "0.2.10.1"
   };
 
   // src/version.js
@@ -11624,6 +11642,7 @@ button.breit {
   var aktionen9 = {
     tab(v) {
       zustand.reiter = v;
+      zustand.hilfe = false;
       ordneTabellenseite();
       neueMarktseite();
       zustand.markiert = null;

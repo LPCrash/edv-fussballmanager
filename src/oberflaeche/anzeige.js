@@ -70,6 +70,7 @@ export function zeichne(keep) {
 export const aktionen = {
   tab(v) {
     zustand.reiter = v;
+    zustand.hilfe = false;
     ordneTabellenseite();
     neueMarktseite();
     zustand.markiert = null;

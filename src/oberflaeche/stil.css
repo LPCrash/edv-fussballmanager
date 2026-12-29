@@ -998,6 +998,9 @@ h2 small {
 .hilfe p + p {
   margin-top: 4px;
 }
+.erklaert {
+  margin-bottom: 12px;
+}
 .legende {
   margin-bottom: 6px;
 }

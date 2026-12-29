@@ -80,7 +80,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer.
 - Jedes Spiel und die Taktiktafel verbessern das gespielte System. Jeder Liga-Spieltag ohne Einsatz kostet ein System 1,5 Punkte (nicht unter 20), die Sommerpause alle 15.
 - Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.
-- Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/training.js`, ihre Namen in `training.json`.
+- Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/training.js`, ihre Namen und die Texte hinter dem Fragezeichen (`erklaerung`) in `training.json`. Wer Werte ändert, prüft auch diese Texte.
 
 ## Spielweisen, Rufe, Halbzeitansprache
 

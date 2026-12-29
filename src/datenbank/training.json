@@ -1,34 +1,42 @@
 {
   "ball": {
     "name": "Ballarbeit",
-    "wirkung": "Form steigt, Talente lernen dazu"
+    "wirkung": "Form steigt, Talente lernen dazu",
+    "erklaerung": "Bringt am meisten Form. Wer unter 24 ist, wird ab und zu ein wenig stärker. Gut, wenn sonst nichts brennt."
   },
   "taktik": {
     "name": "Taktiktafel",
-    "wirkung": "Euer Spielsystem wird eingespielter"
+    "wirkung": "Euer Spielsystem wird eingespielter",
+    "erklaerung": "Macht das Spielsystem, das unter „Team“ eingestellt ist, eingespielter. Ab 50 % spielt ihr damit stärker, darunter schwächer. Hält länger als ein Spiel, dazu gibt es etwas Form."
   },
   "schuss": {
     "name": "Torschuss",
-    "wirkung": "Im nächsten Spiel gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form"
+    "wirkung": "Im nächsten Spiel gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form",
+    "erklaerung": "Im nächsten Spiel gehen eure Schüsse öfter rein, und euer Torwart hält etwas mehr. Dazu etwas Form."
   },
   "standard": {
     "name": "Standards",
-    "wirkung": "Im nächsten Spiel sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form"
+    "wirkung": "Im nächsten Spiel sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form",
+    "erklaerung": "Im nächsten Spiel trefft ihr nach Freistößen, Ecken und Einwürfen viel öfter, der Gegner seltener. Dazu etwas Form."
   },
   "zwei": {
     "name": "Zweikampf",
-    "wirkung": "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Etwas Form"
+    "wirkung": "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Etwas Form",
+    "erklaerung": "Im nächsten Spiel kommt der Gegner zu weniger Chancen. Dazu etwas Form."
   },
   "elf": {
     "name": "Elfmeterschießen",
-    "wirkung": "Im nächsten Spiel sitzen Elfmeter besser. Etwas Form"
+    "wirkung": "Im nächsten Spiel sitzen Elfmeter besser. Etwas Form",
+    "erklaerung": "Im nächsten Spiel verwandelt ihr Elfmeter sicherer, auch im Elfmeterschießen. Lohnt sich vor allem vor Pokalspielen. Dazu etwas Form."
   },
   "lauf": {
     "name": "Waldlauf",
-    "wirkung": "Viel Fitness, wenig Freude"
+    "wirkung": "Viel Fitness, wenig Freude",
+    "erklaerung": "Bringt am meisten Fitness, drückt aber auf die Form. Richtig, wenn viele müde Beine haben."
   },
   "erholung": {
     "name": "Erholung",
-    "wirkung": "Etwas Fitness, und wer schon länger verletzt ist, wird eine Woche früher gesund"
+    "wirkung": "Etwas Fitness, und wer schon länger verletzt ist, wird eine Woche früher gesund",
+    "erklaerung": "Bringt etwas Fitness, ohne die Laune zu verderben. Wer schon länger verletzt ist, wird eine Woche früher gesund, außer in Pokalwochen."
   }
 }
