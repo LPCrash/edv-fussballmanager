@@ -10,6 +10,7 @@ import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
 import { ansichtErgebnis, ansichtSaisonende, ansichtTestspiele } from "../bereiche/saison.js";
 import { SPIELTAGE } from "../kern/liga.js";
+import { heute } from "../kern/kalender.js";
 import { planeGegner } from "../kern/beobachtung.js";
 import { istPuhWoche, naechsterDran } from "../kern/europa.js";
 import { waehleSponsor } from "../kern/finanzen.js";
@@ -28,7 +29,7 @@ export const BEREICHE = {
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istPuhWoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istPuhWoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>

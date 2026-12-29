@@ -8,7 +8,7 @@ const HINRUNDE = Date.UTC(2002, 7, 24),
 /** So viele Spieltage liegen vor der Winterpause. */
 const VOR_DER_PAUSE = 17;
 
-const WOCHENTAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+const WOCHENTAGE = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."],
   MONATE = [
     "Januar",
     "Februar",
@@ -27,11 +27,10 @@ const WOCHENTAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "
 const samstag = (tag) =>
   tag > VOR_DER_PAUSE ? RUECKRUNDE + (tag - VOR_DER_PAUSE - 1) * 7 * TAG : HINRUNDE + (tag - 1) * 7 * TAG;
 
-/** „Sa., 14. September“ oder mit `lang` „Samstag, 14. September“ */
-function alsDatum(zeit, lang) {
-  const d = new Date(zeit),
-    wochentag = WOCHENTAGE[d.getUTCDay()];
-  return `${lang ? wochentag : wochentag.slice(0, 2) + "."}, ${d.getUTCDate()}. ${MONATE[d.getUTCMonth()]}`;
+/** „Sa., 14. September“ */
+function alsDatum(zeit) {
+  const d = new Date(zeit);
+  return `${WOCHENTAGE[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONATE[d.getUTCMonth()]}`;
 }
 
 /** Datum des Liga-Spieltags `tag`, ab 1. */
@@ -43,11 +42,11 @@ export const pokaldatum = (tag) => alsDatum(samstag(tag) + 4 * TAG);
 /** Datum der Spiele, die als Nächstes anstehen oder gerade laufen. */
 export const naechstesDatum = (S) => (S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1));
 
-/** Der Tag, an dem der Manager im Büro sitzt: montags vor dem Spiel, nach einem Pokalabend am Donnerstag.
+/** Der heutige Tag für die Kopfzeile: montags vor dem Spiel, nach einem Pokalabend am Donnerstag.
     `S.ergebnis` nennt den Pokal, wenn zuletzt einer gespielt wurde. In der Vorbereitung sind es die
     Montage der `wochen` Wochen vor dem 1. Spieltag. */
 export function heute(S, wochen) {
-  if (S.vorb) return alsDatum(samstag(1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG, true);
-  if (S.europawoche) return alsDatum(samstag(S.rd) + 2 * TAG, true);
-  return alsDatum(samstag(S.rd + 1) - (S.ergebnis ? 2 : 5) * TAG, true);
+  if (S.vorb) return alsDatum(samstag(1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG);
+  if (S.europawoche) return alsDatum(samstag(S.rd) + 2 * TAG);
+  return alsDatum(samstag(S.rd + 1) - (S.ergebnis ? 2 : 5) * TAG);
 }

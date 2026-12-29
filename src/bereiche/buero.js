@@ -7,7 +7,7 @@ import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
-import { heute, naechstesDatum } from "../kern/kalender.js";
+import { naechstesDatum } from "../kern/kalender.js";
 import { naechstePartie } from "../kern/europa.js";
 import { beantworte, ereignistexte } from "../kern/ereignisse.js";
 import {
@@ -23,7 +23,7 @@ import { schickeWeg, uebernimm, urteilUeber } from "../kern/jugend.js";
 import { fehlendeSpieler, zugangVerboten } from "../kern/kader.js";
 import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
-import { WOCHEN, testgegner } from "../kern/vorbereitung.js";
+import { testgegner } from "../kern/vorbereitung.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
 
 export function naechstesSpiel() {
@@ -187,7 +187,7 @@ export function ansicht() {
       betrag = (v) => (v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "");
     ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
   }
-  return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p><p class="heute">${heute(zustand.spiel, WOCHEN)}</p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
+  return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
     .join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>

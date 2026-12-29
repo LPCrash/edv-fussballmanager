@@ -150,6 +150,11 @@ canvas {
   gap: 12px;
   flex-wrap: wrap;
 }
+/* Manager, Datum und Woche: auf dem Handy drei Zeilen, deshalb ohne Abstand dazwischen */
+.head.woche {
+  row-gap: 0;
+  padding-block: 6px;
+}
 .tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -473,11 +478,6 @@ p .me {
 .zeitung .kopf {
   white-space: nowrap;
   border-bottom: 3px solid #000;
-}
-.zeitung .heute {
-  padding: 2px 0;
-  border-bottom: 1px solid #000;
-  text-align: center;
 }
 .zeitung button {
   display: block;

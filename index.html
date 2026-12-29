@@ -156,6 +156,11 @@ canvas {
   gap: 12px;
   flex-wrap: wrap;
 }
+/* Manager, Datum und Woche: auf dem Handy drei Zeilen, deshalb ohne Abstand dazwischen */
+.head.woche {
+  row-gap: 0;
+  padding-block: 6px;
+}
 .tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -479,11 +484,6 @@ p .me {
 .zeitung .kopf {
   white-space: nowrap;
   border-bottom: 3px solid #000;
-}
-.zeitung .heute {
-  padding: 2px 0;
-  border-bottom: 1px solid #000;
-  text-align: center;
 }
 .zeitung button {
   display: block;
@@ -10146,7 +10146,7 @@ button.breit {
   var HINRUNDE = Date.UTC(2002, 7, 24);
   var RUECKRUNDE = Date.UTC(2003, 0, 25);
   var VOR_DER_PAUSE = 17;
-  var WOCHENTAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  var WOCHENTAGE = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];
   var MONATE = [
     "Januar",
     "Februar",
@@ -10162,17 +10162,17 @@ button.breit {
     "Dezember"
   ];
   var samstag = (tag) => tag > VOR_DER_PAUSE ? RUECKRUNDE + (tag - VOR_DER_PAUSE - 1) * 7 * TAG : HINRUNDE + (tag - 1) * 7 * TAG;
-  function alsDatum(zeit, lang) {
-    const d = new Date(zeit), wochentag = WOCHENTAGE[d.getUTCDay()];
-    return `${lang ? wochentag : wochentag.slice(0, 2) + "."}, ${d.getUTCDate()}. ${MONATE[d.getUTCMonth()]}`;
+  function alsDatum(zeit) {
+    const d = new Date(zeit);
+    return `${WOCHENTAGE[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONATE[d.getUTCMonth()]}`;
   }
   var ligadatum = (tag) => alsDatum(samstag(tag));
   var pokaldatum = (tag) => alsDatum(samstag(tag) + 4 * TAG);
   var naechstesDatum = (S) => S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1);
   function heute(S, wochen) {
-    if (S.vorb) return alsDatum(samstag(1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG, true);
-    if (S.europawoche) return alsDatum(samstag(S.rd) + 2 * TAG, true);
-    return alsDatum(samstag(S.rd + 1) - (S.ergebnis ? 2 : 5) * TAG, true);
+    if (S.vorb) return alsDatum(samstag(1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG);
+    if (S.europawoche) return alsDatum(samstag(S.rd) + 2 * TAG);
+    return alsDatum(samstag(S.rd + 1) - (S.ergebnis ? 2 : 5) * TAG);
   }
 
   // src/kern/leerlauf.js
@@ -11065,7 +11065,7 @@ button.breit {
       const t = ereignistexte(zustand.spiel, h), betrag2 = (v) => v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "";
       ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag2(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
     }
-    return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p><p class="heute">${heute(zustand.spiel, WOCHEN)}</p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
+    return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
  ${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
     ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${kaderluecke()}${jugend()}${ev}${hinweis()}</div>
@@ -11830,7 +11830,7 @@ button.breit {
   };
   function kopfzeile() {
     const h = aktuellerManager(), c = aktuellerVerein();
-    return `<div class="head"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? istPuhWoche(zustand.spiel) ? "Pokalwoche" : "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+    return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? istPuhWoche(zustand.spiel) ? "Pokalwoche" : "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE).map(
       ([k, { titel: n }]) => `<button role="tab" data-a="tab" data-v="${k}" aria-selected="${zustand.reiter === k}">${n}</button>`
     ).join("")}</div>`;

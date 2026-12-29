@@ -55,7 +55,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 ### 0.2.11.1 (29. Dezember 2026)
 
-- Im Büro steht jetzt oben in der Zeitung, welcher Tag heute ist, auch in der Vorbereitung
+- In der Kopfzeile steht jetzt, welcher Tag heute ist, auch in der Vorbereitung
 
 ### 0.2.11 (29. Dezember 2026)
 

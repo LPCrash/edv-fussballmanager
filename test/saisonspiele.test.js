@@ -33,12 +33,12 @@ test("Liga samstags von August bis Mai, Pokal mittwochs, dazwischen Winterpause"
 
 test("Heute ist ein Tag zwischen dem letzten und dem nächsten Spiel", () => {
   const tag = (S) => heute({ vorb: 0, ...S }, 2);
-  assert.equal(tag({ vorb: 1 }), "Montag, 5. August");
-  assert.equal(tag({ vorb: 2 }), "Montag, 12. August");
-  assert.equal(tag({ rd: 0 }), "Montag, 19. August");
-  assert.equal(tag({ rd: 1, europawoche: true }), "Montag, 26. August");
-  assert.equal(tag({ rd: 1, europawoche: false, ergebnis: "P" }), "Donnerstag, 29. August");
-  assert.equal(tag({ rd: 17, ergebnis: null }), "Montag, 20. Januar");
+  assert.equal(tag({ vorb: 1 }), "Mo., 5. August");
+  assert.equal(tag({ vorb: 2 }), "Mo., 12. August");
+  assert.equal(tag({ rd: 0 }), "Mo., 19. August");
+  assert.equal(tag({ rd: 1, europawoche: true }), "Mo., 26. August");
+  assert.equal(tag({ rd: 1, europawoche: false, ergebnis: "P" }), "Do., 29. August");
+  assert.equal(tag({ rd: 17, ergebnis: null }), "Mo., 20. Januar");
 });
 
 test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
