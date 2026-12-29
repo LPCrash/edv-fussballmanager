@@ -70,6 +70,10 @@ export const eigenschaftenChancen = (da, dort) =>
 
 export const elfmeterZuschlag = (da) => ELFMETER * (da.ohr || 0);
 
+/** Faktor auf den Kopfball, wenn `p` die Flanke schlägt. */
+export const flankenfaktor = (p) =>
+  p.t === "tod" ? mal(TOD_VORLAGE, p) : p.t === "flanke" ? mal(FLANKE, p) : 1;
+
 /** Faktor auf die Trefferquote: Schütze `a`, Vorlage von `b`, Torwart `k`. */
 export function trefferfaktor(art, a, b, k) {
   let f = a.t === "tod" ? mal(TOD_SCHUSS, a) : 1;

@@ -92,7 +92,13 @@ function gegnerkopie(S, h, art) {
 function spieleTest(S, h, art) {
   const c = S.clubs[h.club],
     vorher = new Map(c.pl.map((p) => [p.id, { fit: p.fit, yel: p.yel, g: p.g }])),
-    klein = { clubs: [c, gegnerkopie(S, h, art)], hum: [{ club: 0 }] },
+    klein = {
+      clubs: [c, gegnerkopie(S, h, art)],
+      hum: [{ club: 0, mit: h.mit }],
+      season: S.season,
+      rd: S.rd,
+      vorb: S.vorb,
+    },
     m = neuePartie(klein, "test", 0, 1);
   m.neutral = true;
   /* Der Co-Trainer übernimmt die Wechsel */

@@ -10,6 +10,7 @@ import {
   tauschhinweis,
   tippeSpielerAn,
 } from "../oberflaeche/bausteine.js";
+import { standardsImTeam } from "../oberflaeche/standards.js";
 import { eingespieltheit, wirkung } from "../kern/eingespieltheit.js";
 import { naechstesKonto } from "../kern/europa.js";
 import { besteElf, elfStaerke, ergaenzeElf, positionenIn } from "../kern/aufstellung.js";
@@ -34,6 +35,7 @@ export function ansicht() {
     c.tac.f,
     Object.keys(FORMATIONEN).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`]),
   )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+${standardsImTeam()}
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
    c.xi,
    sl,

@@ -4,12 +4,13 @@ import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
 import { merke } from "./uebung.js";
-import { begrenze, mische, zufall } from "./helfer.js";
+import { mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
 import { kontoVon, verbucheKarten } from "./karten.js";
 import { kurzesEreignis } from "./kurztexte.js";
+import { feldspieler, nervenstaerke } from "./standards.js";
 import { spieltext } from "./spieltexte.js";
 import { VERLAENGERUNG } from "./spielzeit.js";
 
@@ -242,12 +243,6 @@ export function starteVerlaengerung(S, d) {
   return offen.length > 0;
 }
 
-const feldspieler = (x) =>
-  x.xi
-    .slice(1)
-    .map((id) => spielerVon(x.c, id))
-    .filter(Boolean);
-
 /** Wer in welcher Reihenfolge schießt: erst die vom Manager gewählten `x.schuetzen`, dann der Rest, wie
     ihn der Co-Trainer aufschreiben würde. Eiskalte schießen zuerst, wer Chancen verhext, zuletzt. */
 export function schuetzenfolge(x) {
@@ -257,18 +252,6 @@ export function schuetzenfolge(x) {
       .filter((p) => !gewaehlt.includes(p))
       .sort((a, b) => rang(b) - rang(a) || effektiveStaerke(b, "") - effektiveStaerke(a, ""));
   return [...gewaehlt, ...rest];
-}
-
-/** So viel ändert ein Punkt Stärke gegenüber dem Schnitt der Mitspieler an der Trefferquote vom Punkt,
-    und die Grenze davon. Form und müde Beine zählen mit, sonst wäre die Wahl der Schützen egal. */
-const NERVEN = 0.04,
-  NERVEN_MAX = 0.08;
-
-function nervenstaerke(x, p) {
-  if (!p) return 0;
-  const alle = feldspieler(x).map((q) => effektiveStaerke(q, "")),
-    schnitt = alle.reduce((s, v) => s + v, 0) / alle.length;
-  return begrenze((effektiveStaerke(p, "") - schnitt) * NERVEN, -NERVEN_MAX, NERVEN_MAX);
 }
 
 /** Schießt den Sieger aus und liefert die Textzeilen dazu (im Hintergrund keine). */

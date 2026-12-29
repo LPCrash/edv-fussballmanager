@@ -68,6 +68,15 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Vereinsurgestein** wird man erst ab 30. Jeden Sommer trifft es 6 % der älteren Spieler ohne Fähigkeit, sonst stürbe die Sorte aus. Mehrere im Kader zählen beim Lernen nicht doppelt. Beim Vereinswechsel endet es (`nimmAuf`), und die Fans des alten Vereins verlieren 8 Punkte Stimmung, bei einem Star zusätzlich 4.
 - **Balance:** Simuliert wurden je 40.000 Spiele zweier gleicher Mannschaften, bei denen ein Spieler die Fähigkeit hat. Ein Punkt mehr Stärke bringt rund 0,09 Tore Unterschied pro Spiel. Die meisten Fähigkeiten liegen zwischen 0,05 und 0,12, der Chancentod bei 0,03. Zauberfuß, Knipser und Turbo liegen zwischen 0,05 und 0,1, „Eiskalt“ bei 0,03 und dafür im Elfmeterschießen vorn. Der Fliegenfänger kostet 0,05 und bringt dafür Zuschauer. Allrounder und Vereinsurgestein wirken nur über Aufstellung, Gehalt und Nachwuchs.
 
+## Standards
+
+- **Vier Aufgaben** (`standards.json`, Regeln in `src/kern/standards.js`): Elfmeter, direkter Freistoß, Freistoßflanke (Szene `halbfeld`) und Ecke. Je Aufgabe gibt es einen Ersten und einen Zweiten. Fehlen beide auf dem Platz, tritt an, wen der Co-Trainer nähme. Einwürfe und das Elfmeterschießen haben damit nichts zu tun.
+- **`standards`** enthält nur, was der Manager selbst gewählt hat, beim Verein für alle Spiele, in der Partie (`x.standards`) nur für dieses. Für den Rest gilt `vorschlag`. Beides fehlt in älteren Spielständen, das ist erlaubt.
+- **„Automatisch“** ist absichtlich nicht perfekt: Je Aufgabe findet der Co-Trainer mit 0 bis 3 Sternen in 40, 55, 70 oder 85 % der Wochen den Besten (`CO_STANDARDS`), sonst nimmt er den Zweit- bis Viertbesten. Das Los gilt die ganze Woche, auch bei geänderter Elf. Die Anzeige darf nicht verraten, dass er danebenliegt.
+- **Computervereine** nehmen immer den Besten laut `eignung`. Sie rechnet mit denselben Werten wie `spieleMinute`; wer dort etwas ändert, muss es hier auch tun.
+- **Wirkung:** Der Freistoßgott trifft direkte Freistöße dreimal so oft, ein Flankengott macht den Kopfball nach Ecke und Freistoßflanke um 30 % gefährlicher, mal Kopfballungeheuer. Eiskalt und Chancentod zählen vom Punkt. Stärke, Form und Fitness ändern höchstens rund 10 %. Wer flankt, köpft nicht selbst.
+- **Balance:** Weil jetzt immer ein guter Schütze antritt, liegt die Grundquote im Spiel bei 72 statt 75 % (`ELFMETER`). Simuliert mit je 21.600 Spielen: 3,42 Tore pro Spiel, vorher 3,39, verwandelte Elfmeter unverändert 75 %.
+
 ## Übung: Fähigkeiten verändern sich
 
 - **`ks`** (0 bis 100) sagt, wie ausgeprägt die Fähigkeit eines Spielers ist. Bei 60 wirkt sie wie in `eigenschaften.js` angegeben, bei 100 um 40 % stärker, kurz vor 0 um 60 % schwächer (`grad` in `spieler.js`). Bei 0 ist sie weg. Fehlt der Wert wie in älteren Spielständen, gilt 60. Regeln in `src/kern/uebung.js`.

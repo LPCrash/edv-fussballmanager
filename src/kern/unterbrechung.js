@@ -2,6 +2,7 @@
    nach dem Neuladen der Seite an derselben Stelle fortgesetzt werden können. */
 
 import { kontoVon } from "./karten.js";
+import { nimmStandardsMit, ueberlasseStandards } from "./standards.js";
 
 /** Erhöhen, wenn alte unterbrochene Spiele nicht mehr fortgesetzt werden können. Sie beginnen dann
     wieder im Büro. */
@@ -41,6 +42,12 @@ export function entpackePartie(S) {
       /* Fehlt in Spielen, die mit 0.2.11.1 oder früher begonnen haben */
       x.konto ??= kontoVon(m.wb);
       if (x.played) x.played = new Set(x.played);
+      /* Fehlt in Spielen, die vor der Schützenwahl begonnen haben */
+      const h = x.hu && !x.vorschlag && S.hum.find((q) => q.club === x.ci);
+      if (h) {
+        nimmStandardsMit(S, h, x);
+        ueberlasseStandards(x);
+      }
     }
   const mannschaft = (ci) => P.d.flatMap((m) => m.s).find((x) => x.ci === ci),
     zeile = (l) => (l?.stop != null ? { ...l, stop: mannschaft(l.stop) } : l);

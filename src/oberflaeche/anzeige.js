@@ -75,6 +75,7 @@ export const aktionen = {
     ordneTabellenseite();
     neueMarktseite();
     zustand.markiert = null;
+    zustand.standard = null;
   },
   ready() {
     zustand.bereit = true;
@@ -83,6 +84,7 @@ export const aktionen = {
   done() {
     neueMarktseite();
     zustand.markiert = null;
+    zustand.standard = null;
     zustand.posten = null;
     zustand.hilfe = false;
     /* Wer keinen Sponsor aussucht, bekommt den ersten */

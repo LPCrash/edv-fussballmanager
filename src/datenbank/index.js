@@ -19,6 +19,7 @@ import SCHWACHSTELLEN from "./schwachstellen.json" with { type: "json" };
 import SPIELTEXTE from "./spieltexte.json" with { type: "json" };
 import SPIELWEISEN from "./spielweisen.json" with { type: "json" };
 import SPONSOREN from "./sponsoren.json" with { type: "json" };
+import STANDARDS from "./standards.json" with { type: "json" };
 import SZENEN from "./szenen.json" with { type: "json" };
 import TESTSPIELE from "./testspiele.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
@@ -45,6 +46,7 @@ export {
   SPIELTEXTE,
   SPIELWEISEN,
   SPONSOREN,
+  STANDARDS,
   SZENEN,
   TESTSPIELE,
   TRAINING,

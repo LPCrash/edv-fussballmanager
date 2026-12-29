@@ -16,6 +16,9 @@ const CO_LERNEN = [0, 0.03, 0.05, 0.08],
   CO_VERLERNEN = [1, 0.8, 0.6, 0.4],
   CO_FORM = [0, 0.03, 0.06, 0.1],
   CO_BLICK = [0, 0.02, 0.05, 0.1];
+/** … und wie oft er für einen Standard wirklich den Besten vorschlägt, je Aufgabe und Woche. Ohne ihn rät
+    der Zeugwart. */
+const CO_STANDARDS = [0.4, 0.55, 0.7, 0.85];
 /** Physio: Chance, eine frische Verletzung sofort zu lindern, dann jede Woche auf eine Woche weniger,
     dazu zusätzliche Fitness pro Woche und der Anteil, um den er den Einbruch nach einer Verletzung mildert. */
 const PHYSIO_FRISCH = [0, 0.1, 0.2, 0.3],
@@ -76,6 +79,9 @@ export const trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
 
 /** Chance je Spielminute, dass der Co-Trainer sieht, was der Gegner spielt. */
 export const blickDesCoTrainers = (h) => CO_BLICK[koennen(h, "co")];
+
+/** Wie oft der Vorschlag für einen Standard der beste ist, siehe standards.js. */
+export const blickFuerStandards = (h) => CO_STANDARDS[koennen(h, "co")];
 
 export const verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
 

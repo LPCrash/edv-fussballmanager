@@ -44,6 +44,7 @@ import { halteAnsprache, rufe } from "../kern/rufe.js";
 import { zufallszahl } from "../kern/helfer.js";
 import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
+import { standardsAufDerBank } from "../oberflaeche/standards.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
 /** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des PUH-Pokals. */
@@ -580,7 +581,7 @@ export function zeichneSpieltag() {
     const x = zustand.partie.bench;
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div>${standardsAufDerBank(x, managerVon(x))}<div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +
@@ -653,6 +654,7 @@ export const aktionen = {
     zustand.partie.ratlos = ratlosigkeit(zustand.partie.bench);
     zustand.partie.note = "";
     zustand.markiert = null;
+    zustand.standard = null;
     clearTimeout(zustand.partie.tm);
   },
   back() {
@@ -662,6 +664,7 @@ export const aktionen = {
     zustand.partie.bench = null;
     zustand.partie.note = "";
     zustand.markiert = null;
+    zustand.standard = null;
     if (!inDerKabine()) zustand.partie.pause = false;
     taktgeber();
   },

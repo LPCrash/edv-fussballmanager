@@ -1184,6 +1184,33 @@ tr.me td[class^="s-"] {
 .schuetzen .pl {
   grid-template-columns: 28px minmax(0, 1fr) 34px;
 }
+/* Standards: je Aufgabe zwei Plätze, darunter die aufgeklappte Auswahl */
+.paar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.paar button {
+  padding-inline: 6px;
+  line-height: 1.05;
+}
+.paar .on small {
+  color: #000;
+}
+.standards > .dim:first-of-type,
+.standards .schuetzen {
+  margin-bottom: 8px;
+}
+.stdwahl {
+  margin-bottom: 12px;
+  padding-left: 8px;
+  border-left: 4px solid var(--cyan);
+}
+.standards > .breit {
+  width: 100%;
+  margin: 4px 0 6px;
+}
 /* Transfermarkt: Zeile mit Betrag, darunter die aufgeklappte Akte */
 .pl.handel {
   grid-template-columns: 28px minmax(0, 1fr) 42px 30px 68px;

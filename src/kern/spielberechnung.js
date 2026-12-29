@@ -38,6 +38,7 @@ import {
 } from "./szenen.js";
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
+import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
 
@@ -55,7 +56,7 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
     c.tac.aus = 0;
     c.xi = besteElf(c, konto);
   }
-  return {
+  const x = {
     ci,
     c,
     hu,
@@ -84,6 +85,13 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
     yel: [],
     played: new Set(c.xi),
   };
+  if (hu)
+    nimmStandardsMit(
+      S,
+      S.hum.find((h) => h.club === ci),
+      x,
+    );
+  return x;
 }
 
 /** Gegen so viele Vereine von oben in der Tabelle ist jedes Spiel ein großes. */
@@ -277,12 +285,13 @@ export function spieleMinute(S, m, min) {
     const schuesse = () => m.s.map((q) => q.shots);
     /** Erst greift `y` an, dann kippt die Szene, und `x` kontert mit den Spielern aus `o`. */
     const scheinangriff = (o) => {
-      const pool = angreifer(y),
-        a = waehle(pool),
+      const pool = angreifer(y);
+      let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a));
       if (!b) return false;
-      const { szene, mitChance } = waehleScheinangriff(y.tac),
-        h = verteidiger(x, [o.a, o.b]),
+      const { szene, mitChance } = waehleScheinangriff(y.tac);
+      [a, b] = besetze(y, szene, a, b, pool);
+      const h = verteidiger(x, [o.a, o.b]),
         t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
         lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, b, k: spielerVon(x.c, x.xi[0]), szene }),
         zeige = (schritt, ex) =>
@@ -352,40 +361,35 @@ export function spieleMinute(S, m, min) {
                 : z < weise.kopf + konter
                   ? "konter"
                   : "schuss";
-      /* Freistöße und Elfmeter schießt der Spezialist, bei Kontern ist oft der Turbo vorn */
-      const spezialist =
-        ty === "frei"
-          ? spielerMit(x, "frei")
-          : ty === "elfer"
-            ? spielerMit(x, "eis")
-            : ty === "konter" && zufall() < TURBO_SCHUETZE
-              ? spielerMit(x, "turbo")
-              : null;
-      if (spezialist) {
-        if (spezialist === b) b = a;
-        a = spezialist;
+      /* Bei Kontern ist oft der Turbo vorn */
+      const turbo = ty === "konter" && zufall() < TURBO_SCHUETZE && spielerMit(x, "turbo");
+      if (turbo) {
+        if (turbo === b) b = a;
+        a = turbo;
       }
       if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
         a = pool.find((p) => p !== b && p.t === "kopf") || a;
-      /* Wer gern auflegt, flankt oder fällt, ist der Mitspieler in der Szene */
-      const helfer = {
-        kopf: spielerMit(x, "flanke", a),
-        elfer: spielerMit(x, "ohr", a),
-        frei: null,
-      }[ty];
-      if (helfer) b = helfer;
-      else if (ty !== "frei" && ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
+      const szene = waehleSzene(ty, x.tac.sw),
+        standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard,
+        /* Freistoßflanke oder Ecke: `b` ist der Schütze, den Manager oder Co-Trainer bestimmt haben */
+        getreten = szene === "halbfeld" || szene === "ecke";
+      [a, b] = besetze(x, szene, a, b, pool);
+      /* Wer gern auflegt, flankt oder fällt, ist sonst der Mitspieler in der Szene */
+      if (!getreten && ty !== "frei") {
+        const helfer = { kopf: spielerMit(x, "flanke", a), elfer: spielerMit(x, "ohr", a) }[ty];
+        if (helfer) b = helfer;
+        else if (ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
+      }
       let pg =
         0.223 *
         weise.treffer *
         (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
-        (0.6 + (0.4 * effektiveStaerke(a, "")) / Math.max(3, x.c.base));
-      if (ty === "elfer") pg = 0.75 + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
+        schusskraft(x, a);
+      if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
       pg *= trefferfaktor(ty, a, b, k);
       if (ty === "konter") pg *= 1.25;
-      const szene = waehleSzene(ty, x.tac.sw),
-        standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard;
+      if (getreten) pg *= ballgefuehl(x, b);
       if (ty !== "elfer") pg *= trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
       if (standard) pg *= trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
       const o = {
@@ -499,16 +503,17 @@ export function spieleMinute(S, m, min) {
             .filter(Boolean),
           k = spielerVon(y.c, y.xi[0]);
         if (f.length > 1) {
-          const b = waehle(f),
+          let b = waehle(f),
             a = waehle(f.filter((p) => p !== b));
+          const szene = waehleFehlalarm(x.tac);
+          [a, b] = besetze(x, szene, a, b, f);
           const o = {
             a: a.n,
             b: b.n,
             d: verteidiger(y),
             k: k ? k.n : "Der Aushilfstorwart",
           };
-          const szene = waehleFehlalarm(x.tac),
-            lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene }),
+          const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene }),
             zeige = (schritt, ex) =>
               melde(fuelle(szenentext(szene, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
           zeige("auf", {

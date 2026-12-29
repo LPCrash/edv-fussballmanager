@@ -1,0 +1,18 @@
+{
+  "elf": {
+    "name": "Elfmeter",
+    "hilft": "Eiskalt trifft am sichersten, ein Chancentod eher die Eckfahne. Sonst helfen Stärke, Form und frische Beine ein wenig."
+  },
+  "frei": {
+    "name": "Direkter Freistoß",
+    "hilft": "Ein Freistoßgott trifft dreimal so oft wie andere. Sonst helfen Stärke, Form und frische Beine ein wenig."
+  },
+  "flanke": {
+    "name": "Freistoßflanke",
+    "hilft": "Ein Flankengott macht den Kopfball gefährlicher, am besten mit einem Kopfballungeheuer im Strafraum. Wer flankt, kann nicht selbst köpfen."
+  },
+  "ecke": {
+    "name": "Ecke",
+    "hilft": "Ein Flankengott macht den Kopfball gefährlicher, am besten mit einem Kopfballungeheuer im Strafraum. Wer die Ecke tritt, kann nicht selbst köpfen."
+  }
+}

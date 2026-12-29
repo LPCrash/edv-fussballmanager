@@ -59,7 +59,7 @@
     "name": "Freistoßgott",
     "positionen": "MS",
     "training": "standard",
-    "wirkung": "Schießt die Freistöße und trifft dabei dreimal so oft.",
+    "wirkung": "Trifft direkte Freistöße dreimal so oft, wenn du ihn schießen lässt.",
     "neu": "{n} zirkelt Freistöße jetzt um die Mauer und durchs Kellerfenster. Ein Freistoßgott!",
     "weg": "{n} trifft beim Freistoß nur noch die Würstchenbude. Vom Gott bleibt ein Freistoß."
   },
@@ -125,7 +125,7 @@
     "name": "Flankengott",
     "positionen": "AM",
     "training": "ball",
-    "wirkung": "Macht Kopfbälle der Mitspieler gefährlicher. Ideal neben einem Kopfballungeheuer.",
+    "wirkung": "Macht Kopfbälle der Mitspieler gefährlicher, auch als Schütze von Ecken und Freistoßflanken. Ideal neben einem Kopfballungeheuer.",
     "neu": "{n} flankt dem Platzwart aus 40 Metern den Hut vom Kopf. Ein Flankengott!",
     "weg": "Die Flanken von {n} landen beim Eisverkäufer. Kein Flankengott mehr."
   },
@@ -172,7 +172,7 @@
     "name": "Eiskalt",
     "positionen": "AMS",
     "training": "elf",
-    "wirkung": "Schießt die Elfmeter und verwandelt fast jeden.",
+    "wirkung": "Verwandelt fast jeden Elfmeter, wenn du ihn schießen lässt.",
     "neu": "{n} gähnt beim Elfmeter und trifft trotzdem. Eiskalt!",
     "weg": "{n} bekommt am Elfmeterpunkt feuchte Hände. Eiskalt war gestern."
   },

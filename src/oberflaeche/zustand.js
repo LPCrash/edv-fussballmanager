@@ -24,6 +24,8 @@ export const zustand = {
   /** Von Hand auf- und zugeklappte Pokalrunden */
   runden: {},
   markiert: null,
+  /** Aufgeklappte Schützenwahl: { art, nr }, null wenn alles zu ist */
+  standard: null,
   /** Aufgeklappter Mitarbeiterposten im Büro */
   posten: null,
   /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
