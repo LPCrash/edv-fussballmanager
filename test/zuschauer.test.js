@@ -130,3 +130,14 @@ test("Die erfundene Vorsaison hinterlässt keine unbekannten Pokaltore", () => {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]);
   assert.ok(S.clubs.every((c) => c.pl.every((p) => !p.gp)));
 });
+
+test("Im Pokal steht die Runde oben beim Pokalnamen", async () => {
+  const { zustand } = await import("../src/oberflaeche/zustand.js"),
+    { wettbewerb } = await import("../src/bereiche/spieltag.js");
+  const S = (zustand.spiel = neuesSpiel([{ n: "Anna", club: 0 }]));
+  const titel = (wb, pokal) => wettbewerb({ wb, pokal });
+  assert.equal(titel("P", { einzeln: true, hin: null }), "DAU-Pokal, 1. Runde");
+  assert.equal(titel("L", { einzeln: false, hin: null }), "ESC-Pokal, Achtelfinale, Hinspiel");
+  assert.equal(titel("L", { einzeln: false, hin: [1, 2] }), "ESC-Pokal, Achtelfinale, Rückspiel");
+  assert.equal(wettbewerb({ wb: "d1" }), `1. Liga, ${S.rd + 1}. Spieltag`);
+});

@@ -125,7 +125,7 @@ function neuerLeerlauf(g) {
   const P = zustand.partie,
     m = P.d[g];
   if (P.skip || m.aus || P.abschnitt === 2) return;
-  const finale = !!m.pokal && rundenname(m.wb, rundennummer(zustand.spiel, m.wb)) === "Finale";
+  const finale = !!m.pokal && pokalrunde(m) === "Finale";
   P.leer[g] = {
     seit: P.min,
     zeile: { ...leerlauf({ m, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g },
@@ -353,17 +353,26 @@ export function springeZumAbpfiff() {
   zeichneSpieltag();
 }
 
-/** Unterzeile im Pokal: Runde, Hinspiel, Elfmeterschießen, Entscheidung. */
+const pokalrunde = (m) => rundenname(m.wb, rundennummer(zustand.spiel, m.wb));
+
+/** Oben in der Kopfzeile: Liga und Spieltag oder Pokal, Runde und Hin- oder Rückspiel. */
+export function wettbewerb(m) {
+  if (!m.pokal) return `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`;
+  const { hin, einzeln } = m.pokal;
+  return `${POKALE[m.wb].name}, ${pokalrunde(m)}${einzeln ? "" : hin ? ", Rückspiel" : ", Hinspiel"}`;
+}
+
+/** Unterzeile im Pokal, wenn es etwas zu sagen gibt: Hinspiel, Elfmeterschießen, Entscheidung. */
 function pokalzeile(m, elf) {
   if (!m.pokal) return "";
-  const { hin, einzeln } = m.pokal,
+  const { hin } = m.pokal,
     w = zustand.partie.end ? siegerVon(m) : null,
-    runde = rundenname(m.wb, rundennummer(zustand.spiel, m.wb)),
-    teile = [runde + (einzeln ? "" : hin ? ", Rückspiel" : ", Hinspiel")];
+    teile = [];
   if (hin) teile.push(`Hinspiel ${hin[1]}:${hin[0]}`);
   if (elf) teile.push(`<span class="y">Elfmeterschießen ${elf.join(":")}</span>`);
-  if (w === 0 || w === 1) teile.push(`<span class="g">${sicher(m.s[w].c.s)} ist weiter</span>`);
-  return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ").replace("ist weiter", runde === "Finale" ? "holt den Pokal" : "ist weiter")}</p>`;
+  if (w === 0 || w === 1) teile.push(`<span class="g">${sicher(m.s[w].c.s)} ${pokalrunde(m) === "Finale" ? "holt den Pokal" : "ist weiter"}</span>`);
+  if (!teile.length) return "";
+  return `<p class="box" style="margin-top:0;padding:6px 14px;text-align:center">${teile.join(" · ")}</p>`;
 }
 
 /** Seite der Mannschaft, um die es in der Zeile geht: 0 Heim, 1 Gast, -1 für Allgemeines. */
@@ -597,7 +606,7 @@ export function zeichneSpieltag() {
     };
   const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<b>${zustand.partie.sc[zustand.partie.show].join(":")}</b>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
-    top = `<div class="head woche"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}<span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
+    top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}<span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
   let h;
   if (zustand.partie.bench) {
     const x = zustand.partie.bench;
