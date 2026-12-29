@@ -1602,7 +1602,8 @@ button.breit {
   padding: 0;
   list-style: none;
 }
-.titel li {
+.titel li,
+.preis {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1612,11 +1613,20 @@ button.breit {
   flex: none;
   font-size: 56px;
 }
-.titel small {
+.titel small,
+.preis small {
   display: block;
   font-size: 17px;
   line-height: 1.1;
   color: var(--dim);
+}
+.preis {
+  margin-bottom: 6px;
+  color: var(--yel);
+}
+.preis .trophaee {
+  flex: none;
+  font-size: 64px;
 }
 .akte .titel {
   margin-bottom: 8px;

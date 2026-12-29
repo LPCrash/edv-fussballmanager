@@ -10,6 +10,7 @@ const { POKALE, SAISON, TROPHAEEN } = await import("../src/datenbank/index.js"),
   { aktionen: feier, zeigeFeier } = await import("../src/bereiche/siegerehrung.js"),
   { ansichtSaisonende, aktionen: ende, bilanz } = await import("../src/bereiche/saisonende.js"),
   { ansicht: buero, aktionen: aktionenBuero } = await import("../src/bereiche/buero.js"),
+  { ansicht: stats } = await import("../src/bereiche/tabelle.js"),
   { uebernimmVerein } = await import("../src/kern/amt.js"),
   { zustand } = await import("../src/oberflaeche/zustand.js");
 
@@ -185,4 +186,14 @@ test("Trophäenschrank: Titel gehören dem Manager und kommen in alten Spielstä
   assert.match(seite, /Bei den anderen/);
   assert.doesNotMatch(seite, VERBOTEN);
   zustand.schrank = false;
+});
+
+test("Stats: Das Fragezeichen zeigt die Trophäe jeder deutschen Liga und jedes Pokals", () => {
+  stand(0, () => 1);
+  zustand.hilfe = true;
+  for (const [k, t] of Object.entries(TROPHAEEN)) {
+    zustand.wettbewerb = k;
+    assert.ok(stats().includes(`</small>${t.name}</div>`), k);
+  }
+  Object.assign(zustand, { hilfe: false, wettbewerb: null });
 });

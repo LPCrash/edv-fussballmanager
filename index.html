@@ -1608,7 +1608,8 @@ button.breit {
   padding: 0;
   list-style: none;
 }
-.titel li {
+.titel li,
+.preis {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1618,11 +1619,20 @@ button.breit {
   flex: none;
   font-size: 56px;
 }
-.titel small {
+.titel small,
+.preis small {
   display: block;
   font-size: 17px;
   line-height: 1.1;
   color: var(--dim);
+}
+.preis {
+  margin-bottom: 6px;
+  color: var(--yel);
+}
+.preis .trophaee {
+  flex: none;
+  font-size: 64px;
 }
 .akte .titel {
   margin-bottom: 8px;
@@ -10853,10 +10863,10 @@ button.breit {
   function unterschreibe(S, h, nr) {
     const e = eintrag(S, nr), v = h.verh?.[nr], p = e && spielerAufListe(S, e);
     if (!p || !v || v.stufe !== 2 || v.aus || kaufhindernis(S, h, p)) return false;
-    const c = verein(S, h), preis = v.abloese + v.hand, alt = S.clubs[e.club];
-    if (c.cash < preis) return false;
+    const c = verein(S, h), preis2 = v.abloese + v.hand, alt = S.clubs[e.club];
+    if (c.cash < preis2) return false;
     const abschied2 = abschiedstext(alt, p);
-    buche(S, h, "kauf", -preis);
+    buche(S, h, "kauf", -preis2);
     S.markt.liste = S.markt.liste.filter((x) => x !== e);
     for (const q of S.hum) if (q.verh) delete q.verh[nr];
     if (!e.p) {
@@ -14026,8 +14036,8 @@ __(_)______(_)___(_)_(_)__
       };
       return `${t}<p>Ablöse: <span class="y">${alsMark(v.forderung)}</span>. Geduld: ${"●".repeat(v.geduld)}${"○".repeat(3 - v.geduld)}</p><div class="kacheln drei">${gebot("voll", "Zusagen")}${gebot("fair", "Etwas weniger")}${gebot("frech", "Frech bieten")}</div>${cash < v.forderung ? absatz("Dafür reicht die Kasse nicht ganz.", "r") : ""}`;
     }
-    const preis = v.abloese + v.hand;
-    return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis)})`, { aus: preis > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kostet alle Spielsysteme ${VERLUST_ZUGANG} % Eingespieltheit. Er sitzt erst auf der Bank.</p>`;
+    const preis2 = v.abloese + v.hand;
+    return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis2)})`, { aus: preis2 > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis2 > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kostet alle Spielsysteme ${VERLUST_ZUGANG} % Eingespieltheit. Er sitzt erst auf der Bank.</p>`;
   }
   function kaufen() {
     const S = zustand.spiel, h = aktuellerManager(), { pos } = zustand.markt;
@@ -15404,13 +15414,14 @@ __(_)______(_)___(_)_(_)__
       return !europaplaetze || k > europaplaetze ? "" : k ? "U" : "L";
     });
   }
+  var preis = (k, wer) => `<div class="preis">${trophaee(k)}<div><small>${wer}</small>${trophaeenname(k)}</div></div>`;
   function hilfeLiga(id, tabelle, farben) {
     const da = new Set(tabelle.flatMap((r) => erfolge(r.i))), { europaplaetze } = ligadaten(id), pokal = istDeutsch(id) ? `${pokale_default.P.kurz}-Sieger` : "Pokalsieger", eigener2 = eigeneVereine().findIndex((c) => tabelle.some((r) => r.i === c)), punkte = eigener2 < 0 ? "" : `<p class="dim"><i class="gegner" style="--gf:${managerfarbe(eigener2)}"></i> Gegner am gezeigten Spieltag, in der Farbe des Managers.</p>`, text = ["Drei Punkte pro Sieg."];
     if (europaplaetze)
       text.push(
         `Der Meister spielt im ${pokale_default.L.kurz}, der ${pokal} im ${pokale_default.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${pokale_default.U.kurz}. Titelverteidiger sind immer dabei.`
       );
-    return `<div class="hilfe"><p class="legende">${Object.keys(STREIFEN).filter((f) => farben.includes(f)).map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`).join(" ")}</p>${da.size ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE).filter((k) => da.has(k)).map((k) => `<span>${zeichen2(k)} ${ERFOLGE[k][2]}</span>`).join(" ")}</p>` : ""}<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p>${punkte}<p class="dim">${text.join(" ")}</p></div>`;
+    return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}<p class="legende">${Object.keys(STREIFEN).filter((f) => farben.includes(f)).map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`).join(" ")}</p>${da.size ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE).filter((k) => da.has(k)).map((k) => `<span>${zeichen2(k)} ${ERFOLGE[k][2]}</span>`).join(" ")}</p>` : ""}<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p>${punkte}<p class="dim">${text.join(" ")}</p></div>`;
   }
   function platzpfeil(d) {
     if (!d) return "";
@@ -15474,7 +15485,7 @@ __(_)______(_)___(_)_(_)__
     finale: " Das Finale ist ein einziges Spiel auf neutralem Platz."
   };
   function ansichtPokal(k) {
-    const S = zustand.spiel, p = pokale_default[k], e = blatt.eu?.[k], hu = new Set(eigeneVereine()), hilfe = zustand.hilfe ? `<div class="hilfe"><p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>` : "";
+    const S = zustand.spiel, p = pokale_default[k], e = blatt.eu?.[k], hu = new Set(eigeneVereine()), hilfe = zustand.hilfe ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>` : "";
     if (!e)
       return `${zeitwahl()}${hilfe}${blatt.laufend ? "<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>" : blatt.sieger[k] == null ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>" : `${pokalsieger2([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`}`;
     const verteidiger2 = blatt.davor?.sieger[k] != null ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>` : "";

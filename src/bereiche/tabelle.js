@@ -10,7 +10,7 @@ import { europafelder, offeneAuslosungen, rundenname, vorErsterAuslosung } from 
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
-import { trophaee } from "../oberflaeche/trophaeen.js";
+import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
 /** Pokale ohne die Runden, die noch in der Lostrommel liegen. */
 function gezogenePokale(S) {
@@ -208,6 +208,10 @@ function streifen(id, tabelle, abschluss) {
   });
 }
 
+/** Um welche Trophäe es geht, auch wenn sie noch niemand gewonnen hat. Auslandsligen haben keine. */
+const preis = (k, wer) =>
+  `<div class="preis">${trophaee(k)}<div><small>${wer}</small>${trophaeenname(k)}</div></div>`;
+
 function hilfeLiga(id, tabelle, farben) {
   const da = new Set(tabelle.flatMap((r) => erfolge(r.i))),
     { europaplaetze } = ligadaten(id),
@@ -222,7 +226,7 @@ function hilfeLiga(id, tabelle, farben) {
     text.push(
       `Der Meister spielt im ${POKALE.L.kurz}, der ${pokal} im ${POKALE.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${POKALE.U.kurz}. Titelverteidiger sind immer dabei.`,
     );
-  return `<div class="hilfe"><p class="legende">${Object.keys(STREIFEN)
+  return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}<p class="legende">${Object.keys(STREIFEN)
     .filter((f) => farben.includes(f))
     .map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`)
     .join(" ")}</p>${
@@ -360,7 +364,7 @@ function ansichtPokal(k) {
     e = blatt.eu?.[k],
     hu = new Set(eigeneVereine()),
     hilfe = zustand.hilfe
-      ? `<div class="hilfe"><p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
+      ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
       : "";
   if (!e)
     return `${zeitwahl()}${hilfe}${
