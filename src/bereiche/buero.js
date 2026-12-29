@@ -24,6 +24,14 @@ import { fehlendeSpieler, zugangVerboten } from "../kern/kader.js";
 import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
 import { istWinter, testgegner } from "../kern/vorbereitung.js";
+import {
+  EINBESTELLT,
+  antworteDemChef,
+  praesident,
+  terminspruch,
+  versprechen,
+  vorstandsspruch,
+} from "../kern/vorstand.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
 
 export function naechstesSpiel() {
@@ -177,6 +185,20 @@ function ergebniskasten(b) {
   return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
 }
 
+/** Unter 25 % bestellt der Präsident den Manager ein: Punkte versprechen oder aussitzen. */
+function cheftermin(h) {
+  if (h.chef?.art !== "termin") return "";
+  return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
+}
+
+/** Vorstand und Fans, dazu der Präsident mit Typ, Spruch zur Laune und laufendem Versprechen. */
+function stimmung(h, c) {
+  const S = zustand.spiel,
+    p = praesident(h.club),
+    w = versprechen(h);
+  return `<div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}<div class="akte"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}</div>${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Unter ${EINBESTELLT} % bestellt dich der Präsident ein. Steht der Vorstand nach einem Spiel bei 0 %, bist du weg, in der Liga wie im Pokal.</p></div>`;
+}
+
 export function ansicht() {
   const h = aktuellerManager(),
     c = aktuellerVerein(),
@@ -191,7 +213,7 @@ export function ansicht() {
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
     .join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
- ${
+ ${cheftermin(h)}${
    !c.sp && h.angebote
      ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote
          .map(
@@ -205,7 +227,7 @@ export function ansicht() {
      ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>`
      : ""
  }${kaderluecke()}${jugend()}${ev}${markthinweis()}</div>
- <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Steht der Vorstand nach einem Ligaspiel bei 0 %, bist du weg. Nach Pokalspielen drückt er noch ein Auge zu.</p></div>
+ <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>${stimmung(h, c)}
  <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(TRAINING)
    .map(
      ([k, t]) =>
@@ -222,6 +244,9 @@ export const aktionen = {
   },
   ev(v) {
     beantworte(zustand.spiel, aktuellerManager(), +v);
+  },
+  chef(v) {
+    antworteDemChef(zustand.spiel, aktuellerManager(), v);
   },
   jja(v) {
     uebernimm(zustand.spiel, aktuellerManager(), +v);

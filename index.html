@@ -1322,6 +1322,19 @@ tr.me td[class^="s-"] {
   padding-left: 8px;
   border-left: 4px solid var(--blue);
 }
+.verwarnung {
+  border: 4px solid var(--yel);
+}
+.verwarnung .karte {
+  margin: 0 0.2em 0 0;
+}
+.verwarnung .spruch {
+  margin-bottom: 8px;
+}
+.chefzeile {
+  margin-top: 6px;
+  line-height: 1.1;
+}
 .wahl {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 56px;
@@ -6716,6 +6729,137 @@ button.breit {
     { id: "gueterbahnhof", name: "BSV Güterbahnhof", kurz: "Güterbahnhof", silben: "Güter|bahnhof", liga: "amateur", land: "Amateure", farbe1: "#d8232a", farbe2: "#777777", staerke: 3.6, stadion: 7e3 }
   ];
 
+  // src/datenbank/vorstand.json
+  var vorstand_default = {
+    typen: {
+      gemuetlich: {
+        name: "Der Gemütliche",
+        regel: "Verzeiht Niederlagen, jubelt aber auch weniger.",
+        gut: ["Schön, schön. Noch ein Stück Kuchen?", "Läuft doch. Ich hab in der zweiten Halbzeit geschlafen.", "Wusste ich doch. Also, gehofft."],
+        mittel: ["Wird schon.", "Kein Grund zur Eile. Setzen Sie sich erst mal.", "Ist doch nur Fußball. Und Kaffee."],
+        mies: ["Wird schon. Glaube ich. Oder?", "Mein Kuchen schmeckt mir nicht mehr. Das ist ernst.", "Ich rege mich nicht auf. Meine Frau regt sich auf."],
+        ende: ["Selbst mein Dackel guckt jetzt vorwurfsvoll.", "Ich musste diese Woche zweimal aufstehen. Ihretwegen.", "Jetzt hab ich schlecht geschlafen. Im Stadion!"],
+        termin: "Setzen Sie sich. Kuchen gibt es heute nicht. Das sollte Ihnen zu denken geben."
+      },
+      schleudersitz: {
+        name: "Der Schleudersitz",
+        regel: "Siege und Niederlagen zählen fast doppelt. Heute Held, morgen Parkplatz.",
+        gut: ["Denkmal! Sofort! In Bronze!", "Ich nenne meinen Sohn nach Ihnen. Den, den ich schon habe.", "Vertrag auf Lebenszeit! Bis Samstag."],
+        mittel: ["Ich habe zwei Reden vorbereitet. Mal sehen, welche passt.", "Ihr Parkplatz ist mit Kreide beschriftet. Nur so.", "Ich bin ganz ruhig. Das ist kein gutes Zeichen."],
+        mies: ["Ich habe schon mal Umzugskartons bestellt.", "Ihr Nachfolger hat eine nette Stimme am Telefon.", "Der Schlosser war da. Ihr Schlüssel klemmt vielleicht."],
+        ende: ["Mein Daumen liegt auf dem Knopf. Er ist rot, der Knopf.", "Lassen Sie den Mantel ruhig an.", "Die Pressemitteilung ist fertig. Es fehlt nur das Datum."],
+        termin: "Hinsetzen! Nein, stehen bleiben! Drei Trainer habe ich dieses Jahr schon verschlissen, und es ist noch nicht mal Feierabend."
+      },
+      pfennigfuchser: {
+        name: "Der Pfennigfuchser",
+        regel: "Das Konto ist wichtiger als die Tabelle. Minus wird richtig teuer, ein Polster macht ihn milde.",
+        gut: ["Ein schöner Tag. Die Bank hat gegrüßt.", "Ich habe Ihnen etwas mitgebracht: einen halben Keks.", "Schwarze Zahlen sind auch eine Vereinsfarbe."],
+        mittel: ["Brennt da in Ihrem Büro noch Licht?", "Der Kugelschreiber ist geliehen. Ich zähle nach.", "Tore sind schön. Was kostet eins?"],
+        mies: ["Ich habe Ihr Gehalt mal laut vorgelesen. Keiner hat gelacht.", "Sie sind der teuerste Posten auf Seite 3.", "Ich rechne gerade. Es geht nicht zu Ihren Gunsten auf."],
+        ende: ["Ihre Abfindung passt in einen Briefumschlag. Einen gebrauchten.", "Ich habe Ihren Stuhl schon inseriert.", "Ohne Sie sparen wir auch den Kaffee."],
+        termin: "Der Termin kostet mich 14 Pfennig Strom, also kurz: So rechnen Sie sich nicht."
+      },
+      pokalnarr: {
+        name: "Der Pokalnarr",
+        regel: "Pokalspiele zählen doppelt, die Liga etwas weniger.",
+        gut: ["Ich habe schon mal Politur gekauft.", "Die Vitrine ist geputzt. Von mir persönlich.", "Ich träume von Henkeln. Von großen Henkeln."],
+        mittel: ["Liga ist, was zwischen den Pokalspielen passiert.", "Wann ist Mittwoch?", "In die Vitrine passt noch was. Eigentlich alles."],
+        mies: ["In der Vitrine wohnt jetzt eine Spinne.", "Ich trinke aus dem Pokal von 1958. Allein.", "Mein Neffe hat beim Minigolf gewonnen. Mein Neffe!"],
+        ende: ["Ich habe die Vitrine verhängt. Aus Scham.", "Noch so ein Spiel, und Sie stauben den Pokal von 1958 ab. Zu Hause.", "Der einzige Topf hier ist der mit der Erbsensuppe."],
+        termin: "Sehen Sie die Vitrine? Eben. Da ist nichts. Und genau darüber reden wir jetzt."
+      },
+      fanversteher: {
+        name: "Der Fanversteher",
+        regel: "Richtet sich nach der Stimmung in der Kurve.",
+        gut: ["Die Kurve singt Ihren Namen. Ich singe mit!", "Ich stand am Samstag im Block. Mir fehlt ein Schuh. Herrlich!", "Drei Schals hab ich schon. Der vierte ist für Sie."],
+        mittel: ["Ich hör mich mal am Bierstand um.", "Was sagt die Kurve? Dann sag ich das auch.", "Der Trommler ist unentschlossen. Ich also auch."],
+        mies: ["Am Bierstand wurde es still, als Ihr Name fiel.", "Der Trommler trommelt langsamer. Das macht mir Sorgen.", "Ich musste einen Sprechchor übersetzen lassen. Er war über Sie."],
+        ende: ["Die Kurve hat ein Banner gemalt. Ich habe die Farbe bezahlt.", "Man hat mich gebeten, Ihnen das hier vorzusingen. Ich lasse es lieber.", "Sogar das Maskottchen winkt Ihnen nicht mehr."],
+        termin: "Ich komme gerade vom Bierstand. Die Leute haben Fragen, und ich hatte keine Antworten."
+      }
+    },
+    praesidenten: {
+      weissbierhausen: ["Alois Schaumkrone", "schleudersitz"],
+      kohlenbruch: ["Heinz Grubenlicht", "fanversteher"],
+      duenenkamp: ["Fiete Windstill", "gemuetlich"],
+      teufelsgraetsch: ["Luzius Höllriegel", "schleudersitz"],
+      spaetzlingen: ["Gotthilf Knöpfle", "pfennigfuchser"],
+      pfostenfurt: ["Dr. Bodo Goldzahn", "pokalnarr"],
+      nullnummer: ["Kuno Knappschaft", "schleudersitz"],
+      fohlenbach: ["Hubertus Hafersack", "gemuetlich"],
+      elbgraetsche: ["Hinnerk Hafenrund", "pfennigfuchser"],
+      wildpark: ["Ottokar Zwölfender", "pokalnarr"],
+      ziegenbock: ["Jupp Konfetti", "fanversteher"],
+      grantelhausen: ["Korbinian Grummel", "schleudersitz"],
+      schwarzwaldheim: ["Eugen Kuckuck", "gemuetlich"],
+      bratwurstberg: ["Leonhard Senftopf", "pokalnarr"],
+      hupfingen: ["Egon Molle", "pfennigfuchser"],
+      stollenschuh: ["Siegmar Schnürsenkel", "pokalnarr"],
+      sanktkiez: ["Käpt’n Ole Buddel", "fanversteher"],
+      maschwiese: ["Ewald Liegewiese", "gemuetlich"],
+      pillendreh: ["Dr. Emil Zäpfchen", "pfennigfuchser"],
+      zebrastreif: ["Manni Ampelmann", "schleudersitz"],
+      fischkutter: ["Knut Heringshai", "gemuetlich"],
+      abseitsen: ["Willi Winkfahne", "fanversteher"],
+      pechstadt: ["Theo Scherbenhaufen", "schleudersitz"],
+      samtkragen: ["Baron Eitel von Zwirn", "pokalnarr"],
+      fliessband: ["Rolf Stechuhr", "pfennigfuchser"],
+      gibtsnicht: ["Udo Nebulos", "gemuetlich"],
+      schienbein: ["Harry Blaufleck", "fanversteher"],
+      schwenkbraten: ["Ferdi Holzkohle", "gemuetlich"],
+      messehalle: ["Gerd Gästeliste", "pokalnarr"],
+      waldschrat: ["Rüdiger Moosbart", "pfennigfuchser"],
+      elfmeterdingen: ["Karl-Heinz Kreidepunkt", "pokalnarr"],
+      nachspielzeit: ["Volker Vierterstock", "schleudersitz"],
+      kellerkind: ["Bernd Kohlenkeller", "pfennigfuchser"],
+      gummistiefel: ["Hannes Pfützner", "fanversteher"],
+      gruenkohl: ["Tammo Pinkel", "gemuetlich"],
+      torfstecher: ["Gerriet Spaten", "schleudersitz"],
+      zwietracht: ["Armin Streithammel", "schleudersitz"],
+      kurzschluss: ["Ronny Sicherung", "pfennigfuchser"],
+      bobbahn: ["Xaver Schlittenhund", "pokalnarr"],
+      printenberg: ["Karl Lebkuchen", "gemuetlich"],
+      rolltreppe: ["Günter Notstopp", "fanversteher"],
+      pudelnass: ["Friedrich Platzregen", "pokalnarr"],
+      nischelkopf: ["Lutz Dickschädel", "schleudersitz"],
+      lilalaune: ["Conny Lachmöwe", "gemuetlich"],
+      fernglas: ["Ernst Weitblick", "pfennigfuchser"],
+      lederwaren: ["Fritz Geldbeutel", "pfennigfuchser"],
+      herkules: ["Götz Bizeps", "pokalnarr"],
+      welkelilie: ["Traugott Gießkanne", "gemuetlich"],
+      marzipan: ["Hanno Zuckerguss", "fanversteher"],
+      spatzenhirn: ["Poldi Vogelfrei", "schleudersitz"],
+      zapfenstreich: ["Major a. D. Kurt Trompeter", "pokalnarr"],
+      halbkugel: ["Prof. Anton Globus", "pfennigfuchser"],
+      ackerfurt: ["Bauer Hartmut Furche", "fanversteher"],
+      schachtmatt: ["Gustav Rochade", "gemuetlich"],
+      bolzacker: ["Ingo Grasnarbe", "fanversteher"],
+      maulwurfshuegel: ["Erwin Erdreich", "gemuetlich"],
+      grillzange: ["Metzger Alfons Rippchen", "pokalnarr"],
+      vereinsheim: ["Wirt Paul Zapfhahn", "fanversteher"],
+      doppelkorn: ["Hein Kurzer", "schleudersitz"],
+      bierdeckel: ["Toni Strichliste", "pfennigfuchser"],
+      dachgepaeck: ["Dieter Spanngurt", "pfennigfuchser"],
+      sonntagsbraten: ["Pfarrer Anselm Kloß", "gemuetlich"],
+      wackelpudding: ["Waldemar Zitter", "schleudersitz"],
+      gartenzwerg: ["Eberhard Rasenkante", "pokalnarr"],
+      thekenkraft: ["Atze Tresen", "fanversteher"],
+      schlagloch: ["Bürgermeister Uwe Umleitung", "pfennigfuchser"],
+      kartoffelsalat: ["Norbert Mayo", "gemuetlich"],
+      kroetentunnel: ["Förster Till Tümpel", "pokalnarr"],
+      nebelbank: ["Jens Ohnesicht", "gemuetlich"],
+      ententeich: ["Rentner Willibald Brotkrume", "fanversteher"],
+      regentonne: ["Klempner Jochen Tropf", "schleudersitz"],
+      frikadelle: ["Ralle Zwiebel", "pokalnarr"],
+      heckenschere: ["Lothar Buchsbaum", "pfennigfuchser"],
+      dorfdisko: ["DJ Holger Schwarzlicht", "schleudersitz"],
+      stammtisch: ["Sepp Eckbank", "fanversteher"],
+      huehnerleiter: ["Hans Gockel", "schleudersitz"],
+      strohballen: ["Landwirt Jupp Scheune", "gemuetlich"],
+      gueterbahnhof: ["Bahnhofsvorsteher Karsten Prellbock", "pfennigfuchser"]
+    }
+  };
+
   // src/kern/helfer.js
   var naechsteId = 1;
   var neueId = () => naechsteId++;
@@ -8666,6 +8810,90 @@ button.breit {
     S.markt.gebote = S.markt.gebote.filter((g) => ![g.club, g.von].some((i) => i === alterVerein || i === h.club));
   }
 
+  // src/kern/vorstand.js
+  var TYPEN = {
+    gemuetlich: { sieg: 3, niederlage: -2, minus: -6, pokal: 1 },
+    schleudersitz: { sieg: 7, niederlage: -7, minus: -6, pokal: 1 },
+    pfennigfuchser: { sieg: 3, niederlage: -4, minus: -12, pokal: 1, polster: -2 },
+    pokalnarr: { sieg: 3, niederlage: -3, minus: -6, pokal: 2 },
+    fanversteher: { sieg: 3, niederlage: -3, minus: -6, pokal: 1, kurve: true }
+  };
+  var POLSTER = 500;
+  var KURVE = 3;
+  var POKAL = { weiter: 6, sieger: 30, raus: -2, blamage: -6 };
+  var EINBESTELLT = 25;
+  var VERSPROCHENE_SPIELE = 3;
+  var WORT = { gehalten: 10, gebrochen: -10, ausgesessen: -3 };
+  var RUHE2 = 5;
+  function praesident(i) {
+    const [name, typ] = vorstand_default.praesidenten[vereine_default[i].id], { name: titel2, regel } = vorstand_default.typen[typ];
+    return { name, typ, titel: titel2, regel };
+  }
+  function vorstandsspruch(S, h) {
+    const { board } = S.clubs[h.club], laune = board >= 70 ? "gut" : board >= 45 ? "mittel" : board >= EINBESTELLT ? "mies" : "ende", sprueche = vorstand_default.typen[praesident(h.club).typ][laune];
+    return sprueche[(S.season + S.rd + h.club) % sprueche.length];
+  }
+  var terminspruch = (h) => vorstand_default.typen[praesident(h.club).typ].termin;
+  var neuerChef = (i) => {
+    const p = praesident(i);
+    return ` Dein neuer Präsident: ${p.name}, genannt „${p.titel}“.`;
+  };
+  function bewerteLigaspiel(S, i, d, zielErreicht) {
+    const c = S.clubs[i], t = TYPEN[praesident(i).typ], reich = t.polster && c.cash >= POLSTER * ligadaten(ligaVon(S, i).id).geld;
+    aendereStimmung(
+      c,
+      "board",
+      (d > 0 ? t.sieg : d < 0 ? reich ? t.polster : t.niederlage : 0) + (zielErreicht ? 1 : -1) + (c.cash < 0 ? t.minus : 0) + (t.kurve ? begrenze(Math.round((c.fan - 50) / 10), -KURVE, KURVE) : 0)
+    );
+  }
+  var istBlamage = (S, wb, i, gegner) => wb === "P" && spielklasse(S, gegner) > spielklasse(S, i);
+  function bewertePokal(S, i, ausgang3, blamage) {
+    aendereStimmung(
+      S.clubs[i],
+      "board",
+      (POKAL[ausgang3] + (blamage ? POKAL.blamage : 0)) * TYPEN[praesident(i).typ].pokal
+    );
+  }
+  function verlangt(S, h) {
+    const ziel = saisonziel(S, h.club);
+    return ziel <= 5 ? 5 : ziel <= 11 ? 4 : 3;
+  }
+  var beende = (h, gespielt) => h.chef = { art: "ruhe", bis: gespielt + RUHE2 };
+  function loeseEin(S, h, was, gespielt, meldung3) {
+    aendereStimmung(S.clubs[h.club], "board", WORT[was]);
+    beende(h, gespielt);
+    h.news.push(meldung3);
+  }
+  function sprichMitManager(S, h, gespielt, punkte) {
+    const { name } = praesident(h.club), c = S.clubs[h.club];
+    if (h.chef?.art === "termin")
+      loeseEin(S, h, "ausgesessen", gespielt, `${name} hat vergeblich auf dich gewartet. Der Kaffee ist kalt, die Laune auch.`);
+    else if (h.chef?.art === "wort" && punkte != null) {
+      const w = h.chef;
+      w.spiele++;
+      w.punkte += punkte;
+      if (w.punkte >= w.soll)
+        loeseEin(S, h, "gehalten", gespielt, `Wort gehalten! ${name} streicht deinen Namen von der Liste. Mit Bleistift.`);
+      else if (w.spiele >= VERSPROCHENE_SPIELE)
+        loeseEin(S, h, "gebrochen", gespielt, `Wort gebrochen: ${w.punkte} statt ${w.soll} Punkte. ${name} hat mitgezählt, mit den Fingern einer Hand.`);
+    }
+    if (c.board <= 0) return true;
+    if (c.board < EINBESTELLT && gespielt + VERSPROCHENE_SPIELE < SPIELTAGE && (!h.chef || h.chef.art === "ruhe" && gespielt >= h.chef.bis)) {
+      h.chef = { art: "termin", soll: verlangt(S, h) };
+      h.news.push(`Gelbe Karte vom Chef: ${name} erwartet dich im Büro.`);
+    }
+    return false;
+  }
+  function antworteDemChef(S, h, antwort2) {
+    if (h.chef?.art !== "termin") return;
+    if (antwort2 === "wort") h.chef = { art: "wort", soll: h.chef.soll, spiele: 0, punkte: 0 };
+    else {
+      aendereStimmung(S.clubs[h.club], "board", WORT.ausgesessen);
+      beende(h, S.rd);
+    }
+  }
+  var versprechen = (h) => h.chef?.art === "wort" ? { soll: h.chef.soll, punkte: h.chef.punkte, rest: VERSPROCHENE_SPIELE - h.chef.spiele } : null;
+
   // src/kern/amt.js
   function uebernimmVerein(S, h, neu) {
     const alt = h.club;
@@ -8678,9 +8906,10 @@ button.breit {
     h.buch.ab++;
     delete h.vorbuch;
     delete h.geuebt;
+    delete h.chef;
     h.bill = null;
   }
-  var umzug = (h) => Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : "";
+  var umzug = (h) => (Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : "") + neuerChef(h.club);
 
   // src/kern/spielbericht.js
   function schuetzen(m, i) {
@@ -9129,6 +9358,7 @@ button.breit {
       h.bill = null;
       h.bericht = null;
       h.folgen = [];
+      delete h.chef;
       if (gefeuert(h)) delete h.vorbuch;
       else {
         h.vorbuch = h.buch;
@@ -10162,8 +10392,8 @@ button.breit {
       `Im Sommer ${wer.length > 1 ? "hören" : "hört"} ${liste} auf. ${wer.length > 1 ? "Die Knie haben" : "Das Knie hat"} abgestimmt. Von selbst rückt niemand nach.`
     ];
   }
-  function entlasse2(S, h, tb) {
-    const letzter = S.rd === SPIELTAGE - 1, alt = S.clubs[h.club], frei = (letzter ? tb.slice(0, -AUFSTEIGER) : tb).filter((q) => !S.hum.some((z) => z.club === q.i)), neu = S.clubs[frei.at(-1).i];
+  function entlasse2(S, h, tb, letzter) {
+    const alt = S.clubs[h.club], frei = (letzter ? tb.slice(0, -AUFSTEIGER) : tb).filter((q) => !S.hum.some((z) => z.club === q.i)), neu = S.clubs[frei.at(-1).i];
     uebernimmVerein(S, h, frei.at(-1).i);
     if (letzter) h.gefeuert = { season: S.season, von: alt.n };
     h.news = [
@@ -10209,11 +10439,7 @@ button.breit {
         bucheAbrechnung(S, h, b);
         aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
         if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price);
-        aendereStimmung(
-          c,
-          "board",
-          (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0)
-        );
+        bewerteLigaspiel(S, x.ci, d, zielErreicht);
         h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
         h.news = [schlagzeile2(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt];
         const panne = macke(S, h);
@@ -10222,7 +10448,7 @@ button.breit {
           h.news.push(
             "Die Bank ruft an. Dauernd. Minus auf dem Konto kostet dich das Vertrauen des Vorstands."
           );
-        if (c.board <= 0) entlasse2(S, h, tb);
+        if (sprichMitManager(S, h, S.rd + 1, d > 0 ? 3 : d ? 0 : 1)) entlasse2(S, h, tb, S.rd === SPIELTAGE - 1);
       })
     );
     S.rd++;
@@ -10301,18 +10527,20 @@ button.breit {
         aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
         if (w === i) {
           b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
-          aendereStimmung(c, "board", finale ? 30 : 6);
+          bewertePokal(S, x.ci, finale ? "sieger" : "weiter");
           aendereStimmung(c, "fan", finale ? 30 : 4);
           h.news.push(
             finale ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.` : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Der Platzwart kreidet schon mal nach." : "Der Busfahrer übt schon Vokabeln."}`
           );
         } else if (w != null) {
-          aendereStimmung(c, "board", -2);
+          const blamage = istBlamage(S, m.wb, x.ci, m.s[1 - i].ci);
+          bewertePokal(S, x.ci, "raus", blamage);
           h.news.push(
-            finale ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut." : !national ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch." : o.land === "Amateure" ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.` : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`
+            finale ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut." : !national ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch." : o.land === "Amateure" ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.` : blamage ? `Raus gegen einen Kleineren! ${o.n} feiert, der Vorstand hat Redebedarf.` : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`
           );
         }
         if (b.length) bucheAbrechnung(S, h, b);
+        if (sprichMitManager(S, h, S.rd)) entlasse2(S, h, berechneTabelle(S, ligaVon(S, x.ci)));
       });
     }
     S.europawoche = false;
@@ -10728,7 +10956,7 @@ button.breit {
 
   // src/kern/leerlauf.js
   var LAGE2 = 0.55;
-  var RUHE2 = 200;
+  var RUHE3 = 200;
   var feld = (x) => x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean);
   function leerlauflagen({ m, stand, min, rd, finale }) {
     const verl = min > VERLAENGERUNG[0], [e, g] = stand, liga3 = !m.pokal, lagen = {
@@ -10779,7 +11007,7 @@ button.breit {
   }
   function leerlauf(lage) {
     if (zufall() < LAGE2) {
-      const passend = leerlauflagen(lage).map(([k, s]) => [leerlauf_default.lagen[k].filter((t) => !neulich(t, RUHE2)), s]).filter(([texte]) => texte.length);
+      const passend = leerlauflagen(lage).map(([k, s]) => [leerlauf_default.lagen[k].filter((t) => !neulich(t, RUHE3)), s]).filter(([texte]) => texte.length);
       if (passend.length) {
         const [texte, s] = waehle(passend);
         return fuelleFuer(lage.m, waehleFrisch(texte), s);
@@ -11664,6 +11892,14 @@ button.breit {
     const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${trennbar(b.s[i].s)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – ");
     return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
   }
+  function cheftermin(h) {
+    if (h.chef?.art !== "termin") return "";
+    return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
+  }
+  function stimmung(h, c) {
+    const S = zustand.spiel, p = praesident(h.club), w = versprechen(h);
+    return `<div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}<div class="akte"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}</div>${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Unter ${EINBESTELLT} % bestellt dich der Präsident ein. Steht der Vorstand nach einem Spiel bei 0 %, bist du weg, in der Liga wie im Pokal.</p></div>`;
+  }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
     let ev = "";
@@ -11672,10 +11908,10 @@ button.breit {
       ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag2(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
     }
     return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
- ${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
+ ${cheftermin(h)}${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
     ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${kaderluecke()}${jugend()}${ev}${hinweis()}</div>
- <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div><div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(zustand.spiel, h.club)}${zustand.spiel.rd ? `, aktuell Platz ${tabellenplatz(zustand.spiel, h.club)}` : ""}. Steht der Vorstand nach einem Ligaspiel bei 0 %, bist du weg. Nach Pokalspielen drückt er noch ein Auge zu.</p></div>
+ <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>${stimmung(h, c)}
  <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
@@ -11688,6 +11924,9 @@ button.breit {
     },
     ev(v) {
       beantworte(zustand.spiel, aktuellerManager(), +v);
+    },
+    chef(v) {
+      antworteDemChef(zustand.spiel, aktuellerManager(), v);
     },
     jja(v) {
       uebernimm(zustand.spiel, aktuellerManager(), +v);
@@ -11784,6 +12023,10 @@ button.breit {
       farben.slice(0, n).flatMap((f, k) => k === i ? [] : [[f, sicher(names[k].trim() || `Manager ${k + 1}`)]])
     );
   };
+  function chefzeile(verein2) {
+    const p = praesident(verein2);
+    return `Präsident ${sicher(p.name)}: <span class="c">${p.titel}</span>. <span class="dim">${p.regel}</span>`;
+  }
   function speicherplatz(S, i) {
     if (!S) return `<div class="akte"><p class="dim">Platz ${i + 1}: frei</p></div>`;
     const { art, platz, name } = zustand.umbau || {}, offen = platz === i ? art : "", knopf2 = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`, vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
@@ -11804,7 +12047,7 @@ button.breit {
       {
         length: zustand.einrichtung.n
       },
-      (_, i) => `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select><p style="margin-top:6px">Farbe</p>${farbwahl("startfarbe", zustand.einrichtung.farben[i], vergebeneFarben(i), (n) => `${i}/${n}`)}</div>`
+      (_, i) => `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select><p id="chef${i}" class="chefzeile">${chefzeile(zustand.einrichtung.cl[i])}</p><p style="margin-top:6px">Farbe</p>${farbwahl("startfarbe", zustand.einrichtung.farben[i], vergebeneFarben(i), (n) => `${i}/${n}`)}</div>`
     ).join("")}</div>
  <p class="r" id="hinweis" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${belegt ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
@@ -12653,6 +12896,7 @@ button.breit {
     "spon",
     "bande",
     "ev",
+    "chef",
     "train",
     "form",
     "aus",
@@ -12719,6 +12963,7 @@ button.breit {
     else if (feld2.id.startsWith("nm")) zustand.einrichtung.names[i] = feld2.value;
     else if (feld2.id.startsWith("cl")) {
       zustand.einrichtung.cl[i] = +feld2.value;
+      $("#chef" + i).innerHTML = chefzeile(+feld2.value);
       zustand.hinweis = $("#hinweis").textContent = "";
     }
   });

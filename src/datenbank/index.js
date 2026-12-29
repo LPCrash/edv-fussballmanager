@@ -26,6 +26,7 @@ import TESTSPIELE from "./testspiele.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
 import TRANSFERS from "./transfers.json" with { type: "json" };
 import VEREINE from "./vereine.json" with { type: "json" };
+import VORSTAND from "./vorstand.json" with { type: "json" };
 
 export {
   AUSLOSUNG,
@@ -54,4 +55,5 @@ export {
   TRAINING,
   TRANSFERS,
   VEREINE,
+  VORSTAND,
 };

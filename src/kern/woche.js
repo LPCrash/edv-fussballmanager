@@ -22,6 +22,7 @@ import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { neueMarktwoche } from "./transfers.js";
 import { spielbericht } from "./spielbericht.js";
+import { bewerteLigaspiel, bewertePokal, istBlamage, sprichMitManager } from "./vorstand.js";
 import {
   naechsterDran,
   pruefeEuropawoche,
@@ -89,11 +90,10 @@ function abschiede(c) {
   ];
 }
 
-/** Der Vorstand ist bei 0 %: Der Manager übernimmt den schlechtesten Computerverein der Liga. Am
-    letzten Spieltag ist es der schlechteste, der drin bleibt. `tb` ist die Tabelle. */
-function entlasse(S, h, tb) {
-  const letzter = S.rd === SPIELTAGE - 1,
-    alt = S.clubs[h.club],
+/** Der Vorstand ist bei 0 %: Der Manager übernimmt den schlechtesten Computerverein der Liga. Nach dem
+    letzten Spieltag (`letzter`) ist es der schlechteste, der drin bleibt. `tb` ist die Tabelle. */
+function entlasse(S, h, tb, letzter) {
+  const alt = S.clubs[h.club],
     frei = (letzter ? tb.slice(0, -AUFSTEIGER) : tb).filter((q) => !S.hum.some((z) => z.club === q.i)),
     neu = S.clubs[frei.at(-1).i];
   uebernimmVerein(S, h, frei.at(-1).i);
@@ -153,11 +153,7 @@ export function schliesseSpieltagAb(S, day) {
       bucheAbrechnung(S, h, b);
       aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
       if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price);
-      aendereStimmung(
-        c,
-        "board",
-        (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0),
-      );
+      bewerteLigaspiel(S, x.ci, d, zielErreicht);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
       h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt];
       const panne = macke(S, h);
@@ -166,7 +162,7 @@ export function schliesseSpieltagAb(S, day) {
         h.news.push(
           "Die Bank ruft an. Dauernd. Minus auf dem Konto kostet dich das Vertrauen des Vorstands.",
         );
-      if (c.board <= 0) entlasse(S, h, tb);
+      if (sprichMitManager(S, h, S.rd + 1, d > 0 ? 3 : d ? 0 : 1)) entlasse(S, h, tb, S.rd === SPIELTAGE - 1);
     }),
   );
   S.rd++;
@@ -268,7 +264,7 @@ export function schliesseEuropawocheAb(S, d) {
       aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
       if (w === i) {
         b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
-        aendereStimmung(c, "board", finale ? 30 : 6);
+        bewertePokal(S, x.ci, finale ? "sieger" : "weiter");
         aendereStimmung(c, "fan", finale ? 30 : 4);
         h.news.push(
           finale
@@ -276,7 +272,8 @@ export function schliesseEuropawocheAb(S, d) {
             : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Der Platzwart kreidet schon mal nach." : "Der Busfahrer übt schon Vokabeln."}`,
         );
       } else if (w != null) {
-        aendereStimmung(c, "board", -2);
+        const blamage = istBlamage(S, m.wb, x.ci, m.s[1 - i].ci);
+        bewertePokal(S, x.ci, "raus", blamage);
         h.news.push(
           finale
             ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut."
@@ -284,10 +281,13 @@ export function schliesseEuropawocheAb(S, d) {
               ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch."
               : o.land === "Amateure"
                 ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.`
-                : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`,
+                : blamage
+                  ? `Raus gegen einen Kleineren! ${o.n} feiert, der Vorstand hat Redebedarf.`
+                  : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`,
         );
       }
       if (b.length) bucheAbrechnung(S, h, b);
+      if (sprichMitManager(S, h, S.rd)) entlasse(S, h, berechneTabelle(S, ligaVon(S, x.ci)));
     });
   }
   S.europawoche = false;

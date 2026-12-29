@@ -10,7 +10,7 @@ import { aktionen as markt } from "./bereiche/markt.js";
 import { aktionen as saison } from "./bereiche/saison.js";
 import { aktionen as spieltag } from "./bereiche/spieltag.js";
 import { aktionen as standards } from "./oberflaeche/standards.js";
-import { aktionen as start } from "./bereiche/start.js";
+import { aktionen as start, chefzeile } from "./bereiche/start.js";
 import { aktionen as tabelle } from "./bereiche/tabelle.js";
 import { aktionen as team } from "./bereiche/team.js";
 
@@ -32,6 +32,7 @@ const OHNE_SPRUNG = [
   "spon",
   "bande",
   "ev",
+  "chef",
   "train",
   "form",
   "aus",
@@ -109,6 +110,7 @@ app.addEventListener("input", (e) => {
   else if (feld.id.startsWith("nm")) zustand.einrichtung.names[i] = feld.value;
   else if (feld.id.startsWith("cl")) {
     zustand.einrichtung.cl[i] = +feld.value;
+    $("#chef" + i).innerHTML = chefzeile(+feld.value);
     zustand.hinweis = $("#hinweis").textContent = "";
   }
 });

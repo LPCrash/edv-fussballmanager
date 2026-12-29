@@ -1316,6 +1316,19 @@ tr.me td[class^="s-"] {
   padding-left: 8px;
   border-left: 4px solid var(--blue);
 }
+.verwarnung {
+  border: 4px solid var(--yel);
+}
+.verwarnung .karte {
+  margin: 0 0.2em 0 0;
+}
+.verwarnung .spruch {
+  margin-bottom: 8px;
+}
+.chefzeile {
+  margin-top: 6px;
+  line-height: 1.1;
+}
 .wahl {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 56px;

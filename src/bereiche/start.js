@@ -2,6 +2,7 @@
 import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze } from "../kern/helfer.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, neuesSpiel } from "../kern/liga.js";
+import { praesident } from "../kern/vorstand.js";
 import { istWinter } from "../kern/vorbereitung.js";
 import { sicher } from "../oberflaeche/bausteine.js";
 import { MANAGERFARBEN, farbwahl } from "../oberflaeche/markierung.js";
@@ -25,6 +26,12 @@ const vergebeneFarben = (i) => {
     farben.slice(0, n).flatMap((f, k) => (k === i ? [] : [[f, sicher(names[k].trim() || `Manager ${k + 1}`)]])),
   );
 };
+
+/** Unter der Vereinswahl: wer dort Präsident ist und wie er tickt. */
+export function chefzeile(verein) {
+  const p = praesident(verein);
+  return `Präsident ${sicher(p.name)}: <span class="c">${p.titel}</span>. <span class="dim">${p.regel}</span>`;
+}
 
 /** Ein Speicherplatz: Name, Stand der Dinge und Knöpfe, auf Wunsch zum Umbenennen oder Löschen. */
 function speicherplatz(S, i) {
@@ -65,7 +72,7 @@ export function ansicht() {
      length: zustand.einrichtung.n,
    },
    (_, i) =>
-     `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select><p style="margin-top:6px">Farbe</p>${farbwahl("startfarbe", zustand.einrichtung.farben[i], vergebeneFarben(i), (n) => `${i}/${n}`)}</div>`,
+     `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select><p id="chef${i}" class="chefzeile">${chefzeile(zustand.einrichtung.cl[i])}</p><p style="margin-top:6px">Farbe</p>${farbwahl("startfarbe", zustand.einrichtung.farben[i], vergebeneFarben(i), (n) => `${i}/${n}`)}</div>`,
  ).join("")}</div>
  <p class="r" id="hinweis" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${belegt ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
