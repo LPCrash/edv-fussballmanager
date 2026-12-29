@@ -1,6 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
 import { EIGENSCHAFTEN, FANS, MITARBEITER, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
+import { zuschauertext } from "../kern/zuschauer.js";
 import { $, alsMark, alsStaerke, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
@@ -183,7 +184,7 @@ function ergebniskasten(b) {
     streifen = (i) => `<i style="${trikotfarben(farben[i])}"></i>`,
     name = (i) => `<span>${trennbar(b.s[i].s)}</span>`,
     tore = b.tore.filter(Boolean).map(sicher).join(" – ");
-  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
+  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}</div>`;
 }
 
 /** Der Präsident hat den Manager einbestellt: Punkte versprechen oder aussitzen. */

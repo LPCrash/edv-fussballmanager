@@ -1,0 +1,20 @@
+{
+  "liga": "Sein {n}. Saisontor in der Liga",
+  "pokal": "Sein {n}. Tor im {p}",
+  "erstes": [
+    "Der Knoten ist geplatzt!",
+    "Das Konto ist eröffnet.",
+    "Seine Oma ist stolz.",
+    "Das Jubeln übt er noch."
+  ],
+  "rund": {
+    "10": ["Nummer 10! Der Zeugwart bestellt größere Schuhe."],
+    "20": ["Nummer 20! Das Tornetz verlangt Schmerzensgeld."],
+    "30": ["Nummer 30! Im Rathaus misst jemand einen Sockel aus."]
+  },
+  "imSpiel": {
+    "3": ["Dreierpack! Der Ball kommt mit nach Hause.", "Dreierpack! Die Kapelle kann den Tusch jetzt auswendig."],
+    "4": ["Viererpack! Der Stadionsprecher ist heiser."],
+    "5": ["Fünferpack! Jemand sollte ihn mal decken."]
+  }
+}

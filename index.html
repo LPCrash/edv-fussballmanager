@@ -760,6 +760,19 @@ p .me {
   font-size: clamp(58px, 19vw, 92px);
   line-height: 0.85;
 }
+#sz.tor,
+#sz.geg {
+  padding-block: 4px;
+}
+/* Mit Torzähler braucht der Text darunter mehr Platz */
+#sz .big.eng {
+  font-size: clamp(40px, 11.5vw, 72px);
+}
+#sz .dazu {
+  margin-top: 4px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
 @keyframes fl {
   50% {
     background: #fff;
@@ -6319,6 +6332,28 @@ button.breit {
     ]
   };
 
+  // src/datenbank/torzaehler.json
+  var torzaehler_default = {
+    liga: "Sein {n}. Saisontor in der Liga",
+    pokal: "Sein {n}. Tor im {p}",
+    erstes: [
+      "Der Knoten ist geplatzt!",
+      "Das Konto ist eröffnet.",
+      "Seine Oma ist stolz.",
+      "Das Jubeln übt er noch."
+    ],
+    rund: {
+      "10": ["Nummer 10! Der Zeugwart bestellt größere Schuhe."],
+      "20": ["Nummer 20! Das Tornetz verlangt Schmerzensgeld."],
+      "30": ["Nummer 30! Im Rathaus misst jemand einen Sockel aus."]
+    },
+    imSpiel: {
+      "3": ["Dreierpack! Der Ball kommt mit nach Hause.", "Dreierpack! Die Kapelle kann den Tusch jetzt auswendig."],
+      "4": ["Viererpack! Der Stadionsprecher ist heiser."],
+      "5": ["Fünferpack! Jemand sollte ihn mal decken."]
+    }
+  };
+
   // src/datenbank/training.json
   var training_default = {
     ball: {
@@ -6921,6 +6956,44 @@ button.breit {
     }
   };
 
+  // src/datenbank/zuschauer.json
+  var zuschauer_default = {
+    voll: [
+      "Ausverkauft! Der Platzwart steht auf der Leiter.",
+      "Ausverkauft! Sogar der Zeugwart musste Eintritt zahlen.",
+      "Ausverkauft! Auf dem Flutlichtmast ist noch ein Platz frei.",
+      "Ausverkauft! Die Bratwurst wird rationiert."
+    ],
+    gut: [
+      "Die Kurve singt schon, fast den richtigen Text.",
+      "Vor dem Bierstand steht eine zweite Kurve.",
+      "Der Ordner hat schon drei Trompeten eingesammelt.",
+      "Der Parkplatz ist voll, der Acker daneben auch."
+    ],
+    gutmies: [
+      "Viele haben Pfeifen dabei. Der Schiri ist nicht gemeint.",
+      "Die Kurve schweigt. Sie kann das sehr laut.",
+      "Auf den Transparenten stehen Wörter, die keiner vorliest."
+    ],
+    mau: [
+      "Die Hälfte steht noch an der Bratwurst.",
+      "Auf den Rängen darf man die Beine ausstrecken.",
+      "Die Welle braucht heute mehrere Anläufe.",
+      "Der Rest hört Radio und streicht den Zaun."
+    ],
+    leer: [
+      "Der Stadionsprecher begrüßt jeden einzeln.",
+      "Heute hat jeder seine eigene Bank.",
+      "Der Wurstverkäufer kennt alle beim Vornamen.",
+      "Die Tauben sind in der Überzahl."
+    ],
+    finale: [
+      "Finale! Karten gibt es nur noch gegen Kleinwagen.",
+      "Finale! Beide Kurven singen, keine hört zu.",
+      "Finale! Sogar die Schwiegermutter wollte eine Karte."
+    ]
+  };
+
   // src/kern/helfer.js
   var naechsteId = 1;
   var neueId = () => naechsteId++;
@@ -7345,36 +7418,85 @@ button.breit {
   var spieltext = (sorte, namen, seite, sichtbar) => fuelle(waehleFrisch(spieltexte_default[sorte], sichtbar), namen, seite);
   var reinerText = (teile) => teile.map((x) => x.n ?? x).join("");
 
-  // src/kern/kurztexte.js
-  var AUSGAENGE = [
-    ["Abseits", /^Abseits|^Fahne oben/],
-    ["geklärt", /Umfang drüber|{d} (blockt|kratzt|grätscht|ist noch dazwischen|drischt den Ball aus|räumt|holt|bügelt|ist mit dem Kopf)/],
-    ["Mauer", /^In die Mauer/],
-    ["Latte", /^An die Latte/],
-    ["drüber", /drüber|über die Latte|Wolken|aufs Tornetz|Flutlicht|Parkplatz|war hoch/i],
-    ["Pfosten", /^Pfosten/],
-    ["vorbei", /vorbei|daneben|Außennetz|Bandenwerbung/i],
-    [
-      "gehalten",
-      /gehalten|{k} (fischt|hält|lenkt|pariert|hat ihn!|wirft sich|faustet|begräbt|rettet und|fängt|boxt|pflückt|macht das Tor|gewinnt|hat die Ecke|krallt|packt|dreht sich|nimmt|gähnt|sagt danke|ist einen Schritt)|schießt {k} an|kullert zu {k}/i
-    ]
-  ];
-  var ALUMINIUM = { pfosten: "Pfosten", latte: "Latte" };
-  var ausgang = (vorlage) => AUSGAENGE.find(([, muster]) => muster.test(vorlage))?.[0] || "vergeben";
-  function kurzeChance(szene2, wendung, vorlage, namen, seite) {
-    const sonderfall = kurztexte_default.wendungen[wendung];
-    return fuelle(sonderfall || `${kurztexte_default.szenen[szene2]} {a}, ${ALUMINIUM[wendung] || ausgang(vorlage)}`, namen, seite);
+  // src/kern/torzaehler.js
+  var zaehltPokal = (S) => S.torzaehler != null && S.torzaehler === S.season;
+  var beginneTorzaehler = (S) => {
+    S.torzaehler = S.season;
+  };
+  function verbuche(S, m, x, p) {
+    if (!m.pokal) return ++p.g;
+    if (!zaehltPokal(S)) return null;
+    p.gp ??= {};
+    if (p.gp[m.wb] === null) return null;
+    p.gp[m.wb] = (p.gp[m.wb] || 0) + 1;
+    return x.hu ? p.gp[m.wb] : null;
   }
-  var kurzeAbwehr = (szene2, namen, seite) => fuelle(`${kurztexte_default.szenen[szene2]} {a}, geklärt`, namen, seite);
-  function kurzesTor(szene2, eigentor, namen, seite) {
-    const art = kurztexte_default.szenen[szene2];
-    return fuelle(
-      eigentor ? "EIGENTOR {d}" : "TOR {a}" + (kurztexte_default.torarten.includes(art) ? ", " + art : ""),
-      namen,
-      seite
-    );
+  function vergissPokaltore(S, m) {
+    if (!m.schnell || !zaehltPokal(S)) return;
+    m.s.forEach(({ c }, i) => {
+      if (m.g[i]) for (const p of c.pl) (p.gp ??= {})[m.wb] = null;
+    });
   }
-  var kurzesEreignis = (sorte, namen, seite) => kurztexte_default.ereignisse[sorte] && fuelle(kurztexte_default.ereignisse[sorte], namen, seite);
+  function zaehleTor(S, m, x, p, imSpiel, sichtbar) {
+    const n = verbuche(S, m, x, p);
+    if (!sichtbar) return "";
+    const satz = n && torzaehler_default[m.pokal ? "pokal" : "liga"].replace("{n}", n).replace("{p}", pokale_default[m.wb]?.name), extra = torzaehler_default.imSpiel[imSpiel] || torzaehler_default.rund[n];
+    if (extra) return waehleFrisch(extra);
+    return n === 1 ? `${satz}. ${waehleFrisch(torzaehler_default.erstes)}` : satz || "";
+  }
+
+  // src/kern/eigenschaften.js
+  var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
+  var ZWEIKAMPF_GRENZE = 0.8;
+  var BELEBT = { tod: 1.05, wurf: 1.05, zauber: 1.07 };
+  var ABWURF_KONTER = 0.08;
+  var TURBO_KONTER = 0.05;
+  var TURBO_SCHUETZE = 0.5;
+  var ELFMETER = 0.025;
+  var SCHWALBE = 15e-4;
+  var TORWART = { raum: [0.68, 1], katze: [1.2, 0.86], fliege: [1.04, 1.04] };
+  var ELFMETERKILLER = 0.3;
+  var TOD_SCHUSS = 0.7;
+  var TOD_VORLAGE = 1.12;
+  var TOD_LEGT_AUF = 0.5;
+  var KOPFBALL = 1.6;
+  var FLANKE = 1.3;
+  var FREISTOSS = [0.6, 1.8];
+  var KNIPSER = 1.25;
+  var EISKALT = 1.2;
+  var TURBO = 1.4;
+  var mal = (f, p) => 1 + (f - 1) * grad(p);
+  var JOKER = 1.8;
+  var DIVA = 2;
+  var PUBLIKUM = { andrang: 0.06, fan: 1 };
+  function eigenschaftenVon(x) {
+    const da = {};
+    for (const id of x.xi) {
+      const p = id != null && spielerVon(x.c, id);
+      if (p?.t) da[p.t] = p.t in ZWEIKAMPF ? (da[p.t] || 0) + grad(p) : Math.max(da[p.t] || 0, grad(p));
+    }
+    return da;
+  }
+  var spielerMit = (x, t, ausser) => x.xi.map((id) => spielerVon(x.c, id)).find((p) => p && p.t === t && p !== ausser);
+  var zuschlag = (x, p) => p.t === "joker" && x.on.includes(p.id) ? JOKER : p.t === "diva" && x.gross ? DIVA : 0;
+  var eigenschaftenChancen = (da, dort) => Object.entries(BELEBT).reduce((f, [t, w]) => f * (1 + (w - 1) * (da[t] || 0)), 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
+  var elfmeterZuschlag = (da) => ELFMETER * (da.ohr || 0);
+  var flankenfaktor = (p) => p.t === "tod" ? mal(TOD_VORLAGE, p) : p.t === "flanke" ? mal(FLANKE, p) : 1;
+  function trefferfaktor(art, a, b, k) {
+    let f = a.t === "tod" ? mal(TOD_SCHUSS, a) : 1;
+    if (art === "elfer") return a.t === "eis" ? mal(EISKALT, a) : f;
+    const halten = TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
+    f *= k?.t === "katze" && halten > 1 ? halten : k ? mal(halten, k) : 1;
+    if (art === "frei") return f * (a.t === "frei" ? FREISTOSS[0] + (FREISTOSS[1] - FREISTOSS[0]) * grad(a) : FREISTOSS[0]);
+    if (a.t === "knips") f *= mal(KNIPSER, a);
+    if (art === "konter" && a.t === "turbo") f *= mal(TURBO, a);
+    if (b !== a && b.t === "tod") f *= mal(TOD_VORLAGE, b);
+    if (art === "kopf") {
+      if (a.t === "kopf") f *= mal(KOPFBALL, a);
+      if (b !== a && b.t === "flanke") f *= mal(FLANKE, b);
+    }
+    return f;
+  }
 
   // src/kern/vorsaison.js
   var pokalsieger = (eu) => Object.fromEntries(Object.entries(eu || {}).map(([k, e]) => [k, e.sieger]));
@@ -7843,14 +7965,14 @@ button.breit {
   }
   var fernsehgeld = (S, club, platz) => Math.round((TV_SOCKEL + TV_PLATZ * (ligaVon(S, club).cl.length - platz)) * liga(S, club).tv);
   var pokalfernsehgeld = (k, runde) => pokale_default[k].tv[0] + pokale_default[k].tv[1] * runde;
-  var kioskgeld = (c, zuschauer2) => Math.round(zuschauer2 * (KIOSK + KIOSK_LAUNE * c.fan / 100) * kioskfaktor(c) / 1e3);
-  function heimspielzeilen(S, h, zuschauer2) {
+  var kioskgeld = (c, zuschauer) => Math.round(zuschauer * (KIOSK + KIOSK_LAUNE * c.fan / 100) * kioskfaktor(c) / 1e3);
+  function heimspielzeilen(S, h, zuschauer) {
     const c = S.clubs[h.club];
     waehleBande(S, h, "ort");
     const { art } = c.bande, zeilen = [
-      [zuschauer2.toLocaleString("de") + " Zuschauer", Math.round(zuschauer2 * c.price / 1e3), "eintritt"],
-      ["Bandenwerbung", bandengeld(S, h.club, art, begrenze(zuschauer2 / c.cap, 0, 1)), "bande"],
-      [POSTEN.kiosk, kioskgeld(c, zuschauer2), "kiosk"],
+      [zuschauer.toLocaleString("de") + " Zuschauer", Math.round(zuschauer * c.price / 1e3), "eintritt"],
+      ["Bandenwerbung", bandengeld(S, h.club, art, begrenze(zuschauer / c.cap, 0, 1)), "bande"],
+      [POSTEN.kiosk, kioskgeld(c, zuschauer), "kiosk"],
       [POSTEN.betrieb, -betriebskosten(c), "betrieb"]
     ];
     aendereStimmung(c, "fan", BANDE[art].fan, "Werbebanden");
@@ -8741,8 +8863,798 @@ button.breit {
   }
   var umzug = (h) => (Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : "") + neuerChef(h.club);
 
+  // src/kern/kurztexte.js
+  var AUSGAENGE = [
+    ["Abseits", /^Abseits|^Fahne oben/],
+    ["geklärt", /Umfang drüber|{d} (blockt|kratzt|grätscht|ist noch dazwischen|drischt den Ball aus|räumt|holt|bügelt|ist mit dem Kopf)/],
+    ["Mauer", /^In die Mauer/],
+    ["Latte", /^An die Latte/],
+    ["drüber", /drüber|über die Latte|Wolken|aufs Tornetz|Flutlicht|Parkplatz|war hoch/i],
+    ["Pfosten", /^Pfosten/],
+    ["vorbei", /vorbei|daneben|Außennetz|Bandenwerbung/i],
+    [
+      "gehalten",
+      /gehalten|{k} (fischt|hält|lenkt|pariert|hat ihn!|wirft sich|faustet|begräbt|rettet und|fängt|boxt|pflückt|macht das Tor|gewinnt|hat die Ecke|krallt|packt|dreht sich|nimmt|gähnt|sagt danke|ist einen Schritt)|schießt {k} an|kullert zu {k}/i
+    ]
+  ];
+  var ALUMINIUM = { pfosten: "Pfosten", latte: "Latte" };
+  var ausgang = (vorlage) => AUSGAENGE.find(([, muster]) => muster.test(vorlage))?.[0] || "vergeben";
+  function kurzeChance(szene2, wendung, vorlage, namen, seite) {
+    const sonderfall = kurztexte_default.wendungen[wendung];
+    return fuelle(sonderfall || `${kurztexte_default.szenen[szene2]} {a}, ${ALUMINIUM[wendung] || ausgang(vorlage)}`, namen, seite);
+  }
+  var kurzeAbwehr = (szene2, namen, seite) => fuelle(`${kurztexte_default.szenen[szene2]} {a}, geklärt`, namen, seite);
+  function kurzesTor(szene2, eigentor, namen, seite) {
+    const art = kurztexte_default.szenen[szene2];
+    return fuelle(
+      eigentor ? "EIGENTOR {d}" : "TOR {a}" + (kurztexte_default.torarten.includes(art) ? ", " + art : ""),
+      namen,
+      seite
+    );
+  }
+  var kurzesEreignis = (sorte, namen, seite) => kurztexte_default.ereignisse[sorte] && fuelle(kurztexte_default.ereignisse[sorte], namen, seite);
+
+  // src/kern/rufe.js
+  var RUFE_PRO_SPIEL = 3;
+  var MINUTEN = 12;
+  var ABNUTZUNG = 0.5;
+  var TRIBUENE = 0.3;
+  var VERUNSICHERT = -0.04;
+  var RUFE = {
+    auf: (d) => ({ kraft: d < 0 ? 0.13 : d ? 0 : 0.04 }),
+    ruhig: (d) => ({ kraft: d === 1 ? 0.1 : d < 0 ? 0 : 0.03, karten: 0.5 }),
+    schiesst: () => ({ kraft: 0, chancen: 0.35, treffer: -0.15 }),
+    dicht: (d) => ({ kraft: 0, chancen: -0.25, gegner: -0.3, nutzen: d > 0 ? 0.12 : d ? 0 : 0.04 }),
+    lauft: () => ({ kraft: 0.14, danach: { fit: -5, form: -0.3 } }),
+    schiri: (d, s, neutral) => ({ kraft: s && !neutral ? 0.08 : 0.13 })
+  };
+  var ANSPRACHEN = {
+    loben: (d, q) => ({ kraft: d === 1 || !d && q <= 1 ? 0.05 : d < 0 ? -0.02 : 0 }),
+    tee: () => ({ kraft: 0, fit: 2 }),
+    eimer: (d, q) => ({ kraft: d < 0 || !d && q > 1 ? 0.06 : -0.04 })
+  };
+  var vorsprung = (m, x) => {
+    const s = m.s.indexOf(x);
+    return m.g[s] - m.g[1 - s];
+  };
+  var aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
+  function kostet(x, { fit = 0, form = 0 }) {
+    for (const p of aufDemPlatz(x)) {
+      p.fit = begrenze(p.fit + fit, 30, 100);
+      if (form) aendereForm(p, form);
+    }
+  }
+  function ruftexte(k, ton, { d, s, neutral, mal: mal2 }) {
+    const lagen = [
+      "",
+      d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis",
+      neutral ? "neutral" : s ? "gast" : "heim"
+    ], suche = (l) => l.flatMap((lage2) => spieltexte_default["ruf" + k + ton + lage2] || []), nochmal = mal2 > 1 ? suche(["nochmal"]) : [];
+    return nochmal.length ? nochmal : suche(lagen);
+  }
+  function antwort(m, x, texte) {
+    const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
+    return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
+  }
+  function rufe(m, x, k) {
+    if (!x.rufe) return null;
+    x.rufe--;
+    beendeRuf(x);
+    if (k === "schiri" && zufall() < TRIBUENE) {
+      x.rufe = 0;
+      x.tribuene = true;
+      x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
+      return { ...antwort(m, x, spieltexte_default.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
+    }
+    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, lage2 = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal: mal2 }, w = RUFE[k](lage2.d, lage2.s, lage2.neutral), rest = ABNUTZUNG ** (mal2 - 1);
+    x.ruf = {
+      rest: MINUTEN,
+      kraft: w.kraft * rest,
+      chancen: 1 + (w.chancen || 0) * rest,
+      treffer: 1 + (w.treffer || 0) * rest,
+      gegner: 1 + (w.gegner || 0) * rest,
+      karten: w.karten,
+      danach: w.danach
+    };
+    const staerke2 = (w.nutzen ?? w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
+    return {
+      ...antwort(m, x, ruftexte(k, ton, lage2)),
+      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
+      gut: ton !== "nix"
+    };
+  }
+  function halteAnsprache(m, x, k) {
+    if (x.rede) return null;
+    const s = m.s.indexOf(x), w = ANSPRACHEN[k](vorsprung(m, x), vereinsstaerke(x.c) / vereinsstaerke(m.s[1 - s].c));
+    x.rede = { k, kraft: w.kraft };
+    kostet(x, w);
+    const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
+    return {
+      ...antwort(m, x, spieltexte_default["rede" + k + ton]),
+      kurz: `${rufe_default.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
+      gut: ton !== "schlecht"
+    };
+  }
+  function beendeRuf(x) {
+    if (x.ruf?.danach) kostet(x, x.ruf.danach);
+    x.ruf = null;
+  }
+  function verhalle(x, min) {
+    if (x.ruf && (!--x.ruf.rest || x.ruf.danach && min >= 90 && min < 200)) beendeRuf(x);
+    if (x.rede && min >= 90) x.rede.kraft = 0;
+  }
+  var stimmwirkung = (x) => 1 + (x.ruf?.kraft || 0) + (x.rede?.kraft || 0);
+
+  // src/kern/spielzeit.js
+  var VERLAENGERUNG = [200, 230];
+
+  // src/kern/szenen.js
+  var HAEUFIGKEIT = {
+    schuss: {
+      kurz: { kombi: 7, fern: 2, solo: 3, gewuehl: 2, patzer: 2, volley: 2, lang: 0 },
+      flug: { kombi: 3, fern: 2, solo: 4, gewuehl: 3, patzer: 2, volley: 4, lang: 1 },
+      konter: { kombi: 3, fern: 3, solo: 4, gewuehl: 2, patzer: 4, volley: 2, lang: 2 },
+      lang: { kombi: 1, fern: 4, solo: 1, gewuehl: 4, patzer: 2, volley: 2, lang: 6 }
+    },
+    kopf: {
+      kurz: { flanke: 4, ecke: 4, halbfeld: 2, einwurf: 0 },
+      flug: { flanke: 7, ecke: 3, halbfeld: 1, einwurf: 1 },
+      konter: { flanke: 3, ecke: 4, halbfeld: 3, einwurf: 1 },
+      lang: { flanke: 3, ecke: 3, halbfeld: 3, einwurf: 3 }
+    },
+    konter: { alle: { konter: 3, allein: 2 } },
+    frei: { alle: { frei: 1 } },
+    elfer: { alle: { elfer: 1 } }
+  };
+  var EIGENE = 0.6;
+  var LAGE = 0.3;
+  var RUHE2 = 150;
+  var OFFEN = /* @__PURE__ */ new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
+  var KOPFBALL2 = Object.keys(HAEUFIGKEIT.kopf.lang);
+  function ziehe(gewichte) {
+    let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
+    return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
+  }
+  var waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
+  var waehleWendung = (szene2) => ziehe(
+    Object.fromEntries(
+      Object.entries(szenen_default.wendungen).filter(([k]) => !szenen_default.szenen[szene2].ohne?.includes(k)).map(([k, w]) => [k, w.gewicht])
+    )
+  );
+  function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene: szene2 }) {
+    const d = e - g, verl = min > VERLAENGERUNG[0], kopfball = KOPFBALL2.includes(szene2), ausDemSpiel = !szenen_default.szenen[szene2].standard, leute = (q) => q.xi.filter((id) => id != null).length;
+    return Object.entries({
+      frueh: min <= 6,
+      spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
+      nachspiel: min > 90 && !verl,
+      verlaengerung: verl,
+      nullnull: min >= 60 && !e && !g,
+      zurueck: d < 0 && d > -3,
+      klatsche: d <= -3,
+      deutlich: d >= 3,
+      unterzahl: leute(x) < leute(y),
+      ueberzahl: leute(x) > leute(y),
+      pokal: !!pokal,
+      kurz: x.tac.sw === "kurz",
+      flug: x.tac.sw === "flug",
+      langeweise: x.tac.sw === "lang",
+      vor: x.tac.aus > 0,
+      mauer: x.tac.aus < 0,
+      tod: a?.t === "tod",
+      diva: a?.t === "diva",
+      joker: !!a && x.on.includes(a.id),
+      heiss: a?.t === "heiss",
+      lunge: a?.t === "lunge" && ausDemSpiel,
+      chef: a?.t === "chef",
+      kopfstark: a?.t === "kopf" && kopfball,
+      freistossgott: a?.t === "frei" && szene2 === "frei",
+      platt: a?.fit < 50 && ausDemSpiel,
+      glas: a?.t === "glas",
+      schlitzohr: a?.t === "ohr",
+      urgestein: a?.t === "stein",
+      allrounder: a?.t === "all",
+      zauberfuss: a?.t === "zauber" && ausDemSpiel,
+      knipser: a?.t === "knips",
+      turbo: a?.t === "turbo" && (szene2 === "konter" || szene2 === "allein"),
+      flankengott: b?.t === "flanke" && kopfball,
+      strafraum: k?.t === "raum" && kopfball,
+      katze: k?.t === "katze" && !kopfball,
+      fliege: k?.t === "fliege"
+    }).filter(([, gilt]) => gilt).map(([k2]) => k2);
+  }
+  var ELFMETER2 = { mom: "momelf", nix: "elfnix" };
+  function szenentext(szene2, schritt, lagen, sichtbar) {
+    const s = szenen_default.szenen[szene2], eigene2 = s[schritt] || szene2 === "elfer" && spieltexte_default[ELFMETER2[schritt]] || [], allgemeine = szene2 === "elfer" || s.aus && schritt === "aus" ? [] : szenen_default.alle[schritt] || [];
+    const lageErlaubt = schritt === "auf" ? OFFEN.has(szene2) : szene2 !== "elfer";
+    if (lageErlaubt && zufall() < LAGE) {
+      const passend = lagen.flatMap((k) => szenen_default.lagen[k][schritt] || []).filter((t) => !sichtbar || !neulich(t, RUHE2));
+      if (passend.length) return waehleFrisch(passend, sichtbar);
+    }
+    const liste = eigene2.length && (!allgemeine.length || zufall() < EIGENE) ? eigene2 : allgemeine;
+    return waehleFrisch(liste, sichtbar);
+  }
+  function waehleFall2(wendung, szene2, trifft2, sichtbar) {
+    const w = szenen_default.wendungen[wendung];
+    if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
+    const moeglich = w.faelle.filter((f) => !(f.abstauber && szene2 === "frei")), quote = (f) => f.torquote ?? 50, fall = moeglich[ziehe(moeglich.map((f) => trifft2 ? quote(f) : 100 - quote(f)))];
+    return {
+      text: fall.text,
+      tor: [...w.tor || [], ...fall.tor || []],
+      nix: [...w.nix || [], ...fall.nix || []]
+    };
+  }
+  var istEigentor = (wendung) => !!szenen_default.wendungen[wendung]?.eigentor;
+  var waehleFehlalarm = (tac) => waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
+  var UMSCHALTEN = 0.35;
+  var LAUERT = 0.25;
+  var ALLE_VOR = 0.25;
+  var kippt = (x, y) => zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
+  function waehleScheinangriff(tac) {
+    const szene2 = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
+    return { szene: szene2, mitChance: !!szenen_default.szenen[szene2].standard || zufall() < 0.5 };
+  }
+  var abwurftext = (sichtbar) => waehleFrisch(szenen_default.umschalten.abwurf, sichtbar);
+  function umschalttext(x, y, mitChance, sichtbar) {
+    const u = szenen_default.umschalten, taktik = [...y.tac.aus > 0 ? u.allevor : [], ...x.tac.sw === "konter" ? u.lauer : []];
+    return waehleFrisch(
+      taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
+      sichtbar
+    );
+  }
+
+  // src/kern/standards.js
+  var AUFGABEN = Object.keys(standards_default);
+  var AUFGABE = { elfer: "elf", frei: "frei", halbfeld: "flanke", ecke: "ecke" };
+  var ELFMETER3 = 0.72;
+  var NERVEN = 0.04;
+  var NERVEN_MAX = 0.08;
+  var GEFUEHL = 0.04;
+  var GEFUEHL_MAX = 0.08;
+  var FEHLGRIFF_MAX = 3;
+  var feldspieler = (x) => x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean);
+  function vorsprung2(x, p) {
+    const alle2 = feldspieler(x).map((q) => effektiveStaerke(q, ""));
+    return effektiveStaerke(p, "") - alle2.reduce((s, v) => s + v, 0) / alle2.length;
+  }
+  var nervenstaerke = (x, p) => p ? begrenze(vorsprung2(x, p) * NERVEN, -NERVEN_MAX, NERVEN_MAX) : 0;
+  var elfmeterquote = (x, p) => ELFMETER3 + nervenstaerke(x, p);
+  var schusskraft = (x, p) => 0.6 + 0.4 * effektiveStaerke(p, "") / Math.max(3, x.c.base);
+  var ballgefuehl = (x, p) => 1 + begrenze(vorsprung2(x, p) * GEFUEHL, -GEFUEHL_MAX, GEFUEHL_MAX);
+  function eignung(x, p, art) {
+    if (art === "elf") return elfmeterquote(x, p) * trefferfaktor("elfer", p, p);
+    if (art === "frei") return schusskraft(x, p) * trefferfaktor("frei", p, p);
+    return ballgefuehl(x, p) * flankenfaktor(p);
+  }
+  var rangliste = (x, art) => feldspieler(x).map((p) => ({ p, wert: eignung(x, p, art) })).sort((a, b) => b.wert - a.wert).map((q) => q.p);
+  var schuetzen = (t, art) => t.standards?.[art] ?? t.vorschlag?.wahl[art] ?? [];
+  function schuetzeFuer(x, art) {
+    const da = feldspieler(x), p = schuetzen(x, art).map((id) => da.find((q) => q.id === id)).find(Boolean);
+    if (p || !da.length) return p;
+    const liste = rangliste(x, art);
+    return liste[Math.min(x.vorschlag?.fehlgriff[art] ?? 0, liste.length - 1)];
+  }
+  function besetze(x, szene2, a, b, pool) {
+    const art = AUFGABE[szene2], s = art && schuetzeFuer(x, art);
+    if (!s) return [a, b];
+    if (art === "elf" || art === "frei") return [s, s === b ? a : b];
+    return [s === a ? waehle(pool.filter((p) => p !== s)) || a : a, s];
+  }
+  function schlageVor(x, los, blick) {
+    const wahl = {}, fehlgriff = {};
+    for (const art of AUFGABEN) {
+      const liste = rangliste(x, art), daneben = los[art] < blick ? 0 : 1 + Math.floor((los[art] - blick) / (1 - blick) * FEHLGRIFF_MAX), i = Math.max(0, Math.min(daneben, liste.length - 2));
+      fehlgriff[art] = daneben;
+      wahl[art] = liste.slice(i, i + 2).map((p) => p.id);
+    }
+    return { wahl, fehlgriff };
+  }
+  function planeStandards(S, h) {
+    const c = S.clubs[h.club], woche = [S.season, S.rd, S.vorb || 0, S.europawoche ? 1 : 0].join("/"), blick = blickFuerStandards(h), elf = [...c.xi].sort((a, b) => a - b).join();
+    let v = c.vorschlag;
+    if (v?.woche !== woche) v = { woche, los: Object.fromEntries(AUFGABEN.map((art) => [art, zufall()])) };
+    if (v.elf !== elf || v.blick !== blick)
+      v = { ...v, elf, blick, ...schlageVor({ c, xi: c.xi, sl: positionenIn(c.tac.f) }, v.los, blick) };
+    c.vorschlag = v;
+  }
+  function nimmStandardsMit(S, h, x) {
+    planeStandards(S, h);
+    x.standards = { ...x.c.standards };
+    x.vorschlag = x.c.vorschlag;
+  }
+  function waehleSchuetzen(t, art, nr, id) {
+    const liste = [0, 1].map((i) => schuetzen(t, art)[i] ?? null);
+    if (liste[1 - nr] === id) liste[1 - nr] = liste[nr];
+    liste[nr] = id;
+    t.standards = { ...t.standards, [art]: liste };
+  }
+  function ueberlasseStandards(t) {
+    t.standards = {};
+    if (t.sl && t.vorschlag) t.vorschlag = { ...t.vorschlag, ...schlageVor(t, t.vorschlag.los, t.vorschlag.blick) };
+  }
+
+  // src/kern/spielberechnung.js
+  function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto2) {
+    const c = S.clubs[ci], hu = S.hum.some((h) => h.club === ci);
+    let plan = null;
+    sorgeFuerKader(c);
+    if (hu) ergaenzeElf(c, konto2);
+    else {
+      plan = geplant || planDesComputers(S, ci, gegner);
+      c.tac.f = plan.f;
+      c.tac.aus = 0;
+      c.xi = besteElf(c, konto2);
+    }
+    const x = {
+      ci,
+      c,
+      hu,
+      konto: konto2,
+      xi: [...c.xi],
+      sl: positionenIn(c.tac.f),
+      tac: {
+        ...c.tac,
+        ...plan && { aus: plan.aus, sw: plan.sw }
+      },
+      /** Ausrichtung, zu der ein Computerverein bei Gleichstand zurückkehrt */
+      plan: plan ? plan.aus : 0,
+      eing: eingespieltheit(c),
+      ziel,
+      subs: 3,
+      off: [],
+      on: [],
+      /** Übrige Rufe, wie oft schon welcher, der gerade wirkende Ruf und die Ansprache */
+      rufe: RUFE_PRO_SPIEL,
+      gerufen: {},
+      ruf: null,
+      rede: null,
+      /** Was der Co-Trainer in diesem Spiel gemeldet hat: { min, f, sw, aus } */
+      hinweise: [],
+      shots: 0,
+      yel: [],
+      played: new Set(c.xi)
+    };
+    if (hu)
+      nimmStandardsMit(
+        S,
+        S.hum.find((h) => h.club === ci),
+        x
+      );
+    return x;
+  }
+  var SPITZE = 3;
+  var istGross = (S, wb, club) => {
+    if (pokale_default[wb]) return true;
+    const l = S.ligen?.find((q) => q.id === wb);
+    return !!l && tabellenspitze(S, l).includes(club);
+  };
+  var spitzen = /* @__PURE__ */ new WeakMap();
+  function tabellenspitze(S, l) {
+    const alt = spitzen.get(l);
+    if (alt?.n === l.res.length) return alt.spitze;
+    const spitze = berechneTabelle(S, l).slice(0, SPITZE).map((z) => z.i);
+    spitzen.set(l, { n: l.res.length, spitze });
+    return spitze;
+  }
+  function neuePartie(S, wb, h, a) {
+    const plan = (club, gegner) => {
+      const g = S.hum.find((q) => q.club === club)?.geg;
+      return g?.ci === gegner ? g : void 0;
+    }, ph = plan(h, a), pa = plan(a, h);
+    const konto2 = kontoVon(wb), s = [mannschaftAmSpieltag(S, h, a, pa, ph?.s, konto2), mannschaftAmSpieltag(S, a, h, ph, pa?.s, konto2)];
+    s[0].gross = istGross(S, wb, a);
+    s[1].gross = istGross(S, wb, h);
+    return {
+      wb,
+      s,
+      g: [0, 0],
+      ball: 50,
+      sc: []
+    };
+  }
+  var schnellePartie = (S, wb, h, a, neutral) => ({
+    wb,
+    neutral,
+    schnell: true,
+    s: [h, a].map((ci) => ({ ci, c: S.clubs[ci], hu: false })),
+    g: [0, 0],
+    ball: 50,
+    sc: [],
+    tore: schnelleTore(S, h, a, neutral, 1, 90)
+  });
+  function schnelleTore(S, h, a, neutral, von, bis) {
+    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2, tore = [];
+    for (let min = von; min <= bis; min++)
+      [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
+        if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
+      });
+    return tore;
+  }
+  var starteSpieltag = (S) => S.ligen.filter((l) => ligen_default.find((d) => d.id === l.id).land === "Deutschland").flatMap(
+    (l) => l.fx[S.rd].map(([h, a]) => {
+      const m = neuePartie(S, l.id, h, a);
+      if (m.s.some((x) => x.hu)) m.zu = ligazuschauer(S, m);
+      return m;
+    })
+  );
+  var LOCH = 0.65;
+  var loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
+  var VORN2 = { T: 0, A: 0.1, M: 0.35, S: 1 };
+  function mannschaftswerte(x, y) {
+    const v = {
+      T: 0,
+      A: 0,
+      M: 0,
+      S: 0
+    };
+    let chef = 0, hintenGeblieben = 0;
+    x.xi.forEach((id, i) => {
+      const p = spielerVon(x.c, id);
+      if (!p) return;
+      const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p);
+      v[x.sl[i]] += e;
+      if (p.t === "abr") hintenGeblieben += e * VORN2[x.sl[i]];
+      if (p.t === "chef") chef = Math.max(chef, grad(p));
+    });
+    const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
+    return {
+      T: Math.max(0.6, v.T) * k,
+      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4 * loecher(x)) * k,
+      M: Math.max(0.6, v.M / 4) * k,
+      A: Math.max(0.4, (VORN2.S * v.S + VORN2.M * v.M + VORN2.A * v.A - hintenGeblieben) / 3.8) * k
+    };
+  }
+  var angreifer = (x) => x.xi.flatMap((id, j) => {
+    const p = spielerVon(x.c, id);
+    return p && p.t !== "abr" ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
+  });
+  function merkeChance(x, y, art, { a, b, k }, tor) {
+    const fuerB = b !== a ? b : null, ausgang3 = tor ? "tor" : "daneben";
+    if (tor && x.on.includes(a.id)) merke(x, a, "jokertor");
+    if (art === "elfer") {
+      if (fuerB?.t === "ohr") merke(x, b, "geholt");
+      merke(x, a, "elfer" + ausgang3);
+      merke(y, k, tor ? "elferdrin" : "elfergehalten");
+      return;
+    }
+    if (art === "frei") merke(x, a, "frei" + ausgang3);
+    else {
+      merke(x, a, ausgang3);
+      if (tor) merke(x, fuerB, "vorlage");
+    }
+    if (art === "kopf") {
+      merke(x, a, "kopf" + ausgang3);
+      merke(x, fuerB, "flanke" + ausgang3);
+    }
+    if (art === "konter") {
+      merke(x, a, "konter" + ausgang3);
+      if (tor) merke(x, spielerVon(x.c, x.xi[0]), "abwurftor");
+    }
+    merke(y, k, (art === "kopf" ? "kopf" : "") + (tor ? "drin" : "gehalten"));
+  }
+  function verteidiger(x, ohne = []) {
+    const feld2 = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld2.filter((p) => p.pos === "A");
+    return waehle(abwehr.length ? abwehr : feld2)?.n || "Der Zeugwart";
+  }
+  var TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0.75, zweikampf: 0.85 };
+  var trainiert = (art, kraft = 0) => 1 + (TRAINIERT[art] - 1) * kraft;
+  function spieleMinute(S, m, min) {
+    if (m.schnell)
+      return m.tore.filter((t) => t[0] === min).map(([, i]) => {
+        m.g[i]++;
+        return { min, sc: [...m.g] };
+      });
+    const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), eig = m.s.map(eigenschaftenVon), sichtbar = m.s.some((x) => x.hu), gerufen = m.s.map((x) => x.ruf);
+    for (const i of [0, 1]) {
+      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
+      const schuesse = () => m.s.map((q) => q.shots);
+      const scheinangriff = (o) => {
+        const pool = angreifer(y);
+        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
+        if (!b) return false;
+        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac);
+        [a, b] = besetze(y, szene2, a, b, pool);
+        const h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, b, k: spielerVon(x.c, x.xi[0]), szene: szene2 }), zeige = (schritt, ex) => melde2(
+          fuelle(
+            szenentext(szene2, schritt, lagen, sichtbar),
+            { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
+            1 - i
+          ),
+          "",
+          0,
+          { ci: y.ci, ...ex }
+        );
+        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42 });
+        if (mitChance) {
+          y.shots++;
+          zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
+        }
+        melde2(
+          fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
+          "",
+          0,
+          {
+            st: 1,
+            w: 2100,
+            ball: 50,
+            konter: true,
+            /* Die vergebene Chance davor gehört dem Gegner */
+            kurz: mitChance && { ci: y.ci, ...kurzeAbwehr(szene2, { a: a.n }, 1 - i) }
+          }
+        );
+        return true;
+      };
+      const weise = spielweise(x.tac), ruf = gerufen[i];
+      verhalle(x, min);
+      if (!x.hu && min === 70) {
+        reagiere(x, y, m.g[i] - m.g[1 - i]);
+        wechsleAutomatisch(x);
+      }
+      if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
+      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
+      if (zufall() < pc) {
+        m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
+        const pool = angreifer(x);
+        if (!pool.length) continue;
+        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]), konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0), ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
+        const turbo = ty === "konter" && zufall() < TURBO_SCHUETZE && spielerMit(x, "turbo");
+        if (turbo) {
+          if (turbo === b) b = a;
+          a = turbo;
+        }
+        if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
+          a = pool.find((p) => p !== b && p.t === "kopf") || a;
+        const szene2 = waehleSzene(ty, x.tac.sw), standard = ty !== "elfer" && !!szenen_default.szenen[szene2].standard, getreten = szene2 === "halbfeld" || szene2 === "ecke";
+        [a, b] = besetze(x, szene2, a, b, pool);
+        if (!getreten && ty !== "frei") {
+          const helfer = { kopf: spielerMit(x, "flanke", a), elfer: spielerMit(x, "ohr", a) }[ty];
+          if (helfer) b = helfer;
+          else if (ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
+        }
+        let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 * schusskraft(x, a);
+        if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
+        pg *= trefferfaktor(ty, a, b, k);
+        if (ty === "konter") pg *= 1.25;
+        if (getreten) pg *= ballgefuehl(x, b);
+        if (ty !== "elfer") pg *= trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
+        if (standard) pg *= trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
+        const o = {
+          a: a.n,
+          b: b.n,
+          k: k ? k.n : "der Aushilfstorwart",
+          d: verteidiger(y),
+          t: spielerVon(x.c, x.xi[0])?.n
+        };
+        const z1 = (st, w, e) => ({
+          st,
+          w,
+          ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
+          ...e
+        }), el = ty === "elfer", lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
+        const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
+        if (!gekippt)
+          zeige(
+            ty === "konter" && eig[i].wurf && zufall() < 0.5 ? abwurftext(sichtbar) : text("auf"),
+            "",
+            0,
+            z1(1, 1700, {})
+          );
+        x.shots++;
+        zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
+        zeige(
+          text("mom"),
+          "",
+          0,
+          z1(3, el ? 2600 : 1700, {
+            konter: gekippt
+          })
+        );
+        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, trifft2 = zufall() < begrenze(pg, 0.04, 0.92), fall = wendung && waehleFall2(wendung, szene2, trifft2, sichtbar), ausgang3 = (schritt) => fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt);
+        if (fall)
+          zeige(
+            fall.text,
+            "",
+            0,
+            z1(4, 1900, {
+              konter: gekippt
+            })
+          );
+        if (trifft2) {
+          m.g[i]++;
+          const eigentor = istEigentor(wendung), wer = eigentor ? o.d : a.n;
+          if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
+          m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
+          const zaehler2 = eigentor ? "" : zaehleTor(S, m, x, a, m.sc.filter((t) => t[1] === i && t[2] === wer).length, sichtbar);
+          const df = m.g[i] - m.g[1 - i];
+          zeige(
+            ausgang3("tor"),
+            "tor",
+            [...m.g],
+            z1(4, 3600 + 20 * zaehler2.length, {
+              who: wer,
+              zaehler: zaehler2,
+              eigentor,
+              kurz: kurzesTor(szene2, eigentor, o, i),
+              lab: (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") + (!df ? "Der Ausgleich" : df === 1 ? "Die Führung" : df === -1 ? "Der Anschluss" : df < 0 ? "Ergebniskosmetik" : df === 2 ? "Zwei Tore Vorsprung" : "Jetzt wird es ein Torfestival")
+            })
+          );
+          say(
+            (m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim") + (eigentor ? "eigen" : ""),
+            o,
+            "",
+            0,
+            z1(4, 2100, {
+              calm: 1
+            })
+          );
+        } else {
+          merkeChance(x, y, ty, { a, b, k }, false);
+          const vorlage = ausgang3("nix");
+          zeige(
+            vorlage,
+            "",
+            0,
+            z1(4, 2100, {
+              end: 1,
+              kurz: kurzeChance(szene2, wendung, vorlage, o, i),
+              konter: gekippt
+            })
+          );
+        }
+      } else if (x.hu || y.hu) {
+        if (zufall() < 0.03 * r[i].M / r[1 - i].M) {
+          const f = x.xi.slice(1).map((d) => spielerVon(x.c, d)).filter(Boolean), k = spielerVon(y.c, y.xi[0]);
+          if (f.length > 1) {
+            let b = waehle(f), a = waehle(f.filter((p) => p !== b));
+            const szene2 = waehleFehlalarm(x.tac);
+            [a, b] = besetze(x, szene2, a, b, f);
+            const o = {
+              a: a.n,
+              b: b.n,
+              d: verteidiger(y),
+              k: k ? k.n : "Der Aushilfstorwart"
+            };
+            const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene: szene2 }), zeige = (schritt, ex) => melde2(fuelle(szenentext(szene2, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
+            zeige("auf", {
+              st: 1,
+              w: 1700,
+              ball: i ? 40 : 60
+            });
+            zeige("aus", {
+              st: 1,
+              w: 1500,
+              ball: i ? 28 : 72,
+              end: 1
+            });
+          }
+        }
+      }
+      const ohr = eig[i].ohr && zufall() < SCHWALBE && spielerMit(x, "ohr");
+      if (ohr && !x.yel.includes(ohr.id)) {
+        x.yel.push(ohr.id);
+        gibGelb(ohr, x.konto);
+        say("schwalbe", { a: ohr.n }, "y");
+      }
+      if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
+        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
+        if (a) {
+          const glatt = zufall() < 0.07;
+          if (glatt || x.yel.includes(a.id) && zufall() < 0.5) {
+            const frei = x.xi.indexOf(a.id);
+            x.xi[frei] = null;
+            x.off.push(a.id);
+            a.red = glatt ? waehleVergehen(a) : "gelbrot";
+            if (!glatt) streicheGelb(a, x.konto);
+            merke(x, a, "rot");
+            say(
+              "rot" + a.red,
+              {
+                a: a.n
+              },
+              "r"
+            );
+            const um = !x.hu && ordneNachRot(x, y, frei);
+            if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
+          } else if (!x.yel.includes(a.id)) {
+            x.yel.push(a.id);
+            gibGelb(a, x.konto);
+            merke(x, a, "gelb");
+            say(
+              "gelb",
+              {
+                a: a.n
+              },
+              "y"
+            );
+          }
+        }
+      }
+      if (zufall() < 22e-4 * (1 + 0.6 * y.tac.ein)) {
+        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
+        let a = waehle(pool);
+        const g = pool.find((p) => p.t === "glas");
+        if (g && zufall() < 0.3 * grad(g)) a = g;
+        if (a) {
+          a.inj = zufallszahl(1, 5);
+          a.nu = 1;
+          merke(x, a, "verletzt");
+          say(
+            "verl",
+            {
+              a: a.n
+            },
+            "r"
+          );
+          if (x.hu) out[out.length - 1].stop = x;
+          else wechsleAutomatisch(x);
+        }
+      }
+      for (const id of x.xi) {
+        const p = spielerVon(x.c, id);
+        if (p)
+          p.fit = Math.max(
+            30,
+            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) * (p.pos === "T" ? 0.3 : 1)
+          );
+      }
+    }
+    if (!out.length)
+      m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);
+    return out;
+  }
+  function bankspieler(x) {
+    return x.c.pl.filter((p) => einsatzbereit(p, x.konto) && !x.xi.includes(p.id) && !x.off.includes(p.id));
+  }
+  function wechsle(x, i, id) {
+    x.off.push(x.xi[i]);
+    x.xi[i] = id;
+    x.on.push(id);
+    x.played.add(id);
+    x.subs--;
+  }
+  var WECHSEL_LOHNT = 0.03;
+  function ordnung(x, y) {
+    const w = mannschaftswerte(x, y);
+    return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
+  }
+  function ordneNachRot(x, y, i) {
+    const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
+    let best = { wert: x.sl[i] === "T" ? -Infinity : wert(x.xi) };
+    x.xi.forEach((id, j) => {
+      if (id == null || x.sl[j] === "T") return;
+      for (const rein of [null, neuer || null]) {
+        const w = wert(elfMit(j, rein ? rein.id : id)) - (rein ? WECHSEL_LOHNT : 0);
+        if (w > best.wert + 1e-9) best = { wert: w, j, rein };
+      }
+    });
+    if (best.j == null) return;
+    const a = spielerVon(x.c, x.xi[best.j]);
+    x.xi = elfMit(best.j, a.id);
+    if (best.rein) wechsle(x, i, best.rein.id);
+    return { a, rein: best.rein };
+  }
+  var ersatzFuer = (x, i) => bankspieler(x).filter((b) => b.pos === "T" === (x.sl[i] === "T")).sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
+  function ersetzeVerletzte(x) {
+    const wechsel = [];
+    x.xi.forEach((id, i) => {
+      const raus = spielerVon(x.c, id), rein = raus?.inj && x.subs > 0 && ersatzFuer(x, i);
+      if (!rein) return;
+      wechsle(x, i, rein.id);
+      wechsel.push({ raus, rein });
+    });
+    return wechsel;
+  }
+  function wechsleAutomatisch(x) {
+    x.xi.forEach((id, i) => {
+      const p = spielerVon(x.c, id);
+      if (!p || !x.subs) return;
+      const q = ersatzFuer(x, i);
+      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
+        wechsle(x, i, q.id);
+    });
+  }
+
   // src/kern/spielbericht.js
-  function schuetzen(m, i) {
+  function schuetzen2(m, i) {
     const tore = /* @__PURE__ */ new Map();
     for (const [, seite, name] of m.sc) if (seite === i) tore.set(name, (tore.get(name) || 0) + 1);
     return [...tore].map(([n, zahl2]) => zahl2 > 1 ? `${n} (${zahl2})` : n).join(", ");
@@ -8751,8 +9663,10 @@ button.breit {
     anlass: anlass2,
     s: m.s.map(({ c }) => ({ s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
     g: [...m.g],
+    /** Fehlt bei Testspielen */
+    zu: m.zu,
     zusatz: m.elf ? `${m.elf.join(":")} n.E.` : m.nv ? "n.V." : "",
-    tore: [0, 1].map((i) => schuetzen(m, i))
+    tore: [0, 1].map((i) => schuetzen2(m, i))
   });
 
   // src/kern/training.js
@@ -9024,6 +9938,7 @@ button.breit {
     const { vor, damals } = erfindeVorsaison(S);
     S.vor = vor;
     S.archiv = [packeSaison(damals, vor)];
+    beginneTorzaehler(S);
     neuePokalsaison(S, S.vor);
     beginneVorbereitung(S);
     hum.forEach((h) => {
@@ -9130,6 +10045,7 @@ button.breit {
         g: 0
       });
       kartenImSommer(p);
+      delete p.gp;
       delete p.ausfall;
       delete p.praxis;
       return p;
@@ -9183,6 +10099,7 @@ button.breit {
     S.ligen = S.ligen.map((l) => neueLiga(l.id, l.cl));
     S.phase = "office";
     S.turn = 0;
+    beginneTorzaehler(S);
     neuePokalsaison(S, S.vor);
     beginneVorbereitung(S);
     S.hum.forEach((h) => {
@@ -9373,810 +10290,32 @@ button.breit {
     return [fans_default.verkauft.replace("{n}", p.n)];
   }
 
-  // src/kern/rufe.js
-  var RUFE_PRO_SPIEL = 3;
-  var MINUTEN = 12;
-  var ABNUTZUNG = 0.5;
-  var TRIBUENE = 0.3;
-  var VERUNSICHERT = -0.04;
-  var RUFE = {
-    auf: (d) => ({ kraft: d < 0 ? 0.13 : d ? 0 : 0.04 }),
-    ruhig: (d) => ({ kraft: d === 1 ? 0.1 : d < 0 ? 0 : 0.03, karten: 0.5 }),
-    schiesst: () => ({ kraft: 0, chancen: 0.35, treffer: -0.15 }),
-    dicht: (d) => ({ kraft: 0, chancen: -0.25, gegner: -0.3, nutzen: d > 0 ? 0.12 : d ? 0 : 0.04 }),
-    lauft: () => ({ kraft: 0.14, danach: { fit: -5, form: -0.3 } }),
-    schiri: (d, s, neutral) => ({ kraft: s && !neutral ? 0.08 : 0.13 })
-  };
-  var ANSPRACHEN = {
-    loben: (d, q) => ({ kraft: d === 1 || !d && q <= 1 ? 0.05 : d < 0 ? -0.02 : 0 }),
-    tee: () => ({ kraft: 0, fit: 2 }),
-    eimer: (d, q) => ({ kraft: d < 0 || !d && q > 1 ? 0.06 : -0.04 })
-  };
-  var vorsprung = (m, x) => {
-    const s = m.s.indexOf(x);
-    return m.g[s] - m.g[1 - s];
-  };
-  var aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
-  function kostet(x, { fit = 0, form = 0 }) {
-    for (const p of aufDemPlatz(x)) {
-      p.fit = begrenze(p.fit + fit, 30, 100);
-      if (form) aendereForm(p, form);
-    }
-  }
-  function ruftexte(k, ton, { d, s, neutral, mal: mal2 }) {
-    const lagen = [
-      "",
-      d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis",
-      neutral ? "neutral" : s ? "gast" : "heim"
-    ], suche = (l) => l.flatMap((lage) => spieltexte_default["ruf" + k + ton + lage] || []), nochmal = mal2 > 1 ? suche(["nochmal"]) : [];
-    return nochmal.length ? nochmal : suche(lagen);
-  }
-  function antwort(m, x, texte) {
-    const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
-    return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
-  }
-  function rufe(m, x, k) {
-    if (!x.rufe) return null;
-    x.rufe--;
-    beendeRuf(x);
-    if (k === "schiri" && zufall() < TRIBUENE) {
-      x.rufe = 0;
-      x.tribuene = true;
-      x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
-      return { ...antwort(m, x, spieltexte_default.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
-    }
-    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, lage = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal: mal2 }, w = RUFE[k](lage.d, lage.s, lage.neutral), rest = ABNUTZUNG ** (mal2 - 1);
-    x.ruf = {
-      rest: MINUTEN,
-      kraft: w.kraft * rest,
-      chancen: 1 + (w.chancen || 0) * rest,
-      treffer: 1 + (w.treffer || 0) * rest,
-      gegner: 1 + (w.gegner || 0) * rest,
-      karten: w.karten,
-      danach: w.danach
-    };
-    const staerke2 = (w.nutzen ?? w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
-    return {
-      ...antwort(m, x, ruftexte(k, ton, lage)),
-      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
-      gut: ton !== "nix"
-    };
-  }
-  function halteAnsprache(m, x, k) {
-    if (x.rede) return null;
-    const s = m.s.indexOf(x), w = ANSPRACHEN[k](vorsprung(m, x), vereinsstaerke(x.c) / vereinsstaerke(m.s[1 - s].c));
-    x.rede = { k, kraft: w.kraft };
-    kostet(x, w);
-    const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
-    return {
-      ...antwort(m, x, spieltexte_default["rede" + k + ton]),
-      kurz: `${rufe_default.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
-      gut: ton !== "schlecht"
-    };
-  }
-  function beendeRuf(x) {
-    if (x.ruf?.danach) kostet(x, x.ruf.danach);
-    x.ruf = null;
-  }
-  function verhalle(x, min) {
-    if (x.ruf && (!--x.ruf.rest || x.ruf.danach && min >= 90 && min < 200)) beendeRuf(x);
-    if (x.rede && min >= 90) x.rede.kraft = 0;
-  }
-  var stimmwirkung = (x) => 1 + (x.ruf?.kraft || 0) + (x.rede?.kraft || 0);
-
-  // src/kern/eigenschaften.js
-  var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
-  var ZWEIKAMPF_GRENZE = 0.8;
-  var BELEBT = { tod: 1.05, wurf: 1.05, zauber: 1.07 };
-  var ABWURF_KONTER = 0.08;
-  var TURBO_KONTER = 0.05;
-  var TURBO_SCHUETZE = 0.5;
-  var ELFMETER = 0.025;
-  var SCHWALBE = 15e-4;
-  var TORWART = { raum: [0.68, 1], katze: [1.2, 0.86], fliege: [1.04, 1.04] };
-  var ELFMETERKILLER = 0.3;
-  var TOD_SCHUSS = 0.7;
-  var TOD_VORLAGE = 1.12;
-  var TOD_LEGT_AUF = 0.5;
-  var KOPFBALL = 1.6;
-  var FLANKE = 1.3;
-  var FREISTOSS = [0.6, 1.8];
-  var KNIPSER = 1.25;
-  var EISKALT = 1.2;
-  var TURBO = 1.4;
-  var mal = (f, p) => 1 + (f - 1) * grad(p);
-  var JOKER = 1.8;
-  var DIVA = 2;
-  var PUBLIKUM = { andrang: 0.06, fan: 1 };
-  function eigenschaftenVon(x) {
-    const da = {};
-    for (const id of x.xi) {
-      const p = id != null && spielerVon(x.c, id);
-      if (p?.t) da[p.t] = p.t in ZWEIKAMPF ? (da[p.t] || 0) + grad(p) : Math.max(da[p.t] || 0, grad(p));
-    }
-    return da;
-  }
-  var spielerMit = (x, t, ausser) => x.xi.map((id) => spielerVon(x.c, id)).find((p) => p && p.t === t && p !== ausser);
-  var zuschlag = (x, p) => p.t === "joker" && x.on.includes(p.id) ? JOKER : p.t === "diva" && x.gross ? DIVA : 0;
-  var eigenschaftenChancen = (da, dort) => Object.entries(BELEBT).reduce((f, [t, w]) => f * (1 + (w - 1) * (da[t] || 0)), 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
-  var elfmeterZuschlag = (da) => ELFMETER * (da.ohr || 0);
-  var flankenfaktor = (p) => p.t === "tod" ? mal(TOD_VORLAGE, p) : p.t === "flanke" ? mal(FLANKE, p) : 1;
-  function trefferfaktor(art, a, b, k) {
-    let f = a.t === "tod" ? mal(TOD_SCHUSS, a) : 1;
-    if (art === "elfer") return a.t === "eis" ? mal(EISKALT, a) : f;
-    const halten = TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
-    f *= k?.t === "katze" && halten > 1 ? halten : k ? mal(halten, k) : 1;
-    if (art === "frei") return f * (a.t === "frei" ? FREISTOSS[0] + (FREISTOSS[1] - FREISTOSS[0]) * grad(a) : FREISTOSS[0]);
-    if (a.t === "knips") f *= mal(KNIPSER, a);
-    if (art === "konter" && a.t === "turbo") f *= mal(TURBO, a);
-    if (b !== a && b.t === "tod") f *= mal(TOD_VORLAGE, b);
-    if (art === "kopf") {
-      if (a.t === "kopf") f *= mal(KOPFBALL, a);
-      if (b !== a && b.t === "flanke") f *= mal(FLANKE, b);
-    }
-    return f;
-  }
-
-  // src/kern/spielzeit.js
-  var VERLAENGERUNG = [200, 230];
-
-  // src/kern/szenen.js
-  var HAEUFIGKEIT = {
-    schuss: {
-      kurz: { kombi: 7, fern: 2, solo: 3, gewuehl: 2, patzer: 2, volley: 2, lang: 0 },
-      flug: { kombi: 3, fern: 2, solo: 4, gewuehl: 3, patzer: 2, volley: 4, lang: 1 },
-      konter: { kombi: 3, fern: 3, solo: 4, gewuehl: 2, patzer: 4, volley: 2, lang: 2 },
-      lang: { kombi: 1, fern: 4, solo: 1, gewuehl: 4, patzer: 2, volley: 2, lang: 6 }
-    },
-    kopf: {
-      kurz: { flanke: 4, ecke: 4, halbfeld: 2, einwurf: 0 },
-      flug: { flanke: 7, ecke: 3, halbfeld: 1, einwurf: 1 },
-      konter: { flanke: 3, ecke: 4, halbfeld: 3, einwurf: 1 },
-      lang: { flanke: 3, ecke: 3, halbfeld: 3, einwurf: 3 }
-    },
-    konter: { alle: { konter: 3, allein: 2 } },
-    frei: { alle: { frei: 1 } },
-    elfer: { alle: { elfer: 1 } }
-  };
-  var EIGENE = 0.6;
-  var LAGE = 0.3;
-  var RUHE2 = 150;
-  var OFFEN = /* @__PURE__ */ new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
-  var KOPFBALL2 = Object.keys(HAEUFIGKEIT.kopf.lang);
-  function ziehe(gewichte) {
-    let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
-    return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
-  }
-  var waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
-  var waehleWendung = (szene2) => ziehe(
-    Object.fromEntries(
-      Object.entries(szenen_default.wendungen).filter(([k]) => !szenen_default.szenen[szene2].ohne?.includes(k)).map(([k, w]) => [k, w.gewicht])
-    )
-  );
-  function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene: szene2 }) {
-    const d = e - g, verl = min > VERLAENGERUNG[0], kopfball = KOPFBALL2.includes(szene2), ausDemSpiel = !szenen_default.szenen[szene2].standard, leute = (q) => q.xi.filter((id) => id != null).length;
-    return Object.entries({
-      frueh: min <= 6,
-      spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
-      nachspiel: min > 90 && !verl,
-      verlaengerung: verl,
-      nullnull: min >= 60 && !e && !g,
-      zurueck: d < 0 && d > -3,
-      klatsche: d <= -3,
-      deutlich: d >= 3,
-      unterzahl: leute(x) < leute(y),
-      ueberzahl: leute(x) > leute(y),
-      pokal: !!pokal,
-      kurz: x.tac.sw === "kurz",
-      flug: x.tac.sw === "flug",
-      langeweise: x.tac.sw === "lang",
-      vor: x.tac.aus > 0,
-      mauer: x.tac.aus < 0,
-      tod: a?.t === "tod",
-      diva: a?.t === "diva",
-      joker: !!a && x.on.includes(a.id),
-      heiss: a?.t === "heiss",
-      lunge: a?.t === "lunge" && ausDemSpiel,
-      chef: a?.t === "chef",
-      kopfstark: a?.t === "kopf" && kopfball,
-      freistossgott: a?.t === "frei" && szene2 === "frei",
-      platt: a?.fit < 50 && ausDemSpiel,
-      glas: a?.t === "glas",
-      schlitzohr: a?.t === "ohr",
-      urgestein: a?.t === "stein",
-      allrounder: a?.t === "all",
-      zauberfuss: a?.t === "zauber" && ausDemSpiel,
-      knipser: a?.t === "knips",
-      turbo: a?.t === "turbo" && (szene2 === "konter" || szene2 === "allein"),
-      flankengott: b?.t === "flanke" && kopfball,
-      strafraum: k?.t === "raum" && kopfball,
-      katze: k?.t === "katze" && !kopfball,
-      fliege: k?.t === "fliege"
-    }).filter(([, gilt]) => gilt).map(([k2]) => k2);
-  }
-  var ELFMETER2 = { mom: "momelf", nix: "elfnix" };
-  function szenentext(szene2, schritt, lagen, sichtbar) {
-    const s = szenen_default.szenen[szene2], eigene2 = s[schritt] || szene2 === "elfer" && spieltexte_default[ELFMETER2[schritt]] || [], allgemeine = szene2 === "elfer" || s.aus && schritt === "aus" ? [] : szenen_default.alle[schritt] || [];
-    const lageErlaubt = schritt === "auf" ? OFFEN.has(szene2) : szene2 !== "elfer";
-    if (lageErlaubt && zufall() < LAGE) {
-      const passend = lagen.flatMap((k) => szenen_default.lagen[k][schritt] || []).filter((t) => !sichtbar || !neulich(t, RUHE2));
-      if (passend.length) return waehleFrisch(passend, sichtbar);
-    }
-    const liste = eigene2.length && (!allgemeine.length || zufall() < EIGENE) ? eigene2 : allgemeine;
-    return waehleFrisch(liste, sichtbar);
-  }
-  function waehleFall2(wendung, szene2, trifft2, sichtbar) {
-    const w = szenen_default.wendungen[wendung];
-    if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
-    const moeglich = w.faelle.filter((f) => !(f.abstauber && szene2 === "frei")), quote = (f) => f.torquote ?? 50, fall = moeglich[ziehe(moeglich.map((f) => trifft2 ? quote(f) : 100 - quote(f)))];
-    return {
-      text: fall.text,
-      tor: [...w.tor || [], ...fall.tor || []],
-      nix: [...w.nix || [], ...fall.nix || []]
-    };
-  }
-  var istEigentor = (wendung) => !!szenen_default.wendungen[wendung]?.eigentor;
-  var waehleFehlalarm = (tac) => waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
-  var UMSCHALTEN = 0.35;
-  var LAUERT = 0.25;
-  var ALLE_VOR = 0.25;
-  var kippt = (x, y) => zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
-  function waehleScheinangriff(tac) {
-    const szene2 = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
-    return { szene: szene2, mitChance: !!szenen_default.szenen[szene2].standard || zufall() < 0.5 };
-  }
-  var abwurftext = (sichtbar) => waehleFrisch(szenen_default.umschalten.abwurf, sichtbar);
-  function umschalttext(x, y, mitChance, sichtbar) {
-    const u = szenen_default.umschalten, taktik = [...y.tac.aus > 0 ? u.allevor : [], ...x.tac.sw === "konter" ? u.lauer : []];
-    return waehleFrisch(
-      taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
-      sichtbar
+  // src/kern/zuschauer.js
+  var FINALE = 7e4;
+  var anzahl2 = (c, andrang) => Math.min(c.cap, Math.round(c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1) / 100) * 100);
+  function ligazuschauer(S, m) {
+    const { c, ci, xi } = m.s[0], platz = berechneTabelle(S, ligaVon(S, ci), S.rd).findIndex((z) => z.i === ci) + 1, show = Math.max(0, ...xi.map((id) => spielerVon(c, id)).filter((p) => p?.t === "fliege").map(grad));
+    return anzahl2(
+      c,
+      (0.35 + c.fan / 140 + (19 - platz) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
     );
   }
-
-  // src/kern/standards.js
-  var AUFGABEN = Object.keys(standards_default);
-  var AUFGABE = { elfer: "elf", frei: "frei", halbfeld: "flanke", ecke: "ecke" };
-  var ELFMETER3 = 0.72;
-  var NERVEN = 0.04;
-  var NERVEN_MAX = 0.08;
-  var GEFUEHL = 0.04;
-  var GEFUEHL_MAX = 0.08;
-  var FEHLGRIFF_MAX = 3;
-  var feldspieler = (x) => x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean);
-  function vorsprung2(x, p) {
-    const alle2 = feldspieler(x).map((q) => effektiveStaerke(q, ""));
-    return effektiveStaerke(p, "") - alle2.reduce((s, v) => s + v, 0) / alle2.length;
+  function pokalzuschauer(m, runde) {
+    if (m.neutral) return FINALE;
+    const { c } = m.s[0];
+    return anzahl2(c, 0.5 + c.fan / 160 + runde * 0.05 - (c.price - 16) * 0.03);
   }
-  var nervenstaerke = (x, p) => p ? begrenze(vorsprung2(x, p) * NERVEN, -NERVEN_MAX, NERVEN_MAX) : 0;
-  var elfmeterquote = (x, p) => ELFMETER3 + nervenstaerke(x, p);
-  var schusskraft = (x, p) => 0.6 + 0.4 * effektiveStaerke(p, "") / Math.max(3, x.c.base);
-  var ballgefuehl = (x, p) => 1 + begrenze(vorsprung2(x, p) * GEFUEHL, -GEFUEHL_MAX, GEFUEHL_MAX);
-  function eignung(x, p, art) {
-    if (art === "elf") return elfmeterquote(x, p) * trefferfaktor("elfer", p, p);
-    if (art === "frei") return schusskraft(x, p) * trefferfaktor("frei", p, p);
-    return ballgefuehl(x, p) * flankenfaktor(p);
+  var zuschauertext = (m) => `${m.zu.toLocaleString("de")} Zuschauer`;
+  var GUT = 0.6;
+  var MAU = 0.3;
+  function lage(m) {
+    const { c } = m.s[0], voll = m.zu / c.cap;
+    if (m.neutral) return "finale";
+    if (m.zu > c.cap - 100) return "voll";
+    if (voll >= GUT) return fanstufe(c) <= 1 ? "gutmies" : "gut";
+    return voll >= MAU ? "mau" : "leer";
   }
-  var rangliste = (x, art) => feldspieler(x).map((p) => ({ p, wert: eignung(x, p, art) })).sort((a, b) => b.wert - a.wert).map((q) => q.p);
-  var schuetzen2 = (t, art) => t.standards?.[art] ?? t.vorschlag?.wahl[art] ?? [];
-  function schuetzeFuer(x, art) {
-    const da = feldspieler(x), p = schuetzen2(x, art).map((id) => da.find((q) => q.id === id)).find(Boolean);
-    if (p || !da.length) return p;
-    const liste = rangliste(x, art);
-    return liste[Math.min(x.vorschlag?.fehlgriff[art] ?? 0, liste.length - 1)];
-  }
-  function besetze(x, szene2, a, b, pool) {
-    const art = AUFGABE[szene2], s = art && schuetzeFuer(x, art);
-    if (!s) return [a, b];
-    if (art === "elf" || art === "frei") return [s, s === b ? a : b];
-    return [s === a ? waehle(pool.filter((p) => p !== s)) || a : a, s];
-  }
-  function schlageVor(x, los, blick) {
-    const wahl = {}, fehlgriff = {};
-    for (const art of AUFGABEN) {
-      const liste = rangliste(x, art), daneben = los[art] < blick ? 0 : 1 + Math.floor((los[art] - blick) / (1 - blick) * FEHLGRIFF_MAX), i = Math.max(0, Math.min(daneben, liste.length - 2));
-      fehlgriff[art] = daneben;
-      wahl[art] = liste.slice(i, i + 2).map((p) => p.id);
-    }
-    return { wahl, fehlgriff };
-  }
-  function planeStandards(S, h) {
-    const c = S.clubs[h.club], woche = [S.season, S.rd, S.vorb || 0, S.europawoche ? 1 : 0].join("/"), blick = blickFuerStandards(h), elf = [...c.xi].sort((a, b) => a - b).join();
-    let v = c.vorschlag;
-    if (v?.woche !== woche) v = { woche, los: Object.fromEntries(AUFGABEN.map((art) => [art, zufall()])) };
-    if (v.elf !== elf || v.blick !== blick)
-      v = { ...v, elf, blick, ...schlageVor({ c, xi: c.xi, sl: positionenIn(c.tac.f) }, v.los, blick) };
-    c.vorschlag = v;
-  }
-  function nimmStandardsMit(S, h, x) {
-    planeStandards(S, h);
-    x.standards = { ...x.c.standards };
-    x.vorschlag = x.c.vorschlag;
-  }
-  function waehleSchuetzen(t, art, nr, id) {
-    const liste = [0, 1].map((i) => schuetzen2(t, art)[i] ?? null);
-    if (liste[1 - nr] === id) liste[1 - nr] = liste[nr];
-    liste[nr] = id;
-    t.standards = { ...t.standards, [art]: liste };
-  }
-  function ueberlasseStandards(t) {
-    t.standards = {};
-    if (t.sl && t.vorschlag) t.vorschlag = { ...t.vorschlag, ...schlageVor(t, t.vorschlag.los, t.vorschlag.blick) };
-  }
-
-  // src/kern/spielberechnung.js
-  function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto2) {
-    const c = S.clubs[ci], hu = S.hum.some((h) => h.club === ci);
-    let plan = null;
-    sorgeFuerKader(c);
-    if (hu) ergaenzeElf(c, konto2);
-    else {
-      plan = geplant || planDesComputers(S, ci, gegner);
-      c.tac.f = plan.f;
-      c.tac.aus = 0;
-      c.xi = besteElf(c, konto2);
-    }
-    const x = {
-      ci,
-      c,
-      hu,
-      konto: konto2,
-      xi: [...c.xi],
-      sl: positionenIn(c.tac.f),
-      tac: {
-        ...c.tac,
-        ...plan && { aus: plan.aus, sw: plan.sw }
-      },
-      /** Ausrichtung, zu der ein Computerverein bei Gleichstand zurückkehrt */
-      plan: plan ? plan.aus : 0,
-      eing: eingespieltheit(c),
-      ziel,
-      subs: 3,
-      off: [],
-      on: [],
-      /** Übrige Rufe, wie oft schon welcher, der gerade wirkende Ruf und die Ansprache */
-      rufe: RUFE_PRO_SPIEL,
-      gerufen: {},
-      ruf: null,
-      rede: null,
-      /** Was der Co-Trainer in diesem Spiel gemeldet hat: { min, f, sw, aus } */
-      hinweise: [],
-      shots: 0,
-      yel: [],
-      played: new Set(c.xi)
-    };
-    if (hu)
-      nimmStandardsMit(
-        S,
-        S.hum.find((h) => h.club === ci),
-        x
-      );
-    return x;
-  }
-  var SPITZE = 3;
-  var istGross = (S, wb, club) => {
-    if (pokale_default[wb]) return true;
-    const l = S.ligen?.find((q) => q.id === wb);
-    return !!l && tabellenspitze(S, l).includes(club);
-  };
-  var spitzen = /* @__PURE__ */ new WeakMap();
-  function tabellenspitze(S, l) {
-    const alt = spitzen.get(l);
-    if (alt?.n === l.res.length) return alt.spitze;
-    const spitze = berechneTabelle(S, l).slice(0, SPITZE).map((z) => z.i);
-    spitzen.set(l, { n: l.res.length, spitze });
-    return spitze;
-  }
-  function neuePartie(S, wb, h, a) {
-    const plan = (club, gegner) => {
-      const g = S.hum.find((q) => q.club === club)?.geg;
-      return g?.ci === gegner ? g : void 0;
-    }, ph = plan(h, a), pa = plan(a, h);
-    const konto2 = kontoVon(wb), s = [mannschaftAmSpieltag(S, h, a, pa, ph?.s, konto2), mannschaftAmSpieltag(S, a, h, ph, pa?.s, konto2)];
-    s[0].gross = istGross(S, wb, a);
-    s[1].gross = istGross(S, wb, h);
-    return {
-      wb,
-      s,
-      g: [0, 0],
-      ball: 50,
-      sc: []
-    };
-  }
-  var schnellePartie = (S, wb, h, a, neutral) => ({
-    wb,
-    neutral,
-    schnell: true,
-    s: [h, a].map((ci) => ({ ci, c: S.clubs[ci], hu: false })),
-    g: [0, 0],
-    ball: 50,
-    sc: [],
-    tore: schnelleTore(S, h, a, neutral, 1, 90)
-  });
-  function schnelleTore(S, h, a, neutral, von, bis) {
-    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2, tore = [];
-    for (let min = von; min <= bis; min++)
-      [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
-        if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
-      });
-    return tore;
-  }
-  var starteSpieltag = (S) => S.ligen.filter((l) => ligen_default.find((d) => d.id === l.id).land === "Deutschland").flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
-  var LOCH = 0.65;
-  var loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == null).length;
-  var VORN2 = { T: 0, A: 0.1, M: 0.35, S: 1 };
-  function mannschaftswerte(x, y) {
-    const v = {
-      T: 0,
-      A: 0,
-      M: 0,
-      S: 0
-    };
-    let chef = 0, hintenGeblieben = 0;
-    x.xi.forEach((id, i) => {
-      const p = spielerVon(x.c, id);
-      if (!p) return;
-      const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p);
-      v[x.sl[i]] += e;
-      if (p.t === "abr") hintenGeblieben += e * VORN2[x.sl[i]];
-      if (p.t === "chef") chef = Math.max(chef, grad(p));
-    });
-    const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
-    return {
-      T: Math.max(0.6, v.T) * k,
-      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4 * loecher(x)) * k,
-      M: Math.max(0.6, v.M / 4) * k,
-      A: Math.max(0.4, (VORN2.S * v.S + VORN2.M * v.M + VORN2.A * v.A - hintenGeblieben) / 3.8) * k
-    };
-  }
-  var angreifer = (x) => x.xi.flatMap((id, j) => {
-    const p = spielerVon(x.c, id);
-    return p && p.t !== "abr" ? Array({ T: 0, A: 1, M: 3, S: 7 }[x.sl[j]]).fill(p) : [];
-  });
-  function merkeChance(x, y, art, { a, b, k }, tor) {
-    const fuerB = b !== a ? b : null, ausgang3 = tor ? "tor" : "daneben";
-    if (tor && x.on.includes(a.id)) merke(x, a, "jokertor");
-    if (art === "elfer") {
-      if (fuerB?.t === "ohr") merke(x, b, "geholt");
-      merke(x, a, "elfer" + ausgang3);
-      merke(y, k, tor ? "elferdrin" : "elfergehalten");
-      return;
-    }
-    if (art === "frei") merke(x, a, "frei" + ausgang3);
-    else {
-      merke(x, a, ausgang3);
-      if (tor) merke(x, fuerB, "vorlage");
-    }
-    if (art === "kopf") {
-      merke(x, a, "kopf" + ausgang3);
-      merke(x, fuerB, "flanke" + ausgang3);
-    }
-    if (art === "konter") {
-      merke(x, a, "konter" + ausgang3);
-      if (tor) merke(x, spielerVon(x.c, x.xi[0]), "abwurftor");
-    }
-    merke(y, k, (art === "kopf" ? "kopf" : "") + (tor ? "drin" : "gehalten"));
-  }
-  function verteidiger(x, ohne = []) {
-    const feld2 = x.xi.map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] }).filter((p) => p?.n && !ohne.includes(p.n)), abwehr = feld2.filter((p) => p.pos === "A");
-    return waehle(abwehr.length ? abwehr : feld2)?.n || "Der Zeugwart";
-  }
-  var TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0.75, zweikampf: 0.85 };
-  var trainiert = (art, kraft = 0) => 1 + (TRAINIERT[art] - 1) * kraft;
-  function spieleMinute(S, m, min) {
-    if (m.schnell)
-      return m.tore.filter((t) => t[0] === min).map(([, i]) => {
-        m.g[i]++;
-        return { min, sc: [...m.g] };
-      });
-    const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), eig = m.s.map(eigenschaftenVon), sichtbar = m.s.some((x) => x.hu), gerufen = m.s.map((x) => x.ruf);
-    for (const i of [0, 1]) {
-      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
-      const schuesse = () => m.s.map((q) => q.shots);
-      const scheinangriff = (o) => {
-        const pool = angreifer(y);
-        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a));
-        if (!b) return false;
-        const { szene: szene2, mitChance } = waehleScheinangriff(y.tac);
-        [a, b] = besetze(y, szene2, a, b, pool);
-        const h = verteidiger(x, [o.a, o.b]), t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart", lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, b, k: spielerVon(x.c, x.xi[0]), szene: szene2 }), zeige = (schritt, ex) => melde2(
-          fuelle(
-            szenentext(szene2, schritt, lagen, sichtbar),
-            { v: y.c.s, g: x.c.s, a: a.n, b: b.n, k: t, d: h },
-            1 - i
-          ),
-          "",
-          0,
-          { ci: y.ci, ...ex }
-        );
-        zeige("auf", { st: 1, w: 1700, ball: i ? 58 : 42 });
-        if (mitChance) {
-          y.shots++;
-          zeige("chance", { st: 2, w: 1900, ball: i ? 74 : 26, schuesse: schuesse() });
-        }
-        melde2(
-          fuelle(umschalttext(x, y, mitChance, sichtbar), namen({ ...o, s: a.n, h, t }), i),
-          "",
-          0,
-          {
-            st: 1,
-            w: 2100,
-            ball: 50,
-            konter: true,
-            /* Die vergebene Chance davor gehört dem Gegner */
-            kurz: mitChance && { ci: y.ci, ...kurzeAbwehr(szene2, { a: a.n }, 1 - i) }
-          }
-        );
-        return true;
-      };
-      const weise = spielweise(x.tac), ruf = gerufen[i];
-      verhalle(x, min);
-      if (!x.hu && min === 70) {
-        reagiere(x, y, m.g[i] - m.g[1 - i]);
-        wechsleAutomatisch(x);
-      }
-      if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
-      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
-      if (zufall() < pc) {
-        m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
-        const pool = angreifer(x);
-        if (!pool.length) continue;
-        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]), konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0), ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
-        const turbo = ty === "konter" && zufall() < TURBO_SCHUETZE && spielerMit(x, "turbo");
-        if (turbo) {
-          if (turbo === b) b = a;
-          a = turbo;
-        }
-        if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
-          a = pool.find((p) => p !== b && p.t === "kopf") || a;
-        const szene2 = waehleSzene(ty, x.tac.sw), standard = ty !== "elfer" && !!szenen_default.szenen[szene2].standard, getreten = szene2 === "halbfeld" || szene2 === "ecke";
-        [a, b] = besetze(x, szene2, a, b, pool);
-        if (!getreten && ty !== "frei") {
-          const helfer = { kopf: spielerMit(x, "flanke", a), elfer: spielerMit(x, "ohr", a) }[ty];
-          if (helfer) b = helfer;
-          else if (ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
-        }
-        let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 * schusskraft(x, a);
-        if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
-        pg *= trefferfaktor(ty, a, b, k);
-        if (ty === "konter") pg *= 1.25;
-        if (getreten) pg *= ballgefuehl(x, b);
-        if (ty !== "elfer") pg *= trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
-        if (standard) pg *= trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
-        const o = {
-          a: a.n,
-          b: b.n,
-          k: k ? k.n : "der Aushilfstorwart",
-          d: verteidiger(y),
-          t: spielerVon(x.c, x.xi[0])?.n
-        };
-        const z1 = (st, w, e) => ({
-          st,
-          w,
-          ball: i ? [42, 26, 14, 7][st - 1] : [58, 74, 86, 93][st - 1],
-          ...e
-        }), el = ty === "elfer", lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene: szene2 }), zeige = (vorlage, cls, sc, ex) => melde2(fuelle(vorlage, namen(o), i), cls, sc, ex), text = (schritt) => szenentext(szene2, schritt, lagen, sichtbar);
-        const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
-        if (!gekippt)
-          zeige(
-            ty === "konter" && eig[i].wurf && zufall() < 0.5 ? abwurftext(sichtbar) : text("auf"),
-            "",
-            0,
-            z1(1, 1700, {})
-          );
-        x.shots++;
-        zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
-        zeige(
-          text("mom"),
-          "",
-          0,
-          z1(3, el ? 2600 : 1700, {
-            konter: gekippt
-          })
-        );
-        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, trifft2 = zufall() < begrenze(pg, 0.04, 0.92), fall = wendung && waehleFall2(wendung, szene2, trifft2, sichtbar), ausgang3 = (schritt) => fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt);
-        if (fall)
-          zeige(
-            fall.text,
-            "",
-            0,
-            z1(4, 1900, {
-              konter: gekippt
-            })
-          );
-        if (trifft2) {
-          m.g[i]++;
-          const eigentor = istEigentor(wendung), wer = eigentor ? o.d : a.n;
-          if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
-          if (!m.pokal && !eigentor) a.g++;
-          m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
-          const df = m.g[i] - m.g[1 - i];
-          zeige(
-            ausgang3("tor"),
-            "tor",
-            [...m.g],
-            z1(4, 3600, {
-              who: wer,
-              eigentor,
-              kurz: kurzesTor(szene2, eigentor, o, i),
-              lab: (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") + (!df ? "Der Ausgleich" : df === 1 ? "Die Führung" : df === -1 ? "Der Anschluss" : df < 0 ? "Ergebniskosmetik" : df === 2 ? "Zwei Tore Vorsprung" : "Jetzt wird es ein Torfestival")
-            })
-          );
-          say(
-            (m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim") + (eigentor ? "eigen" : ""),
-            o,
-            "",
-            0,
-            z1(4, 2100, {
-              calm: 1
-            })
-          );
-        } else {
-          merkeChance(x, y, ty, { a, b, k }, false);
-          const vorlage = ausgang3("nix");
-          zeige(
-            vorlage,
-            "",
-            0,
-            z1(4, 2100, {
-              end: 1,
-              kurz: kurzeChance(szene2, wendung, vorlage, o, i),
-              konter: gekippt
-            })
-          );
-        }
-      } else if (x.hu || y.hu) {
-        if (zufall() < 0.03 * r[i].M / r[1 - i].M) {
-          const f = x.xi.slice(1).map((d) => spielerVon(x.c, d)).filter(Boolean), k = spielerVon(y.c, y.xi[0]);
-          if (f.length > 1) {
-            let b = waehle(f), a = waehle(f.filter((p) => p !== b));
-            const szene2 = waehleFehlalarm(x.tac);
-            [a, b] = besetze(x, szene2, a, b, f);
-            const o = {
-              a: a.n,
-              b: b.n,
-              d: verteidiger(y),
-              k: k ? k.n : "Der Aushilfstorwart"
-            };
-            const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene: szene2 }), zeige = (schritt, ex) => melde2(fuelle(szenentext(szene2, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
-            zeige("auf", {
-              st: 1,
-              w: 1700,
-              ball: i ? 40 : 60
-            });
-            zeige("aus", {
-              st: 1,
-              w: 1500,
-              ball: i ? 28 : 72,
-              end: 1
-            });
-          }
-        }
-      }
-      const ohr = eig[i].ohr && zufall() < SCHWALBE && spielerMit(x, "ohr");
-      if (ohr && !x.yel.includes(ohr.id)) {
-        x.yel.push(ohr.id);
-        gibGelb(ohr, x.konto);
-        say("schwalbe", { a: ohr.n }, "y");
-      }
-      if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
-        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
-        if (a) {
-          const glatt = zufall() < 0.07;
-          if (glatt || x.yel.includes(a.id) && zufall() < 0.5) {
-            const frei = x.xi.indexOf(a.id);
-            x.xi[frei] = null;
-            x.off.push(a.id);
-            a.red = glatt ? waehleVergehen(a) : "gelbrot";
-            if (!glatt) streicheGelb(a, x.konto);
-            merke(x, a, "rot");
-            say(
-              "rot" + a.red,
-              {
-                a: a.n
-              },
-              "r"
-            );
-            const um = !x.hu && ordneNachRot(x, y, frei);
-            if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
-          } else if (!x.yel.includes(a.id)) {
-            x.yel.push(a.id);
-            gibGelb(a, x.konto);
-            merke(x, a, "gelb");
-            say(
-              "gelb",
-              {
-                a: a.n
-              },
-              "y"
-            );
-          }
-        }
-      }
-      if (zufall() < 22e-4 * (1 + 0.6 * y.tac.ein)) {
-        const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
-        let a = waehle(pool);
-        const g = pool.find((p) => p.t === "glas");
-        if (g && zufall() < 0.3 * grad(g)) a = g;
-        if (a) {
-          a.inj = zufallszahl(1, 5);
-          a.nu = 1;
-          merke(x, a, "verletzt");
-          say(
-            "verl",
-            {
-              a: a.n
-            },
-            "r"
-          );
-          if (x.hu) out[out.length - 1].stop = x;
-          else wechsleAutomatisch(x);
-        }
-      }
-      for (const id of x.xi) {
-        const p = spielerVon(x.c, id);
-        if (p)
-          p.fit = Math.max(
-            30,
-            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) * (p.pos === "T" ? 0.3 : 1)
-          );
-      }
-    }
-    if (!out.length)
-      m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);
-    return out;
-  }
-  function bankspieler(x) {
-    return x.c.pl.filter((p) => einsatzbereit(p, x.konto) && !x.xi.includes(p.id) && !x.off.includes(p.id));
-  }
-  function wechsle(x, i, id) {
-    x.off.push(x.xi[i]);
-    x.xi[i] = id;
-    x.on.push(id);
-    x.played.add(id);
-    x.subs--;
-  }
-  var WECHSEL_LOHNT = 0.03;
-  function ordnung(x, y) {
-    const w = mannschaftswerte(x, y);
-    return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
-  }
-  function ordneNachRot(x, y, i) {
-    const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
-    let best = { wert: x.sl[i] === "T" ? -Infinity : wert(x.xi) };
-    x.xi.forEach((id, j) => {
-      if (id == null || x.sl[j] === "T") return;
-      for (const rein of [null, neuer || null]) {
-        const w = wert(elfMit(j, rein ? rein.id : id)) - (rein ? WECHSEL_LOHNT : 0);
-        if (w > best.wert + 1e-9) best = { wert: w, j, rein };
-      }
-    });
-    if (best.j == null) return;
-    const a = spielerVon(x.c, x.xi[best.j]);
-    x.xi = elfMit(best.j, a.id);
-    if (best.rein) wechsle(x, i, best.rein.id);
-    return { a, rein: best.rein };
-  }
-  var ersatzFuer = (x, i) => bankspieler(x).filter((b) => b.pos === "T" === (x.sl[i] === "T")).sort((a, b) => effektiveStaerke(b, x.sl[i]) - effektiveStaerke(a, x.sl[i]))[0];
-  function ersetzeVerletzte(x) {
-    const wechsel = [];
-    x.xi.forEach((id, i) => {
-      const raus = spielerVon(x.c, id), rein = raus?.inj && x.subs > 0 && ersatzFuer(x, i);
-      if (!rein) return;
-      wechsle(x, i, rein.id);
-      wechsel.push({ raus, rein });
-    });
-    return wechsel;
-  }
-  function wechsleAutomatisch(x) {
-    x.xi.forEach((id, i) => {
-      const p = spielerVon(x.c, id);
-      if (!p || !x.subs) return;
-      const q = ersatzFuer(x, i);
-      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
-        wechsle(x, i, q.id);
-    });
-  }
+  var zuschauerspruch = (m) => `${zuschauertext(m)}. ${waehleFrisch(zuschauer_default[lage(m)])}`;
 
   // src/kern/europa.js
   var EUROPA = [
@@ -10320,6 +10459,7 @@ button.breit {
       const mensch = S.hum.some((h) => h.club === p.h || h.club === p.a), m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.neutral);
       m.neutral = p.neutral;
       m.pokal = { ...p, hin: p.einzeln ? null : S.eu[p.k].runden.at(-1)[p.nr].hin };
+      if (mensch) m.zu = pokalzuschauer(m, rundennummer(S, p.k));
       return m;
     });
   }
@@ -10424,6 +10564,7 @@ button.breit {
   function trageEuropaEin(S, d) {
     const sieger = [];
     for (const m of d) {
+      vergissPokaltore(S, m);
       const p = S.eu[m.wb].runden.at(-1)[m.pokal.nr], w = siegerVon(m);
       p[m.pokal.spiel === 1 || m.pokal.einzeln ? "hin" : "rueck"] = [...m.g];
       if (w == null) continue;
@@ -10542,7 +10683,6 @@ button.breit {
       return false;
     });
   }
-  var zuschauer = (c, andrang) => Math.round(c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1) / 100) * 100;
   var fehlendeLieblinge = (S) => new Map(
     S.hum.map((h) => {
       const p = liebling(S.clubs[h.club]);
@@ -10585,6 +10725,7 @@ button.breit {
       if (partien.length) l.res.push(partien.map((m) => [...m.g]));
       else spieleHintergrund(S, l);
     }
+    for (const m of day) if (m.s.some((x) => x.hu)) m.zu ??= ligazuschauer(S, m);
     const fehlten = fehlendeLieblinge(S);
     for (const h of S.hum) delete S.clubs[h.club].gruende;
     const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
@@ -10608,11 +10749,7 @@ button.breit {
         if (!i) {
           const show = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
           aendereStimmung(c, "fan", PUBLIKUM.fan * show, "Show im Tor");
-          const z = zuschauer(
-            c,
-            (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
-          );
-          b.push(...heimspielzeilen(S, h, z));
+          b.push(...heimspielzeilen(S, h, m.zu));
         }
         b.push(...spieltagszeilen(S, h, { platz: rk, tore: m.g[i], sieg: d > 0, zielErreicht }));
         const personal2 = personalkosten(S, h);
@@ -10681,6 +10818,7 @@ button.breit {
     }
     for (const m of d) {
       const w = siegerVon(m), pokal = pokale_default[m.wb], nr = runden[m.wb], finale = S.eu[m.wb].sieger != null, national = m.wb === "P";
+      if (m.s.some((x) => x.hu)) m.zu ??= pokalzuschauer(m, nr);
       m.s.forEach((x, i) => {
         const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
         if (!x.hu) return;
@@ -10689,10 +10827,9 @@ button.breit {
         delete h.geuebt;
         if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
         else if (!i || national) {
-          const heim = m.s[0].c, z = zuschauer(heim, 0.5 + heim.fan / 160 + nr * 0.05 - (heim.price - 16) * 0.03);
           b.push([
-            z.toLocaleString("de") + (national ? " Zuschauer, die Hälfte" : " Zuschauer"),
-            Math.round(z * heim.price / (national ? 2e3 : 1e3)),
+            zuschauertext(m) + (national ? ", die Hälfte" : ""),
+            Math.round(m.zu * m.s[0].c.price / (national ? 2e3 : 1e3)),
             "eintritt"
           ]);
         }
@@ -11201,15 +11338,15 @@ button.breit {
       s
     );
   }
-  function leerlauf(lage) {
+  function leerlauf(lage2) {
     if (zufall() < LAGE2) {
-      const passend = leerlauflagen(lage).map(([k, s]) => [leerlauf_default.lagen[k].filter((t) => !neulich(t, RUHE3)), s]).filter(([texte]) => texte.length);
+      const passend = leerlauflagen(lage2).map(([k, s]) => [leerlauf_default.lagen[k].filter((t) => !neulich(t, RUHE3)), s]).filter(([texte]) => texte.length);
       if (passend.length) {
         const [texte, s] = waehle(passend);
-        return fuelleFuer(lage.m, waehleFrisch(texte), s);
+        return fuelleFuer(lage2.m, waehleFrisch(texte), s);
       }
     }
-    return fuelleFuer(lage.m, waehleFrisch(leerlauf_default.alle), -1);
+    return fuelleFuer(lage2.m, waehleFrisch(leerlauf_default.alle), -1);
   }
   var anlass = (art) => waehleFrisch(leerlauf_default.anlass[art]);
   function schlusswort(m, [e, g]) {
@@ -11219,11 +11356,11 @@ button.breit {
 
   // src/oberflaeche/standards.js
   function platzknopf(x, art, nr) {
-    const id = schuetzen2(x, art)[nr], p = id != null && spielerVon(x.c, id), offen = zustand.standard?.art === art && zustand.standard.nr === nr;
+    const id = schuetzen(x, art)[nr], p = id != null && spielerVon(x.c, id), offen = zustand.standard?.art === art && zustand.standard.nr === nr;
     return `<button data-a="std" data-v="${art}/${nr}" class="${offen ? "on" : ""}" aria-expanded="${offen}">${nr + 1}. ${p ? sicher(p.n) : "niemand"}${p && !feldspieler(x).includes(p) ? ' <small class="r">fehlt</small>' : ""}</button>`;
   }
   function auswahl(x, { art, nr }) {
-    const jetzt = schuetzen2(x, art);
+    const jetzt = schuetzen(x, art);
     return `<div class="stdwahl"><p class="y">Wer ist Schütze Nummer ${nr + 1}?</p><p class="dim">${standards_default[art].hilft}</p><div class="schuetzen">${feldspieler(x).map((p) => {
       const k = jetzt.indexOf(p.id);
       return `<button class="pl ${k < 0 ? "" : "passt"}" data-a="stdwer" data-v="${p.id}" aria-pressed="${k === nr}"><b class="y">${k < 0 ? "–" : k + 1 + "."}</b><span>${kuerzel(p.pos)} ${sicher(p.n)}</span><i class="y" title="Stärke heute">${alsStaerke(effektiveStaerke(p, ""))}</i>${faehigkeitszeile(p)}</button>`;
@@ -11233,7 +11370,7 @@ button.breit {
     const alles = AUFGABEN.every((art) => !x.standards?.[art]), co = mitarbeiterAuf(h, "co") ? "Co-Trainer" : "Zeugwart";
     return `<div class="box standards"><h2>Standards</h2><p class="dim">Der Erste tritt an. Fehlt er, springt der Zweite ein.</p>${AUFGABEN.map(
       (art) => {
-        const keiner = !schuetzen2(x, art).some((id) => feldspieler(x).some((p) => p.id === id)), ersatz = keiner && schuetzeFuer(x, art);
+        const keiner = !schuetzen(x, art).some((id) => feldspieler(x).some((p) => p.id === id)), ersatz = keiner && schuetzeFuer(x, art);
         return `<p>${standards_default[art].name} <small class="dim">${x.standards?.[art] ? "selbst gewählt" : `<span class="fest">vom ${co}</span>`}</small></p><div class="paar">${platzknopf(x, art, 0)}${platzknopf(x, art, 1)}</div>${ersatz ? `<p class="r">Beide fehlen. Dann tritt ${sicher(ersatz.n)} an.</p>` : ""}${zustand.standard?.art === art ? auswahl(x, zustand.standard) : ""}`;
       }
     ).join("")}<button data-a="stdauto" class="breit ${alles ? "on" : ""}">Automatisch</button><p class="dim erklaerung">${co === "Co-Trainer" ? "Automatisch entscheidet der Co-Trainer, jede Woche neu. Je mehr Sterne er hat, desto öfter findet er den Besten. Unfehlbar ist keiner." : "Ohne Co-Trainer schlägt der Zeugwart jemanden vor, jede Woche neu. Er liegt oft daneben."}</p></div>`;
@@ -11301,11 +11438,8 @@ button.breit {
     };
     setzeAnlass("anpfiff", 0);
     zustand.partie.show = zustand.partie.hg[0];
-    zustand.partie.lines.push({
-      min: 0,
-      k: "y",
-      t: `${naechstesDatum(zustand.spiel)}: Anpfiff auf allen Plätzen!`
-    });
+    zustand.partie.q = zustand.partie.hg.map((g) => ({ g, hu: true, vor: true, t: zuschauerspruch(d[g]) }));
+    zeigeZeile(zustand.partie.q.shift());
     zeichne();
     taktgeber();
   }
@@ -11428,6 +11562,10 @@ button.breit {
     zustand.partie.min++;
     zustand.partie.wait = RUHIGE_MINUTE;
     zustand.partie.sz = null;
+    if (zustand.partie.min === 1) {
+      zustand.partie.show = zustand.partie.hg[0];
+      zustand.partie.lines.push({ min: 0, k: "y", t: `${naechstesDatum(zustand.spiel)}: Anpfiff auf allen Plätzen!` });
+    }
     for (const g of zustand.partie.hg)
       if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
     if (zustand.partie.min === 91) {
@@ -11543,10 +11681,13 @@ button.breit {
       return `<span style="${trikotfarben(P.trikots[g][i])}">${fans.join(" ")}</span>`;
     }).join("")}</div>`;
   }
+  var torzeile = ({ lab, zaehler: zaehler2 = "" }) => zaehler2.length > 40 ? zaehler2 : [lab, zaehler2].filter(Boolean).join(". ");
   function szene(l) {
     const P = zustand.partie;
     if (!l)
       return `<div id="sz">${P.min < 6 && !P.abschnitt ? `<p class="wer c">${naechstesDatum(zustand.spiel)}</p>` : ""}<p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
+    if (l.vor)
+      return `<div id="sz"><p class="wer c">${naechstesDatum(zustand.spiel)}</p><p class="t" id="ty">${zeilentext(l)}</p></div>`;
     const s = seiteVon(l), trikot2 = P.trikots[l.g][s], schild = namensschild(P.d[l.g].s[s].c.s, trikot2), own = eigene(l), feld2 = (klasse, absender, inhalt) => `<div id="sz" class="${klasse} ${s ? "gast" : "heim"}" style="${trikotfarben(trikot2)}"><p class="wer ${own ? "y" : "p"}">${absender}</p>${inhalt}</div>`, text = `<p class="t ${l.k}" id="ty">${zeilentext(l)}</p>`;
     if (l.es)
       return feld2(
@@ -11559,7 +11700,7 @@ button.breit {
       return feld2(
         own ? "tor" : "geg",
         `Tor für ${schild}`,
-        `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot2)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`
+        `<p class="big ${l.zaehler ? "eng" : ""}">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot2)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p class="dazu">${sicher(torzeile(l))}</p>`
       );
     const ruhig = l.end || l.calm, balken2 = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
     return feld2(
@@ -11666,7 +11807,7 @@ button.breit {
       return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${sicher(u)}</small>` : ""}</span>`;
     };
     const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<b>${zustand.partie.sc[zustand.partie.show].join(":")}</b>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
-    const y = scrollY, top = `<div class="head"><span class="y">${m.pokal ? pokale_default[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
+    const y = scrollY, top = `<div class="head woche"><span class="y">${m.pokal ? pokale_default[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}<span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench;
@@ -12086,7 +12227,7 @@ button.breit {
   function ergebniskasten(b) {
     if (!b) return "";
     const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${trennbar(b.s[i].s)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – ");
-    return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
+    return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}</div>`;
   }
   function cheftermin(h) {
     return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
@@ -12820,8 +12961,8 @@ button.breit {
     return waehle(auslosung_default.eigener[neutral ? "neutral" : (heim ? "heim" : "gast") + (einzeln ? "" : "hin")]);
   }
   function spruchZumGegner(k, p) {
-    const S = zustand.spiel, v = eigener(p), g = p.a === v ? p.b : p.a, d = vereinsstaerke(S.clubs[g]) - vereinsstaerke(S.clubs[v]), lage = S.hum.some((h) => h.club === g) ? "manager" : k === "P" && !ligaVon(S, g) ? "amateur" : d > KLAR2 ? "stark" : d < -KLAR2 ? "schwach" : k === "P" ? "gleich" : "europa";
-    return waehle(auslosung_default.gegner[lage]).replace("{v}", S.clubs[v].s).replace("{g}", S.clubs[g].s);
+    const S = zustand.spiel, v = eigener(p), g = p.a === v ? p.b : p.a, d = vereinsstaerke(S.clubs[g]) - vereinsstaerke(S.clubs[v]), lage2 = S.hum.some((h) => h.club === g) ? "manager" : k === "P" && !ligaVon(S, g) ? "amateur" : d > KLAR2 ? "stark" : d < -KLAR2 ? "schwach" : k === "P" ? "gleich" : "europa";
+    return waehle(auslosung_default.gegner[lage2]).replace("{v}", S.clubs[v].s).replace("{g}", S.clubs[g].s);
   }
   var mischt = 0;
   var wartet = 0;

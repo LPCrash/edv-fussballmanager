@@ -5,6 +5,8 @@ import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
 import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
+import { vergissPokaltore } from "./torzaehler.js";
+import { pokalzuschauer } from "./zuschauer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { DEUTSCHE_LIGEN, amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
@@ -241,6 +243,7 @@ export function starteEuropa(S) {
       m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.neutral);
     m.neutral = p.neutral;
     m.pokal = { ...p, hin: p.einzeln ? null : S.eu[p.k].runden.at(-1)[p.nr].hin };
+    if (mensch) m.zu = pokalzuschauer(m, rundennummer(S, p.k));
     return m;
   });
 }
@@ -385,6 +388,7 @@ export function spieleAuslandspokale(S) {
 export function trageEuropaEin(S, d) {
   const sieger = [];
   for (const m of d) {
+    vergissPokaltore(S, m);
     const p = S.eu[m.wb].runden.at(-1)[m.pokal.nr],
       w = siegerVon(m);
     p[m.pokal.spiel === 1 || m.pokal.einzeln ? "hin" : "rueck"] = [...m.g];

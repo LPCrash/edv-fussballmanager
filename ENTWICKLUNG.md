@@ -187,6 +187,11 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Wirkung:** Unter 24 bestimmt Talent, wie viel jemand im Sommer dazulernt. Ab 24 macht es nur noch −0,06 bis +0,04 Stärke pro Sommer aus.
 - Neue Spieler entstehen immer über `spieler.js` und bekommen dort ihr Talent. In `spieler.json` steht keines: Es wird bei jedem neuen Spiel ausgelost, sonst wäre es beim zweiten Mal nicht mehr geheim.
 
+## Zuschauer und Torzähler
+
+- **Zuschauer** (`src/kern/zuschauer.js`): Die Zahl steht beim Anpfiff fest (`m.zu`, nur Partien mit Manager) und wird genau so abgerechnet. Liga: Tabellenplatz und Laune vor dem Spiel, Preis, Liga, Fliegenfänger im Tor der Startelf. Pokal: Laune, Preis, Runde. Das neutrale Finale hat immer 70.000, abgerechnet wird dort ein fester Anteil. Vor der ersten Minute steht die Zahl mit einem Spruch aus `zuschauer.json` im Szenenfeld (Zeile mit `vor`), danach in der Kopfzeile und in der Zeitung.
+- **Torzähler** (`src/kern/torzaehler.js`): Ligatore in `p.g`, Pokaltore in `p.gp` je Wettbewerb, beide bis zum Sommer. Eigentore und Elfmeterschießen zählen nicht. Im Pokal gibt es die Zahl nur für Spieler der Manager. `null` heißt unbekannt: Der Spieler war bei einem Computerverein, der im Hintergrund getroffen hat. `S.torzaehler` ist die Saison, in der Pokaltore von Anfang an gezählt wurden, ältere Spielstände zeigen sie erst ab der nächsten. Sprüche zum 1., 10., 20. und 30. Tor und ab drei Toren in einem Spiel stehen in `torzaehler.json`, höchstens drei Zeilen bei großer Handyschrift. Ein langer Zähler verdrängt „Die Führung“ aus der Torszene.
+
 ## Spieltagstexte und Trikots
 
 - **Texte** (`spieltexte.json`): `{a}` Schütze, `{b}` Mitspieler und `{v}` Verein gehören zur handelnden Mannschaft, `{k}` Torwart, `{d}` Abwehrspieler und `{g}` Verein zum Gegner. `src/kern/spieltexte.js` füllt sie und merkt sich zu jedem Namen die Seite. Die ersten Sätze einer Szene (`auf`) und alle Tore nennen `{v}`.

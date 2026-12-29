@@ -13,6 +13,8 @@ export const spielbericht = (m, anlass) => ({
   anlass,
   s: m.s.map(({ c }) => ({ s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
   g: [...m.g],
+  /** Fehlt bei Testspielen */
+  zu: m.zu,
   zusatz: m.elf ? `${m.elf.join(":")} n.E.` : m.nv ? "n.V." : "",
   tore: [0, 1].map((i) => schuetzen(m, i)),
 });

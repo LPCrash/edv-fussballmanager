@@ -1,0 +1,36 @@
+{
+  "voll": [
+    "Ausverkauft! Der Platzwart steht auf der Leiter.",
+    "Ausverkauft! Sogar der Zeugwart musste Eintritt zahlen.",
+    "Ausverkauft! Auf dem Flutlichtmast ist noch ein Platz frei.",
+    "Ausverkauft! Die Bratwurst wird rationiert."
+  ],
+  "gut": [
+    "Die Kurve singt schon, fast den richtigen Text.",
+    "Vor dem Bierstand steht eine zweite Kurve.",
+    "Der Ordner hat schon drei Trompeten eingesammelt.",
+    "Der Parkplatz ist voll, der Acker daneben auch."
+  ],
+  "gutmies": [
+    "Viele haben Pfeifen dabei. Der Schiri ist nicht gemeint.",
+    "Die Kurve schweigt. Sie kann das sehr laut.",
+    "Auf den Transparenten stehen Wörter, die keiner vorliest."
+  ],
+  "mau": [
+    "Die Hälfte steht noch an der Bratwurst.",
+    "Auf den Rängen darf man die Beine ausstrecken.",
+    "Die Welle braucht heute mehrere Anläufe.",
+    "Der Rest hört Radio und streicht den Zaun."
+  ],
+  "leer": [
+    "Der Stadionsprecher begrüßt jeden einzeln.",
+    "Heute hat jeder seine eigene Bank.",
+    "Der Wurstverkäufer kennt alle beim Vornamen.",
+    "Die Tauben sind in der Überzahl."
+  ],
+  "finale": [
+    "Finale! Karten gibt es nur noch gegen Kleinwagen.",
+    "Finale! Beide Kurven singen, keine hört zu.",
+    "Finale! Sogar die Schwiegermutter wollte eine Karte."
+  ]
+}

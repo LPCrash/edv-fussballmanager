@@ -7,7 +7,7 @@ import { kontoVon, verbucheKarten } from "./karten.js";
 import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
 import { PUBLIKUM } from "./eigenschaften.js";
-import { andrangsfaktor, bewerteErgebnis, erwartung, feiereLiebling, liebling, waehleLiebling } from "./fans.js";
+import { bewerteErgebnis, erwartung, feiereLiebling, liebling, waehleLiebling } from "./fans.js";
 import { aendereStimmung } from "./verein.js";
 import {
   bucheAbrechnung,
@@ -32,6 +32,7 @@ import {
   spieleAuslandspokale,
   trageEuropaEin,
 } from "./europa.js";
+import { ligazuschauer, pokalzuschauer, zuschauertext } from "./zuschauer.js";
 import { planeGegner } from "./beobachtung.js";
 import { beginneWinter } from "./vorbereitung.js";
 import {
@@ -39,7 +40,6 @@ import {
   SPIELTAGE,
   loseAufsteiger,
   berechneTabelle,
-  ligadaten,
   ligaVon,
   saisonziel,
   spieleHintergrund,
@@ -60,9 +60,6 @@ function heile(c, europa) {
     return false;
   });
 }
-
-const zuschauer = (c, andrang) =>
-  Math.round((c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1)) / 100) * 100;
 
 /** Der Publikumsliebling jedes Managers, der für dieses Spiel verletzt oder gesperrt war. */
 const fehlendeLieblinge = (S) =>
@@ -129,6 +126,8 @@ export function schliesseSpieltagAb(S, day) {
     if (partien.length) l.res.push(partien.map((m) => [...m.g]));
     else spieleHintergrund(S, l);
   }
+  /* Fehlt in Spielen, die vor 0.2.14 begonnen haben */
+  for (const m of day) if (m.s.some((x) => x.hu)) m.zu ??= ligazuschauer(S, m);
   const fehlten = fehlendeLieblinge(S);
   for (const h of S.hum) delete S.clubs[h.club].gruende;
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
@@ -162,11 +161,7 @@ export function schliesseSpieltagAb(S, day) {
       if (!i) {
         const show = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
         aendereStimmung(c, "fan", PUBLIKUM.fan * show, "Show im Tor");
-        const z = zuschauer(
-          c,
-          (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
-        );
-        b.push(...heimspielzeilen(S, h, z));
+        b.push(...heimspielzeilen(S, h, m.zu));
       }
       b.push(...spieltagszeilen(S, h, { platz: rk, tore: m.g[i], sieg: d > 0, zielErreicht }));
       const personal = personalkosten(S, h);
@@ -246,6 +241,7 @@ export function schliesseEuropawocheAb(S, d) {
       nr = runden[m.wb],
       finale = S.eu[m.wb].sieger != null,
       national = m.wb === "P";
+    if (m.s.some((x) => x.hu)) m.zu ??= pokalzuschauer(m, nr);
     m.s.forEach((x, i) => {
       const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
       if (!x.hu) return;
@@ -261,11 +257,9 @@ export function schliesseEuropawocheAb(S, d) {
       if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
       else if (!i || national) {
         /* Im deutschen Pokal teilen sich beide Vereine die Einnahmen */
-        const heim = m.s[0].c,
-          z = zuschauer(heim, 0.5 + heim.fan / 160 + nr * 0.05 - (heim.price - 16) * 0.03);
         b.push([
-          z.toLocaleString("de") + (national ? " Zuschauer, die Hälfte" : " Zuschauer"),
-          Math.round((z * heim.price) / (national ? 2000 : 1000)),
+          zuschauertext(m) + (national ? ", die Hälfte" : ""),
+          Math.round((m.zu * m.s[0].c.price) / (national ? 2000 : 1000)),
           "eintritt",
         ]);
       }

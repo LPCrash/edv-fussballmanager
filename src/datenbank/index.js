@@ -24,10 +24,12 @@ import SPONSOREN from "./sponsoren.json" with { type: "json" };
 import STANDARDS from "./standards.json" with { type: "json" };
 import SZENEN from "./szenen.json" with { type: "json" };
 import TESTSPIELE from "./testspiele.json" with { type: "json" };
+import TORZAEHLER from "./torzaehler.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
 import TRANSFERS from "./transfers.json" with { type: "json" };
 import VEREINE from "./vereine.json" with { type: "json" };
 import VORSTAND from "./vorstand.json" with { type: "json" };
+import ZUSCHAUER from "./zuschauer.json" with { type: "json" };
 
 export {
   AUSLOSUNG,
@@ -54,8 +56,10 @@ export {
   STANDARDS,
   SZENEN,
   TESTSPIELE,
+  TORZAEHLER,
   TRAINING,
   TRANSFERS,
   VEREINE,
   VORSTAND,
+  ZUSCHAUER,
 };

@@ -1,4 +1,5 @@
 /* Ligen: Spielplan, Tabelle, neues Spiel, neue Saison mit Auf- und Abstieg */
+import { beginneTorzaehler } from "./torzaehler.js";
 import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
@@ -86,6 +87,7 @@ export function neuesSpiel(hum) {
   const { vor, damals } = erfindeVorsaison(S);
   S.vor = vor;
   S.archiv = [packeSaison(damals, vor)];
+  beginneTorzaehler(S);
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   hum.forEach((h) => {
@@ -228,6 +230,7 @@ function altereKader(c, manager) {
       g: 0,
     });
     kartenImSommer(p);
+    delete p.gp;
     delete p.ausfall;
     delete p.praxis;
     return p;
@@ -292,6 +295,7 @@ export function neueSaison(S) {
   S.ligen = S.ligen.map((l) => neueLiga(l.id, l.cl));
   S.phase = "office";
   S.turn = 0;
+  beginneTorzaehler(S);
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   S.hum.forEach((h) => {

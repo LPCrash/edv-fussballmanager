@@ -43,6 +43,7 @@ import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js
 import { halteAnsprache, rufe } from "../kern/rufe.js";
 import { zufallszahl } from "../kern/helfer.js";
 import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
+import { zuschauerspruch, zuschauertext } from "../kern/zuschauer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 import { standardsAufDerBank } from "../oberflaeche/standards.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
@@ -87,11 +88,9 @@ export function anpfiff() {
   };
   setzeAnlass("anpfiff", 0);
   zustand.partie.show = zustand.partie.hg[0];
-  zustand.partie.lines.push({
-    min: 0,
-    k: "y",
-    t: `${naechstesDatum(zustand.spiel)}: Anpfiff auf allen Plätzen!`,
-  });
+  /* Vor dem Anpfiff: wie voll es ist, für jede Partie eines Managers eine Zeile */
+  zustand.partie.q = zustand.partie.hg.map((g) => ({ g, hu: true, vor: true, t: zuschauerspruch(d[g]) }));
+  zeigeZeile(zustand.partie.q.shift());
   zeichne();
   taktgeber();
 }
@@ -245,6 +244,10 @@ export function berechneMinute() {
   zustand.partie.min++;
   zustand.partie.wait = RUHIGE_MINUTE;
   zustand.partie.sz = null;
+  if (zustand.partie.min === 1) {
+    zustand.partie.show = zustand.partie.hg[0];
+    zustand.partie.lines.push({ min: 0, k: "y", t: `${naechstesDatum(zustand.spiel)}: Anpfiff auf allen Plätzen!` });
+  }
   /* Jeder Spruch bleibt sechs Minuten stehen, sonst kann ihn keiner lesen */
   for (const g of zustand.partie.hg)
     if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
@@ -381,11 +384,18 @@ function raenge(g, s) {
     .join("")}</div>`;
 }
 
+/** Unter dem Torschützen: Bedeutung des Tors und Zähler. Mit Spruch steht der Zähler allein, sonst wird es
+    bei großer Schrift auf dem Handy zu eng. */
+const torzeile = ({ lab, zaehler = "" }) =>
+  zaehler.length > 40 ? zaehler : [lab, zaehler].filter(Boolean).join(". ");
+
 /** Das große Feld: oben der Absender, darunter der Text der Szene. */
 function szene(l) {
   const P = zustand.partie;
   if (!l)
     return `<div id="sz">${P.min < 6 && !P.abschnitt ? `<p class="wer c">${naechstesDatum(zustand.spiel)}</p>` : ""}<p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
+  if (l.vor)
+    return `<div id="sz"><p class="wer c">${naechstesDatum(zustand.spiel)}</p><p class="t" id="ty">${zeilentext(l)}</p></div>`;
   const s = seiteVon(l),
     trikot = P.trikots[l.g][s],
     schild = namensschild(P.d[l.g].s[s].c.s, trikot),
@@ -404,7 +414,7 @@ function szene(l) {
     return feld(
       own ? "tor" : "geg",
       `Tor für ${schild}`,
-      `<p class="big">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p>${sicher(l.lab)}</p>`,
+      `<p class="big ${l.zaehler ? "eng" : ""}">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p class="dazu">${sicher(torzeile(l))}</p>`,
     );
   const ruhig = l.end || l.calm,
     balken = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
@@ -587,7 +597,7 @@ export function zeichneSpieltag() {
     };
   const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<b>${zustand.partie.sc[zustand.partie.show].join(":")}</b>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
-    top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
+    top = `<div class="head woche"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}<span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
   let h;
   if (zustand.partie.bench) {
     const x = zustand.partie.bench;

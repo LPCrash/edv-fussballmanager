@@ -754,6 +754,19 @@ p .me {
   font-size: clamp(58px, 19vw, 92px);
   line-height: 0.85;
 }
+#sz.tor,
+#sz.geg {
+  padding-block: 4px;
+}
+/* Mit Torzähler braucht der Text darunter mehr Platz */
+#sz .big.eng {
+  font-size: clamp(40px, 11.5vw, 72px);
+}
+#sz .dazu {
+  margin-top: 4px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
 @keyframes fl {
   50% {
     background: #fff;

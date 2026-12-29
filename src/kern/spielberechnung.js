@@ -40,8 +40,10 @@ import {
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
+import { zaehleTor } from "./torzaehler.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
+import { ligazuschauer } from "./zuschauer.js";
 
 /** `geplant` und `ziel` stammen aus der Gegnerplanung: Was der Computer spielt und welche
     Schwachstelle der Gegner dieser Mannschaft hat. `konto` entscheidet, wer gesperrt ist. */
@@ -165,7 +167,13 @@ export function schnelleTore(S, h, a, neutral, von, bis) {
 export const starteSpieltag = (S) =>
   S.ligen
     .filter((l) => LIGEN.find((d) => d.id === l.id).land === "Deutschland")
-    .flatMap((l) => l.fx[S.rd].map(([h, a]) => neuePartie(S, l.id, h, a)));
+    .flatMap((l) =>
+      l.fx[S.rd].map(([h, a]) => {
+        const m = neuePartie(S, l.id, h, a);
+        if (m.s.some((x) => x.hu)) m.zu = ligazuschauer(S, m);
+        return m;
+      }),
+    );
 
 /** Sicherheit hinten je leerem Platz in der Abwehr. Ohne diesen Abzug wäre ein fehlender Verteidiger
     harmloser als ein fehlender Stürmer, und Umstellen nach Rot lohnte sich nie. */
@@ -449,15 +457,16 @@ export function spieleMinute(S, m, min) {
         const eigentor = istEigentor(wendung),
           wer = eigentor ? o.d : a.n;
         if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
-        if (!m.pokal && !eigentor) a.g++;
         m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
+        const zaehler = eigentor ? "" : zaehleTor(S, m, x, a, m.sc.filter((t) => t[1] === i && t[2] === wer).length, sichtbar);
         const df = m.g[i] - m.g[1 - i];
         zeige(
           ausgang("tor"),
           "tor",
           [...m.g],
-          z1(4, 3600, {
+          z1(4, 3600 + 20 * zaehler.length, {
             who: wer,
+            zaehler,
             eigentor,
             kurz: kurzesTor(szene, eigentor, o, i),
             lab:
