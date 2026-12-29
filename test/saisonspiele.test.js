@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { beendeteSaison } from "../src/kern/archiv.js";
 import { spieleDurch, spielePokaleDurch, starteEuropa } from "../src/kern/europa.js";
-import { ligadatum, pokaldatum } from "../src/kern/kalender.js";
+import { heute, ligadatum, pokaldatum } from "../src/kern/kalender.js";
 import { neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { saisonspiele } from "../src/kern/saisonspiele.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -29,6 +29,16 @@ test("Liga samstags von August bis Mai, Pokal mittwochs, dazwischen Winterpause"
     assert.match(ligadatum(t), /^Sa\., /);
     assert.match(pokaldatum(t), /^Mi\., /);
   }
+});
+
+test("Heute ist ein Tag zwischen dem letzten und dem nächsten Spiel", () => {
+  const tag = (S) => heute({ vorb: 0, ...S }, 2);
+  assert.equal(tag({ vorb: 1 }), "Montag, 5. August");
+  assert.equal(tag({ vorb: 2 }), "Montag, 12. August");
+  assert.equal(tag({ rd: 0 }), "Montag, 19. August");
+  assert.equal(tag({ rd: 1, europawoche: true }), "Montag, 26. August");
+  assert.equal(tag({ rd: 1, europawoche: false, ergebnis: "P" }), "Donnerstag, 29. August");
+  assert.equal(tag({ rd: 17, ergebnis: null }), "Montag, 20. Januar");
 });
 
 test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
