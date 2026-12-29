@@ -9,7 +9,7 @@ export const zustand = {
   spiel: null,
   partie: null,
   reiter: "buero",
-  /** Gewählte Tabelle: Liga oder Pokal, null für die eigene Liga */
+  /** Gewählte Tabelle: Liga, Pokal oder "spiele", null für die Startansicht */
   wettbewerb: null,
   /** Gewählte Saison, null für die laufende */
   saison: null,
@@ -47,7 +47,8 @@ export function neueMarktseite(teil = "kaufen") {
 }
 neueMarktseite();
 
-/** Die Tabellenseite beginnt wieder bei der eigenen Liga in der laufenden Saison. */
+/** Die Tabellenseite beginnt wieder von vorn in der laufenden Saison: im Büro bei den Saisonspielen, nach
+    dem Spieltag bei der eigenen Liga oder dem gespielten Pokal. */
 export function ordneTabellenseite() {
   Object.assign(zustand, {
     wettbewerb: null,

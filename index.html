@@ -9822,7 +9822,7 @@ button.breit {
     spiel: null,
     partie: null,
     reiter: "buero",
-    /** Gewählte Tabelle: Liga oder Pokal, null für die eigene Liga */
+    /** Gewählte Tabelle: Liga, Pokal oder "spiele", null für die Startansicht */
     wettbewerb: null,
     /** Gewählte Saison, null für die laufende */
     saison: null,
@@ -11816,7 +11816,7 @@ button.breit {
     team: { titel: "Team", ansicht: ansicht6 },
     markt: { titel: "Markt", ansicht },
     geld: { titel: "Geld", ansicht: ansicht3 },
-    tab: { titel: "Stats", ansicht: ansicht5 }
+    tab: { titel: "Stats", ansicht: () => ansicht5("spiele") }
   };
   function kopfzeile() {
     const h = aktuellerManager(), c = aktuellerVerein();
