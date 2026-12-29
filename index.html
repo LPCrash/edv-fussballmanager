@@ -10987,7 +10987,7 @@ button.breit {
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench;
-      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div>${standardsAufDerBank(x, managerVon2(x))}<div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${standardsAufDerBank(x, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="row" style="margin-top:14px">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : hs.filter((x) => !partieMit(x).aus).map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
@@ -11954,13 +11954,12 @@ button.breit {
       c.tac.f,
       Object.keys(formationen_default).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`])
     )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext2(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
-${standardsImTeam()}
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,
       c,
       bank
-    )}`;
+    )}${standardsImTeam()}`;
   }
   var aktionen8 = {
     form(v) {
