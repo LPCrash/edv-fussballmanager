@@ -49,6 +49,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Kalender und Saisonspiele
 
 - **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, Winterpause nach dem 17. Spieltag, Wintervorbereitung vom 6. bis 19. Januar, 18. Spieltag am 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend donnerstags. Testspiele haben kein eigenes Datum.
+- **Anzeigetafel** (`unterzeile` in `spieltag.js`): Unter dem Vereinsnamen steht im Ligaspiel der Platz vor dem Anpfiff (am 1. Spieltag nichts), im deutschen Pokal die Liga oder „Amateure“, in Europa das Land.
 - **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden, deren Gegner feststeht. Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv. „Stats“ öffnet mit diesem Reiter, die Seiten nach dem Spieltag und am Saisonende mit Liga oder Pokal.
 
 ## Aufstellung

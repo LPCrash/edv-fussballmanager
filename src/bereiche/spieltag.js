@@ -32,7 +32,7 @@ import {
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
 import { naechstesDatum } from "../kern/kalender.js";
-import { ligadaten } from "../kern/liga.js";
+import { berechneTabelle, ligadaten, ligaVon } from "../kern/liga.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
@@ -564,6 +564,14 @@ const schuetzenwahl = (nm) =>
     })
     .join("");
 
+/** Klein unter dem Vereinsnamen: im Ligaspiel der Platz vor dem Anpfiff (ab dem 2. Spieltag), im deutschen
+    Pokal die Liga, in Europa das Land. */
+export function unterzeile(S, m, i) {
+  const l = ligaVon(S, i);
+  if (m.pokal) return l ? ligadaten(l.id)[m.wb === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
+  return S.rd ? `${berechneTabelle(S, l, S.rd).findIndex((t) => t.i === i) + 1}. Platz` : "";
+}
+
 export function zeichneSpieltag() {
   const m = zustand.partie.d[zustand.partie.show],
     [a, b] = m.s,
@@ -572,8 +580,12 @@ export function zeichneSpieltag() {
     sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`,
     hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)),
     nm = (x) => sicher(zustand.spiel.hum.find((h) => h.club === x.ci).n),
-    l = zustand.partie.sz;
-  const board = `<div class="score ${l && l.sc ? "new" : ""}"><span>${sh(ta)}${trennbar(a.c.s)}</span><b>${zustand.partie.sc[zustand.partie.show].join(":")}</b><span>${sh(tb)}${trennbar(b.c.s)}</span></div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
+    l = zustand.partie.sz,
+    seite = (x, t) => {
+      const u = unterzeile(zustand.spiel, m, x.ci);
+      return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${sicher(u)}</small>` : ""}</span>`;
+    };
+  const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<b>${zustand.partie.sc[zustand.partie.show].join(":")}</b>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
     top = `<div class="head"><span class="y">${m.pokal ? POKALE[m.wb].name : `${ligadaten(m.wb).name}, ${zustand.spiel.rd + 1}. Spieltag`}</span><span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
   let h;

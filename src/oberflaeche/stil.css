@@ -516,9 +516,16 @@ p .me {
   font-weight: 400;
 }
 .score span {
+  align-self: start;
   font-size: clamp(19px, 5.2vw, 24px);
   line-height: 1;
   overflow-wrap: anywhere;
+}
+.score small {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+  color: var(--dim);
 }
 .shirt {
   display: block;
