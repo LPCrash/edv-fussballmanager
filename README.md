@@ -6,16 +6,19 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.13.1** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14** (Beta)
 
-| Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Stats | Tabelle |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Anzeigetafel, Tabellenplätzen und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) |
+| Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Stats | Tabelle | Finale | Feier | Schrank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Anzeigetafel, Tabellenplätzen und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
 
 ## Das steckt drin
 
 - **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Unter der 3. Liga warten die Amateure. Du kannst in jeder Liga anfangen.
 - **Vier Pokale:** DAU-Pokal (Dorfplatz, Amateure, Underdogs) in Deutschland, dazu ESC-, EPS- und IDE-Pokal in Europa. Vor jeder Runde zieht eine Losfee eure Gegner aus der Lostrommel. Neun ausländische Ligen spielen im Hintergrund mit.
+- **Dorfplatz und Finale:** Bei Amateuren lauern Maulwürfe, ein tiefer Acker oder ein Traktor als Flutlicht. Im Finale gibt es Einlauf, Hymne und eine Siegerehrung, bei der auch mal der Pokal herunterfällt.
+- **Feiern und Trophäen:** Meister werden mit Bierdusche, Autokorso und Rede gefeiert, auch Aufstieg und Rettung. Jede deutsche Liga und jeder Pokal hat eine eigene Trophäe, von der goldenen Festplatte bis zum Nadeldrucker. Deine stehen im Trophäenschrank im Büro.
+- **Vorstand und Fans:** Fünf Typen von Präsidenten, vom Gemütlichen bis zum Schleudersitz. Die Fans erwarten je nach Gegner mehr oder weniger, machen dein Stadion zum Hexenkessel oder mähen lieber den Rasen.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
 - **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
 - **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
@@ -26,7 +29,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
-- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 176 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 185 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
@@ -34,11 +37,13 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele, in der Winterpause noch einmal.
 3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Zum Abpfiff“ kürzen ab.
-5. **Im Amt bleiben:** Steht der Vorstand nach einem Ligaspiel bei 0 % oder steigst du aus der 3. Liga ab, bist du deinen Job los.
+5. **Im Amt bleiben:** Wie es um dich steht, liest du im Büro unter „Stimmung“. Bei „Vollstes Vertrauen“ kann dich der Präsident einbestellen, bei „Koffer gepackt“ kann die nächste Pleite die letzte sein, auch im Pokal. Wer aus der 3. Liga absteigt, ist seinen Job ebenfalls los.
 
 **Tipps**
 
 - Jede Spielweise schlägt genau eine andere. Ein Scout sagt dir vorher, was der Gegner meistens spielt, ein Co-Trainer im Spiel, was er wirklich tut. Seine Hinweise kannst du auf der Trainerbank nachlesen.
+- Tippe im Büro unter „Stimmung“ auf Vorstand oder Fans, dann siehst du, was sie zuletzt gefreut oder geärgert hat.
+- Schau vor einem Pokalspiel bei Amateuren ins Büro: Dort steht, welcher Platz dich erwartet und wem er liegt. Kurzpass ist dort selten eine gute Idee.
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Lass Ecken vom Flankengott treten und das Kopfballungeheuer im Strafraum: Wer die Ecke tritt, kann nicht selbst köpfen.
@@ -56,6 +61,21 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.14 (29. Dezember 2026)
+
+- **Vorstand:** Jeder Verein hat einen eigenen Präsidenten, und jeder gehört zu einem von fünf Typen: Gemütlicher, Schleudersitz, Pfennigfuchser, Pokalnarr oder Fanversteher. Wird es eng, bestellt er dich ein. Dann versprichst du ihm Punkte oder sitzt es aus. Entlassen wirst du jetzt auch nach Pokalspielen
+- **Fans:** Sie erwarten je nach Gegner mehr oder weniger, wählen einen Publikumsliebling und beeinflussen deine Heimspiele. Vorstand und Fans zeigen ihre Laune in Worten statt in Prozent, zum Beispiel „Stirnrunzeln“ oder „Schal auch im Hochsommer“
+- **Zuschauer:** Vor dem Anpfiff steht da, wie viele gekommen sind, im Spiel oben in der Kopfzeile und danach in der Zeitung
+- **Torzähler:** Beim Tor siehst du, das wievielte es für den Schützen in diesem Wettbewerb ist, mit eigenen Sprüchen für das erste, das zehnte und den Dreierpack
+- **Dorfplatz:** Jeder Amateurverein im DAU-Pokal hat einen Platz mit eigener Macke, die wirklich etwas ändert. Der Ball verspringt, der Hang hilft eine Halbzeit lang, und Techniker tun sich schwer
+- **Finale:** Klopfen in der Finalwoche, Einlauf mit Hymne, Siegerehrung, Empfang am Rathaus oder stille Heimfahrt im Bus. Schlägt ein Kleiner einen Großen, schreibt der „Abstauber“ einen Extra-Artikel
+- **Neue Spielszenen** für Pokal, Dorfplatz, Finale und Europa
+- **Feiern:** Übergabe der Trophäe, Bierdusche, Autokorso und eine Meisterrede, die du selbst wählst und die in der neuen Saison nachwirkt. Auch Aufstieg und Rettung am letzten Spieltag werden gefeiert
+- **Saisonabschluss:** Eine eigene Seite für jeden Manager, dann alle Titel mit Auf- und Absteigern, dann die Tabelle
+- **Trophäen:** Sieben Stück, eine für jede deutsche Liga und jeden Pokal. Ansehen kannst du sie unter „Stats“ hinter dem Fragezeichen, deine eigenen stehen im neuen Trophäenschrank im Büro. Er gehört dir und zieht bei einer Entlassung mit um
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel. Frühere Titel stehen schon im Schrank, soweit das Saisonarchiv sie kennt. Pokaltore zählt das Spiel dort erst ab der nächsten Saison.
 
 ### 0.2.13.1 (29. Dezember 2026)
 
