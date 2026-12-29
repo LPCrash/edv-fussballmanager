@@ -5046,7 +5046,7 @@ button.breit {
       },
       physio: {
         name: "Physio",
-        nutzen: "Verletzte werden oft eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Wer lange fehlt, kommt mit ihm weniger außer Form zurück. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
+        nutzen: "Verletzte werden manchmal eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Wer verletzt war, verliert mit ihm weniger Form und Fitness. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
       },
       jugend: {
         name: "Jugendleiter",
@@ -5146,7 +5146,7 @@ button.breit {
         posten: "physio",
         name: "D. Eisspray",
         koennen: 2,
-        gehalt: 16,
+        gehalt: 14,
         macke: {
           kurz: "sprüht auf alles",
           wirkung: {
@@ -5160,7 +5160,7 @@ button.breit {
         posten: "physio",
         name: "W. Franzbranntwein",
         koennen: 1,
-        gehalt: 7,
+        gehalt: 6,
         macke: {
           kurz: "riecht intensiv",
           wirkung: {
@@ -5174,7 +5174,7 @@ button.breit {
         posten: "physio",
         name: "O. Knetmeister",
         koennen: 3,
-        gehalt: 28,
+        gehalt: 24,
         macke: {
           kurz: "knetet zu gründlich",
           wirkung: {
@@ -5188,7 +5188,7 @@ button.breit {
         posten: "physio",
         name: "G. Wadenwickel",
         koennen: 2,
-        gehalt: 14,
+        gehalt: 12,
         macke: {
           kurz: "tratscht mit der Presse",
           wirkung: {
@@ -10218,10 +10218,10 @@ button.breit {
   var CO_FORM = [0, 0.03, 0.06, 0.1];
   var CO_BLICK = [0, 0.02, 0.05, 0.1];
   var CO_STANDARDS = [0.4, 0.55, 0.7, 0.85];
-  var PHYSIO_FRISCH = [0, 0.1, 0.2, 0.3];
-  var PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75];
+  var PHYSIO_FRISCH = [0, 0.05, 0.1, 0.2];
+  var PHYSIO_HEILUNG = [0, 0.15, 0.3, 0.45];
   var PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8];
-  var PHYSIO_MILDERT = [0, 0.2, 0.35, 0.5];
+  var PHYSIO_MILDERT = [0, 0.15, 0.25, 0.35];
   var JUGEND_TALENT = [0, 0.05, 0.08, 0.12];
   var JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
   var SCOUT_TREFFER = [0, 0.7, 0.85, 1];
@@ -10339,9 +10339,9 @@ button.breit {
 
   // src/kern/verletzung.js
   var EINBRUCH = {
-    leicht: { form: -0.3, fit: 0 },
-    mittel: { form: -1.5, fit: 0 },
-    schwer: { form: -2.5, fit: -25 }
+    leicht: { form: -0.3, fit: -5 },
+    mittel: { form: -1.5, fit: -15 },
+    schwer: { form: -2.5, fit: -35 }
   };
   var stufe = (wochen) => wochen < 2 ? "leicht" : wochen < 4 ? "mittel" : "schwer";
   var PRAXIS = 3;
@@ -15178,7 +15178,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.14.2"
+    version: "0.2.14.3"
   };
 
   // src/version.js

@@ -231,6 +231,6 @@ test("Je länger die Verletzung, desto schlechter die Form, ein Physio mildert d
     fuenf = rueckkehr(5),
     gut = rueckkehr(5, MITARBEITER.personen.find((p) => p.posten === "physio" && p.koennen === 3).id);
   assert.ok(eins.form > -0.8 && drei.form < -1.1 && fuenf.form < -2, JSON.stringify([eins, drei, fuenf]));
-  assert.ok(drei.fit > 99 && fuenf.fit < 80);
-  assert.ok(gut.form > fuenf.form + 0.7 && gut.fit > fuenf.fit + 8, JSON.stringify(gut));
+  for (const [wer, fit] of [[eins, 95], [drei, 85], [fuenf, 65]]) assert.ok(Math.abs(wer.fit - fit) < 0.01, `${wer.fit}`);
+  assert.ok(gut.form > fuenf.form + 0.45 && gut.fit > fuenf.fit + 8, JSON.stringify(gut));
 });

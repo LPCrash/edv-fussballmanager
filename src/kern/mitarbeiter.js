@@ -21,10 +21,10 @@ const CO_LERNEN = [0, 0.03, 0.05, 0.08],
 const CO_STANDARDS = [0.4, 0.55, 0.7, 0.85];
 /** Physio: Chance, eine frische Verletzung sofort zu lindern, dann jede Woche auf eine Woche weniger,
     dazu zusätzliche Fitness pro Woche und der Anteil, um den er den Einbruch nach einer Verletzung mildert. */
-const PHYSIO_FRISCH = [0, 0.1, 0.2, 0.3],
-  PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75],
+const PHYSIO_FRISCH = [0, 0.05, 0.1, 0.2],
+  PHYSIO_HEILUNG = [0, 0.15, 0.3, 0.45],
   PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8],
-  PHYSIO_MILDERT = [0, 0.2, 0.35, 0.5];
+  PHYSIO_MILDERT = [0, 0.15, 0.25, 0.35];
 /** Wöchentliche Chance auf +0,1 Stärke für Spieler unter 24 und Zuschlag für Nachrücker. */
 const JUGEND_TALENT = [0, 0.05, 0.08, 0.12],
   JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];

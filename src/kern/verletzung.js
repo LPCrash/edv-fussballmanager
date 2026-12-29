@@ -5,9 +5,9 @@ import { aendereForm } from "./spieler.js";
 
 /** Einbruch je nach Wochen, die jemand wirklich gefehlt hat. */
 const EINBRUCH = {
-  leicht: { form: -0.3, fit: 0 },
-  mittel: { form: -1.5, fit: 0 },
-  schwer: { form: -2.5, fit: -25 },
+  leicht: { form: -0.3, fit: -5 },
+  mittel: { form: -1.5, fit: -15 },
+  schwer: { form: -2.5, fit: -35 },
 };
 const stufe = (wochen) => (wochen < 2 ? "leicht" : wochen < 4 ? "mittel" : "schwer");
 

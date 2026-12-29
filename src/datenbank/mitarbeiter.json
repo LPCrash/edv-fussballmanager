@@ -6,7 +6,7 @@
     },
     "physio": {
       "name": "Physio",
-      "nutzen": "Verletzte werden oft eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Wer lange fehlt, kommt mit ihm weniger außer Form zurück. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
+      "nutzen": "Verletzte werden manchmal eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Wer verletzt war, verliert mit ihm weniger Form und Fitness. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
     },
     "jugend": {
       "name": "Jugendleiter",
@@ -106,7 +106,7 @@
       "posten": "physio",
       "name": "D. Eisspray",
       "koennen": 2,
-      "gehalt": 16,
+      "gehalt": 14,
       "macke": {
         "kurz": "sprüht auf alles",
         "wirkung": {
@@ -120,7 +120,7 @@
       "posten": "physio",
       "name": "W. Franzbranntwein",
       "koennen": 1,
-      "gehalt": 7,
+      "gehalt": 6,
       "macke": {
         "kurz": "riecht intensiv",
         "wirkung": {
@@ -134,7 +134,7 @@
       "posten": "physio",
       "name": "O. Knetmeister",
       "koennen": 3,
-      "gehalt": 28,
+      "gehalt": 24,
       "macke": {
         "kurz": "knetet zu gründlich",
         "wirkung": {
@@ -148,7 +148,7 @@
       "posten": "physio",
       "name": "G. Wadenwickel",
       "koennen": 2,
-      "gehalt": 14,
+      "gehalt": 12,
       "macke": {
         "kurz": "tratscht mit der Presse",
         "wirkung": {

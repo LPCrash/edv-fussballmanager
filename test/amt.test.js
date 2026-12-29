@@ -76,7 +76,7 @@ test("Ein Physio lindert ab und zu frische Verletzungen, ohne ihn heilt frisch n
   };
   assert.equal(frischGelindert({}), 0);
   const gut = frischGelindert({ physio: physio(3) });
-  assert.ok(gut > 0.15 && gut < 0.45, `${gut}`);
+  assert.ok(gut > 0.07 && gut < 0.36, `${gut}`);
 });
 
 test("Bei 0 % ist nach jedem Ligaspiel Schluss, auch nach dem letzten", () => {

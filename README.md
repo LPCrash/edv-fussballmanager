@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.2** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.3** (Beta)
 
 | Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
 - **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
 - **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
-- **Karten und Verletzungen:** Gelbe zählen in Liga und Pokalen getrennt, und Rot kostet je nach Vergehen ein bis vier Spiele. Wer lange verletzt war, sucht danach erst mal den Ball.
+- **Karten und Verletzungen:** Gelbe zählen in Liga und Pokalen getrennt, und Rot kostet je nach Vergehen ein bis vier Spiele. Wer verletzt war, dem fehlt danach Kondition, und nach längerer Pause sucht er erst mal den Ball.
 - **Typen statt Nummern:** 23 Fähigkeiten vom Kopfballungeheuer bis zum Fliegenfänger. Sie werden besser oder schlechter, gehen verloren oder entstehen neu, je nach Training, Spielen und Zwischenfällen.
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
@@ -61,6 +61,13 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.14.3 (29. Dezember 2026)
+
+- **Verletzungen kosten mehr Kondition:** Nach einer Woche Pause fehlen 5 % Fitness, nach zwei bis drei Wochen 15 % und ab vier Wochen 35 %. Bisher kostete erst eine lange Verletzung Fitness
+- **Physio:** Er wirkt nicht mehr jede Woche Wunder, bekommt Verletzte also seltener früher fit und mildert den Einbruch danach etwas weniger. Dafür verlangt er weniger Gehalt
+
+Laufende Spielstände gehen weiter, die neuen Werte gelten sofort.
 
 ### 0.2.14.2 (29. Dezember 2026)
 
