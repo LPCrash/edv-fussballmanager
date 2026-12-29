@@ -8,6 +8,7 @@ import { neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { saisonspiele } from "../src/kern/saisonspiele.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { zumEndspiel } from "./hilfe.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
@@ -71,6 +72,7 @@ test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
     gespielt.push([m.wb, [...m.g]]);
     if (S.europawoche) schliesseEuropawocheAb(S, d);
     else schliesseSpieltagAb(S, d);
+    zumEndspiel(S);
     if (S.hum[0].club !== club) return; /* entlassen, die Liste gehört dann einem anderen Verein */
   }
   const fertig = saisonspiele(S, S.hum[0].club);
@@ -86,10 +88,10 @@ test("Pokalspiele: Sieger, Rückspiel und Elfmeterschießen aus Sicht des Verein
   spielePokaleDurch(S);
   for (const [k, e] of Object.entries(S.eu)) {
     const spiele = saisonspiele({ ligen: [], eu: { [k]: e } }, e.sieger);
-    assert.equal(spiele.length, k === "P" ? 6 : k === "U" ? 10 : 7);
+    assert.equal(spiele.length, k === "P" ? 6 : k === "U" ? 9 : 7);
     assert.ok(spiele.every((s) => s.erg));
-    if (k !== "U") assert.equal(spiele.at(-1).ausgang, "S", "Das Finale ist gewonnen");
-    assert.equal(spiele.at(-1).ort === "F", k !== "U");
+    assert.equal(spiele.at(-1).ausgang, "S", "Das Finale ist gewonnen");
+    assert.equal(spiele.at(-1).ort, "F");
   }
   const p = { a: 1, b: 2, hin: [1, 0], rueck: [1, 0], w: 1, zus: "4:3 n.E." },
     [hin, rueck] = saisonspiele({ ligen: [], eu: { U: { runden: [[p]] } } }, 1);

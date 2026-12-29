@@ -17,6 +17,7 @@ import { aktualisiereSpielstand, neueSaison, neuesSpiel } from "../src/kern/liga
 import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
 import { starteSpieltag } from "../src/kern/spielberechnung.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { zumEndspiel } from "./hilfe.js";
 
 const spiel = (...clubs) => neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
 const verein = (S, h) => S.clubs[h.club];
@@ -86,6 +87,7 @@ test("Die Saisonübersicht erklärt jede Mark, zur Rückrunde sind die Banden fr
   }
   while (S.phase !== "end") {
     spieleWoche(S);
+    zumEndspiel(S);
     for (const h of S.hum)
       assert.equal(!!h.banden, S.rd === 0 || !verein(S, h).bande, "Angebote nur ohne Vertrag");
     if (S.rd === 17 && !S.europawoche) assert.ok(S.hum.every((h) => h.banden));

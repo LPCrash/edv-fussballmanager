@@ -11,6 +11,7 @@ import { spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import * as T from "../src/kern/transfers.js";
 import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
 import { beginneWoche, schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { zumEndspiel } from "./hilfe.js";
 
 const spiel = (...clubs) => neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
 const verein = (S, h) => S.clubs[h.club];
@@ -25,6 +26,7 @@ function woche(S) {
   } else if (S.europawoche) schliesseEuropawocheAb(S, spieleDurch(S, starteEuropa(S)));
   else schliesseSpieltagAb(S, starteSpieltag(S));
   if (S.phase === "result") beginneWoche(S);
+  zumEndspiel(S);
 }
 
 /** Kauft den ersten Spieler, bei dem niemand auflegt, zur vollen Forderung. */

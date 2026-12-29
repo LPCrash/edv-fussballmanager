@@ -23,12 +23,19 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 - **ESC-Pokal (Europas Stolzeste Champions, Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
 - **EPS-Pokal (Europas Pokal-Sieger):** 16 Teilnehmer: Pokalsieger, Titelverteidiger und Gäste. Spielt der Pokalsieger schon im ESC-Pokal, rückt der Finalist nach. Format wie im ESC-Pokal. Im Ausland laufen die Landespokale am Saisonende unsichtbar.
 - Wer für IDE-Plätze schon anderweitig qualifiziert ist, macht Platz für den Nächsten der Liga. Niemand spielt in zwei Europapokalen.
-- **IDE-Pokal (Irgendwie Doch Europa):** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`europaplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
+- **IDE-Pokal (Irgendwie Doch Europa):** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`europaplaetze` in `ligen.json`), Titelverteidiger und Gäste. Finale in einem Spiel, bis 0.2.14 mit Hin- und Rückspiel.
 - **DAU-Pokal (Dorfplatz, Amateure, Underdogs, deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen (Aufsteiger der Amateure zuletzt) und zehn zufällige Amateurvereine, danach wird frei gelost. Heimrecht hat immer der Verein aus der tieferen Liga (`spielklasse`), bei gleicher Liga entscheidet das Los. Einnahmen werden geteilt. Der Sieger spielt im EPS-Pokal.
 - Bei Gleichstand zählen in Europa Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison zählt dafür die Saison 0.
 
 - **Namen:** Im Code heißen die Pokale P, L, C und U. Bis 0.2.12.1 hießen sie PUH-, OHA-, HUI- und UFF-Pokal. `untertitel` ist die Bedeutung des Namens, `zeichen` der Buchstabe in der Tabelle, `art` die Erklärung hinter dem „?“.
 - **1. Runde im deutschen Pokal:** immer das erste Pflichtspiel der Saison, am Mittwoch vor dem 1. Spieltag (`TERMINE`, Tag 0). `eu.P.frueh` im Spielstand und `frueh` im Archiv stehen für diesen Termin. Saisons ohne das Zeichen haben sie nach dem 1. Spieltag.
+
+## Endspiele
+
+- **Termine** (`TERMINE` in `europa.js`): Alle vier Endspiele liegen nach dem 34. Spieltag, jedes an einem eigenen Abend: Tag 34 IDE (21. Mai), 35 DAU (24. Mai), 36 EPS (28. Mai), 37 ESC (31. Mai). `S.rd` läuft dafür über 34 hinaus, für die Liga zählt überall `SPIELTAGE`.
+- **Zeichen `spaet`:** Jeder Pokal einer Saison mit diesen Terminen trägt es, im Archiv steht es einmal je Saison. Ohne das Zeichen gelten `TERMINE_FRUEHER`, so laufen angefangene Saisons aus 0.2.14 zu Ende. Die alten Termine nie löschen, frühere Saisons im Archiv brauchen sie.
+- **Ablauf** (`beginneFinalwoche` in `woche.js`): Endspiele ohne Manager laufen im Hintergrund und stehen gemeinsam auf einer Seite (Phase `finals`, `S.endspiele`). Vor dem Endspiel eines Managers kommt das Büro mit Training, Aufstellung und einem Finalereignis. Erst nach dem letzten Endspiel beginnt der Saisonabschluss (Phase `end`).
+- **Vorstand** (`urteile`): Solange der Verein ein ausgelostes Endspiel vor sich hat, wird niemand entlassen. Steht der Vorstand nach dem Finale immer noch bei 0, ist Schluss. Nach dem 34. Spieltag gibt es als neuen Verein keinen, der selbst noch im Endspiel steht.
 
 ## Pokalauslosung
 
@@ -50,7 +57,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Kalender und Saisonspiele
 
-- **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, Winterpause nach dem 17. Spieltag, Wintervorbereitung vom 6. bis 19. Januar, 18. Spieltag am 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend donnerstags. Testspiele haben kein eigenes Datum.
+- **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, die Endspiele mittwochs und samstags bis 31. Mai, Winterpause nach dem 17. Spieltag, Wintervorbereitung vom 6. bis 19. Januar, 18. Spieltag am 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend und vor einem Finale am Samstag donnerstags. Testspiele haben kein eigenes Datum.
 - **Anzeigetafel** (`unterzeile` in `spieltag.js`): Unter dem Vereinsnamen steht im Ligaspiel der Platz vor dem Anpfiff (am 1. Spieltag nichts), im deutschen Pokal die Liga oder „Amateure“, in Europa das Land.
 - **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden, deren Gegner feststeht. Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv. „Stats“ öffnet mit diesem Reiter, die Seiten nach dem Spieltag und am Saisonende mit Liga oder Pokal.
 

@@ -6,7 +6,7 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { ligadatum } from "../kern/kalender.js";
 import { saisonspiele } from "../kern/saisonspiele.js";
-import { europafelder, offeneAuslosungen, rundenname, vorErsterAuslosung } from "../kern/europa.js";
+import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
@@ -364,7 +364,7 @@ function ansichtPokal(k) {
     e = blatt.eu?.[k],
     hu = new Set(eigeneVereine()),
     hilfe = zustand.hilfe
-      ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
+      ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${k !== "U" || e?.spaet ? HILFE_POKAL.finale : ""}</p></div>`
       : "";
   if (!e)
     return `${zeitwahl()}${hilfe}${
@@ -381,7 +381,7 @@ function ansichtPokal(k) {
   if (!e.runden.length)
     return `${zeitwahl()}${hilfe}${verteidiger}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>`;
   const aktuell = aktuelleRunde(k),
-    einzeln = (i) => p.einzelspiel || (p.einzelfinale && rundenname(k, i) === "Finale"),
+    einzeln = (i) => pokaltermine(k, i, e).einzeln,
     eigene = (q) => hu.has(q.a) || hu.has(q.b),
     paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""),
     meine = e.runden[aktuell].filter(eigene),

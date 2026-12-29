@@ -23,6 +23,7 @@ import { POKALE, RUFE } from "../datenbank/index.js";
 import {
   elfmeterschiessen,
   elfmeterschiessenMaximum,
+  offeneEndspiele,
   rundenname,
   rundennummer,
   schuetzenfolge,
@@ -641,7 +642,7 @@ export function zeichneSpieltag() {
        neu: zustand.partie.nw === g,
      }))
      .filter((z) => z.wb === m.wb),
- )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+ )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const fa = document.activeElement?.dataset?.a;
   const ball = ballstelle();
   app.innerHTML = h;

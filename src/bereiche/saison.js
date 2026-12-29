@@ -1,17 +1,39 @@
 /* Seiten nach dem Spieltag und nach Testspielen */
 import { ansicht as tabelle } from "./tabelle.js";
 import { POKALE } from "../datenbank/index.js";
-import { offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
+import { endspieleOhneManager, offeneAuslosungen, offeneEndspiele, pokaltermine, rundennummer, vorErsterAuslosung } from "../kern/europa.js";
+import { pokaldatum } from "../kern/kalender.js";
+import { SPIELTAGE } from "../kern/liga.js";
 import { alsMark, fussleiste, sicher } from "../oberflaeche/bausteine.js";
 import { beginneWoche } from "../kern/woche.js";
+import { trophaee } from "../oberflaeche/trophaeen.js";
 import { WOCHEN, istWinter, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
 import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
+
+/** Wohin es nach dem letzten Spieltag oder einem Endspiel weitergeht. */
+function nachSaisonende(S) {
+  const ohne = endspieleOhneManager(S);
+  if (ohne.length) return ohne.length > 1 ? "Zu den Endspielen" : `Zum Finale im ${POKALE[ohne[0]].name}`;
+  return offeneEndspiele(S).length ? "Zum Büro" : "Zum Saisonabschluss";
+}
 
 export function ansichtErgebnis() {
   const S = zustand.spiel,
     titel = S.ergebnis ? `${POKALE[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`,
-    weiter = offeneAuslosungen(S).length ? "Weiter zur Auslosung" : "Zum Büro";
+    weiter = S.rd >= SPIELTAGE ? nachSaisonende(S) : offeneAuslosungen(S).length ? "Weiter zur Auslosung" : "Zum Büro";
   return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${weiter}</button>`)}`;
+}
+
+/** Endspiele ohne Manager, alle auf einer Seite. */
+export function ansichtEndspiele() {
+  const S = zustand.spiel,
+    endspiel = (k) => {
+      const e = S.eu[k],
+        { a, b, hin, w, zus } = e.runden.at(-1)[0],
+        verein = (i) => `<span class="${i === w ? "y" : ""}">${sicher(S.clubs[i].s)}</span>`;
+      return `<li>${trophaee(k)}<div><small>${POKALE[k].name}, ${pokaldatum(pokaltermine(k, rundennummer(S, k), e).tage[0])}</small>${verein(a)} – ${verein(b)} <span class="fest">${hin.join(":")}${zus ? ` ${zus}` : ""}</span></div></li>`;
+    };
+  return `<div class="head"><span class="y">${S.endspiele.length > 1 ? "Die Endspiele" : "Das Endspiel"}</span><span>Saison ${S.season}</span></div><div class="box"><ul class="titel">${S.endspiele.map(endspiel).join("")}</ul><p class="dim">Ohne euch, aber mit Bratwurst vor dem Fernseher.</p></div>${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zum Büro" : "Zum Saisonabschluss"}</button>`)}`;
 }
 
 function testbericht(h) {

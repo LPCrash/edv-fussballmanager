@@ -40,7 +40,7 @@ function speicherplatz(S, i) {
     offen = platz === i ? art : "",
     knopf = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`,
     vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
-  return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${istWinter(S) ? "Winterpause" : S.vorb ? "Vorbereitung" : `Spieltag ${Math.min(SPIELTAGE, S.rd + 1)}`}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${
+  return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${istWinter(S) ? "Winterpause" : S.vorb ? "Vorbereitung" : S.rd < SPIELTAGE ? `Spieltag ${S.rd + 1}` : S.phase === "end" ? "Saisonabschluss" : "Endspiele"}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${
     offen === "name"
       ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf("sname", "Übernehmen", "go")}${knopf("szu", "Abbrechen")}</div>`
       : offen === "weg"

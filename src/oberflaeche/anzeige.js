@@ -8,7 +8,7 @@ import { ansicht as markt } from "../bereiche/markt.js";
 import { ansicht as start } from "../bereiche/start.js";
 import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
-import { ansichtErgebnis, ansichtTestspiele } from "../bereiche/saison.js";
+import { ansichtEndspiele, ansichtErgebnis, ansichtTestspiele } from "../bereiche/saison.js";
 import { ansichtSaisonende } from "../bereiche/saisonende.js";
 import { zeigeFeier } from "../bereiche/siegerehrung.js";
 import { POKALE } from "../datenbank/index.js";
@@ -16,7 +16,7 @@ import { ansicht as auslosung } from "../bereiche/auslosung.js";
 import { SPIELTAGE } from "../kern/liga.js";
 import { heute } from "../kern/kalender.js";
 import { planeGegner } from "../kern/beobachtung.js";
-import { istDeutschePokalwoche, naechsterDran, offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
+import { istDeutschePokalwoche, istFinalwoche, naechsterDran, offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
 import { waehleSponsor } from "../kern/finanzen.js";
 import { WOCHEN, istWinter, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
@@ -33,7 +33,7 @@ export const BEREICHE = {
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istFinalwoche(zustand.spiel, h.club) ? "Finalwoche" : istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>
@@ -53,6 +53,7 @@ export function zeichne(keep) {
   else if (zustand.partie) return zeichneSpieltag();
   else if (zustand.spiel.feiern?.length) h = zeigeFeier();
   else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
+  else if (zustand.spiel.phase === "finals") h = ansichtEndspiele();
   else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
   else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
   else if (!vorErsterAuslosung(zustand.spiel) && offeneAuslosungen(zustand.spiel).length) h = auslosung();
@@ -65,7 +66,7 @@ export function zeichne(keep) {
       kopfzeile() +
       BEREICHE[zustand.reiter].ansicht() +
       fussleiste(
-        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? (istDeutschePokalwoche(zustand.spiel) ? `Zum ${POKALE.P.name}` : "Zum Europapokal") : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
+        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? (istFinalwoche(zustand.spiel, aktuellerManager().club) ? "Zum Endspiel" : istDeutschePokalwoche(zustand.spiel) ? `Zum ${POKALE.P.name}` : "Zum Europapokal") : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
       );
   }
   app.innerHTML = h;

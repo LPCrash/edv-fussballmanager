@@ -1,5 +1,5 @@
 /* Archiv: jede beendete Saison mit allen Spieltagen, Pokalrunden und Torjägern, platzsparend im Spielstand */
-import { DEUTSCHE_LIGEN, berechneTabelle } from "./liga.js";
+import { DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle } from "./liga.js";
 import { rueckblick } from "./vorsaison.js";
 
 /** So viele Torjäger stehen je Liga in der Liste. */
@@ -59,7 +59,7 @@ const packePokale = (eu) =>
     ]),
   );
 
-const entpackePokale = (eu, sieger, frueh) =>
+const entpackePokale = (eu, sieger, frueh, spaet) =>
   eu &&
   Object.fromEntries(
     Object.entries(eu).map(([k, runden]) => [
@@ -67,6 +67,7 @@ const entpackePokale = (eu, sieger, frueh) =>
       {
         sieger: sieger[k],
         ...(k === "P" && frueh && { frueh }),
+        ...(spaet && { spaet }),
         runden: runden.map((r) => r.map(([a, b, hin, rueck, w, zus]) => ({ a, b, hin, rueck, w, zus }))),
       },
     ]),
@@ -80,8 +81,9 @@ export function packeSaison(S, { tab, ...vor }) {
     hum: S.hum.map((h) => [h.club, h.n]),
     ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
     eu: packePokale(S.eu),
-    /* Termin der 1. Runde im deutschen Pokal, siehe `pokaltermine` */
+    /* Termine der 1. Runde im deutschen Pokal und der Endspiele, siehe `pokaltermine` */
     ...(S.eu?.P?.frueh && { frueh: 1 }),
+    ...(S.eu?.P?.spaet && { spaet: 1 }),
     tore: Object.fromEntries(
       S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).map((l) => [l.id, torjaeger(S, l)]),
     ),
@@ -111,7 +113,7 @@ export function beendeteSaison(S, season) {
       ...a,
       ligen,
       tab: Object.fromEntries(ligen.map((l) => [l.id, berechneTabelle(S, l)])),
-      eu: entpackePokale(a.eu, a.sieger, a.frueh),
+      eu: entpackePokale(a.eu, a.sieger, a.frueh, a.spaet),
     });
   }
   return gelesen.get(a);
@@ -130,7 +132,7 @@ export function ehrentafel(S) {
       meister: a.ligen ? erste(a.ligen, ([cl]) => cl[0]) : erste(a.tab, (t) => t[0].i),
     })),
     hum = S.hum.map((h) => [h.club, h.n]);
-  if (S.phase === "end") {
+  if (S.phase === "end" || S.rd >= SPIELTAGE) {
     const { tab, sieger, pokal } = rueckblick(S);
     tafel.push({ season: S.season, hum, sieger, pokal, meister: erste(tab, (t) => t[0].i) });
   } else {

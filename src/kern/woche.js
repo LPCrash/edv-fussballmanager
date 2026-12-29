@@ -17,7 +17,7 @@ import {
   rueckrundeBeginnt,
   spieltagszeilen,
 } from "./finanzen.js";
-import { letzteSpiele, neueEreigniswoche } from "./ereignisse.js";
+import { letzteSpiele, neueEreigniswoche, zieheEreignis } from "./ereignisse.js";
 import { uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
@@ -25,11 +25,17 @@ import { neueMarktwoche } from "./transfers.js";
 import { spielbericht } from "./spielbericht.js";
 import { bewerteLigaspiel, bewertePokal, istBlamage, sprichMitManager } from "./vorstand.js";
 import {
+  endspieleOhneManager,
+  istDran,
   naechsterDran,
+  offeneEndspiele,
+  pokaltermine,
   pruefeEuropawoche,
   rundenname,
+  rundennummer,
   siegerVon,
   spieleAuslandspokale,
+  stehtImEndspiel,
   trageEuropaEin,
 } from "./europa.js";
 import { finalbericht } from "./finale.js";
@@ -113,7 +119,7 @@ function abschiede(c) {
     letzten Spieltag (`letzter`) ist es der schlechteste, der drin bleibt. `tb` ist die Tabelle. */
 function entlasse(S, h, tb, letzter) {
   const alt = S.clubs[h.club],
-    frei = (letzter ? tb.slice(0, -AUFSTEIGER) : tb).filter((q) => !S.hum.some((z) => z.club === q.i)),
+    frei = (letzter ? tb.slice(0, -AUFSTEIGER) : tb).filter((q) => !S.hum.some((z) => z.club === q.i) && !(letzter && stehtImEndspiel(S, q.i))),
     neu = S.clubs[frei.at(-1).i];
   uebernimmVerein(S, h, frei.at(-1).i);
   /* Am Saisonende steht es auf der Abschlussseite, denn eine Zeitung gibt es dort nicht */
@@ -121,6 +127,14 @@ function entlasse(S, h, tb, letzter) {
   h.news = [
     `ENTLASSEN! ${alt.s} hat dein Büro geräumt. Zum Glück sucht ${neu.n} jemanden, der nicht viele Fragen stellt.${umzug(h)}`,
   ];
+}
+
+/** Der Vorstand hat genug. Steht der Verein noch in einem Endspiel, wartet er bis danach: Wer den Pokal holt,
+    rettet vielleicht seinen Job. `tb` und `letzter` wie bei `entlasse`. */
+function urteile(S, h, tb, letzter) {
+  if (stehtImEndspiel(S, h.club))
+    h.news.push("Dein Koffer steht schon im Flur. Bis zum Endspiel darfst du aber bleiben, sagt der Vorstand.");
+  else entlasse(S, h, tb, letzter);
 }
 
 /** Bucht nach dem Abpfiff Ergebnisse, Geld, Erholung und Stimmung. */
@@ -184,13 +198,14 @@ export function schliesseSpieltagAb(S, day) {
         h.news.push(
           "Die Bank ruft an. Dauernd. Minus auf dem Konto kostet dich das Vertrauen des Vorstands.",
         );
-      if (sprichMitManager(S, h, S.rd + 1, d > 0 ? 3 : d ? 0 : 1)) entlasse(S, h, tb, S.rd === SPIELTAGE - 1);
+      if (sprichMitManager(S, h, S.rd + 1, d > 0 ? 3 : d ? 0 : 1)) urteile(S, h, tb, S.rd === SPIELTAGE - 1);
     }),
   );
   S.rd++;
   S.turn = 0;
-  S.phase = S.rd >= SPIELTAGE ? "end" : "result";
-  if (S.phase === "end") {
+  /* Vor dem Saisonabschluss kommen noch die Endspiele */
+  S.phase = S.rd >= SPIELTAGE && !offeneEndspiele(S).length ? "end" : "result";
+  if (S.rd >= SPIELTAGE) {
     S.auslandspokal = spieleAuslandspokale(S);
     loseAufsteiger(S);
   }
@@ -206,15 +221,50 @@ export function schliesseSpieltagAb(S, day) {
     });
   S.hum.forEach((h) => neueEreigniswoche(S, h));
   neueMarktwoche(S);
-  meldePokalsieger(S, pruefeEuropawoche(S));
+  if (S.rd < SPIELTAGE) meldePokalsieger(S, pruefeEuropawoche(S));
 }
 
-/** Nach der Ergebnisseite zurück ins Büro. Sind alle Spiele vor der Winterpause gespielt, beginnt sie hier. */
+/** Nach der Ergebnisseite oder der Seite mit den Endspielen zurück ins Büro. Sind alle Spiele vor der Winterpause gespielt, beginnt sie hier. */
 export function beginneWoche(S) {
+  if (S.phase === "finals") return nachDenEndspielen(S);
+  if (S.rd >= SPIELTAGE) return beginneFinalwoche(S);
   S.phase = "office";
   if (rueckrundeBeginnt(S) && !S.europawoche) beginneWinter(S);
   S.turn = naechsterDran(S, 0);
   planeGegner(S);
+}
+
+/** Nach dem letzten Spieltag: Endspiele ohne Manager laufen im Hintergrund, ihre Ergebnisse kommen gemeinsam
+    auf eine Seite (`S.endspiele`). Danach geht es zum nächsten Endspiel eines Managers oder zum Abschluss. */
+function beginneFinalwoche(S) {
+  const setzeTermin = (k) => (S.rd = pokaltermine(k, rundennummer(S, k), S.eu[k]).tage[0]);
+  S.endspiele = endspieleOhneManager(S);
+  for (const k of S.endspiele) {
+    setzeTermin(k);
+    meldePokalsieger(S, pruefeEuropawoche(S));
+  }
+  const [naechstes] = offeneEndspiele(S);
+  if (naechstes) {
+    setzeTermin(naechstes);
+    pruefeEuropawoche(S);
+    for (const h of S.hum) if (istDran(S, h)) zieheEreignis(S, h);
+  }
+  if (S.endspiele.length) S.phase = "finals";
+  else nachDenEndspielen(S);
+}
+
+/** Weiter von der Seite mit den Endspielen: ins Büro oder zum Saisonabschluss. */
+function nachDenEndspielen(S) {
+  delete S.endspiele;
+  if (S.europawoche) {
+    S.phase = "office";
+    S.turn = naechsterDran(S, 0);
+    planeGegner(S);
+  } else {
+    S.phase = "end";
+    S.rd = SPIELTAGE;
+    S.turn = 0;
+  }
 }
 
 function meldePokalsieger(S, sieger) {
@@ -315,8 +365,8 @@ export function schliesseEuropawocheAb(S, d) {
       }
       if (b.length) bucheAbrechnung(S, h, b);
       if (sprichMitManager(S, h, S.rd)) {
-        entlasse(S, h, berechneTabelle(S, ligaVon(S, x.ci)));
-        if (sensation) h.news.push(sensation.join(". "));
+        urteile(S, h, berechneTabelle(S, ligaVon(S, x.ci)), S.rd >= SPIELTAGE);
+        if (sensation && h.club !== x.ci) h.news.push(sensation.join(". "));
       }
     });
   }

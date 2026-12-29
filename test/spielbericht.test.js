@@ -1,6 +1,7 @@
 /* Prüft das Ergebnis in der Zeitung: Liga, Testspiel, Pokal, Verlängerung, Entlassung */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { zumEndspiel } from "./hilfe.js";
 
 globalThis.document = { querySelector: () => null };
 const { neueSaison, neuesSpiel } = await import("../src/kern/liga.js"),
@@ -43,6 +44,7 @@ test("Die Zeitung zeigt das letzte Ergebnis in jeder Woche der Saison", () => {
       const d = spieleDurch(S, starteEuropa(S)),
         m = d.find((q) => q.s.some((x) => x.ci === h.club));
       schliesseEuropawocheAb(S, d);
+      zumEndspiel(S);
       if (!m) continue;
       pokal++;
       zeigt(m);
@@ -54,6 +56,7 @@ test("Die Zeitung zeigt das letzte Ergebnis in jeder Woche der Saison", () => {
       tag = S.rd + 1;
     for (let min = 1; min <= 92; min++) for (const p of d) spieleMinute(S, p, min);
     schliesseSpieltagAb(S, d);
+    zumEndspiel(S);
     zeigt(m);
     assert.ok(h.bericht.anlass.startsWith(`${tag}. Spieltag · `));
   }

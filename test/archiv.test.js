@@ -78,8 +78,11 @@ test("Die Ehrentafel nennt alle Meister und Pokalsieger, auch die der laufenden 
   );
   spieleSaison(S);
   const pokale = Object.fromEntries(Object.entries(S.eu).map(([k, e]) => [k, e.sieger]));
-  assert.deepEqual(ehrentafel(S)[0].sieger, pokale, "Pokale stehen vor dem Saisonende fest");
-  assert.deepEqual(ehrentafel(S)[0].meister, {});
+  S.rd = 33;
+  assert.deepEqual(ehrentafel(S)[0].sieger, pokale);
+  assert.deepEqual(ehrentafel(S)[0].meister, {}, "Vor dem letzten Spieltag gibt es keinen Meister");
+  S.rd = 34;
+  assert.equal(ehrentafel(S)[0].meister.d1, berechneTabelle(S, S.ligen[0])[0].i, "In den Finalwochen schon");
   S.phase = "end";
   const vorher = ehrentafel(S);
   assert.equal(vorher[0].meister.d1, berechneTabelle(S, S.ligen[0])[0].i);

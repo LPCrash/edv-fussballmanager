@@ -10,6 +10,7 @@ import { starteSpieltag } from "../src/kern/spielberechnung.js";
 import { marktOffen } from "../src/kern/transfers.js";
 import { istWinter, naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
 import { beginneWoche, schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { zumEndspiel } from "./hilfe.js";
 
 const spiel = (...clubs) => neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
 
@@ -27,10 +28,13 @@ function schritt(S) {
   if (S.europawoche) {
     const d = spieleDurch(S, starteEuropa(S));
     schliesseEuropawocheAb(S, d);
+    zumEndspiel(S);
     return [...new Set(d.map((m) => m.wb))].sort().join("") + wann;
   }
   schliesseSpieltagAb(S, starteSpieltag(S));
-  return "S" + S.rd;
+  const tag = S.rd;
+  zumEndspiel(S);
+  return "S" + tag;
 }
 
 function spieleBis(S, fertig) {
@@ -44,6 +48,7 @@ function vonFrueher(S) {
   S.v = 11;
   delete S.lose;
   delete S.eu.P.frueh;
+  for (const e of Object.values(S.eu)) delete e.spaet;
 }
 
 const pokalspiele = (S) => S.eu.P.runden.map((r) => r.filter((p) => p.hin).length);

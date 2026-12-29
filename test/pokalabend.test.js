@@ -186,7 +186,7 @@ test("In der Finalwoche klopft es immer, und es geht ums Finale", () => {
   /* So viele Runden, dass die nächste das Endspiel ist */
   while (e.runden.length < 6) e.runden.push([{ a: 0, b: 1 }]);
   e.runden[e.runden.length - 1] = [{ a: 0, b: 1 }];
-  S.rd = 33;
+  S.rd = 35;
   assert.match(naechstePartie({ ...S, europawoche: true }, 0).titel, /Finale/);
   const gesehen = new Set(),
     anzahl = EREIGNISSE.filter((x) => x.wenn?.finale).length;

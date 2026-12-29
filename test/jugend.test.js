@@ -13,6 +13,7 @@ import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/ker
 import { spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { starteSpieltag } from "../src/kern/spielberechnung.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { zumEndspiel } from "./hilfe.js";
 
 const spiel = (...clubs) => neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
 const verein = (S, h) => S.clubs[h.club];
@@ -28,6 +29,7 @@ function spieleSaison(S) {
     if (S.vorb) vorbereitungswoche(S);
     else if (S.europawoche) schliesseEuropawocheAb(S, spieleDurch(S, starteEuropa(S)));
     else schliesseSpieltagAb(S, starteSpieltag(S));
+    zumEndspiel(S);
   }
 }
 

@@ -20,18 +20,34 @@ import { VERLAENGERUNG } from "./spielzeit.js";
 const EUROPA = [
   [2, 4],
   [8, 10],
+  [22, 24],
+  [28, 30],
+];
+
+/** Nach diesen Liga-Spieltagen wird unter der Woche gespielt: je Runde ein Spiel oder Hin- und Rückspiel.
+    Deutscher Pokal und Europapokale teilen sich keinen Termin. Die Tage ab 34 sind die Endspiele nach dem
+    letzten Spieltag, jedes an einem eigenen Abend: Ein Verein kann in zweien stehen. */
+const TERMINE = {
+  P: [[0], [6], [15], [19], [26], [35]],
+  L: [...EUROPA.slice(1), [37]],
+  C: [...EUROPA.slice(1), [36]],
+  U: [...EUROPA, [34]],
+};
+
+/** Bis Version 0.2.14 lagen alle Endspiele vor dem letzten Spieltag, das im IDE-Pokal mit Hin- und Rückspiel.
+    Saisons von damals fehlt das Zeichen `spaet`, sie laufen mit diesen Terminen zu Ende. */
+const EUROPA_FRUEHER = [
+  [2, 4],
+  [8, 10],
   [15, 17],
   [22, 24],
   [30, 32],
 ];
-
-/** Nach diesen Liga-Spieltagen wird unter der Woche gespielt: je Runde ein Spiel oder Hin- und Rückspiel.
-    Deutscher Pokal und Europapokale teilen sich keinen Termin. */
-const TERMINE = {
+const TERMINE_FRUEHER = {
   P: [[0], [6], [12], [19], [26], [33]],
-  L: EUROPA.slice(1),
-  C: EUROPA.slice(1),
-  U: EUROPA,
+  L: EUROPA_FRUEHER.slice(1),
+  C: EUROPA_FRUEHER.slice(1),
+  U: EUROPA_FRUEHER,
 };
 
 /** Bis Version 0.2.12.1 lag die 1. Runde des deutschen Pokals nach dem 1. Spieltag. Saisons von damals
@@ -45,8 +61,9 @@ export const rundenname = (k, nr) =>
 /** Wann und wie Runde `nr` gespielt wird: `tage` sind die Liga-Spieltage davor, bei nur einem Spiel zählt
     der letzte. `e` ist der Pokal im Spielstand oder Archiv. */
 export function pokaltermine(k, nr, e) {
-  const termine = k === "P" && !nr && !e?.frueh ? FRUEHER : TERMINE[k][nr],
-    neutral = POKALE[k].einzelfinale && nr === TERMINE[k].length - 1,
+  const plan = e?.spaet ? TERMINE : TERMINE_FRUEHER,
+    termine = k === "P" && !nr && !e?.frueh ? FRUEHER : plan[k][nr],
+    neutral = (k !== "U" || !!e?.spaet) && nr === TERMINE[k].length - 1,
     einzeln = neutral || !!POKALE[k].einzelspiel;
   return { tage: einzeln ? termine.slice(-1) : termine, einzeln, neutral };
 }
@@ -120,7 +137,7 @@ export function neuePokalsaison(S, vor) {
   S.lose = [];
   for (const [k, feld] of Object.entries(felder)) {
     while (feld.length < POKALE[k].teilnehmer) feld.push(gaeste.pop());
-    S.eu[k] = { runden: [], sieger: null, ...(k === "P" && { frueh: 1 }) };
+    S.eu[k] = { runden: [], sieger: null, spaet: 1, ...(k === "P" && { frueh: 1 }) };
     losaus(S, k, feld);
   }
 }
@@ -202,6 +219,28 @@ export const istDeutschePokalwoche = (S) => pokalpartien(S)[0]?.k === "P";
 /** Spielt dieser Verein in dieser Woche ein Pokalfinale? */
 export const istFinalwoche = (S, club) =>
   pokalpartien(S).some((p) => (p.h === club || p.a === club) && rundenname(p.k, rundennummer(S, p.k)) === "Finale");
+
+/** Pokale, deren Endspiel ausgelost, aber noch nicht entschieden ist, nach Termin. */
+export function offeneEndspiele(S) {
+  const tag = (k) => pokaltermine(k, rundennummer(S, k), S.eu[k]).tage[0];
+  return Object.keys(S.eu || {})
+    .filter((k) => S.eu[k].sieger == null && S.eu[k].runden.length === TERMINE[k].length)
+    .sort((a, b) => tag(a) - tag(b));
+}
+
+/** Hat dieser Verein noch ein Endspiel vor sich? */
+export const stehtImEndspiel = (S, club) =>
+  offeneEndspiele(S).some((k) => {
+    const { a, b } = S.eu[k].runden.at(-1)[0];
+    return a === club || b === club;
+  });
+
+/** Die nächsten Endspiele bis zu dem, in dem ein Manager steht. */
+export function endspieleOhneManager(S) {
+  const offen = offeneEndspiele(S),
+    erstes = offen.findIndex((k) => eigenePaarungen(S, k).length);
+  return erstes < 0 ? offen : offen.slice(0, erstes);
+}
 
 const partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
 
@@ -431,7 +470,7 @@ export function trageEuropaEin(S, d) {
   return sieger;
 }
 
-/** Nach einem Liga-Spieltag und vor dem ersten: Pokalwoche (`europawoche`, auch für den deutschen Pokal)
+/** Nach einem Liga-Spieltag, vor dem ersten und in den Finalwochen: Pokalwoche (`europawoche`, auch für den deutschen Pokal)
     ansetzen oder, wenn kein Manager spielt, im Hintergrund austragen. */
 export function pruefeEuropawoche(S) {
   const partien = pokalpartien(S);

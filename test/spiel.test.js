@@ -18,6 +18,7 @@ import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/ker
 import { beginneWoche, schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
 import { VERSION } from "../src/version.js";
 import { baue } from "../werkzeug/build.js";
+import { zumEndspiel } from "./hilfe.js";
 
 function spieleSaison(spiel) {
   let europawochen = 0;
@@ -31,11 +32,13 @@ function spieleSaison(spiel) {
     if (spiel.europawoche) {
       europawochen++;
       schliesseEuropawocheAb(spiel, spieleDurch(spiel, starteEuropa(spiel)));
+      zumEndspiel(spiel);
       continue;
     }
     const partien = starteSpieltag(spiel);
     for (let min = 1; min <= 92; min++) for (const p of partien) spieleMinute(spiel, p, min);
     schliesseSpieltagAb(spiel, partien);
+    zumEndspiel(spiel);
   }
   return europawochen;
 }

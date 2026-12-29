@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TORZAEHLER, ZUSCHAUER } from "../src/datenbank/index.js";
+import { zumEndspiel } from "./hilfe.js";
 
 const inhalt = new Map();
 globalThis.localStorage = {
@@ -50,6 +51,7 @@ test("Abgerechnet und gedruckt wird die Zahl vom Anpfiff, Tore zählen je Wettbe
         wo.set(k, (wo.get(k) || 0) + 1);
       }
     (eu ? schliesseEuropawocheAb : schliesseSpieltagAb)(S, d);
+    zumEndspiel(S);
     if (!m) continue;
     assert.equal(h.bericht.zu, zahl);
     if (m.neutral || (i && m.wb !== "P")) continue;

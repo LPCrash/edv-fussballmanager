@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.1** (Beta)
 
 | Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,6 +61,15 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.14.1 (29. Dezember 2026)
+
+- **Endspiele nach dem letzten Spieltag:** Erst die Meisterfeier, dann vier Finalabende: IDE am 21. Mai, DAU am 24. Mai, EPS am 28. Mai und zum Schluss ESC am 31. Mai. Vor deinem Endspiel bist du noch einmal im Büro. Endspiele ohne euch stehen zusammen auf einer Seite
+- **Das IDE-Finale** ist jetzt ein einziges Spiel auf neutralem Platz, wie in den anderen Pokalen
+- **Neue Pokaltermine:** Die Viertelfinals in Europa liegen im Februar und März, die Halbfinals im April, das Achtelfinale im DAU-Pokal am 4. Dezember
+- **Vorstand:** Stehst du noch in einem Finale, wird über deine Entlassung erst danach entschieden. Ein Pokalsieg kann dich retten
+
+Laufende Spielstände gehen weiter. Eine angefangene Saison behält ihre alten Pokaltermine, die neuen gelten ab der nächsten.
 
 ### 0.2.14 (29. Dezember 2026)
 
