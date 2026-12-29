@@ -556,6 +556,7 @@ p .me {
   margin-top: 14px;
 }
 .score b {
+  display: block;
   font-size: clamp(48px, 14vw, 66px);
   line-height: 0.9;
   color: var(--yel);
@@ -572,6 +573,17 @@ p .me {
   margin-top: 4px;
   font-size: 17px;
   color: var(--dim);
+}
+/* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
+.score .uhr {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  min-width: 100%;
+  font-size: 19px;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
 }
 .shirt {
   display: block;
@@ -858,11 +870,30 @@ p .me {
   margin-top: 14px;
 }
 .seiten {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  line-height: 1;
   padding: 6px;
   background: var(--blue);
+}
+.seiten > :last-child {
+  text-align: right;
+}
+.seiten .schild {
+  overflow-wrap: anywhere;
+}
+/* Zweizeilig, damit daneben auch lange Vereinsnamen Platz haben */
+.schuesse {
+  line-height: 1;
+  text-align: center;
+}
+.schuesse b {
+  display: block;
+  color: var(--yel);
+  font-weight: 400;
 }
 #tick p {
   padding: 2px 6px;

@@ -562,6 +562,7 @@ p .me {
   margin-top: 14px;
 }
 .score b {
+  display: block;
   font-size: clamp(48px, 14vw, 66px);
   line-height: 0.9;
   color: var(--yel);
@@ -578,6 +579,17 @@ p .me {
   margin-top: 4px;
   font-size: 17px;
   color: var(--dim);
+}
+/* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
+.score .uhr {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  min-width: 100%;
+  font-size: 19px;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
 }
 .shirt {
   display: block;
@@ -864,11 +876,30 @@ p .me {
   margin-top: 14px;
 }
 .seiten {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  line-height: 1;
   padding: 6px;
   background: var(--blue);
+}
+.seiten > :last-child {
+  text-align: right;
+}
+.seiten .schild {
+  overflow-wrap: anywhere;
+}
+/* Zweizeilig, damit daneben auch lange Vereinsnamen Platz haben */
+.schuesse {
+  line-height: 1;
+  text-align: center;
+}
+.schuesse b {
+  display: block;
+  color: var(--yel);
+  font-weight: 400;
 }
 #tick p {
   padding: 2px 6px;
@@ -14909,15 +14940,15 @@ __(_)______(_)___(_)_(_)__
       const s = seiteVon(l);
       if (s < 0)
         return `<p class="mitte ${l.k}">${l.min ? `<span class="dim">${spielminute(l.min)}.</span> ` : ""}${zeilentext(l)}</p>`;
-      const kopf4 = mehrere && l.g !== davor ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>` : "";
+      const kopf3 = mehrere && l.g !== davor ? `<p class="partie">${sicher(name(l.g, 0))} – ${sicher(name(l.g, 1))}</p>` : "";
       davor = l.g;
       const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
-      return `${kopf4}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</span></p>`;
+      return `${kopf3}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</span></p>`;
     }).join("");
-    const kopf3 = [0, 1].map(
-      (s) => mehrere ? `<span>${s ? "Gast" : "Heim"}</span>` : namensschild(name(P.show, s), P.trikots[P.show][s])
+    const [heim, gast] = [0, 1].map(
+      (s) => `<span><span class="schild" style="${trikotfarben(P.trikots[P.show][s])}">${trennbar(name(P.show, s))}</span></span>`
     );
-    return `<div class="ticker"><div class="seiten">${kopf3.join("")}</div><div id="tick" role="log">${zeilen}</div></div>`;
+    return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${zeilen}</div></div>`;
   }
   function bewegeBall(vorher) {
     const f = $(".field");
@@ -14994,6 +15025,10 @@ __(_)______(_)___(_)_(_)__
     if (m.pokal) return l ? ligadaten(l.id)[m.wb === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
     return S.rd ? `${berechneTabelle(S, l, S.rd).findIndex((t) => t.i === i) + 1}. Platz` : "";
   }
+  function uhr() {
+    const { end, abschnitt, min } = zustand.partie;
+    return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
+  }
   function zeichneSpieltag() {
     if (zustand.partie.ehrung) {
       app.innerHTML = zeigeEhrung();
@@ -15004,8 +15039,8 @@ __(_)______(_)___(_)_(_)__
       const u = unterzeile(zustand.spiel, m, x.ci);
       return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${sicher(u)}</small>` : ""}</span>`;
     };
-    const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<b>${zustand.partie.sc[zustand.partie.show].join(":")}</b>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
-    const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}<span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
+    const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
+    const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}</div>${board}`;
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench;

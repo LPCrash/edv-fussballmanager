@@ -465,10 +465,11 @@ function ticker() {
       return `${kopf}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? "\u00a0" + l.sc.join(":") : ""}</span></p>`;
     })
     .join("");
-  const kopf = [0, 1].map((s) =>
-    mehrere ? `<span>${s ? "Gast" : "Heim"}</span>` : namensschild(name(P.show, s), P.trikots[P.show][s]),
+  /* Oben die Partie von der Anzeigetafel, dazwischen ihre Torschüsse */
+  const [heim, gast] = [0, 1].map(
+    (s) => `<span><span class="schild" style="${trikotfarben(P.trikots[P.show][s])}">${trennbar(name(P.show, s))}</span></span>`,
   );
-  return `<div class="ticker"><div class="seiten">${kopf.join("")}</div><div id="tick" role="log">${zeilen}</div></div>`;
+  return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${zeilen}</div></div>`;
 }
 
 /** Lässt den Ballbalken von der alten zur neuen Stelle gleiten, obwohl die Seite neu gezeichnet wird. */
@@ -596,6 +597,12 @@ export function unterzeile(S, m, i) {
   return S.rd ? `${berechneTabelle(S, l, S.rd).findIndex((t) => t.i === i) + 1}. Platz` : "";
 }
 
+/** Die Uhr unter dem Spielstand. Kurz gehalten, damit sie den Vereinsnamen keinen Platz wegnimmt. */
+function uhr() {
+  const { end, abschnitt, min } = zustand.partie;
+  return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
+}
+
 export function zeichneSpieltag() {
   if (zustand.partie.ehrung) {
     app.innerHTML = zeigeEhrung();
@@ -614,9 +621,9 @@ export function zeichneSpieltag() {
       const u = unterzeile(zustand.spiel, m, x.ci);
       return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${sicher(u)}</small>` : ""}</span>`;
     };
-  const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<b>${zustand.partie.sc[zustand.partie.show].join(":")}</b>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
+  const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
-    top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}<span>${zustand.partie.end ? "Endstand" : zustand.partie.abschnitt === 2 ? "Elfmeterschießen" : spielminute(zustand.partie.min) + ". Minute"} · Schüsse ${zustand.partie.schuesse[show].join(":")}</span></div>${board}`;
+    top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}</div>${board}`;
   let h;
   if (zustand.partie.bench) {
     const x = zustand.partie.bench;
