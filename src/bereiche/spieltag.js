@@ -31,6 +31,7 @@ import {
 } from "../kern/europa.js";
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
+import { naechstesDatum } from "../kern/kalender.js";
 import { ligadaten } from "../kern/liga.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
@@ -88,7 +89,7 @@ export function anpfiff() {
   zustand.partie.lines.push({
     min: 0,
     k: "y",
-    t: "Anpfiff auf allen Plätzen!",
+    t: `${naechstesDatum(zustand.spiel)}: Anpfiff auf allen Plätzen!`,
   });
   zeichne();
   taktgeber();
@@ -382,7 +383,8 @@ function raenge(g, s) {
 /** Das große Feld: oben der Absender, darunter der Text der Szene. */
 function szene(l) {
   const P = zustand.partie;
-  if (!l) return `<div id="sz"><p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
+  if (!l)
+    return `<div id="sz">${P.min < 6 && !P.abschnitt ? `<p class="wer c">${naechstesDatum(zustand.spiel)}</p>` : ""}<p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
   const s = seiteVon(l),
     trikot = P.trikots[l.g][s],
     schild = namensschild(P.d[l.g].s[s].c.s, trikot),

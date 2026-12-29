@@ -3,6 +3,7 @@ import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze } from "../kern/helfer.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, neuesSpiel } from "../kern/liga.js";
 import { sicher } from "../oberflaeche/bausteine.js";
+import { MANAGERFARBEN, farbwahl } from "../oberflaeche/markierung.js";
 import {
   NAME_MAX,
   neueMarktseite,
@@ -15,6 +16,14 @@ import {
 import { VERSION } from "../version.js";
 
 const freierPlatz = () => zustand.gespeichert.findIndex((S) => !S);
+
+/** Farben der anderen Manager, die beim neuen Spiel mitmachen: je Farbe, wer sie hat. */
+const vergebeneFarben = (i) => {
+  const { n, names, farben } = zustand.einrichtung;
+  return Object.fromEntries(
+    farben.slice(0, n).flatMap((f, k) => (k === i ? [] : [[f, sicher(names[k].trim() || `Manager ${k + 1}`)]])),
+  );
+};
 
 /** Ein Speicherplatz: Name, Stand der Dinge und Knöpfe, auf Wunsch zum Umbenennen oder Löschen. */
 function speicherplatz(S, i) {
@@ -55,7 +64,7 @@ export function ansicht() {
      length: zustand.einrichtung.n,
    },
    (_, i) =>
-     `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select></div>`,
+     `<div><label for="nm${i}">Manager ${i + 1}</label><input id="nm${i}" maxlength="14" placeholder="Name" value="${sicher(zustand.einrichtung.names[i])}"><label for="cl${i}" style="margin-top:6px">Verein</label><select id="cl${i}">${o(zustand.einrichtung.cl[i])}</select><p style="margin-top:6px">Farbe</p>${farbwahl("startfarbe", zustand.einrichtung.farben[i], vergebeneFarben(i), (n) => `${i}/${n}`)}</div>`,
  ).join("")}</div>
  <p class="r" id="hinweis" role="alert" style="margin:8px 0">${zustand.hinweis}</p><button class="${belegt ? "" : "go"}" data-a="start" style="width:100%">Anpfiff</button>
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
@@ -105,8 +114,18 @@ export const aktionen = {
     speicher.liesAlle();
   },
   num(v) {
-    zustand.einrichtung.n = +v;
+    const e = zustand.einrichtung;
+    e.n = +v;
     zustand.hinweis = "";
+    /* Wer neu dazukommt, weicht auf eine freie Farbe aus, falls seine schon weg ist */
+    for (let i = 1; i < e.n; i++) {
+      const weg = e.farben.slice(0, i);
+      if (weg.includes(e.farben[i])) e.farben[i] = MANAGERFARBEN.findIndex((_, f) => !weg.includes(f));
+    }
+  },
+  startfarbe(v) {
+    const [i, f] = v.split("/").map(Number);
+    if (!vergebeneFarben(i)[f]) zustand.einrichtung.farben[i] = f;
   },
   start() {
     const platz = freierPlatz();
@@ -121,6 +140,7 @@ export const aktionen = {
       c.map((k, i) => ({
         n: zustand.einrichtung.names[i].trim() || "Manager " + (i + 1),
         club: k,
+        farbe: zustand.einrichtung.farben[i],
       })),
     );
     zustand.spiel.name = (zustand.einrichtung.stand || "").trim();

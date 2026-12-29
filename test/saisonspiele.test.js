@@ -1,0 +1,149 @@
+/* Prüft Kalender, Saisonspiele und die Wahl der Managerfarbe */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { beendeteSaison } from "../src/kern/archiv.js";
+import { spieleDurch, spielePokaleDurch, starteEuropa } from "../src/kern/europa.js";
+import { ligadatum, pokaldatum } from "../src/kern/kalender.js";
+import { neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
+import { saisonspiele } from "../src/kern/saisonspiele.js";
+import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
+import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+
+globalThis.document ??= { querySelector: () => ({}) };
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+const { ordneTabellenseite, zustand } = await import("../src/oberflaeche/zustand.js"),
+  { MANAGERFARBEN, farbnummer, markierer } = await import("../src/oberflaeche/markierung.js"),
+  { ansicht, aktionen: tabelle } = await import("../src/bereiche/tabelle.js"),
+  { aktionen: buero } = await import("../src/bereiche/buero.js"),
+  { aktionen: start } = await import("../src/bereiche/start.js");
+
+test("Liga samstags von August bis Mai, Pokal mittwochs, dazwischen Winterpause", () => {
+  assert.equal(ligadatum(1), "Sa., 24. August");
+  assert.equal(ligadatum(4), "Sa., 14. September");
+  assert.equal(ligadatum(17), "Sa., 14. Dezember");
+  assert.equal(pokaldatum(17), "Mi., 18. Dezember");
+  assert.equal(ligadatum(18), "Sa., 25. Januar");
+  assert.equal(pokaldatum(33), "Mi., 14. Mai");
+  assert.equal(ligadatum(34), "Sa., 17. Mai");
+  for (let t = 1; t <= 34; t++) {
+    assert.match(ligadatum(t), /^Sa\., /);
+    assert.match(pokaldatum(t), /^Mi\., /);
+  }
+});
+
+test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
+  /* Ein Verein, der sicher im PUH-Pokal spielt; mehrere Saisons, damit auch Europa vorkommt */
+  const S = neuesSpiel([{ n: "A", club: 0, farbe: 0 }]),
+    gespielt = [];
+  S.vorb = 0;
+  let kommend = 0;
+  while (S.phase !== "end") {
+    const club = S.hum[0].club,
+      liste = saisonspiele(S, club),
+      naechstes = liste.find((s) => !s.erg);
+    let d;
+    if (S.europawoche) d = spieleDurch(S, starteEuropa(S));
+    else {
+      d = starteSpieltag(S);
+      for (let min = 1; min <= 92; min++) for (const p of d) spieleMinute(S, p, min);
+    }
+    const m = d.find((q) => q.s.some((x) => x.ci === club)),
+      heim = m.s[0].ci === club;
+    assert.equal(naechstes.gegner, m.s[heim ? 1 : 0].ci, "Das nächste offene Spiel ist das nächste Spiel");
+    if (!m.neutral) assert.equal(naechstes.ort, heim ? "H" : "A");
+    assert.equal(naechstes.datum, S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1));
+    kommend++;
+    gespielt.push([m.wb, [...m.g]]);
+    if (S.europawoche) schliesseEuropawocheAb(S, d);
+    else schliesseSpieltagAb(S, d);
+    if (S.hum[0].club !== club) return; /* entlassen, die Liste gehört dann einem anderen Verein */
+  }
+  const fertig = saisonspiele(S, S.hum[0].club);
+  assert.ok(kommend >= 35);
+  assert.deepEqual(
+    fertig.map((s) => [s.wb, s.erg]),
+    gespielt,
+  );
+});
+
+test("Pokalspiele: Sieger, Rückspiel und Elfmeterschießen aus Sicht des Vereins", () => {
+  const S = neuesSpiel([{ n: "A", club: 0 }]);
+  spielePokaleDurch(S);
+  for (const [k, e] of Object.entries(S.eu)) {
+    const spiele = saisonspiele({ ligen: [], eu: { [k]: e } }, e.sieger);
+    assert.equal(spiele.length, k === "P" ? 6 : k === "U" ? 10 : 7);
+    assert.ok(spiele.every((s) => s.erg));
+    if (k !== "U") assert.equal(spiele.at(-1).ausgang, "S", "Das Finale ist gewonnen");
+    assert.equal(spiele.at(-1).ort === "F", k !== "U");
+  }
+  const p = { a: 1, b: 2, hin: [1, 0], rueck: [1, 0], w: 1, zus: "4:3 n.E." },
+    [hin, rueck] = saisonspiele({ ligen: [], eu: { U: { runden: [[p]] } } }, 1);
+  assert.deepEqual([hin.ort, hin.ausgang, hin.zusatz], ["H", "S", ""]);
+  /* Heim ist jetzt Verein 2, also dreht sich auch das Elfmeterschießen */
+  assert.deepEqual([rueck.ort, rueck.ausgang, rueck.zusatz], ["A", "N", "3:4 n.E."]);
+  const einzel = saisonspiele(
+    { ligen: [], eu: { P: { runden: [[{ ...p, hin: [2, 2], rueck: null, w: 2 }]] } } },
+    1,
+  );
+  assert.deepEqual(
+    einzel.map((s) => [s.ausgang, s.zusatz]),
+    [["N", "4:3 n.E."]],
+  );
+});
+
+test("Reiter „Spiele“ zeigt jeden Manager, auch in früheren Saisons", () => {
+  const S = (zustand.spiel = neuesSpiel([
+    { n: "Anna", club: 0 },
+    { n: "Bert", club: 20 },
+  ]));
+  ordneTabellenseite();
+  tabelle.gruppe("spiele");
+  assert.match(ansicht(), new RegExp(S.clubs[0].n));
+  assert.match(ansicht(), /Kommende Spiele/);
+  tabelle.spielplan("1");
+  assert.match(ansicht(), new RegExp(S.clubs[20].n));
+  tabelle.saisonwahl("0");
+  assert.match(ansicht(), /nicht im Amt/);
+  spielePokaleDurch(S);
+  for (const l of S.ligen) while (l.res.length < 34) spieleHintergrund(S, l);
+  const vorher = JSON.stringify(saisonspiele(S, 20));
+  neueSaison(S);
+  assert.equal(JSON.stringify(saisonspiele(beendeteSaison(S, 1), 20)), vorher);
+  tabelle.saisonwahl("1");
+  assert.doesNotMatch(ansicht(), /Kommende Spiele/);
+  ordneTabellenseite();
+});
+
+test("Farben: alte Spielstände behalten ihre, vergebene sind gesperrt", () => {
+  const S = (zustand.spiel = neuesSpiel([
+    { n: "Anna", club: 0 },
+    { n: "Bert", club: 20 },
+  ]));
+  assert.deepEqual([farbnummer(S, 0), farbnummer(S, 1)], [0, 1]);
+  buero.farbe("1");
+  assert.equal(farbnummer(S, 0), 0, "Türkis hat schon Bert");
+  buero.farbe("6");
+  assert.equal(farbnummer(S, 0), 6);
+  assert.match(markierer()(0), new RegExp(MANAGERFARBEN[6][1]));
+  S.turn = 1;
+  buero.farbe("0");
+  assert.equal(farbnummer(S, 1), 0, "Gelb ist wieder frei");
+});
+
+test("Neues Spiel: Farbwahl ohne Dopplung, auch wenn Manager dazukommen", () => {
+  zustand.spiel = null;
+  zustand.gespeichert = [null, null, null];
+  start.num("1");
+  start.startfarbe("0/2");
+  start.num("4");
+  const { farben } = zustand.einrichtung;
+  assert.equal(new Set(farben).size, 4);
+  assert.equal(farben[0], 2);
+  start.startfarbe(`1/${farben[0]}`);
+  assert.equal(new Set(zustand.einrichtung.farben).size, 4);
+  start.start();
+  assert.deepEqual(
+    zustand.spiel.hum.map((h) => h.farbe),
+    farben,
+  );
+});

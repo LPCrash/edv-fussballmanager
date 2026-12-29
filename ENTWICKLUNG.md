@@ -32,9 +32,14 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Vorsaison
 
 - `vor` im Spielstand enthält die Abschlusstabellen aller Ligen, Auf- und Absteiger, Pokalsieger und Pokalfinalisten der letzten Saison. Die Seite „Stats“ markiert damit die Erfolge. Farbstreifen, Zeichen und Reiter der Tabellenseite stehen in `src/bereiche/tabelle.js`.
-- **Managerfarben** (`src/oberflaeche/markierung.js`): Manager 1 bis 4 haben Gelb, Türkis, Rosa und Orange. In dieser Farbe steht ihr Verein in allen Listen unter „Stats“ und in der Konferenz, in früheren Saisons der Verein von damals. Gegner bleiben ohne Farbe.
+- **Managerfarben** (`src/oberflaeche/markierung.js`): Jeder Manager wählt beim Spielstart eine von acht Farben (`h.farbe`, Nummer in `MANAGERFARBEN`) und kann sie im Büro ändern. Jede gibt es nur einmal. Spielstände ohne `farbe` behalten Gelb, Türkis, Rosa und Orange in der Reihenfolge der Manager. In dieser Farbe steht ihr Verein in allen Listen unter „Stats“ und in der Konferenz, in früheren Saisons der Verein von damals. Gegner bleiben ohne Farbe, außer es ist ein anderer Manager.
 - Ein neues Spiel bekommt eine Saison 0. Die drei schwächsten Vereine der 1. und 2. Liga gelten als Aufsteiger, die drei stärksten der 2. und 3. Liga als Absteiger, dazu drei der 3. Liga und drei zufällige Amateurvereine, damit alles zu den Ligen der Saison 1 passt. Tabellen und Pokalsieger werden im Hintergrund ausgespielt.
 - Ältere Spielstände haben bis zum nächsten Saisonende keine Vorsaison. Regeln in `src/kern/vorsaison.js`.
+
+## Kalender und Saisonspiele
+
+- **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, Winterpause nach dem 17. Spieltag bis 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. Die Vorbereitung hat kein Datum.
+- **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden, deren Gegner feststeht. Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv.
 
 ## Aufstellung
 

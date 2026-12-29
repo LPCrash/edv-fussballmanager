@@ -17,6 +17,8 @@ export const zustand = {
   spieltag: null,
   /** Reiter einer Liga: "tabelle", "spieltag" oder "tore" */
   tabellenteil: "tabelle",
+  /** Reiter „Spiele“: Nummer des Managers, null für den, der gerade dran ist */
+  spielplan: null,
   /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
   hilfe: false,
   /** Von Hand auf- und zugeklappte Pokalrunden */
@@ -27,7 +29,7 @@ export const zustand = {
   /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
   markt: null,
   bereit: false,
-  einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15] },
+  einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15], farben: [0, 1, 2, 3] },
   hinweis: "",
   /** Inhalt der Speicherplätze, null für einen freien */
   gespeichert: [],
@@ -52,6 +54,7 @@ export function ordneTabellenseite() {
     saison: null,
     spieltag: null,
     tabellenteil: "tabelle",
+    spielplan: null,
     hilfe: false,
     runden: {},
   });

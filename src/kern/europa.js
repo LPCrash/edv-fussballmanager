@@ -33,6 +33,15 @@ const TERMINE = {
 export const rundenname = (k, nr) =>
   ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
 
+/** Wann und wie Runde `nr` gespielt wird: `tage` sind die Liga-Spieltage davor, bei nur einem Spiel zählt
+    der letzte. */
+export function pokaltermine(k, nr) {
+  const termine = TERMINE[k][nr],
+    neutral = POKALE[k].einzelfinale && nr === TERMINE[k].length - 1,
+    einzeln = neutral || !!POKALE[k].einzelspiel;
+  return { tage: einzeln ? termine.slice(-1) : termine, einzeln, neutral };
+}
+
 export const elfmeterschiessenMaximum = 5;
 
 /* ---------- Teilnehmer und Auslosung ---------- */
@@ -144,12 +153,9 @@ export function pokalpartien(S, rd = S.rd) {
   return Object.keys(POKALE).flatMap((k) => {
     const e = S.eu?.[k];
     if (!e || e.sieger != null) return [];
-    const runde = rundennummer(S, k),
-      termine = TERMINE[k][runde],
-      neutral = POKALE[k].einzelfinale && runde === TERMINE[k].length - 1,
-      einzeln = neutral || !!POKALE[k].einzelspiel,
-      spiel = termine.indexOf(rd) + 1;
-    if (!spiel || (einzeln && spiel < termine.length)) return [];
+    const { tage, einzeln, neutral } = pokaltermine(k, rundennummer(S, k)),
+      spiel = tage.indexOf(rd) + 1;
+    if (!spiel) return [];
     return e.runden.at(-1).map(({ a, b }, nr) => ({
       k,
       nr,

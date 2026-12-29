@@ -1,0 +1,43 @@
+/* Kalender: an welchem Tag gespielt wird. Nur Anzeige, der Ablauf hängt an den Spieltagen. */
+
+const TAG = 864e5;
+/** Der 1. Spieltag und der erste nach der Winterpause, beides Samstage. Das Jahr ist nirgends zu sehen.
+    Jede Saison hat dieselben Termine, sonst bräuchte das Spiel Jahreszahlen. */
+const HINRUNDE = Date.UTC(2002, 7, 24),
+  RUECKRUNDE = Date.UTC(2003, 0, 25);
+/** So viele Spieltage liegen vor der Winterpause. */
+const VOR_DER_PAUSE = 17;
+
+const WOCHENTAGE = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."],
+  MONATE = [
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+  ];
+
+const samstag = (tag) =>
+  tag > VOR_DER_PAUSE ? RUECKRUNDE + (tag - VOR_DER_PAUSE - 1) * 7 * TAG : HINRUNDE + (tag - 1) * 7 * TAG;
+
+/** „Sa., 14. September“ */
+function alsDatum(zeit) {
+  const d = new Date(zeit);
+  return `${WOCHENTAGE[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONATE[d.getUTCMonth()]}`;
+}
+
+/** Datum des Liga-Spieltags `tag`, ab 1. */
+export const ligadatum = (tag) => alsDatum(samstag(tag));
+
+/** Datum der Pokalspiele nach dem Liga-Spieltag `tag`: der Mittwoch darauf. */
+export const pokaldatum = (tag) => alsDatum(samstag(tag) + 4 * TAG);
+
+/** Datum der Spiele, die als Nächstes anstehen oder gerade laufen. */
+export const naechstesDatum = (S) => (S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1));

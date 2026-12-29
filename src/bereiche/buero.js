@@ -2,10 +2,12 @@
 import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { $, alsMark, alsStaerke, balken, hilfeknopf, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
+import { naechstesDatum } from "../kern/kalender.js";
 import { naechstePartie } from "../kern/europa.js";
 import { beantworte, ereignistexte } from "../kern/ereignisse.js";
 import {
@@ -38,7 +40,7 @@ export function naechstesSpiel() {
         ? "Amateurverein"
         : `Meisterlich unbekannt, ${c.land}`,
     hu = zustand.spiel.hum.find((h) => h.club === o);
-  return `${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p>`;
+  return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p>`;
 }
 
 /** In der Vorbereitung: Testgegner der Woche wählen. */
@@ -53,6 +55,15 @@ function testspielwahl() {
 }
 
 const sterne = (p) => `<span class="y">${"★".repeat(p.koennen)}</span>`;
+
+/** Die eigene Farbe, jederzeit zu ändern. */
+function farbkasten() {
+  const { spiel } = zustand,
+    vergeben = Object.fromEntries(
+      spiel.hum.flatMap((h, i) => (i === spiel.turn ? [] : [[farbnummer(spiel, i), sicher(h.n)]])),
+    );
+  return `<div class="box"><h2>Deine Farbe</h2>${farbwahl("farbe", farbnummer(spiel, spiel.turn), vergeben)}<p class="dim" style="margin-top:8px">So steht dein Verein unter „Stats“ und in der Konferenz.</p></div>`;
+}
 
 /** Vier Posten; ein Tipp klappt Bewerber oder den Angestellten auf. */
 function personal() {
@@ -202,7 +213,7 @@ export function ansicht() {
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}<div class="box">${spielstandwahl()}</div></div></div>`;
+   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
 }
 
 export const aktionen = {
@@ -229,6 +240,11 @@ export const aktionen = {
   },
   entlassen(v) {
     entlasse(zustand.spiel, aktuellerManager(), v);
+  },
+  farbe(v) {
+    const { spiel } = zustand;
+    if (spiel.hum.some((_, i) => i !== spiel.turn && farbnummer(spiel, i) === +v)) return;
+    aktuellerManager().farbe = +v;
   },
   train(v) {
     aktuellerVerein().tr = v;

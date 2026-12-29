@@ -4,9 +4,11 @@ import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../kern/archiv.j
 import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
 import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
+import { ligadatum } from "../kern/kalender.js";
+import { saisonspiele } from "../kern/saisonspiele.js";
 import { europafelder, rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
-import { markierer } from "../oberflaeche/markierung.js";
+import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 
 /** Die gezeigte Saison: `ligen` und `eu` wie im Spielstand, `hum` als [Verein, Name], `davor` für die
@@ -72,6 +74,7 @@ const EHRENTAFEL = Object.fromEntries([
 
 const GRUPPEN = {
   liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
+  spiele: { name: "Spiele", ids: ["spiele"] },
   pokale: { name: "Pokale", ids: Object.keys(POKALE) },
   ausland: { name: "Ausland", ids: LIGEN.map((l) => l.id).filter((id) => !istDeutsch(id)) },
   ehre: { name: "Ehre", ids: Object.keys(EHRENTAFEL) },
@@ -87,8 +90,12 @@ const reiter = (aktion, aktiv, liste) =>
     )
     .join("")}</div>`;
 
+/** Nummer des Managers, dessen Spiele zu sehen sind. */
+const gezeigterManager = () => zustand.spielplan ?? zustand.spiel.turn;
+
 /** Name des Wettbewerbs und, falls nötig, eine zweite Zeile. */
 function titel(k) {
+  if (k === "spiele") return ["Saisonspiele", ""];
   if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
   if (POKALE[k]) return [POKALE[k].name, POKALE[k].untertitel || ""];
   const l = ligadaten(k);
@@ -108,7 +115,7 @@ function kopf(k) {
     "gruppe",
     g,
     Object.entries(GRUPPEN).map(([id, { name }]) => [id, name]),
-  )}<div class="blatt">${pfeil(-1, "&lt;")}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${pfeil(1, "&gt;")}${g === "ehre" ? "" : hilfeknopf()}</div>`;
+  )}<div class="blatt">${ids.length > 1 ? pfeil(-1, "&lt;") : ""}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${ids.length > 1 ? pfeil(1, "&gt;") : ""}${g === "ehre" || g === "spiele" ? "" : hilfeknopf()}</div>`;
 }
 
 /** Pfeile und Auswahlliste für Saison oder Spieltag. `liste` sind Paare aus Wert und Text. */
@@ -243,7 +250,7 @@ function torjaegerliste(id) {
 
 /** Ergebnisse eines Spieltags, vor dem Anpfiff nur die Paarungen. */
 const spieltag = (liga, tag) =>
-  `<h2>${tag}. Spieltag</h2>${ergebnisliste(
+  `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${ergebnisliste(
     liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
     eigeneVereine(),
   )}`;
@@ -359,6 +366,39 @@ function ansichtPokal(k) {
     .join("")}`;
 }
 
+/* ---------- Spiele eines Vereins ---------- */
+
+const AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] },
+  ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
+
+/** Ein Spiel in zwei Zeilen: Datum und Wettbewerb, darunter Ort, Gegner und Ergebnis. */
+function spielzeile(s) {
+  const [farbe, wort] = AUSGANG[s.ausgang] || ["", ""];
+  return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort]}">${s.ort}</i>${vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b></div>`;
+}
+
+function ansichtSpiele() {
+  const S = zustand.spiel,
+    nr = gezeigterManager(),
+    wahl =
+      S.hum.length > 1
+        ? `<div class="row wer" role="group" aria-label="Manager">${S.hum
+            .map(
+              (h, i) =>
+                `<button data-a="spielplan" data-v="${i}" aria-pressed="${i === nr}" ${i === nr ? `class="me" style="--mf:${managerfarbe(i)}"` : ""}>${sicher(h.n)}</button>`,
+            )
+            .join("")}</div>`
+        : "",
+    club = blatt.hum?.[nr]?.[0],
+    kopf = `${wahl}${zeitwahl()}`;
+  if (club == null) return `${kopf}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
+  if (!blatt.ligen) return `${kopf}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
+  const spiele = saisonspiele(blatt, club),
+    gespielt = spiele.filter((s) => s.erg),
+    offen = spiele.filter((s) => !s.erg);
+  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet die nächste Runde hier gleich nach der Auslosung." : ""}</p>`;
+}
+
 /* ---------- Ehrentafel ---------- */
 
 function ansichtEhrentafel(k) {
@@ -394,7 +434,7 @@ let gezeigt = null;
 export function ansicht(wb) {
   blatt = gezeigteSaison();
   const k = (gezeigt = zustand.wettbewerb || wb || eigeneLiga());
-  return `<div class="box tafel">${kopf(k)}${EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
+  return `<div class="box tafel">${kopf(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
 }
 
 function waehle(k) {
@@ -405,7 +445,7 @@ function waehle(k) {
 export const aktionen = {
   wb: waehle,
   gruppe(v) {
-    waehle({ liga: eigeneLiga, pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0], ehre: () => "ehre-de" }[v]());
+    waehle({ liga: eigeneLiga, spiele: () => "spiele", pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0], ehre: () => "ehre-de" }[v]());
   },
   saisonwahl(v) {
     zustand.saison = +v === zustand.spiel.season ? null : +v;
@@ -413,6 +453,9 @@ export const aktionen = {
   },
   tagwahl(v) {
     zustand.spieltag = +v;
+  },
+  spielplan(v) {
+    zustand.spielplan = +v;
   },
   teil(v) {
     zustand.tabellenteil = v;

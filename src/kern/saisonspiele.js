@@ -1,0 +1,70 @@
+/* Alle Pflichtspiele eines Vereins in einer Saison, Liga und Pokale gemischt */
+import { POKALE } from "../datenbank/index.js";
+import { pokaltermine, rundenname } from "./europa.js";
+import { ligadatum, pokaldatum } from "./kalender.js";
+import { ligaVon, ligadaten } from "./liga.js";
+
+/** S, U oder N für den Verein, der `eigene` Tore schoss. `weiter` entscheidet nach Elfmeterschießen. */
+const ausgang = (eigene, fremde, weiter) =>
+  eigene > fremde ? "S" : eigene < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
+
+function ligaspiele(liga, club) {
+  const { name } = ligadaten(liga.id);
+  return liga.fx.map((partien, k) => {
+    const nr = partien.findIndex((p) => p.includes(club)),
+      [h, a] = partien[nr],
+      erg = liga.res[k]?.[nr] || null,
+      heim = h === club;
+    return {
+      folge: k + 1,
+      datum: ligadatum(k + 1),
+      wb: liga.id,
+      titel: `${name}, ${k + 1}. Spieltag`,
+      ort: heim ? "H" : "A",
+      gegner: heim ? a : h,
+      erg,
+      zusatz: "",
+      ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0]),
+    };
+  });
+}
+
+/** `zus` nennt das Elfmeterschießen aus Sicht des Heimvereins im Hinspiel. */
+const gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
+
+function pokalspiele(k, e, club) {
+  return e.runden.flatMap((runde, nr) => {
+    const p = runde.find((q) => q.a === club || q.b === club);
+    if (!p) return [];
+    const { tage, einzeln, neutral } = pokaltermine(k, nr);
+    return tage.map((tag, i) => {
+      const erg = (i ? p.rueck : p.hin) || null,
+        /* Im Rückspiel hat der andere Heimrecht */
+        heim = (i ? p.b : p.a) === club,
+        entschieden = einzeln && p.w != null;
+      return {
+        /* Der Pokal kommt nach dem Liga-Spieltag, zu dem er gehört */
+        folge: tag + 0.5,
+        datum: pokaldatum(tag),
+        wb: k,
+        titel: `${POKALE[k].kurz}, ${rundenname(k, nr)}${einzeln ? "" : i ? ", Rückspiel" : ", Hinspiel"}`,
+        ort: neutral ? "F" : heim ? "H" : "A",
+        gegner: p.a === club ? p.b : p.a,
+        erg,
+        zusatz: erg && (einzeln || i) ? (i ? gedreht(p.zus) : p.zus) : "",
+        ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null),
+      };
+    });
+  });
+}
+
+/** Alle Spiele, deren Gegner feststeht, nach Datum. `erg` steht wie überall als Heim:Gast und ist null,
+    solange nicht gespielt wurde. `ort` ist H, A oder F für ein Finale auf neutralem Platz. `saison` braucht `ligen` und
+    `eu` wie im Spielstand. */
+export function saisonspiele(saison, club) {
+  const liga = ligaVon(saison, club);
+  return [
+    ...(liga ? ligaspiele(liga, club) : []),
+    ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club)),
+  ].sort((a, b) => a.folge - b.folge);
+}

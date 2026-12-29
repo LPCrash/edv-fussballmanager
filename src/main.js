@@ -18,6 +18,9 @@ const AKTIONEN = { ...anzeige, ...start, ...buero, ...team, ...geld, ...markt, .
 /** Nach diesen Aktionen bleibt die Seite an ihrer Scrollposition. */
 const OHNE_SPRUNG = [
   "num",
+  "startfarbe",
+  "farbe",
+  "spielplan",
   "start",
   "sumb",
   "sfrag",
@@ -127,7 +130,7 @@ hot?.snapshot?.(() => ({
 }));
 const starte = (d) => {
   if (d && d.setup) {
-    zustand.einrichtung = d.setup;
+    Object.assign(zustand.einrichtung, d.setup);
     setzeSpiel(aktualisiereSpielstand(d.S) || null);
     zustand.platz = d.platz || 0;
     zustand.reiter = d.tab || "buero";
