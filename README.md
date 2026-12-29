@@ -40,7 +40,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Ein Freistoßgott will Standards üben. Wer seine Stärke nie trainiert, verliert sie irgendwann.
-- Schau vor dem Wechseln auf der Trainerbank nach der kleinen gelben Karte: Wer sie neben dem Namen hat, dem droht Rot.
+- Schau vor dem Wechseln auf der Trainerbank nach der kleinen gelben Karte: Wer sie neben dem Namen hat, dem droht Gelb-Rot.
 - Das „?“ neben Aufstellung und Tabelle erklärt Kürzel und Farben.
 
 ## Spielstände

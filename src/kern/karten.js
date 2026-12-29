@@ -33,6 +33,9 @@ export const istVorbelastet = (p, konto) => gelbeVon(p, konto) >= KONTEN[konto].
 
 export const gibGelb = (p, konto) => (p[KONTEN[konto].gelb] = gelbeVon(p, konto) + 1);
 
+/** Bei Gelb-Rot zählt nur die Sperre: Die Gelbe aus diesem Spiel wird gestrichen. */
+export const streicheGelb = (p, konto) => (p[KONTEN[konto].gelb] = Math.max(0, gelbeVon(p, konto) - 1));
+
 /** Sperrt mindestens für so viele Spiele, etwa nach einem Ereignis im Büro. */
 export const sperre = (p, konto, spiele) => (p[KONTEN[konto].sperre] = Math.max(sperreVon(p, konto), spiele));
 
@@ -61,8 +64,8 @@ export function verbucheKarten(p, konto) {
     dort dauern nur Rotsperren länger als ein Spiel. */
 const istRotsperre = (p, { sperre: s, rot }) => !!p[rot] || p[s] > 1;
 
-/** Fehlende Werte heißen null, das hält den Spielstand klein. Im Sommer verfallen Gelbe Karten und Gelbsperren. Der Rest einer Rotsperre gilt weiter, bis der
-    Verein wieder in diesem Wettbewerb spielt. */
+/** Im Sommer verfallen Gelbe Karten und Gelbsperren. Der Rest einer Rotsperre gilt weiter, bis der
+    Verein wieder in diesem Wettbewerb spielt. Fehlende Werte heißen null, das spart Speicher. */
 export function kartenImSommer(p) {
   for (const k of Object.values(KONTEN)) {
     delete p[k.gelb];

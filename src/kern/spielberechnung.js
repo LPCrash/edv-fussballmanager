@@ -2,7 +2,7 @@
 import { LIGEN, POKALE, SZENEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
-import { gibGelb, kontoVon, waehleVergehen } from "./karten.js";
+import { gibGelb, kontoVon, streicheGelb, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { planwirkung } from "./beobachtung.js";
@@ -542,6 +542,7 @@ export function spieleMinute(S, m, min) {
           x.xi[frei] = null;
           x.off.push(a.id);
           a.red = glatt ? waehleVergehen(a) : "gelbrot";
+          if (!glatt) streicheGelb(a, x.konto);
           merke(x, a, "rot");
           say(
             "rot" + a.red,

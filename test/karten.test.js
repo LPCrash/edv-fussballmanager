@@ -97,13 +97,45 @@ test("Karten im Spiel landen auf dem richtigen Konto, jeder Platzverweis hat ein
     for (const x of m.s)
       for (const p of x.c.pl) {
         assert.equal(p.yel, 0);
-        assert.equal(p.yelP, +x.yel.includes(p.id));
+        /* Nach Gelb-Rot zählt nur die Sperre, nach glatt Rot auch eine Gelbe davor */
+        assert.equal(p.yelP, +(x.yel.includes(p.id) && p.red !== "gelbrot"));
         if (!p.red) continue;
         assert.ok(SPERREN[p.red]);
         assert.ok(p.red !== "gelbrot" || x.yel.includes(p.id));
         gruende.add(p.red);
       }
   }
+});
+
+test("Gelb-Rot: vom Platz, ein Spiel Pause, Gelbe davor bleiben stehen", () => {
+  let gesehen = 0;
+  for (const [wb, konto, gelb, sperre, vorher] of [["d1", "L", "yel", "sus", 4], ["P", "P", "yelP", "susP", 1], ["U", "E", "yelE", "susE", 2]]) {
+    const S = spiel();
+    for (let n = 0, hier = 0; hier < 4; n++) {
+      assert.ok(n < 400);
+      for (const c of S.clubs.slice(0, 2)) for (const p of c.pl) Object.assign(p, { [gelb]: vorher, [sperre]: 0, inj: 0, fit: 100 }), delete p.red;
+      const m = neuePartie(S, wb, 0, 1);
+      for (const x of m.s) x.tac.ein = 1;
+      const zeilen = [];
+      for (let min = 1; min <= 90; min++) zeilen.push(...spieleMinute(S, m, min).map((l) => ({ ...l, min })));
+      for (const x of m.s)
+        for (const p of x.c.pl.filter((q) => q.red === "gelbrot")) {
+          hier++;
+          gesehen++;
+          assert.ok(!x.xi.includes(p.id) && !bankspieler(x).includes(p), "Er kommt nicht zurück");
+          const von = (art) => zeilen.filter((l) => l.kurz && JSON.stringify(l.kurz).includes(p.n) && JSON.stringify(l.kurz).includes(art));
+          assert.ok(von("Gelb ").length === 1 && von("GELB-ROT").length === 1, "Erst Gelb, dann Gelb-Rot");
+          assert.ok(von("Gelb ")[0].min <= von("GELB-ROT")[0].min);
+          assert.equal(gelbeVon(p, konto), vorher);
+          verbucheKarten(p, konto);
+          assert.deepEqual([gelbeVon(p, konto), sperreVon(p, konto)], [vorher, 1], "Keine zweite Sperre wegen der Gelben");
+          assert.ok(!besteElf(x.c, konto).includes(p.id));
+          verbucheKarten(p, konto);
+          assert.equal(sperreVon(p, konto), 0, "Nach einem Spiel wieder dabei");
+        }
+    }
+  }
+  assert.ok(gesehen >= 12);
 });
 
 test("Unterbrochene Pokalspiele aus 0.2.11.1 laufen mit dem richtigen Konto weiter", () => {
