@@ -12694,10 +12694,15 @@ button.breit {
     "losziehen",
     "losweiter"
   ];
+  var DOPPELTIPP = { zeit: 500, abstand: 40 };
+  var letzterWechsel = null;
+  var istDoppeltipp = (e) => letzterWechsel && e.timeStamp - letzterWechsel.zeit < DOPPELTIPP.zeit && Math.hypot(e.clientX - letzterWechsel.x, e.clientY - letzterWechsel.y) < DOPPELTIPP.abstand;
   app.addEventListener("click", (e) => {
     const knopf2 = e.target.closest("[data-a]");
     if (!knopf2 || knopf2.disabled) return;
     const a = knopf2.dataset.a;
+    if (istDoppeltipp(e)) return;
+    if (!OHNE_SPRUNG.includes(a)) letzterWechsel = { zeit: e.timeStamp, x: e.clientX, y: e.clientY };
     AKTIONEN[a](knopf2.dataset.v);
     if (zustand.spiel) speicher.set();
     zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));

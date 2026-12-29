@@ -74,10 +74,23 @@ const OHNE_SPRUNG = [
   "losweiter",
 ];
 
+/** Nach einem Seitenwechsel liegt oft an derselben Stelle wieder ein Knopf. Ein doppelter Tipp würde sonst eine
+    ganze Seite überspringen, etwa das Ergebnis des Testspiels vor der Auslosung. Zeit in Millisekunden,
+    Abstand in Pixeln. */
+const DOPPELTIPP = { zeit: 500, abstand: 40 };
+let letzterWechsel = null;
+
+const istDoppeltipp = (e) =>
+  letzterWechsel &&
+  e.timeStamp - letzterWechsel.zeit < DOPPELTIPP.zeit &&
+  Math.hypot(e.clientX - letzterWechsel.x, e.clientY - letzterWechsel.y) < DOPPELTIPP.abstand;
+
 app.addEventListener("click", (e) => {
   const knopf = e.target.closest("[data-a]");
   if (!knopf || knopf.disabled) return;
   const a = knopf.dataset.a;
+  if (istDoppeltipp(e)) return;
+  if (!OHNE_SPRUNG.includes(a)) letzterWechsel = { zeit: e.timeStamp, x: e.clientX, y: e.clientY };
   AKTIONEN[a](knopf.dataset.v);
   if (zustand.spiel) speicher.set();
   zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
