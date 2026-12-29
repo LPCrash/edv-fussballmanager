@@ -73,8 +73,8 @@ const EHRENTAFEL = Object.fromEntries([
 ]);
 
 const GRUPPEN = {
-  liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
   spiele: { name: "Spiele", ids: ["spiele"] },
+  liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
   pokale: { name: "Pokale", ids: Object.keys(POKALE) },
   ausland: { name: "Ausland", ids: LIGEN.map((l) => l.id).filter((id) => !istDeutsch(id)) },
   ehre: { name: "Ehre", ids: Object.keys(EHRENTAFEL) },
