@@ -27,14 +27,19 @@ const HAEUFIGKEIT = {
 /** Wie oft Szene und Ausgang eigene Texte bekommen statt der allgemeinen. */
 const EIGENE = 0.6;
 /** Wie oft Spielstand, Minute oder Spieler den Text bestimmen, wenn sie etwas hergeben. */
-const LAGE = 0.3;
+const LAGE = 0.3,
+  /** … und im Finale, auf dem Dorfplatz oder international */
+  BESONDERS = 0.5;
 /** So viele Texte lang ruht ein Text zur Lage, das sind etwa zwei Spiele. */
 const RUHE = 150;
 
 /** Szenen aus dem Spiel heraus, die mit jedem allgemeinen Aufbau beginnen können. */
 const OFFEN = new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
 
-const KOPFBALL = Object.keys(HAEUFIGKEIT.kopf.lang);
+const KOPFBALL = [
+  ...Object.keys(HAEUFIGKEIT.kopf.lang),
+  ...Object.keys(SZENEN.szenen).filter((k) => SZENEN.szenen[k].art === "kopf"),
+];
 
 /** Zieht einen Schlüssel aus { schluessel: gewicht }, bei einer Liste von Gewichten den Index. */
 function ziehe(gewichte) {
@@ -42,8 +47,23 @@ function ziehe(gewichte) {
   return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
 }
 
-/** Wählt zur Chancenart (`schuss`, `kopf`, `konter`, `frei`, `elfer`) eine Szene. */
-export const waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
+/** Anlässe, zu denen es eigene Szenen gibt. `europa` heißt: zwei Vereine aus verschiedenen Ländern. */
+export const anlaesseVon = (m) =>
+  Object.entries({ pokal: m.pokal, finale: m.finale, dorf: m.dorf, europa: istInternational(m) })
+    .filter(([, ja]) => ja)
+    .map(([k]) => k);
+
+export const istInternational = (m) => !!m.pokal && m.wb !== "P" && m.s[0].c.land !== m.s[1].c.land;
+
+/** Wählt zur Chancenart (`schuss`, `kopf`, `konter`, `frei`, `elfer`) eine Szene. Zu besonderen
+    `anlaessen` kommen die Szenen dazu, die in `szenen.json` ein passendes `nur` tragen. */
+export function waehleSzene(art, sw, anlaesse = []) {
+  const eigene = Object.entries(SZENEN.szenen).filter(([, s]) => s.art === art && anlaesse.includes(s.nur));
+  return ziehe({
+    ...(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle),
+    ...Object.fromEntries(eigene.map(([k, s]) => [k, s.gewicht])),
+  });
+}
 
 /** Wählt eine überraschende Wendung, die zur Szene passt. Über den Ausgang sagt sie nichts. */
 export const waehleWendung = (szene) =>
@@ -56,14 +76,15 @@ export const waehleWendung = (szene) =>
   );
 
 /** Alle Lagen, die gerade zutreffen, als Schlüssel aus `lagen` in szenen.json. `stand` sind die Tore
-    vor der Szene aus Sicht von `x`, `a` ist der Schütze, `b` sein Mitspieler, `k` der Torwart. */
-export function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene }) {
+    vor der Szene aus Sicht von `x`, `a` ist der Schütze, `b` sein Mitspieler, `k` der Torwart,
+    `dorf` die Lagen auf dem Dorfplatz (siehe dorfplatz.js). */
+export function lagenVon({ x, y, stand: [e, g], min, pokal, finale, europa, reise, dorf = [], a, b, k, szene }) {
   const d = e - g,
     verl = min > VERLAENGERUNG[0],
     kopfball = KOPFBALL.includes(szene),
     ausDemSpiel = !SZENEN.szenen[szene].standard,
     leute = (q) => q.xi.filter((id) => id != null).length;
-  return Object.entries({
+  const gilt = Object.entries({
     frueh: min <= 6,
     spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
     nachspiel: min > 90 && !verl,
@@ -75,6 +96,9 @@ export function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene }) {
     unterzahl: leute(x) < leute(y),
     ueberzahl: leute(x) > leute(y),
     pokal: !!pokal,
+    finale: !!finale,
+    europa: !!europa,
+    reise: !!reise,
     kurz: x.tac.sw === "kurz",
     flug: x.tac.sw === "flug",
     langeweise: x.tac.sw === "lang",
@@ -101,8 +125,9 @@ export function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene }) {
     katze: k?.t === "katze" && !kopfball,
     fliege: k?.t === "fliege",
   })
-    .filter(([, gilt]) => gilt)
+    .filter(([, ja]) => ja)
     .map(([k]) => k);
+  return [...gilt, ...dorf];
 }
 
 /** Beim Elfmeter gelten dieselben Texte wie im Elfmeterschießen. */
@@ -115,7 +140,7 @@ export function szenentext(szene, schritt, lagen, sichtbar) {
     /* Eigene Fehlalarme gelten allein: Nach einem Eckball stolpert niemand mehr im Mittelfeld */
     allgemeine = szene === "elfer" || (s.aus && schritt === "aus") ? [] : SZENEN.alle[schritt] || [];
   const lageErlaubt = schritt === "auf" ? OFFEN.has(szene) : szene !== "elfer";
-  if (lageErlaubt && zufall() < LAGE) {
+  if (lageErlaubt && zufall() < (["dorf", "finale", "europa"].some((k) => lagen.includes(k)) ? BESONDERS : LAGE)) {
     const passend = lagen
       .flatMap((k) => SZENEN.lagen[k][schritt] || [])
       .filter((t) => !sichtbar || !neulich(t, RUHE));
@@ -146,8 +171,8 @@ export const istEigentor = (wendung) => !!SZENEN.wendungen[wendung]?.eigentor;
 
 /** Szene für einen Angriff, der im Sande verläuft. Weil dieselben Szenen vorkommen wie bei echten
     Chancen, verrät der Aufbau nicht, ob es gefährlich wird. */
-export const waehleFehlalarm = (tac) =>
-  waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
+export const waehleFehlalarm = (tac, anlaesse) =>
+  waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw, anlaesse);
 
 /** Wie oft ein Konter aus einem Angriff des Gegners entsteht, der erst wie dessen Chance aussieht. */
 const UMSCHALTEN = 0.35,
@@ -161,8 +186,8 @@ export const kippt = (x, y) =>
 
 /** Der Angriff, mit dem alles anfängt. Er sieht aus wie jeder andere: mal nur der Aufbau, mal samt
     Chance. Nach einer Standardsituation gehört die Chance immer dazu. */
-export function waehleScheinangriff(tac) {
-  const szene = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
+export function waehleScheinangriff(tac, anlaesse) {
+  const szene = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw, anlaesse);
   return { szene, mitChance: !!SZENEN.szenen[szene].standard || zufall() < 0.5 };
 }
 

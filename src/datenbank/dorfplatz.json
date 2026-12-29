@@ -1,0 +1,422 @@
+{
+  "regel": "Auf dem Dorfplatz verspringt der Ball. Kurzpass leidet darunter, lange Bälle helfen.",
+  "macken": {
+    "maulwurf": {
+      "name": "Maulwurfshügel",
+      "wirkung": "Der Ball verspringt besonders oft, Kurzpass wird zur Qual.",
+      "ansagen": [
+        "Der Platz hat mehr Hügel als das Sauerland. Der Maulwurf hat Heimvorteil.",
+        "Über Nacht sind elf neue Maulwurfshügel dazugekommen. Eine komplette Mannschaft.",
+        "Der Platzwart hat den Maulwurf gebeten, 90 Minuten Pause zu machen. Der hat abgelehnt."
+      ]
+    },
+    "acker": {
+      "name": "Tiefer Acker",
+      "wirkung": "Der Boden zieht Kraft: Alle werden viel schneller müde.",
+      "ansagen": [
+        "Der Rasen wurde heute früh noch gepflügt. Aus Versehen, heißt es.",
+        "Der Boden ist so tief, dass der Schiri in Gummistiefeln kommt.",
+        "Die Linien sind da, der Rasen nicht. Das geht in die Beine."
+      ]
+    },
+    "hang": {
+      "name": "Schiefer Platz",
+      "wirkung": "Wer bergab spielt, hat mehr Chancen. Ihr spielt erst bergab, nach der Pause bergauf.",
+      "ansagen": [
+        "Der Platz ist schief. {g} spielt erst bergab, nach der Pause bergauf.",
+        "Zwischen den Toren liegen vier Höhenmeter. {g} darf zuerst bergab.",
+        "Hier rollt der Ball von allein, nur leider immer ins Tal. {g} beginnt oben."
+      ]
+    },
+    "traktor": {
+      "name": "Flutlicht vom Traktor",
+      "wirkung": "Torhüter schauen ins Licht: Jeder Abschluss ist gefährlicher.",
+      "ansagen": [
+        "Das Flutlicht ist ein Traktor mit Fernlicht. Die Torhüter setzen Mützen auf.",
+        "Bauer Harms parkt den Traktor hinterm Tor und blendet auf. Fertig ist das Flutlicht.",
+        "Zwei Traktoren machen Licht. Der dritte macht nur Krach."
+      ]
+    },
+    "enge": {
+      "name": "Schmaler Platz",
+      "wirkung": "Flügelspiel bringt wenig, Ecken und Freistöße sind gefährlicher.",
+      "ansagen": [
+        "Links die Hecke, rechts die Scheune. Dazwischen ist nicht viel Platz.",
+        "Der Platz ist so schmal, dass ein Einwurf schon eine Flanke ist.",
+        "Die Seitenlinie läuft durch den Hühnerstall. Die Hühner wurden informiert."
+      ]
+    },
+    "pfuetzen": {
+      "name": "Pfützen",
+      "wirkung": "Flache Bälle bleiben liegen: Kurzpass und Konter leiden, Kopfbälle werden gefährlicher.",
+      "ansagen": [
+        "Auf dem Platz stehen Pfützen. Auf einer steht „Nichtschwimmer“.",
+        "Der Platzwart hat gewässert. Seit Dienstag. Er hat den Hahn vergessen.",
+        "Die Platzbegehung endete mit nassen Socken. Hoch spielen, sagt der Zeugwart."
+      ]
+    },
+    "baum": {
+      "name": "Baum an der Eckfahne",
+      "wirkung": "Ecken und Flanken landen im Geäst: Kopfbälle bringen wenig, Flügelspiel lohnt sich kaum.",
+      "ansagen": [
+        "An der Eckfahne steht eine alte Eiche. Sie hat mehr Einsätze als alle hier.",
+        "Ein Baum ragt ins Feld. Er steht unter Naturschutz, die Spieler nicht.",
+        "Wer hier eine Ecke tritt, trifft zuerst die Eiche. Dann vielleicht ein Eichhörnchen."
+      ]
+    }
+  },
+  "plaetze": {
+    "bolzacker": "acker",
+    "maulwurfshuegel": "maulwurf",
+    "grillzange": "enge",
+    "vereinsheim": "enge",
+    "doppelkorn": "hang",
+    "bierdeckel": "enge",
+    "dachgepaeck": "baum",
+    "sonntagsbraten": "traktor",
+    "wackelpudding": "acker",
+    "gartenzwerg": "maulwurf",
+    "thekenkraft": "hang",
+    "schlagloch": "maulwurf",
+    "kartoffelsalat": "acker",
+    "kroetentunnel": "pfuetzen",
+    "nebelbank": "traktor",
+    "ententeich": "pfuetzen",
+    "regentonne": "pfuetzen",
+    "frikadelle": "traktor",
+    "heckenschere": "baum",
+    "dorfdisko": "traktor",
+    "stammtisch": "hang",
+    "huehnerleiter": "baum",
+    "strohballen": "maulwurf",
+    "gueterbahnhof": "traktor"
+  },
+  "holperer": [
+    {
+      "text": "Der Ball setzt auf und verspringt völlig …",
+      "faktor": 0.5,
+      "tor": [
+        "… genau in den Winkel! TOR für {v}! {a} tut, als wäre das geplant.",
+        "… über {k} hinweg ins Netz! TOR für {v} durch {a}!"
+      ],
+      "nix": [
+        "… bis über die Latte. {a} schimpft mit dem Platzwart.",
+        "… am Tor vorbei in die Hecke. {a} tritt die Grasnarbe fest."
+      ]
+    },
+    {
+      "text": "Kurz vor {k} springt der Ball hoch …",
+      "faktor": 1.8,
+      "tor": [
+        "Über die Schulter ins Tor! TOR für {v}! {a} hatte Dusel.",
+        "{k} greift ins Leere! TOR für {v}! {a} dankt dem Acker."
+      ],
+      "nix": [
+        "{k} hält mit dem Kinn! Auch das ist erlaubt.",
+        "Er springt noch mal und noch mal und am Pfosten vorbei."
+      ]
+    },
+    {
+      "text": "Ein Huhn läuft über die Torlinie. {k} schaut kurz hin …",
+      "faktor": 1.6,
+      "tor": [
+        "Zu lange geschaut! TOR für {v}! {a} trifft, das Huhn jubelt.",
+        "TOR für {v}! {a} trifft. Das Huhn bekommt die Vorlage."
+      ],
+      "nix": [
+        "{k} hält den Ball. Und das Huhn gleich mit.",
+        "Vorbei! Das Huhn legt vor Schreck ein Ei."
+      ]
+    },
+    {
+      "text": "Der Ball trifft eine Grasnarbe und ändert die Richtung …",
+      "faktor": 1.2,
+      "tor": [
+        "{k} liegt in der falschen Ecke! TOR für {v} durch {a}!",
+        "Und rein! TOR für {v}! {a} nimmt jede Hilfe."
+      ],
+      "nix": [
+        "Er rollt gemütlich am Tor vorbei. {a} winkt ihm nach.",
+        "{k} fängt ihn und bedankt sich bei der Grasnarbe."
+      ]
+    },
+    {
+      "text": "Das Tor wackelt schon, bevor der Ball da ist …",
+      "faktor": 1,
+      "tor": [
+        "Der Ball ist drin, das Tor steht noch! TOR für {v} durch {a}!"
+      ],
+      "nix": [
+        "Vorbei! Der Zeugwart hält das Tor jetzt fest.",
+        "{k} hält den Ball, {d} hält das Tor."
+      ]
+    },
+    {
+      "wo": "maulwurf",
+      "text": "Der Ball trifft einen Maulwurfshügel und steigt …",
+      "faktor": 0.5,
+      "tor": [
+        "… über {k} hinweg und fällt ins Netz! TOR für {v} durch {a}!"
+      ],
+      "nix": [
+        "… weit drüber! Der Maulwurf schaut nach, was los ist."
+      ]
+    },
+    {
+      "wo": "maulwurf",
+      "text": "Direkt vor {k} guckt ein Maulwurf aus dem Boden …",
+      "faktor": 1.7,
+      "tor": [
+        "{k} erschrickt! TOR für {v}! {a} gibt dem Maulwurf ein Bier aus."
+      ],
+      "nix": [
+        "{k} hält und entschuldigt sich beim Maulwurf."
+      ]
+    },
+    {
+      "wo": "acker",
+      "abstauber": true,
+      "text": "Der Ball bleibt vor der Linie im Matsch stecken. Alle rennen …",
+      "faktor": 0.7,
+      "tor": [
+        "{a} stochert ihn frei und hinein! TOR für {v}!"
+      ],
+      "nix": [
+        "{d} räumt ihn weg. Und ein Kilo Acker dazu."
+      ]
+    },
+    {
+      "wo": "acker",
+      "text": "{k} will abspringen und steckt fest …",
+      "faktor": 1.7,
+      "tor": [
+        "TOR für {v}! {a} trifft, {k} muss ausgegraben werden."
+      ],
+      "nix": [
+        "Vorbei! {k} steckt immer noch."
+      ]
+    },
+    {
+      "wo": "bergab",
+      "text": "Der Ball wird bergab schneller und schneller …",
+      "faktor": 1.4,
+      "tor": [
+        "{k} kommt zu spät! TOR für {v}! {a} und der Hang jubeln."
+      ],
+      "nix": [
+        "Zu viel Schwung! Vorbei und weiter bis ins Tal."
+      ]
+    },
+    {
+      "wo": "bergauf",
+      "text": "Der Ball wird bergauf langsamer und langsamer …",
+      "faktor": 0.6,
+      "tor": [
+        "… und rollt gerade noch über die Linie! TOR für {v} durch {a}!"
+      ],
+      "nix": [
+        "… bleibt stehen und rollt zurück. Gehalten vom Hang."
+      ]
+    },
+    {
+      "wo": "traktor",
+      "text": "{k} schaut genau in den Scheinwerfer …",
+      "faktor": 1.7,
+      "tor": [
+        "Geblendet! TOR für {v}! {a} winkt dem Traktorfahrer."
+      ],
+      "nix": [
+        "{k} hält mit geschlossenen Augen! Reine Gewohnheit."
+      ]
+    },
+    {
+      "wo": "traktor",
+      "text": "Der Traktor geht aus. Dunkel! Man hört nur den Ball …",
+      "faktor": 0.8,
+      "tor": [
+        "Das klang nach Netz! TOR für {v}! {a} hat es natürlich gewusst."
+      ],
+      "nix": [
+        "Das klang nach Zaun. Licht an: vorbei!"
+      ]
+    },
+    {
+      "wo": "enge",
+      "text": "Alle stehen im Strafraum, der Ball springt hin und her …",
+      "faktor": 1.2,
+      "tor": [
+        "Zuletzt war {a} dran! TOR für {v}! Glaubt der Schiri."
+      ],
+      "nix": [
+        "{d} drischt den Ball aus dem Getümmel aufs Scheunendach."
+      ]
+    },
+    {
+      "wo": "pfuetzen",
+      "text": "Platsch! Der Ball springt übers Wasser wie ein flacher Stein …",
+      "faktor": 1.5,
+      "tor": [
+        "Dreimal gehüpft und drin! TOR für {v}! {a} wirft einen Kuss zur Ente."
+      ],
+      "nix": [
+        "Dreimal gehüpft, {k} fängt ihn beim vierten Mal."
+      ]
+    },
+    {
+      "wo": "baum",
+      "text": "Der Ball streift die Eiche und fällt senkrecht herunter …",
+      "faktor": 0.7,
+      "tor": [
+        "… hinter {k} ins Tor! TOR für {v}! {a} umarmt den Baum."
+      ],
+      "nix": [
+        "… genau in die Arme von {k}. Die Eiche ist Heimpublikum."
+      ]
+    },
+    {
+      "typ": "minus",
+      "text": "{a} will zaubern, ein Grasbüschel zaubert zurück …",
+      "faktor": 0.6,
+      "tor": [
+        "… und verzaubert auch {k}! TOR für {v}! {a} verbeugt sich vor dem Büschel."
+      ],
+      "nix": [
+        "Feine Füße, grober Rasen. {a} liegt im Klee."
+      ]
+    },
+    {
+      "typ": "minus",
+      "text": "Der Ball springt {a} vom feinen Fuß ans Knie …",
+      "faktor": 0.6,
+      "tor": [
+        "… und vom Knie ins Netz! TOR für {v}! {a} behauptet: Absicht."
+      ],
+      "nix": [
+        "Das Knie von {a} war nie das Talent in der Familie."
+      ]
+    },
+    {
+      "typ": "plus",
+      "text": "{a} hat Gras zwischen den Zähnen und will den Ball trotzdem …",
+      "faktor": 1.4,
+      "tor": [
+        "TOR für {v}! {a} drückt Ball, Gras und Maulwurf über die Linie!"
+      ],
+      "nix": [
+        "{k} hält gerade so. {a} spuckt Gras und grinst."
+      ]
+    },
+    {
+      "typ": "plus",
+      "text": "Hier ist {a} zu Hause: Ellbogen, Matsch und Wucht …",
+      "faktor": 1.4,
+      "tor": [
+        "TOR für {v}! {a} pflügt durch und trifft. Der Bauer nickt."
+      ],
+      "nix": [
+        "Zu viel Wucht! Der Ball landet beim Bauern im Eintopf."
+      ]
+    }
+  ],
+  "zwischenfaelle": [
+    {
+      "art": "pause",
+      "text": "Eine Kuh steht am Mittelkreis. Das Spiel ruht, alle verschnaufen.",
+      "kurz": "Kuh auf dem Platz"
+    },
+    {
+      "art": "pause",
+      "text": "Der einzige Ball liegt im Bach. Der Jugendwart sucht, alle verschnaufen.",
+      "kurz": "Ball im Bach"
+    },
+    {
+      "art": "pause",
+      "text": "Jemand mäht noch schnell den Rasen fertig. Pause für alle Beine.",
+      "kurz": "Rasenmäher auf dem Platz"
+    },
+    {
+      "art": "pause",
+      "text": "Alarm! Die Feuerwehr rückt aus, vier Ordner sind weg. Alle verschnaufen.",
+      "kurz": "Feuerwehr rückt aus"
+    },
+    {
+      "art": "pause",
+      "text": "Der Wirt bringt dem Schiri die Rechnung vom letzten Mal. Alle verschnaufen.",
+      "kurz": "Schiri muss zahlen"
+    },
+    {
+      "art": "pause",
+      "wo": "traktor",
+      "text": "Der Traktor braucht Diesel. Es wird dunkel, alle setzen sich kurz hin.",
+      "kurz": "Licht aus, Diesel leer"
+    },
+    {
+      "art": "pause",
+      "wo": "maulwurf",
+      "text": "Der Platzwart tritt drei frische Hügel platt. Alle sehen zu und verschnaufen.",
+      "kurz": "Platzwart gegen Maulwurf"
+    },
+    {
+      "art": "kraft",
+      "text": "{a} tritt in ein Loch und humpelt eine Weile. Das kostet Kraft.",
+      "kurz": "{a} tritt ins Loch"
+    },
+    {
+      "art": "kraft",
+      "text": "{a} hält sich am Kuhzaun fest. Der Strom ist an. Das kostet Kraft.",
+      "kurz": "{a} am Elektrozaun"
+    },
+    {
+      "art": "kraft",
+      "text": "{a} holt den Ball aus dem Rübenacker. Zu Fuß. Das kostet Kraft.",
+      "kurz": "{a} im Rübenacker"
+    },
+    {
+      "art": "kraft",
+      "text": "{a} flieht vor dem Vereinsdackel. Drei Runden, das kostet Kraft.",
+      "kurz": "Dackel jagt {a}"
+    },
+    {
+      "art": "kraft",
+      "wo": "acker",
+      "text": "{a} sucht den linken Schuh im Schlamm. Das kostet Kraft.",
+      "kurz": "{a} sucht den Schuh"
+    },
+    {
+      "art": "mut",
+      "text": "Der Wirt verspricht Freibier bis Mitternacht. {v} dreht zehn Minuten auf!",
+      "kurz": "Freibier! {v} dreht auf"
+    },
+    {
+      "art": "mut",
+      "text": "Die Blaskapelle spielt den Marsch von {v}. Das gibt zehn Minuten Rückenwind!",
+      "kurz": "Kapelle treibt {v} an"
+    },
+    {
+      "art": "mut",
+      "text": "Oma Hilde steht an der Linie und schimpft. {v} dreht zehn Minuten auf!",
+      "kurz": "Oma Hilde treibt {v} an"
+    },
+    {
+      "art": "mut",
+      "text": "Der Bürgermeister droht mit einer Rede. {v} rennt zehn Minuten um sein Leben!",
+      "kurz": "Rede droht, {v} rennt"
+    },
+    {
+      "art": "pause",
+      "wo": "baum",
+      "text": "Der Ball hängt in der Eiche. Jemand holt die Leiter, alle verschnaufen.",
+      "kurz": "Ball im Baum"
+    },
+    {
+      "art": "pause",
+      "wo": "pfuetzen",
+      "text": "Eine Entenfamilie überquert den Platz. Alle warten und verschnaufen.",
+      "kurz": "Enten auf dem Platz"
+    }
+  ],
+  "typen": {
+    "plus": "Blühen hier auf",
+    "minus": "Tun sich hier schwer"
+  }
+}

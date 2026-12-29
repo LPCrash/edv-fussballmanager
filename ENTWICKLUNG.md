@@ -212,6 +212,17 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **`alle`:** Texte, die zu jeder Szene außer dem Elfmeter passen.
 - **Abwechslung:** `waehleFrisch` nimmt einen Text, der lange nicht zu sehen war. Das Gedächtnis gilt bis zum Neuladen und steht nicht im Spielstand.
 - **Neue Texte:** Vereinsnamen ohne Artikel und ohne Genitiv verwenden, Längen prüft `test/szenen.test.js`.
+- **Szenen zu einem Anlass:** Trägt eine Szene in `szenen.json` ein `nur` (`pokal`, `finale`, `dorf`, `europa`), kommt sie nur dann vor, mit `gewicht` neben den anderen ihrer `art`. `europa` heißt: zwei Vereine aus verschiedenen Ländern. Lagen: `europa` für beide, `reise` nur für den, der nicht zu Hause spielt.
+
+## Dorfplatz, Finale, Pokalsensation
+
+- **Dorfplatz** (`src/kern/dorfplatz.js`, `dorfplatz.json`): Nur im DAU-Pokal bei einem Amateurverein, dort steht `m.dorf`. Jeder Amateurverein hat unter `plaetze` eine feste Macke: Maulwürfe, tiefer Acker, Hang, Traktor als Flutlicht, enger Platz, Pfützen oder Baum. Name und Wirkung stehen vorher im Büro und auf der Trainerbank. Ein neuer Amateurverein braucht einen Eintrag, ein Test prüft das.
+- **Wirkung:** Beim Gast bringt Kurzpass weniger und langer Ball etwas mehr. Dazu kommt die Macke, am Hang spielt jede Mannschaft eine Halbzeit bergab (der Gast die erste). `holperer` ändern die Trefferquote wirklich (`faktor`), höchstens drei `zwischenfaelle` je Spiel bringen Verschnaufen, Müdigkeit oder Mut.
+- **Fähigkeiten:** Beim Gast zählen Zauberfuß, Flankengott, Turbo und Freistoßgott eine Stärke weniger, Heißsporn, Abräumer, Pferdelunge, Kopfballungeheuer und Vereinsurgestein eine mehr (`TYPEN`). Das Büro nennt die eigenen Spieler.
+- **Balance** (je 500 Spiele, Heimsiege der Amateure je nach Macke): gegen einen starken Erstligisten 0 bis 3 %, gegen einen Zweitligisten 7 bis 23 % (ohne Dorfplatz 10 bis 15 %), gegen einen Drittligisten 27 bis 68 % (ohne 43 %). Am gefährlichsten ist der Traktor.
+- **Finale** (`src/kern/finale.js`, `finale.json`): `m.finale` gilt in jedem Pokal. Vor dem Anpfiff laufen Einlauf und Hymne, danach kommt die Siegerehrung (`src/bereiche/siegerehrung.js`). In 40 % der Fälle fällt der Pokal herunter, dann steht es auch in der Zeitung (`m.delle`). Zum Schluss sieht jeder Manager seine Rückkehr: Rathausbalkon oder Heimfahrt im Bus. Der Ablauf liegt in `P.ehrung` und übersteht das Neuladen.
+- **Finalwoche:** Steht der Verein in dieser Woche im Endspiel (`istFinalwoche`), klopft es immer, und zwar mit einem Ereignis mit `"wenn": {"finale": true}`.
+- **Pokalsensation** (`src/kern/sensation.js`, `sensation.json`): Nur im DAU-Pokal und nur mit Manager. Zwei Klassen Unterschied reichen immer, eine nur bei Amateuren oder klarem Außenseiter. Der Artikel ersetzt die normale Schlagzeile.
 
 ## Ereignisse im Büro
 

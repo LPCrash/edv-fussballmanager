@@ -1,0 +1,57 @@
+{
+  "held": [
+    "SENSATION! {v} wirft {g} aus dem Pokal",
+    "Pokalschreck {v}! {g} fährt mit eingezogener Antenne heim",
+    "{g} blamiert, {v} berauscht: Pokalsensation perfekt",
+    "David heißt jetzt {v}: {g} ist raus",
+    "Riese gestürzt! {v} schmeißt {g} raus"
+  ],
+  "opfer": [
+    "BLAMAGE! {g} fliegt gegen {v} raus",
+    "Pokalsensation! {v} demütigt {g}",
+    "Nach dem Aus gegen {v}: {g} sucht den Notausgang",
+    "Peinlich! {g} stolpert über {v}",
+    "Pokal-Beben! {v} lacht, {g} löscht das Licht"
+  ],
+  "auftakt": [
+    "Mit {e} schickte der Kleine den Großen unter die Dusche.",
+    "{e}! Der Favorit las die Anzeigetafel wie eine Stromrechnung.",
+    "{e} stand am Ende da. Der Reporter rieb sich erst die Augen, dann die Hände.",
+    "Fachleute hatten mit allem gerechnet, nur nicht mit einem {e}.",
+    "Der Papierform nach war es eine klare Sache. Dann kam das {e}.",
+    "Wer auf {v} getippt hat, kann sich jetzt ein Haus kaufen. Endstand: {e}."
+  ],
+  "schuetze": [
+    "{s} traf und soll nun Ehrenbürger werden.",
+    "{s} traf, danach wurde es im Bus von {g} sehr still.",
+    "Nach {s} wird eine Straße benannt. Es ist eine Sackgasse.",
+    "{s} traf aus einer Lage, aus der man sonst zurückspielt.",
+    "Das Trikot von {s} hängt schon im Vereinsheim. {s} hätte es gern zurück."
+  ],
+  "ohne": [
+    "Der Torwart von {v} zahlt beim Friseur nie wieder.",
+    "Der Spielball wird ausgestopft und aufgehängt.",
+    "Der Zeugwart von {g} wusch die Trikots gleich zweimal.",
+    "Der Bus von {g} nahm auf dem Heimweg die Nebenstraßen."
+  ],
+  "heldenwort": [
+    "{m} nannte es Taktik und musste dabei selbst lachen.",
+    "{m}: „Ich habe gesagt, sie sollen einfach schneller laufen.“",
+    "{m} blieb bescheiden und bestellte nur eine mittelgroße Statue.",
+    "{m} erklärte den Sieg mit drei Bierdeckeln. Einer war nass.",
+    "{m} wünscht sich in der nächsten Runde wieder einen Riesen."
+  ],
+  "opferwort": [
+    "{m}: „Der Ball war rund, der Rest war Pech.“",
+    "{m} verließ das Stadion durchs Küchenfenster.",
+    "{m} wollte nichts sagen und tat das zwanzig Minuten lang.",
+    "{m} sprach von einem wertvollen Test. Es war keiner.",
+    "{m} gibt dem Wind die Schuld. Es war windstill."
+  ],
+  "dorf": [
+    "Die Dorfstraße bleibt wegen Freibier gesperrt.",
+    "Bei {v} bekommt der Platzwart ein Denkmal.",
+    "Der Wirt von {v} hat das Tresenlicht ausgeschaltet und den Hahn offen gelassen.",
+    "Im Dorf ist morgen schulfrei, der Rektor ist noch nicht wach."
+  ]
+}

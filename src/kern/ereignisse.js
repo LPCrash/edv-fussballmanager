@@ -2,7 +2,7 @@
    Texte, Bedingungen und Wirkungen stehen in `ereignisse.json`. */
 import { EREIGNISSE } from "../datenbank/index.js";
 import { buche } from "./finanzen.js";
-import { naechstesKonto } from "./europa.js";
+import { istFinalwoche, naechstesKonto } from "./europa.js";
 import { sperre } from "./karten.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon, tabellenplatz } from "./liga.js";
@@ -67,6 +67,7 @@ const BEDINGUNGEN = {
   },
   liga: (S, h, w) => w.includes(liga(S, h).id),
   pokal: (S, h, w) => (w === "deutsch" ? ["P"] : ["L", "C", "U"]).some((k) => imPokal(S, k, h.club)),
+  finale: (S, h) => istFinalwoche(S, h.club),
   fan: (S, h, w) => (w === "tief" ? S.clubs[h.club].fan < 30 : S.clubs[h.club].fan > 80),
   /* Das nächste Ligaspiel ist zu Hause */
   heim: (S, h) => ligaVon(S, h.club).fx[S.rd]?.some(([heim]) => heim === h.club) ?? false,
@@ -108,7 +109,10 @@ const passt = (S, h, e) =>
 
 /** Nummer eines passenden Ereignisses. `S.evh` merkt sich für alle Manager, was schon da war. */
 function waehleEreignis(S, h) {
-  const alle = EREIGNISSE.map((_, i) => i).filter((i) => passt(S, h, EREIGNISSE[i])),
+  const passend = EREIGNISSE.map((_, i) => i).filter((i) => passt(S, h, EREIGNISSE[i])),
+    /* Vor einem Endspiel redet niemand über etwas anderes */
+    endspiel = passend.filter((i) => EREIGNISSE[i].wenn?.finale),
+    alle = endspiel.length ? endspiel : passend,
     neu = alle.filter((i) => !S.evh.includes(i));
   if (!neu.length) {
     const alt = alle.sort((a, b) => S.evh.indexOf(a) - S.evh.indexOf(b));
@@ -153,7 +157,7 @@ function richteEin(S, h, i) {
 
 export function zieheEreignis(S, h) {
   h.ev = null;
-  if (zufall() >= CHANCE) return;
+  if (zufall() >= CHANCE && !istFinalwoche(S, h.club)) return;
   S.evh ??= [];
   const i = waehleEreignis(S, h);
   if (i == null) return;

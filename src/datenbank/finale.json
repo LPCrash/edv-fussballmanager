@@ -1,0 +1,149 @@
+{
+  "einlauf": {
+    "kurven": [
+      "Hier {v}, drüben {g}. Dazwischen ein Ordner, der kündigen möchte.",
+      "Die Kurve von {v} rollt ein Banner aus. Es ist länger als der Platz.",
+      "Bei {g} fliegt Konfetti. Es sind gelochte Steuerbescheide.",
+      "{v} singt, {g} trommelt. Zusammen klingt es fast wie Musik.",
+      "{g} hat 300 Fahnen dabei, {v} nur eine. Die braucht aber einen Lastwagen.",
+      "Die Fans von {v} sind seit Montag da, die von {g} seit Sonntag.",
+      "Beide Kurven halten Pokale aus Alufolie hoch. Im Umland gibt es keine Folie mehr.",
+      "{v} singt: „Den Pott, den nehmen wir mit!“ {g} singt dasselbe, nur schneller."
+    ],
+    "mannschaften": [
+      "Die Mannschaften kommen! {a} führt {v} an, {d} marschiert vor {g}.",
+      "Einlauf! {a} schaut geradeaus, {d} schaut heimlich zum Pokal.",
+      "Im Gänsemarsch am Pokal vorbei. Anfassen bringt Unglück. {a} fasst ihn an.",
+      "{d} hat neue Schuhe, {a} hat Magenschmerzen. Finale eben.",
+      "Die Einlaufkinder haben mehr Mut als die Spieler. Eins zieht {a} hinter sich her.",
+      "Der Tunnel ist eng, die Blicke sind es auch. {v} und {g} sind da!",
+      "{v} läuft ein, {g} läuft ein, {a} läuft gegen das Tischchen mit dem Pokal. Er steht noch."
+    ],
+    "hymne": [
+      "Die Hymne kommt aus dem Kassettenrekorder. Ein Ordner drückt auf Start …",
+      "Der Kassettenrekorder wird zum Mittelkreis getragen. Alle stehen stramm …",
+      "Kassette rein, Klappe zu. Das Stadion erhebt sich …",
+      "Der Rekorder braucht sechs Batterien. Fünf sind da …",
+      "Ein Mikrofon wird vor den Kassettenrekorder gehalten. Es rauscht feierlich …",
+      "Der Zeugwart spult die Hymne zurück. Und noch ein Stück …"
+    ],
+    "panne": [
+      "Es ist Seite B. Das Stadion singt die Schlagerparade mit, alle Strophen.",
+      "Bandsalat! Der Zeugwart dreht mit dem Bleistift, die Kurven summen weiter.",
+      "Die Hymne klingt wie ein Staubsauger. Der erste Ordner weint trotzdem.",
+      "Mitten in der Hymne kommt der Verkehrsfunk. Stau auf der Umgehungsstraße.",
+      "Die Batterien werden schwach. Die Hymne wird tiefer und sehr langsam.",
+      "Überspielt! Ein Kindergeburtstag von 1987 hallt durchs Stadion.",
+      "Die Hymne sitzt! Dann hört man noch: „Ist das Ding jetzt aus?“",
+      "{a} singt laut mit. {d} leider auch."
+    ],
+    "handschlag": [
+      "Münzwurf. Die Münze rollt unter den Pokal. {a} und {d} suchen gemeinsam.",
+      "{a} und {d} geben sich die Hand. Beide drücken etwas zu fest.",
+      "Wimpeltausch: {a} bekommt einen schönen, {d} einen mit Fettfleck.",
+      "Der Schiri wünscht ein faires Spiel. {a} und {d} lachen höflich.",
+      "Der Schiri schaut auf die Uhr. 70.000 schauen auf den Schiri. Gleich!",
+      "Ein Fallschirmspringer bringt den Ball. Er landet auf dem Parkplatz. Es gibt noch einen Ball."
+    ]
+  },
+  "ehrung": {
+    "medaillen": [
+      "{g} holt sich Silber ab. {d} sagt, Silber passe besser zum Besteck.",
+      "Händeschütteln für {g}. {d} schaut am Pokal vorbei, so gut es geht.",
+      "Silber für {g}. Der Ehrengast gratuliert {d} herzlich zum Sieg. Autsch.",
+      "{g} bekommt Medaillen und Applaus. {d} hätte lieber getauscht.",
+      "{d} schenkt die Medaille einem Balljungen. Der gibt sie nie wieder her.",
+      "{g} steht Spalier. {d} klatscht genau einmal."
+    ],
+    "podest": [
+      "Jetzt {v}! {a} wischt sich die Hände an der Hose ab und steigt aufs Podest …",
+      "Der Ehrengast hält eine Rede. {a} hält es kaum noch aus …",
+      "{a} steht vor dem Pokal. Das Stadion zählt rückwärts, jeder ab einer anderen Zahl …",
+      "Das Podest knarzt. {b} bleibt lieber unten. {a} greift zu …",
+      "Der Ordner will den Pokal nicht hergeben. {a} zieht …",
+      "{v} drängelt sich aufs Podest. {a} holt tief Luft …"
+    ],
+    "hoch": [
+      "{a} reißt den Pott in den Himmel! Goldregen! Der Rest ist Lärm!",
+      "{a} stemmt den Pokal hoch! Er ist schwerer als gedacht. Egal!",
+      "{a} küsst den Pokal und hebt ihn hoch. {v} tobt, die Kurve bebt!",
+      "Hoch damit! {a} zeigt den Pokal der Kurve. Dort weinen alle in ihre Schals.",
+      "{a} hält den Pokal hoch. {b} will auch mal. {a} hört gerade schlecht.",
+      "Da ist er! {a} hebt den Pott, und ganz {v} hebt ab!"
+    ],
+    "faellt": [
+      "{a} reißt den Pott hoch, und weg ist er! Er fällt {b} auf den Fuß. Delle!",
+      "{a} hebt den Pokal, aber nur der Henkel kommt mit. Der Rest liegt auf dem Rasen.",
+      "Der Pokal ist nass vom Sekt. Er rutscht {a} aus der Hand und hüpft das Podest hinunter!",
+      "{a} wirft den Pokal in die Luft. Fangen war nicht abgesprochen. Es scheppert.",
+      "Das Podest gibt nach! {a} landet weich auf {b}, der Pokal landet hart.",
+      "{a} dreht sich zur Kurve und haut den Pokal gegen den Lautsprecher. Dong!"
+    ],
+    "feier": [
+      "Ehrenrunde! {v} läuft, der Busfahrer hupt den Takt dazu.",
+      "Der Kassettenrekorder spielt „Wir sind die Größten“. Die Kassette war fürs Finale 1974 gedacht.",
+      "Bierdusche! Der Präsident von {v} wollte den Anzug morgen zurückgeben.",
+      "{b} trinkt aus dem Pokal. Keiner weiß, was drin war.",
+      "Der Pokal darf im Bus vorn sitzen. {a} schnallt ihn an.",
+      "{v} sitzt im Kreis um den Pokal. {b} hält ihm eine Rede."
+    ],
+    "feierdelle": [
+      "Der Zeugwart von {v} klopft die Delle heraus. Jetzt sind es zwei.",
+      "Mit Klebeband hält der Pokal wieder. {v} findet ihn so noch schöner.",
+      "Die Delle bekommt einen Namen: {a}. {v} feiert bis in den Morgen.",
+      "{b} stellt fest: Aus der Delle trinkt es sich sogar besser."
+    ]
+  },
+  "zeitung": {
+    "sieg": [
+      "POKALSIEGER! {c} holt den {p}",
+      "Der Pott ist da! {c} schnappt sich den {p}",
+      "{c} im Goldrausch: {p} gewonnen, Stimme verloren",
+      "{p} für {c}! {m} tanzt auf dem Rathausbalkon"
+    ],
+    "siegtext": [
+      "Der „{p}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.",
+      "Der Rathausbalkon hat gehalten, die Regenrinne nicht.",
+      "Der Pokal übernachtet heute bei {m}. Der Zeugwart hält Wache.",
+      "Die Stadt erklärt den Tag zum Feiertag. Das Finanzamt nicht."
+    ],
+    "delle": [
+      "Der Pokal hat eine Delle. {a} sagt, die war vorher schon da.",
+      "{a} ließ den Pokal fallen. Der Juwelier hat gelacht, dann gerechnet.",
+      "Beim Jubeln verbogen: der Pokal, das Podest und {a}.",
+      "Fundbüro meldet: ein Henkel, vermutlich Pokal. {a} möge sich melden."
+    ],
+    "niederlage": [
+      "Finale verloren! {c} weint, {o} feiert",
+      "So nah dran! {c} scheitert im Finale an {o}",
+      "{o} holt den {p}, {c} holt Taschentücher",
+      "Endspiel-Kater: {c} steht mit leeren Händen da"
+    ],
+    "niederlagetext": [
+      "Silber glänzt auch, wenn man lange genug hinschaut.",
+      "Der Pokal wurde beim Einlauf angefasst. Alle zeigen aufeinander.",
+      "Die Siegerhemden sind schon gedruckt. Der Zeugwart nimmt sie als Putzlappen.",
+      "Die Vitrine war schon bestellt. Jetzt kommen Topfpflanzen hinein."
+    ]
+  },
+  "heimkehr": {
+    "balkon": [
+      "Der Rathausbalkon ist für zehn Personen zugelassen. 34 stehen drauf. {a} zeigt den Pokal.",
+      "Der Marktplatz ist voll, die Mannschaft auch. {a} singt ins Mikrofon, die Fenster klirren.",
+      "Der Bürgermeister trägt den Schal von {v} falsch herum. Keinen stört es.",
+      "Der ganze Marktplatz singt für {v}. {b} begrüßt aus Versehen die Fans von {g}.",
+      "Der Pokal bekommt den Ehrenplatz auf dem Balkon. {a} darf danebenstehen.",
+      "Die Feuerwehr holt {b} vom Marktbrunnen. {b} will nicht. Der Brunnen auch nicht.",
+      "Neue Ehrenbürger: {a}, der Zeugwart und der Kassettenrekorder."
+    ],
+    "trost": [
+      "Der Busfahrer reicht Bonbons nach hinten. „Nächstes Jahr“, sagt er. {a} nimmt drei.",
+      "Stille im Bus. Der Busfahrer legt die Schlagerkassette ein, und {b} singt leise mit.",
+      "Der Busfahrer hält an der Raststätte. Pommes für alle, er zahlt. {a} muss kurz schlucken.",
+      "„Silber rostet nicht“, sagt der Busfahrer. Keiner prüft das nach. Es hilft trotzdem.",
+      "Am Stadion stehen 300 Fans und singen für {v}. {a} hat etwas im Auge.",
+      "Der Busfahrer fährt extra langsam am Stadion vorbei. Das Flutlicht brennt noch. Für euch.",
+      "{b} fragt, ob jemand Autogramme will. Der Busfahrer will eins. Auf die Medaille."
+    ]
+  }
+}

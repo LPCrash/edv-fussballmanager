@@ -1,5 +1,5 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { EIGENSCHAFTEN, FANS, MITARBEITER, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
+import { DORFPLATZ, EIGENSCHAFTEN, FANS, MITARBEITER, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { zuschauertext } from "../kern/zuschauer.js";
 import { $, alsMark, alsStaerke, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
@@ -23,7 +23,8 @@ import {
 } from "../kern/mitarbeiter.js";
 import { schickeWeg, uebernimm, urteilUeber } from "../kern/jugend.js";
 import { fehlendeSpieler, zugangVerboten } from "../kern/kader.js";
-import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
+import { dorftyp } from "../kern/dorfplatz.js";
+import { MANNSCHAFTSTEILE, einsatzbereit, gehaltVon } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
 import { istWinter, testgegner } from "../kern/vorbereitung.js";
 import {
@@ -35,6 +36,21 @@ import {
   vorstandsstufe,
 } from "../kern/vorstand.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
+
+/** Eigene Spieler, denen der Dorfplatz liegt oder nicht. */
+const dorfleute = (c) =>
+  ["plus", "minus"]
+    .map((typ) => {
+      const namen = c.pl.filter((p) => einsatzbereit(p) && dorftyp(p) === typ).map((p) => p.n);
+      return namen.length
+        ? `<p>${DORFPLATZ.typen[typ]}: <span class="${typ === "plus" ? "g" : "r"}">${sicher(namen.join(", "))}</span></p>`
+        : "";
+    })
+    .join("");
+
+/** Was der Gast `c` auf dem Platz eines Amateurvereins zu erwarten hat. */
+export const platzbericht = (dorf, c) =>
+  `<p>Dorfplatz: <span class="y">${DORFPLATZ.macken[dorf].name}</span>. ${DORFPLATZ.macken[dorf].wirkung}</p>${dorfleute(c)}<p class="dim">${DORFPLATZ.regel}</p>`;
 
 export function naechstesSpiel() {
   const i = aktuellerManager().club,
@@ -50,7 +66,7 @@ export function naechstesSpiel() {
         ? "Amateurverein"
         : `Meisterlich unbekannt, ${c.land}`,
     hu = zustand.spiel.hum.find((h) => h.club === o);
-  return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
+  return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf, aktuellerVerein()) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
 }
 
 /** In der Vorbereitung: Testgegner der Woche wählen. */

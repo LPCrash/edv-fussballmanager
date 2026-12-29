@@ -32,6 +32,8 @@ import {
   spieleAuslandspokale,
   trageEuropaEin,
 } from "./europa.js";
+import { finalbericht } from "./finale.js";
+import { istSensation, sensationsbericht } from "./sensation.js";
 import { ligazuschauer, pokalzuschauer, zuschauertext } from "./zuschauer.js";
 import { planeGegner } from "./beobachtung.js";
 import { beginneWinter } from "./vorbereitung.js";
@@ -251,7 +253,9 @@ export function schliesseEuropawocheAb(S, d) {
         tore = m.g[i] - m.g[1 - i],
         /* Über das Weiterkommen urteilt der Vorstand ohne Heimvorteil */
         chancen = erwartung(S, x.ci, m.s[1 - i].ci, 0),
-        b = [];
+        b = [],
+        /* Der Sieger muss der Kleinere sein. Im Finale zählt nur der Pokal. */
+        sensation = w != null && !finale && istSensation(S, m.wb, m.s[w].ci, m.s[1 - w].ci) && sensationsbericht(S, m, w, h, w === i);
       geuebt.unshift(...versorgt.get(x.ci), ...(h.geuebt || []));
       delete h.geuebt;
       if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
@@ -279,34 +283,36 @@ export function schliesseEuropawocheAb(S, d) {
           .filter(Boolean)
           .join(" · "),
       );
-      h.news = [schlagzeile(tore, c, o, h), ...geuebt];
+      h.news = [
+        ...(sensation || (finale ? finalbericht(m, { gewonnen: w === i, c, o, h, pokal: pokal.name }) : [schlagzeile(tore, c, o, h)])),
+        ...geuebt,
+      ];
       bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
       if (w === i) {
         b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
         bewertePokal(S, x.ci, finale ? "sieger" : "weiter", chancen);
         aendereStimmung(c, "fan", finale ? 30 : 4, finale ? "Pokalsieg" : "Weiter im Pokal");
-        h.news.push(
-          finale
-            ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.`
-            : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Der Platzwart kreidet schon mal nach." : "Der Busfahrer übt schon Vokabeln."}`,
-        );
+        if (!finale)
+          h.news.push(
+            `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Der Platzwart kreidet schon mal nach." : "Der Busfahrer übt schon Vokabeln."}`,
+          );
       } else if (w != null) {
         const blamage = istBlamage(S, m.wb, x.ci, m.s[1 - i].ci);
         bewertePokal(S, x.ci, "raus", chancen, blamage);
-        h.news.push(
-          finale
-            ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut."
-            : !national
+        if (!finale && !sensation)
+          h.news.push(
+            !national
               ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch."
-              : o.land === "Amateure"
-                ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.`
-                : blamage
-                  ? `Raus gegen einen Kleineren! ${o.n} feiert, der Vorstand hat Redebedarf.`
-                  : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`,
-        );
+              : blamage
+                ? `Raus gegen einen Kleineren! ${o.n} feiert, der Vorstand hat Redebedarf.`
+                : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`,
+          );
       }
       if (b.length) bucheAbrechnung(S, h, b);
-      if (sprichMitManager(S, h, S.rd)) entlasse(S, h, berechneTabelle(S, ligaVon(S, x.ci)));
+      if (sprichMitManager(S, h, S.rd)) {
+        entlasse(S, h, berechneTabelle(S, ligaVon(S, x.ci)));
+        if (sensation) h.news.push(sensation.join(". "));
+      }
     });
   }
   S.europawoche = false;

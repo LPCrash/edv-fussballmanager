@@ -1,7 +1,7 @@
 /* Prüft die Sprüche für ruhige Minuten */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LEERLAUF } from "../src/datenbank/index.js";
+import { DORFPLATZ, LEERLAUF } from "../src/datenbank/index.js";
 import { leerlauf, leerlauflagen, schlusswort } from "../src/kern/leerlauf.js";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -38,12 +38,13 @@ test("Lagen passen zu Spielstand, Minute und Wettbewerb, und jede hat Texte", ()
       for (const fan of [20, 50, 90])
         for (const [min, rd] of [[5, 0], [40, 31], [50, 5], [70, 5], [85, 5], [225, 5]])
           for (const stand of [[0, 0], [1, 1], [1, 0], [4, 1]])
-            for (const pokal of [null, {}]) {
+            for (const [pokal, dorf] of [[null], [{}], ...Object.keys(DORFPLATZ.macken).map((k) => [{}, k])]) {
               const [x, y] = m.s,
                 fall = {
                   ...m,
                   pokal,
-                  wb: "d3",
+                  wb: pokal && !dorf ? "U" : "d3",
+                  dorf,
                   s: [{ ...x, c: { ...x.c, fan, land: "Amateure" }, xi: x.xi.slice(0, 10), tac: { ...x.tac, sw, aus } }, y],
                 };
               for (const p of x.c.pl) p.fit = 40;

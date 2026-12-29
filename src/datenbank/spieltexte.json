@@ -338,5 +338,46 @@
     "Pfiffe für {v}, und das im eigenen Stadion. Die Beine werden schwer.",
     "Die eigene Kurve singt das Lied von {g}. {v} spielt den Ball lieber zurück.",
     "Bei jedem Rückpass raunt das Stadion. {v} wird sichtlich nervös."
+  ],
+  "jubeldorf": [
+    "Das ganze Dorf hüpft. Der Kirchturm auch, ein wenig.",
+    "{a} springt dem Bürgermeister in die Arme.",
+    "„Freibier!“, ruft der Wirt. Er bereut es schon.",
+    "Die Blaskapelle spielt vier Lieder gleichzeitig.",
+    "{a} jubelt bis zur Bushaltestelle und zurück.",
+    "Zwölf Traktoren hupen. {k} hält sich die Ohren zu.",
+    "Oma Hilde küsst {a}. Und den Linienrichter.",
+    "Onkel Heinz bricht vor Freude die Kreide ab."
+  ],
+  "jubeldorfgast": [
+    "Stille. Nur eine Kuh muht, und die meint es nicht nett.",
+    "{a} jubelt allein. Der Dackel knurrt.",
+    "Der Wirt nimmt das Freibier zurück.",
+    "Der Gästeblock ist eine Bierbank. Sie wackelt vor Freude.",
+    "Das Dorf schweigt. {a} merkt sich schon mal den Weg zum Bus.",
+    "Die Kapelle packt die Tuba ein. Und wieder aus.",
+    "Onkel Heinz schreibt das Tor an. Sehr klein, sehr langsam."
+  ],
+  "jubelfinale": [
+    "Die Kurve von {v} ist nur noch Rauch und Gesang.",
+    "{a} läuft am Pokal vorbei und streichelt ihn kurz.",
+    "Bei {v} hüpft sogar der Kassenwart. Bei {g} sitzt alles.",
+    "Der Zeugwart von {v} umarmt die Eckfahne. Sie bricht.",
+    "Konfetti bei {v}, Taschentücher bei {g}.",
+    "Der Ehrengast jubelt mit. Leider auf der falschen Seite.",
+    "{a} verschwindet unter elf Mitspielern und einem Fotografen.",
+    "Das halbe Stadion bebt. Der Pokal muss festgehalten werden."
+  ],
+  "jubeleuropaheim": [
+    "Das ganze Stadion singt. Der Gästeblock fragt nach dem Text.",
+    "{a} jubelt in fünf Kameras. Zu Hause winkt die Oma zurück.",
+    "Europa bebt! Zumindest der Teil rund ums Stadion.",
+    "Der Dolmetscher umarmt den Zeugwart. Übersetzung unnötig."
+  ],
+  "jubeleuropagast": [
+    "Zwei Busse voll Fans toben. Der Rest schweigt in Landessprache.",
+    "{a} jubelt vor dem Gästeblock. Der war 14 Stunden unterwegs.",
+    "Stille ringsum. Nur die Mitgereisten singen vom Heimweg.",
+    "Der Stadionsprecher sagt {a} an. Es klingt wie ein Käse."
   ]
 }

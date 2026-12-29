@@ -3,6 +3,7 @@
 import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
+import { dorfplatzVon } from "./dorfplatz.js";
 import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
 import { vergissPokaltore } from "./torzaehler.js";
@@ -198,6 +199,10 @@ export function pokalpartien(S, rd = S.rd) {
 /** Steht in dieser Woche der deutsche Pokal an und nicht Europa? */
 export const istDeutschePokalwoche = (S) => pokalpartien(S)[0]?.k === "P";
 
+/** Spielt dieser Verein in dieser Woche ein Pokalfinale? */
+export const istFinalwoche = (S, club) =>
+  pokalpartien(S).some((p) => (p.h === club || p.a === club) && rundenname(p.k, rundennummer(S, p.k)) === "Finale");
+
 const partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
 
 /** Welches Kartenkonto (siehe karten.js) im nächsten Spiel dieses Vereins zählt. */
@@ -219,6 +224,7 @@ export function naechstePartie(S, club) {
       h: p.h,
       a: p.a,
       neutral: p.neutral,
+      dorf: dorfplatzVon(S, p.k, p.h, p.neutral),
       titel: `${POKALE[p.k].name}, ${rundenname(p.k, rundennummer(S, p.k))}`,
       zusatz: p.neutral
         ? "Ein Spiel, ein Pokal. Neutraler Platz."
@@ -243,7 +249,12 @@ export function starteEuropa(S) {
       m = mensch ? neuePartie(S, p.k, p.h, p.a) : schnellePartie(S, p.k, p.h, p.a, p.neutral);
     m.neutral = p.neutral;
     m.pokal = { ...p, hin: p.einzeln ? null : S.eu[p.k].runden.at(-1)[p.nr].hin };
-    if (mensch) m.zu = pokalzuschauer(m, rundennummer(S, p.k));
+    if (mensch) {
+      m.finale = rundenname(p.k, rundennummer(S, p.k)) === "Finale";
+      m.dorf = dorfplatzVon(S, p.k, p.h, p.neutral);
+      if (m.dorf) m.s[1].dorf = true;
+      m.zu = pokalzuschauer(m, rundennummer(S, p.k));
+    }
     return m;
   });
 }

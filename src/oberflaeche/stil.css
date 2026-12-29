@@ -1451,3 +1451,37 @@ button.breit {
 .paarungen h2 {
   margin-top: 14px;
 }
+/* Pokalfinale: Einlauf im Szenenfeld und Siegerehrung */
+.zeichnung {
+  margin: 0 auto 8px;
+  width: max-content;
+  font: inherit;
+  font-size: 18px;
+  line-height: 0.85;
+  text-align: left;
+  color: var(--cyan);
+}
+#sz.mitbild .raenge {
+  margin: 0 0 14px;
+}
+.ehrung {
+  text-align: center;
+  min-height: 420px;
+}
+.ehrung .zeichnung {
+  margin: 18px auto;
+  font-size: 24px;
+}
+.ehrung .t {
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1.1;
+  min-height: 3.4em;
+  text-wrap: balance;
+}
+.ehrung .pokal,
+.ehrung .delle {
+  color: var(--yel);
+}
+.ehrung.pokal {
+  animation: fl 0.5s steps(1) 2;
+}

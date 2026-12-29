@@ -13,6 +13,7 @@ import {
   kachelleiste,
   mannschaftszeile,
   namensschild,
+  raenge,
   scoutbericht,
   sicher,
   taktikwahl,
@@ -30,6 +31,10 @@ import {
   starteVerlaengerung,
 } from "../kern/europa.js";
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
+import { platzansage } from "../kern/dorfplatz.js";
+import { einlauf } from "../kern/finale.js";
+import { aktionen as ehrung, bild, endspiele, zeigeEhrung } from "./siegerehrung.js";
+import { platzbericht } from "./buero.js";
 import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
 import { naechstesDatum } from "../kern/kalender.js";
 import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon } from "../kern/liga.js";
@@ -89,7 +94,17 @@ export function anpfiff() {
   setzeAnlass("anpfiff", 0);
   zustand.partie.show = zustand.partie.hg[0];
   /* Vor dem Anpfiff: wie voll es ist, für jede Partie eines Managers eine Zeile */
-  zustand.partie.q = zustand.partie.hg.map((g) => ({ g, hu: true, vor: true, t: zuschauerspruch(d[g]) }));
+  zustand.partie.q = zustand.partie.hg.flatMap((g) => {
+    const m = d[g];
+    /* Auf dem Dorfplatz kommt die Macke des Platzes dazu, im Finale der Einlauf */
+    return [{ t: zuschauerspruch(m) }, ...(m.dorf ? [platzansage(m)] : []), ...(m.finale ? einlauf(m) : [])].map((l) => ({
+      ...l,
+      g,
+      hu: true,
+      vor: true,
+      w: l.bild ? 4000 : 2600,
+    }));
+  });
   zeigeZeile(zustand.partie.q.shift());
   zeichne();
   taktgeber();
@@ -117,7 +132,8 @@ export function taktgeber() {
 function setzeAnlass(art, seit = -Infinity) {
   const P = zustand.partie,
     t = anlass(art);
-  for (const g of P.hg) if (!P.d[g].aus) P.leer[g] = { seit, zeile: { t } };
+  for (const g of P.hg)
+    if (!P.d[g].aus) P.leer[g] = { seit, zeile: { t: P.d[g].pokal ? anlass(art, P.d[g]) : t } };
 }
 
 /** Neuer Spruch für ruhige Minuten, passend zum Spielstand, der gerade angezeigt wird. */
@@ -381,18 +397,6 @@ const seiteVon = (l) => (l.hu && l.ci != null ? zustand.partie.d[l.g].s.findInde
 /** Gehört die Zeile zur Mannschaft eines Managers? */
 const eigene = (l) => zustand.partie.d[l.g].s.some((x) => x.hu && x.ci === l.ci);
 
-/** Die Ränge nach einem Tor für Seite `s`: vor allem Heimfans und ein kleiner Gästeblock,
-    auf neutralem Platz halb und halb. Nur die Fans des Torschützen reißen die Arme hoch. */
-function raenge(g, s) {
-  const P = zustand.partie;
-  return `<div class="raenge" aria-hidden="true">${(P.d[g].neutral ? [3, 3] : [5, 2])
-    .map((n, i) => {
-      const fans = Array(n).fill(i === s ? "\\o/" : ":-(");
-      return `<span style="${trikotfarben(P.trikots[g][i])}">${fans.join(" ")}</span>`;
-    })
-    .join("")}</div>`;
-}
-
 /** Unter dem Torschützen: Bedeutung des Tors und Zähler. Mit Spruch steht der Zähler allein, sonst wird es
     bei großer Schrift auf dem Handy zu eng. */
 const torzeile = ({ lab, zaehler = "" }) =>
@@ -404,7 +408,7 @@ function szene(l) {
   if (!l)
     return `<div id="sz">${P.min < 6 && !P.abschnitt ? `<p class="wer c">${naechstesDatum(zustand.spiel)}</p>` : ""}<p class="t dim">${zeilentext(P.leer[P.show].zeile)}</p></div>`;
   if (l.vor)
-    return `<div id="sz"><p class="wer c">${naechstesDatum(zustand.spiel)}</p><p class="t" id="ty">${zeilentext(l)}</p></div>`;
+    return `<div id="sz" class="${l.bild ? "mitbild" : ""}">${l.bild ? (l.bild === "fans" ? raenge(l.g) : bild(l.bild)) : `<p class="wer c">${naechstesDatum(zustand.spiel)}</p>`}<p class="t" id="ty">${zeilentext(l)}</p></div>`;
   const s = seiteVon(l),
     trikot = P.trikots[l.g][s],
     schild = namensschild(P.d[l.g].s[s].c.s, trikot),
@@ -592,6 +596,11 @@ export function unterzeile(S, m, i) {
 }
 
 export function zeichneSpieltag() {
+  if (zustand.partie.ehrung) {
+    app.innerHTML = zeigeEhrung();
+    scrollTo(0, 0);
+    return;
+  }
   const m = zustand.partie.d[zustand.partie.show],
     [a, b] = m.s,
     show = zustand.partie.show,
@@ -612,7 +621,7 @@ export function zeichneSpieltag() {
     const x = zustand.partie.bench;
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${standardsAufDerBank(x, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${standardsAufDerBank(x, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +
@@ -632,7 +641,7 @@ export function zeichneSpieltag() {
        neu: zustand.partie.nw === g,
      }))
      .filter((z) => z.wb === m.wb),
- )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="fin">${!m.pokal && zustand.spiel.rd + 1 === SPIELTAGE ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+ )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const fa = document.activeElement?.dataset?.a;
   const ball = ballstelle();
   app.innerHTML = h;
@@ -679,6 +688,7 @@ export function tippeText() {
 }
 
 export const aktionen = {
+  ...ehrung,
   bench(v) {
     zustand.partie.bench = zustand.partie.d.flatMap((m) => m.s).find((x) => x.ci == v);
     zustand.partie.show = zustand.partie.d.findIndex((m) => m.s.includes(zustand.partie.bench));

@@ -157,7 +157,8 @@ test("Wer im Pokal rausfliegt, aber noch Vertrauen hat, bleibt und liest von der
   assert.equal(h.club, 0);
   assert.ok(S.clubs[0].board >= 46 && S.clubs[0].board < 52);
   assert.ok(S.clubs[0].gruende.board.some(([t]) => t.startsWith("Blamage")));
-  assert.ok(h.news.some((t) => t.includes("gegen einen Kleineren")));
+  /* Statt der üblichen Zeile steht jetzt ein ganzer Artikel im „Abstauber“ */
+  assert.ok(h.news.some((t) => t.includes(S.clubs[gegner].s)));
 });
 
 test("Unter 25 % einbestellt: Wort gehalten, gebrochen, ausgesessen oder ignoriert", () => {

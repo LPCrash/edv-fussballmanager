@@ -5,6 +5,7 @@ import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { gibGelb, kontoVon, streicheGelb, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
+import { dorfchancen, dorflagen, dorfmuede, dorftreffer, dorfzuschlag, holperer, zwischenfall } from "./dorfplatz.js";
 import { SCHLUSSPHASE, heimwirkung, schlussphasentext } from "./fans.js";
 import { planwirkung } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
@@ -35,6 +36,8 @@ import {
   waehleFehlalarm,
   waehleScheinangriff,
   waehleSzene,
+  anlaesseVon,
+  istInternational,
   waehleWendung,
 } from "./szenen.js";
 import { berechneTabelle } from "./liga.js";
@@ -196,7 +199,7 @@ export function mannschaftswerte(x, y) {
   x.xi.forEach((id, i) => {
     const p = spielerVon(x.c, id);
     if (!p) return;
-    const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p);
+    const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p) + (x.dorf ? dorfzuschlag(p) : 0);
     v[x.sl[i]] += e;
     /* Was ein Abräumer sonst zum Angriff beitrüge */
     if (p.t === "abr") hintenGeblieben += e * VORN[x.sl[i]];
@@ -267,6 +270,21 @@ const TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0
 /** Faktor nach Training mit `kraft` 1, in Pokalwochen weniger, ohne dieses Training 0. */
 const trainiert = (art, kraft = 0) => 1 + (TRAINIERT[art] - 1) * kraft;
 
+/** Angriffe im Sande je Minute. Auf dem Dorfplatz sind es mehr, weil der Ball verspringt. */
+const FEHLALARM = 0.03,
+  FEHLALARM_DORF = 0.05;
+
+/** Wie oft Finale, Dorfplatz und Europa eigene Jubeltexte bekommen. */
+const EIGENER_JUBEL = 0.6;
+
+/** Wer nach einem Tor der Seite `i` jubelt, als Sorte aus `spieltexte.json`. */
+function jubelart(m, i, eigentor) {
+  const art = m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim",
+    besonders = m.finale && m.neutral ? "jubelfinale" : m.dorf ? (i ? "jubeldorfgast" : "jubeldorf") : istInternational(m) && !m.neutral && (i ? "jubeleuropagast" : "jubeleuropaheim");
+  if (eigentor) return art + "eigen";
+  return besonders && zufall() < EIGENER_JUBEL ? besonders : art;
+}
+
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
     im Ticker nur Zeilen mit der Zusammenfassung `kurz`. */
 export function spieleMinute(S, m, min) {
@@ -280,6 +298,8 @@ export function spieleMinute(S, m, min) {
   const out = [],
     r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])),
     eig = m.s.map(eigenschaftenVon),
+    anlaesse = anlaesseVon(m),
+    fremd = istInternational(m),
     sichtbar = m.s.some((x) => x.hu),
     /* Vorab, denn ein Ruf verhallt mitten in der Minute und soll für beide Seiten gleich lang gelten */
     gerufen = m.s.map((x) => x.ruf);
@@ -292,17 +312,19 @@ export function spieleMinute(S, m, min) {
         melde(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
     /** Zwischenstand zum Zeigen: Vorher verriete er, wer gleich schießt. */
     const schuesse = () => m.s.map((q) => q.shots);
+    /** Was für Szenentexte sonst noch zählt, aus Sicht der Seite `j` */
+    const rahmen = (j) => ({ pokal: m.pokal, finale: m.finale, europa: fremd, reise: fremd && (j || m.neutral), dorf: dorflagen(m, j, min) });
     /** Erst greift `y` an, dann kippt die Szene, und `x` kontert mit den Spielern aus `o`. */
     const scheinangriff = (o) => {
       const pool = angreifer(y);
       let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a));
       if (!b) return false;
-      const { szene, mitChance } = waehleScheinangriff(y.tac);
+      const { szene, mitChance } = waehleScheinangriff(y.tac, anlaesse);
       [a, b] = besetze(y, szene, a, b, pool);
       const h = verteidiger(x, [o.a, o.b]),
         t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
-        lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, pokal: m.pokal, a, b, k: spielerVon(x.c, x.xi[0]), szene }),
+        lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, ...rahmen(1 - i), a, b, k: spielerVon(x.c, x.xi[0]), szene }),
         zeige = (schritt, ex) =>
           melde(
             fuelle(
@@ -351,6 +373,7 @@ export function spieleMinute(S, m, min) {
       eigenschaftenChancen(eig[i], eig[1 - i]) *
       trainiert("zweikampf", y.c.zwk) *
       (ruf?.chancen || 1) *
+      dorfchancen(m, i, min) *
       (gerufen[1 - i]?.gegner ?? 1) *
       (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
     if (zufall() < pc) {
@@ -380,7 +403,7 @@ export function spieleMinute(S, m, min) {
       }
       if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
         a = pool.find((p) => p !== b && p.t === "kopf") || a;
-      const szene = waehleSzene(ty, x.tac.sw),
+      const szene = waehleSzene(ty, x.tac.sw, anlaesse),
         standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard,
         /* Freistoßflanke oder Ecke: `b` ist der Schütze, den Manager oder Co-Trainer bestimmt haben */
         getreten = szene === "halbfeld" || szene === "ecke";
@@ -403,6 +426,7 @@ export function spieleMinute(S, m, min) {
       if (getreten) pg *= ballgefuehl(x, b);
       if (ty !== "elfer") pg *= trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
       if (standard) pg *= trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
+      pg *= dorftreffer(m, ty, standard);
       const o = {
         a: a.n,
         b: b.n,
@@ -417,7 +441,7 @@ export function spieleMinute(S, m, min) {
           ...e,
         }),
         el = ty === "elfer",
-        lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, a, b, k, szene }),
+        lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, ...rahmen(i), a, b, k, szene }),
         zeige = (vorlage, cls, sc, ex) => melde(fuelle(vorlage, namen(o), i), cls, sc, ex),
         text = (schritt) => szenentext(szene, schritt, lagen, sichtbar);
       const gekippt = ty === "konter" && kippt(x, y) && scheinangriff(o);
@@ -439,9 +463,10 @@ export function spieleMinute(S, m, min) {
           konter: gekippt,
         }),
       );
-      const wendung = !el && zufall() < 0.24 ? waehleWendung(szene) : null,
-        trifft = zufall() < begrenze(pg, 0.04, 0.92),
-        fall = wendung && waehleFall(wendung, szene, trifft, sichtbar),
+      const holpert = el ? null : holperer(m, i, min, szene, a),
+        wendung = !el && !holpert && zufall() < 0.24 ? waehleWendung(szene) : null,
+        trifft = zufall() < begrenze(pg * (holpert?.faktor || 1), 0.04, 0.92),
+        fall = holpert || (wendung && waehleFall(wendung, szene, trifft, sichtbar)),
         ausgang = (schritt) => (fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt));
       if (fall)
         zeige(
@@ -485,7 +510,7 @@ export function spieleMinute(S, m, min) {
           }),
         );
         say(
-          (m.neutral ? "jubelneutral" : i ? "jubelgast" : "jubelheim") + (eigentor ? "eigen" : ""),
+          jubelart(m, i, eigentor),
           o,
           "",
           0,
@@ -508,7 +533,7 @@ export function spieleMinute(S, m, min) {
         );
       }
     } else if (x.hu || y.hu) {
-      if (zufall() < (0.03 * r[i].M) / r[1 - i].M) {
+      if (zufall() < ((m.dorf ? FEHLALARM_DORF : FEHLALARM) * r[i].M) / r[1 - i].M) {
         const f = x.xi
             .slice(1)
             .map((d) => spielerVon(x.c, d))
@@ -517,7 +542,7 @@ export function spieleMinute(S, m, min) {
         if (f.length > 1) {
           let b = waehle(f),
             a = waehle(f.filter((p) => p !== b));
-          const szene = waehleFehlalarm(x.tac);
+          const szene = waehleFehlalarm(x.tac, anlaesse);
           [a, b] = besetze(x, szene, a, b, f);
           const o = {
             a: a.n,
@@ -525,7 +550,7 @@ export function spieleMinute(S, m, min) {
             d: verteidiger(y),
             k: k ? k.n : "Der Aushilfstorwart",
           };
-          const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, pokal: m.pokal, szene }),
+          const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, ...rahmen(i), szene }),
             zeige = (schritt, ex) =>
               melde(fuelle(szenentext(szene, schritt, lagen, sichtbar), namen(o), i), "", 0, ex);
           zeige("auf", {
@@ -613,11 +638,14 @@ export function spieleMinute(S, m, min) {
             0.17 *
               (1 + 0.25 * x.tac.ein) *
               weise.muede *
+              dorfmuede(m) *
               (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) *
               (p.pos === "T" ? 0.3 : 1),
         );
     }
   }
+  const vorfall = !out.length && zwischenfall(m, min);
+  if (vorfall) out.push(vorfall);
   if (!out.length)
     m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);
   return out;

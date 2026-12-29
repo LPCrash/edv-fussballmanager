@@ -534,5 +534,33 @@
 {"knopf":"Eigenen dazuhängen","wirkung":{"form":0.3},"ergebnis":"„Weniger brüllen“, hast du geschrieben. Leise natürlich."}]},
 {"wenn":{"winter":true},"text":"Ein Eisangler hat auf dem Trainingsplatz ein Loch gebohrt. Er hat sogar etwas gefangen.","antworten":[
 {"knopf":"Platz verpachten","wirkung":{"geld":30,"eing":-2},"ergebnis":"Zwölf Angler, drei Karpfen. Wo kommen die her?"},
-{"knopf":"Loch zuschütten","wirkung":{"geld":-5,"eing":2},"ergebnis":"Der Angler sitzt noch da. Aus Prinzip."}]}
+{"knopf":"Loch zuschütten","wirkung":{"geld":-5,"eing":2},"ergebnis":"Der Angler sitzt noch da. Aus Prinzip."}]},
+
+{"wenn":{"finale":true},"text":"Finale! Dein Schwager braucht Karten. Zwölf Stück. Er hat sie schon weiterverkauft.","antworten":[
+{"knopf":"Karten besorgen","wirkung":{"geld":-20,"board":3},"ergebnis":"Der Schwager sitzt neben dem Präsidenten. Die beiden planen jetzt gemeinsam eine Imbissbude."},
+{"knopf":"Schwager? Welcher Schwager?","wirkung":{"form":0.3,"fan":-2},"ergebnis":"Du hast jetzt Ruhe. Bis Weihnachten."}]},
+{"wenn":{"finale":true},"text":"Die Mannschaft soll ein Lied fürs Finale aufnehmen. {p} singt vor. Die Scheiben vibrieren.","antworten":[
+{"knopf":"Ab ins Studio","wirkung":{"geld":40,"fan":4,"fit":-4},"ergebnis":"Platz 48 der Hitparade! Der Refrain besteht aus dem Wort „Pokal“."},
+{"knopf":"Lieber schweigen","wirkung":{"form":0.3,"fan":-2},"ergebnis":"{p} singt jetzt unter der Dusche. Dort hallt es wenigstens."}]},
+{"wenn":{"finale":true},"text":"Der Präsident braucht einen Anzug fürs Finale. Er denkt an etwas mit Pailletten.","antworten":[
+{"knopf":"Auf Vereinskosten","wirkung":{"geld":-30,"board":5},"ergebnis":"Er glitzert. Das Fernsehen bittet um einen anderen Sitzplatz."},
+{"knopf":"Leihanzug","wirkung":{"board":-3,"fan":3},"ergebnis":"Es ist ein Kellnerfrack. Drei Gäste haben schon bei ihm bestellt."}]},
+{"wenn":{"finale":true},"text":"Das Hotel fürs Finale liegt zwischen einer Kegelbahn und einem Glockenturm.","antworten":[
+{"knopf":"Hotel wechseln","wirkung":{"geld":-35,"fit":5},"ergebnis":"Himmlische Ruhe. {p} hat bis mittags geschlafen und das Frühstück verklagt."},
+{"knopf":"Ohrstöpsel verteilen","wirkung":{"geld":-5},"faelle":[{"wirkung":{"form":0.4},"ergebnis":"Alle Neune! Die Mannschaft hat mitgekegelt und ist bester Laune."},{"wirkung":{"fit":-4},"ergebnis":"Die Glocke schlägt auch durch Ohrstöpsel. Zwölfmal."}]}]},
+{"wenn":{"finale":true},"text":"{p} trägt seit dem Viertelfinale dieselben Stutzen. Sie stehen inzwischen von allein.","antworten":[
+{"knopf":"Glück ist Glück","wirkung":{"form":0.3,"q":{"form":-0.8}},"ergebnis":"Im Finale bleiben sie an. {q} sitzt in der Kabine daneben und atmet durch den Mund."},
+{"knopf":"Waschen!","wirkung":{"fit":2,"p":{"form":-1}},"ergebnis":"Die Stutzen haben sich in der Maschine gewehrt. {p} trägt Trauer."}]},
+{"wenn":{"finale":true},"text":"Der Zeugwart will Siegerhemden fürs Finale drucken. Bringt das nicht Unglück?","antworten":[
+{"knopf":"Drucken!","wirkung":{"geld":-10},"faelle":[{"wirkung":{"form":0.5},"ergebnis":"{p} trägt seins heimlich unter dem Trainingsanzug. Die Stimmung ist prächtig."},{"wirkung":{"form":-0.4},"ergebnis":"Auf den Hemden steht „POKALSEIGER“. Alle werden nervös."}]},
+{"knopf":"Finger weg vom Drucker","wirkung":{"eing":2,"fan":-2},"ergebnis":"Der Zeugwart bügelt schmollend. Die Mannschaft übt lieber."}]},
+{"wenn":{"finale":true},"text":"Videoabend zum Finalgegner! Auf der Kassette ist leider die Hochzeit von {p}.","antworten":[
+{"knopf":"Hochzeit anschauen","wirkung":{"form":0.5,"eing":-2},"ergebnis":"Alle haben geweint. Über den Gegner weiß keiner etwas, über die Torte alles."},
+{"knopf":"Neue Kassette holen","wirkung":{"geld":-5,"eing":4},"ergebnis":"Drei Stunden Gegner in Schwarz-Weiß. {q} kennt jetzt jeden Laufweg."}]},
+{"wenn":{"finale":true},"text":"Das halbe Umland will das Finale sehen. Der Fanklub hat genau zwei Busse.","antworten":[
+{"knopf":"Sonderzug mieten","wirkung":{"geld":-45,"fan":8},"ergebnis":"Der Zug singt von der ersten bis zur letzten Schwelle."},
+{"knopf":"Fahrgemeinschaften","wirkung":{"fan":-3,"board":2},"ergebnis":"Neun Mann im Kleinwagen. Der Kassenwart ist gerührt."}]},
+{"wenn":{"finale":true},"text":"Der Bürgermeister fragt, ob er den Rathausbalkon streichen lassen soll. Für alle Fälle.","antworten":[
+{"knopf":"Streichen lassen","wirkung":{"board":3,"form":-0.2},"ergebnis":"Der Balkon glänzt. {p} hat die Ansprache schon auswendig gelernt."},
+{"knopf":"Erst das Finale, dann der Pinsel","wirkung":{"form":0.3,"board":-2},"ergebnis":"Die Mannschaft nickt. Der Bürgermeister sitzt auf acht Eimern Farbe."}]}
 ]

@@ -58,7 +58,8 @@ test("Jede Szene und jede Wendung kommt vor und ist vollständig", () => {
   for (let n = 0; n < 4000; n++)
     for (const sw of Object.keys(SPIELWEISEN))
       for (const art of ["schuss", "kopf", "konter", "frei", "elfer"]) {
-        const s = waehleSzene(art, sw),
+        assert.ok(!SZENEN.szenen[waehleSzene(art, sw)].nur, "Szenen zu einem Anlass nur dann");
+        const s = waehleSzene(art, sw, ["pokal", "finale", "dorf", "europa"]),
           w = waehleWendung(s);
         szenen.add(s);
         wendungen.add(w);

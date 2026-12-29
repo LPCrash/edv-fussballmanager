@@ -14,7 +14,17 @@
     "konter": "Konter",
     "allein": "Konter",
     "frei": "Freistoß",
-    "elfer": "Elfmeter"
+    "elfer": "Elfmeter",
+    "dach": "Dachball",
+    "tuempel": "Schuss",
+    "kerze": "Kopfball",
+    "belagerung": "Schuss",
+    "schnellangriff": "Konter",
+    "geistesblitz": "Trick",
+    "heldenlauf": "Solo",
+    "sprachbarriere": "Chance",
+    "rauchschwaden": "Schuss",
+    "weltklasse": "Kopfball"
   },
   "wendungen": { "abseits": "Abseitstor {a}", "eigentor": "Fast Eigentor {d}" },
   "torarten": ["Konter", "Freistoß", "Elfmeter"],

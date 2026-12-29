@@ -65,6 +65,18 @@ export function mannschaftszeile(x, k, stuecke) {
   return { min, k, g, ci: x.ci, hu: true, t: reinerText(teile), teile };
 }
 
+/** Die Ränge nach einem Tor für Seite `s`: vor allem Heimfans und ein kleiner Gästeblock,
+    auf neutralem Platz halb und halb. Nur die Fans des Torschützen reißen die Arme hoch, ohne `s` alle. */
+export function raenge(g, s) {
+  const P = zustand.partie;
+  return `<div class="raenge" aria-hidden="true">${(P.d[g].neutral ? [3, 3] : [5, 2])
+    .map((n, i) => {
+      const fans = Array(n).fill(s == null || i === s ? "\\o/" : ":-(");
+      return `<span style="${trikotfarben(P.trikots[g][i])}">${fans.join(" ")}</span>`;
+    })
+    .join("")}</div>`;
+}
+
 export const alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
 
 export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>");

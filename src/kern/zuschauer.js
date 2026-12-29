@@ -44,6 +44,7 @@ function lage(m) {
   const { c } = m.s[0],
     voll = m.zu / c.cap;
   if (m.neutral) return "finale";
+  if (m.dorf) return "dorf";
   /* Gezählt wird in Hundertern */
   if (m.zu > c.cap - 100) return "voll";
   if (voll >= GUT) return fanstufe(c) <= 1 ? "gutmies" : "gut";

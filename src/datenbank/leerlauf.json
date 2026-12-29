@@ -253,13 +253,31 @@
     "pokal": [
       "Pokalluft. Riecht wie Ligaluft, nur nervöser.",
       "Jemand hat einen Pokal aus Alufolie dabei.",
-      "Der Pokal hat eigene Gesetze. Gerade liest keiner darin."
+      "Der Pokal hat eigene Gesetze. Gerade liest keiner darin.",
+      "Der Kassenwart rechnet mit der nächsten Runde. Laut.",
+      "Der Zeugwart hat seine Pokalmütze auf. Ungewaschen seit 1979.",
+      "Es gibt kein Morgen. Außer für {b}, der hat Frühschicht.",
+      "Irgendwo poliert jemand eine Lostrommel.",
+      "Pokalspiele haben eigene Bratwürste. Sie sind etwas krummer.",
+      "{b} hat für die nächste Runde schon den Urlaub verschoben."
     ],
     "finale": [
       "Der Pokal steht am Spielfeldrand und glänzt vor sich hin.",
       "Beide Kurven singen. Leider verschiedene Lieder.",
       "Endspiel. Sogar der Balljunge trägt Krawatte.",
-      "Der Ordner bewacht den Pokal. Er poliert ihn heimlich."
+      "Der Ordner bewacht den Pokal. Er poliert ihn heimlich.",
+      "Der Ehrengast fragt, welche Mannschaft welche ist.",
+      "Auf der Ehrentribüne gibt es Lachs, in der Kurve gibt es Senf.",
+      "Der Kassettenrekorder steht noch da. Falls jemand tanzen will.",
+      "Zwei Schilder liegen beim Graveur. Eins kommt in den Müll.",
+      "{b} schaut zum Pokal. Der Pokal schaut nicht zurück.",
+      "Im Block von {v} sind die Fahnen größer als die Autos.",
+      "Die Fans von {g} singen. {v} singt lauter, nicht schöner.",
+      "Der Bus von {v} hat vorn schon Platz für einen Pokal.",
+      "Der Fernsehmann trägt oben Anzug und unten kurze Hose.",
+      "Der Zeugwart von {v} hat die Siegerhemden gut versteckt.",
+      "{b} hat seit Sonntag nicht geschlafen. Finale eben.",
+      "Ein Ordner misst nach, ob der Pokal in den Bus passt."
     ],
     "amateur": [
       "{b} muss morgen früh um sechs in die Backstube.",
@@ -276,6 +294,79 @@
       "Der letzte Bus ist weg. Keiner geht.",
       "{v} und {g} schleichen umeinander herum.",
       "Einwurf {v}. Selbst der Ball ist müde."
+    ],
+    "dorf": [
+      "Auf dem Kirchturm sitzt einer mit Fernglas. Eintritt gespart.",
+      "Die Umkleide ist im Feuerwehrhaus. Bei Alarm wird es eng.",
+      "Die Eckfahne ist heute ein Besenstiel.",
+      "Hinter dem Tor kauen drei Kühe. Sie sind unparteiisch.",
+      "Die Anzeigetafel besteht aus Kreide und Onkel Heinz.",
+      "Der Linienrichter ist im Hauptberuf der Dorffriseur.",
+      "Das VIP-Zelt ist ein Bierwagen mit Tischdecke.",
+      "Der Stadionsprecher hat kein Mikrofon, aber eine Stimme.",
+      "Der Kuchenstand meldet: nur noch Donauwelle.",
+      "Die Trainerbank ist eine Kirchenbank. Sie knarzt fromm.",
+      "{d} fragt nach einer warmen Dusche. Das Dorf lacht.",
+      "Der Mannschaftsbus von {g} blockiert die Dorfstraße.",
+      "Das Dorf ist leer. Einbrecher hätten es heute leicht.",
+      "Der Platzwart von {v} misst den Rasen mit dem Zollstock.",
+      "{d} klopft sich Erde aus den Stutzen. Es kommt viel.",
+      "Der Balljunge ist 64 und wohnt nebenan.",
+      "Die Tombola beginnt. Hauptpreis ist ein halbes Schwein.",
+      "{b} winkt den Schwiegereltern. Die halten zu {g}.",
+      "{d} hat den Hahn geweckt. Der Hahn beschwert sich.",
+      "Der Bürgermeister verkauft Lose. Mitten auf dem Feld."
+    ],
+    "maulwurf": [
+      "Der Maulwurf hat heute die meisten Ballkontakte.",
+      "Der Platzwart schaufelt Löcher zu. Der Maulwurf gräbt neue.",
+      "{d} zählt die Hügel und hört bei 40 auf."
+    ],
+    "acker": [
+      "Der Rasen ist dunkelbraun und wirft Blasen.",
+      "{d} steckt bis zu den Knöcheln im Strafraum.",
+      "Nach dem Spiel werden hier Kartoffeln gesetzt."
+    ],
+    "hang": [
+      "Oben am Hang ist die Luft schon etwas dünner.",
+      "Die untere Eckfahne sieht man von oben gar nicht.",
+      "Der Schiri pfeift oben und rennt nach unten."
+    ],
+    "traktor": [
+      "Der Traktor tuckert. Das Flutlicht tuckert mit.",
+      "Eine Motte legt den halben Platz lahm.",
+      "Hinten links ist es dunkel. Da steht vermutlich {b}."
+    ],
+    "enge": [
+      "Der Platz ist schmal. Die Scheune wollte nicht umziehen.",
+      "{d} macht einen Schritt zur Seite und steht im Hühnerstall.",
+      "Beide Außenverteidiger könnten sich die Hand geben."
+    ],
+    "europa": [
+      "Die Stadionansage kommt in zwei Sprachen. Beide sind falsch.",
+      "{b} tauscht schon mal Wimpel mit {d}.",
+      "Der Dolmetscher übersetzt das Schweigen auf der Bank.",
+      "Der Schiri ist aus einem Land, das {b} nicht findet.",
+      "Eine Taube wechselt die Seite. Der Zoll schaut zu.",
+      "Die Fans von {v} üben den Namen {g}. Es klingt nach Husten.",
+      "{d} grüßt höflich. {b} grüßt sicherheitshalber doppelt.",
+      "Halb Europa schaut zu. Die andere Hälfte sieht den Krimi."
+    ],
+    "pfuetzen": [
+      "In der größten Pfütze schwimmt eine Ente. Sie bleibt.",
+      "Der Linienrichter trägt Gummistiefel.",
+      "{d} schüttelt Wasser aus dem linken Schuh. Und den Fisch."
+    ],
+    "baum": [
+      "Unter dem Baum an der Eckfahne liegt jemand mit Picknick.",
+      "Ein Eichhörnchen schaut zu. Es hält zu {v}.",
+      "Der Baum an der Eckfahne ist älter als die Abseitsregel."
+    ],
+    "reise": [
+      "Im Stadionheft steht {v} mit drei Schreibfehlern.",
+      "Der Zeugwart zahlt die Wurst in fremder Währung.",
+      "Der fremde Reporter spricht {b} seit einer Stunde falsch aus.",
+      "Der Mannschaftskoch hat vorsichtshalber Kartoffeln dabei."
     ]
   },
   "anlass": {
@@ -357,6 +448,73 @@
       "Abpfiff! Ein Punkt für {v}, einer für {g}.",
       "Abpfiff! Unentschieden. Beide fühlen sich bestohlen.",
       "Abpfiff! Punkteteilung, geschwisterlich und mürrisch."
+    ],
+    "anpfiffdorf": [
+      "Anstoß! Der Ball rollt, soweit das hier geht.",
+      "Anpfiff! Der Schiri hat sich im Feuerwehrhaus umgezogen.",
+      "Los geht’s! Die Kühe sind vom Platz, die Fladen fast alle.",
+      "Anstoß! Der Bürgermeister wollte noch eine Rede halten."
+    ],
+    "halbzeitdorf": [
+      "Halbzeit. Der Kuchen ist billiger als das Mineralwasser.",
+      "Halbzeit. Die Landjugend führt etwas mit Fackeln vor.",
+      "Halbzeit. Die Kühe dürfen kurz auf den Platz.",
+      "Halbzeit. Im Feuerwehrhaus gibt es Tee aus dem Eimer."
+    ],
+    "abpfiffdorf": [
+      "Abpfiff! Das Dorf zieht geschlossen weiter in den Krug.",
+      "Abpfiff! Der Bauer möchte seine Wiese zurück.",
+      "Abpfiff! Der Bus steckt fest, der Traktor zieht.",
+      "Abpfiff! Es gibt Schnittchen, auch für den Verlierer."
+    ],
+    "anpfifffinale": [
+      "Das Finale läuft! Der Pokal steht bereit und wackelt.",
+      "Anstoß im Endspiel! Ab jetzt zählt jede Grätsche.",
+      "Anpfiff! Neunzig Minuten bis zum Pott. Mindestens.",
+      "Das Endspiel beginnt! Der Kassettenrekorder ist endlich aus."
+    ],
+    "halbzeitfinale": [
+      "Halbzeit im Finale. Der Pokal bekommt ein Kissen.",
+      "Halbzeit. Eine Blaskapelle, ein Trampolin, viele Fragen.",
+      "Halbzeit. Der Graveur macht Dehnübungen.",
+      "Halbzeit im Endspiel. Die Ehrentribüne geht ans Buffet."
+    ],
+    "nachspielzeitfinale": [
+      "Nachspielzeit im Finale! Der Pokal wird schon poliert.",
+      "Nachspielzeit! Der Graveur hält die Hand still.",
+      "Nachspielzeit im Endspiel! Beide Bänke stehen auf den Bänken."
+    ],
+    "verlaengerungfinale": [
+      "Verlängerung im Finale! Der Pokal muss noch warten.",
+      "Verlängerung! Der Ehrengast sagt den Zug ab.",
+      "Verlängerung! Der Graveur bestellt Kaffee."
+    ],
+    "abpfifffinale": [
+      "Abpfiff! Das Finale ist aus, der Pokal wird geholt.",
+      "Abpfiff im Endspiel! Der Graveur legt los.",
+      "Abpfiff! Aus! Die Ehrentribüne steht auf den Stühlen.",
+      "Abpfiff! Jemand sucht das Podest."
+    ],
+    "anpfiffeuropa": [
+      "Anstoß! Europa schaut zu, zumindest der wache Teil.",
+      "Anpfiff! Der Schiri zählt in seiner Sprache runter.",
+      "Los geht’s im Europapokal! Die Wimpel sind getauscht.",
+      "Anstoß! Der Bus hat vier Tankstellen gebraucht."
+    ],
+    "halbzeiteuropa": [
+      "Halbzeit. Am Wurststand hilft nur noch Zeichensprache.",
+      "Halbzeit. Das Buffet ist international, der Tee auch.",
+      "Halbzeit. Der Dolmetscher gurgelt."
+    ],
+    "abpfiffeuropa": [
+      "Abpfiff! Jetzt werden Trikots und Adressen getauscht.",
+      "Abpfiff! Der Dolmetscher hat Feierabend.",
+      "Abpfiff! Europa schaltet auf den Spätfilm um."
+    ],
+    "anpfiffpokal": [
+      "Pokalspiel! Der Ball rollt, die Gesetze gelten ab jetzt.",
+      "Anstoß im Pokal! Rückwärts geht hier nur der Schiri.",
+      "Anpfiff! Heute fliegt einer raus. Freiwillige gibt es keine."
     ]
   }
 }

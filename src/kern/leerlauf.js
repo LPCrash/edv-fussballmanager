@@ -6,6 +6,7 @@ import { waehle, zufall } from "./helfer.js";
 import { spielerVon } from "./spieler.js";
 import { fuelle, neulich, waehleFrisch } from "./spieltexte.js";
 import { VERLAENGERUNG } from "./spielzeit.js";
+import { istInternational } from "./szenen.js";
 
 /** Wie oft die Lage den Spruch bestimmt, wenn sie etwas hergibt. */
 const LAGE = 0.55,
@@ -39,6 +40,7 @@ export function leerlauflagen({ m, stand, min, rd, finale }) {
       saisonende: liga && rd >= 30,
       pokal: !liga,
       finale: !!finale,
+      europa: istInternational(m),
       verlaengerung: verl,
     },
     seiten = m.s.flatMap((x, i) => {
@@ -57,6 +59,8 @@ export function leerlauflagen({ m, stand, min, rd, finale }) {
         heimvoll: !i && !m.neutral && fanstufe(x.c) === 4,
         heimmies: !i && !m.neutral && fanstufe(x.c) <= 1,
         auswaerts: !!i && !m.neutral,
+        reise: istInternational(m) && (!!i || !!m.neutral),
+        ...(!i && m.dorf && { dorf: true, [m.dorf]: true }),
         amateur: x.c.land === "Amateure" && y.c.land !== "Amateure",
       })
         .filter(([, gilt]) => gilt)
@@ -97,13 +101,18 @@ export function leerlauf(lage) {
   return fuelleFuer(lage.m, waehleFrisch(LEERLAUF.alle), -1);
 }
 
-/** Fester Anlass wie Anpfiff oder Halbzeit. */
-export const anlass = (art) => waehleFrisch(LEERLAUF.anlass[art]);
+/** Im Pokal haben manche Anlässe eigene Sprüche, je nachdem, was die Partie besonders macht. */
+const besonders = (m) =>
+  !m?.pokal ? "" : m.finale ? "finale" : m.dorf ? "dorf" : istInternational(m) ? "europa" : m.wb === "P" ? "pokal" : "";
+const anlasstexte = (art, m) => LEERLAUF.anlass[art + besonders(m)] || LEERLAUF.anlass[art];
+
+/** Fester Anlass wie Anpfiff oder Halbzeit, mit `m` passend zur Partie. */
+export const anlass = (art, m) => waehleFrisch(anlasstexte(art, m));
 
 /** Der Spruch zum Abpfiff kennt das Ergebnis. Allgemein bleibt er nach Elfmeterschießen und Rückspiel,
     weil dort nicht unbedingt weiterkommt, wer gerade gewonnen hat. */
 export function schlusswort(m, [e, g]) {
   const art = m.pokal?.hin ? null : e !== g ? "abpfiffsieg" : m.pokal ? null : "abpfiffremis",
-    texte = [...LEERLAUF.anlass.abpfiff, ...(art ? LEERLAUF.anlass[art] : [])];
+    texte = [...anlasstexte("abpfiff", m), ...(art ? LEERLAUF.anlass[art] : [])];
   return fuelleFuer(m, waehleFrisch(texte), e < g ? 1 : 0);
 }

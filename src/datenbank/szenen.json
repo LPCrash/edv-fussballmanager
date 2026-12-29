@@ -612,6 +612,353 @@
         "Der Schiri schüttelt den Kopf. Die Bank von {v} schüttelt alles.",
         "Weiter geht’s, sagt der Schiri. {d} pfeift unschuldig ein Lied."
       ]
+    },
+    "dach": {
+      "nur": "dorf",
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "{v} schlägt den Ball hoch. Zu hoch, er landet auf dem Scheunendach …",
+        "Der Ball rollt übers Scheunendach. {v} wartet an der Dachrinne …",
+        "Befreiungsschlag aufs Dach! Alle schauen hoch, {v} auch …"
+      ],
+      "chance": [
+        "Der Ball hüpft über die Ziegel und fällt {a} vor die Füße …",
+        "Die Dachrinne gibt ihn frei! {a} steht genau darunter …",
+        "Eine Taube schubst den Ball vom Dach, {a} reagiert zuerst …",
+        "{b} ruft „Links!“, der Ball kommt rechts herunter. Da steht {a} …"
+      ],
+      "mom": [
+        "Ein Dachziegel kommt hinterher …",
+        "{k} schaut noch nach oben …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, Vorlage Scheunendach!",
+        "TOR für {v}! {a} verwandelt den Abpraller vom Dachdecker!",
+        "TOOOR für {v}! {a} trifft, {k} zählt noch die Tauben."
+      ],
+      "nix": [
+        "Drüber! Der Ball liegt wieder auf dem Dach.",
+        "{k} hält! Dach gegen Tor, null zu null.",
+        "Vorbei! {a} hatte Dachziegel in den Augen."
+      ],
+      "aus": [
+        "Der Ball bleibt in der Regenrinne liegen. Jemand holt die Leiter.",
+        "Der Ball kommt nicht mehr herunter. Der Bauer bringt einen neuen.",
+        "{d} fängt an, das Dach anzufeuern. Es hilft, Ball weg."
+      ]
+    },
+    "tuempel": {
+      "nur": "dorf",
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "{v} spielt steil, der Ball platscht in eine Pfütze …",
+        "Der Ball schwimmt! {v} und {g} rennen um die Wette …",
+        "Langer Ball von {v}, er bleibt mitten im Matsch liegen …"
+      ],
+      "chance": [
+        "{d} rutscht vorbei, {a} fischt den Ball aus dem Wasser …",
+        "{a} schaufelt den Ball frei und hat plötzlich Platz …",
+        "{b} schirmt die Pfütze ab, {a} holt den Ball heraus …",
+        "{d} wartet aufs Auftauchen, {a} watet hinein …"
+      ],
+      "mom": [
+        "Das Wasser spritzt bis zur Trainerbank …",
+        "{a} zieht ab, ein Schuh fliegt mit …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft mit einer Bugwelle!",
+        "TOR für {v}! {a} trifft. Ball drin, Schuh auch drin!",
+        "TOOOR für {v}! {a} spült den Ball ins Netz!"
+      ],
+      "nix": [
+        "{k} hält den Schuh. Der Ball rollt vorbei.",
+        "Zu nass, zu schwach. {k} nimmt den Ball und wringt ihn aus.",
+        "Drüber! {a} hatte Rücklage und Gegenstrom."
+      ],
+      "aus": [
+        "{a} geht baden. Der Ball bleibt trocken bei {d}.",
+        "{b} tritt zu, es spritzt, der Ball liegt noch genau da.",
+        "{d} schippt den Ball mit dem Fuß aus der Gefahr."
+      ]
+    },
+    "kerze": {
+      "nur": "dorf",
+      "art": "kopf",
+      "gewicht": 3,
+      "auf": [
+        "{b} schlägt für {v} eine Kerze bis über den Kirchturm …",
+        "Hoch und blind nach vorn: {v} spielt Dorffußball …",
+        "{v} holt den Hammer raus, {b} drischt den Ball in die Wolken …"
+      ],
+      "chance": [
+        "Der Ball kommt mit Raureif zurück, {a} stellt den Kopf bereit …",
+        "Alle rufen „Meiner!“, {a} sagt nichts und springt …",
+        "{d} verliert den Ball gegen die Sonne, {a} steigt hoch …",
+        "Die Glocke schlägt, {a} köpft im Takt …"
+      ],
+      "mom": [
+        "{k} hält die Hand über die Augen …",
+        "Ein Storch weicht aus …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} köpft, die Glocke läutet dazu!",
+        "TOR für {v}! {a} trifft mit der Stirn. Schön war es nur für {v}.",
+        "TOOOR für {v}! {b} hoch, {a} rein. So geht das hier."
+      ],
+      "nix": [
+        "{a} köpft vorbei und trifft fast den Pfarrer.",
+        "{k} faustet den Ball zurück Richtung Kirchturm.",
+        "Kopfball drüber. {a} sieht jetzt drei Kirchtürme."
+      ],
+      "aus": [
+        "Der Ball kommt und kommt nicht herunter. Dann doch: im Aus.",
+        "{d} köpft klar. Im Kirchturm fliegen die Fledermäuse los.",
+        "Der Schiri pfeift. Der Ball war im Luftraum der Störche."
+      ]
+    },
+    "belagerung": {
+      "nur": "pokal",
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "Pokalfieber! {v} schnürt {g} hinten ein …",
+        "{v} spielt, als wäre der letzte Bus schon weg …",
+        "Eine Welle nach der anderen: {v} rollt auf {g} zu …"
+      ],
+      "chance": [
+        "Erster Schuss geblockt, zweiter auch, der dritte kommt von {a} …",
+        "{b} rettet den Ball vor der Auslinie, {a} nimmt ihn mit …",
+        "{d} wirft sich in alles, aber jetzt hat {a} freie Sicht …",
+        "Halb {g} steht auf der Linie. {a} sucht die andere Hälfte …"
+      ],
+      "mom": [
+        "Auf der Bank von {g} betet einer …",
+        "So fühlt sich Pokal an …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, der Damm ist gebrochen!",
+        "TOOOR für {v}! {a} knackt die Festung!",
+        "TOR für {v}! {a} trifft im dritten Anlauf. Pokalgesetz Nummer drei!"
+      ],
+      "nix": [
+        "{d} blockt ab, steht auf und blockt vorsichtshalber noch mal.",
+        "{k} hält! {g} klatscht sich ab wie nach dem Endspiel.",
+        "Vorbei! {g} überlebt auch diese Welle."
+      ],
+      "aus": [
+        "{g} haut alles raus, auch den Eckfahnenhalter.",
+        "{d} klärt auf der Linie, neben der Linie und dahinter.",
+        "Die Welle schwappt zurück. {v} muss neu anlaufen."
+      ]
+    },
+    "schnellangriff": {
+      "nur": "pokal",
+      "art": "konter",
+      "gewicht": 2,
+      "auf": [
+        "{g} reklamiert noch, {v} spielt einfach weiter …",
+        "Schneller Einwurf von {v}! {g} bindet sich die Schuhe …",
+        "{g} wechselt noch die Ansagen, {v} wechselt die Seite …"
+      ],
+      "chance": [
+        "{b} wirft sofort ein, {a} ist schon unterwegs …",
+        "{d} hebt den Arm, {a} hebt das Tempo …",
+        "Alle warten auf den Pfiff. {a} wartet nicht …"
+      ],
+      "mom": [
+        "{d} zeigt immer noch auf den Schiri …",
+        "Der Trainer von {g} wirft den Hut …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, {g} diskutiert noch!",
+        "TOR für {v}! Wer schläft, verliert. {a} war hellwach!",
+        "TOOOR für {v}! {a} trifft, der Schiri nickt!"
+      ],
+      "nix": [
+        "{k} hält! Einer hat also doch aufgepasst.",
+        "Vorbei! {a} war schneller als der eigene Fuß.",
+        "{d} holt {a} noch ein und hört endlich auf zu reden."
+      ],
+      "aus": [
+        "Der Schiri pfeift zurück: Der Ball hat noch gerollt.",
+        "So schnell, dass {a} es selbst nicht mitbekommt.",
+        "{d} war gar nicht am Schimpfen, nur am Gähnen. Ball weg."
+      ]
+    },
+    "geistesblitz": {
+      "nur": "finale",
+      "art": "schuss",
+      "gewicht": 3,
+      "auf": [
+        "{b} zwinkert {a} zu. {v} hat etwas einstudiert …",
+        "{v} spielt Variante sieben. Die kennt nicht mal der Trainer …",
+        "{v} hat im Trainingslager heimlich geübt. Jetzt kommt es …"
+      ],
+      "chance": [
+        "Hacke {b}, Spitze {a}, die Kurve quietscht …",
+        "{b} täuscht einen Krampf vor, {a} läuft einfach vorbei …",
+        "{b} lässt durch, {d} fällt darauf herein, {a} ist frei …",
+        "{a} schaut zum Pokal, {d} schaut mit. Großer Fehler …"
+      ],
+      "mom": [
+        "{k} ahnt etwas, aber das Falsche …",
+        "Der Ehrengast setzt die Brille auf …"
+      ],
+      "tor": [
+        "TOOOR für {v}! {a} trifft! Das zeigen sie noch in zwanzig Jahren!",
+        "TOR für {v}! {a} trifft, Variante sieben kommt ins Museum!",
+        "TOR für {v}! {b} mit der Idee, {a} mit dem Fuß, der Pott wackelt!"
+      ],
+      "nix": [
+        "Zu genial. {a} hat den Trick selbst nicht verstanden.",
+        "{k} hält! Er kannte Variante sieben aus der Zeitung.",
+        "Vorbei! Im Training stand das Tor weiter links."
+      ],
+      "aus": [
+        "{b} zwinkert, {a} zwinkert zurück. Den Ball hat {d}.",
+        "Variante sieben endet an der Eckfahne. Wie im Training.",
+        "{a} und {b} spielen verschiedene Varianten. Leider gleichzeitig."
+      ]
+    },
+    "heldenlauf": {
+      "nur": "finale",
+      "art": "schuss",
+      "gewicht": 3,
+      "auf": [
+        "{a} schnappt sich den Ball. {v} macht den Weg frei …",
+        "{a} will heute ein Denkmal. {v} liefert den Sockel …",
+        "Flutlicht, Finale, {a} am Ball. {v} hält den Atem an …"
+      ],
+      "chance": [
+        "{a} läuft am ersten vorbei, am zweiten, am Pokal …",
+        "{d} grätscht, {a} hüpft drüber, das Stadion steht …",
+        "{a} hört {b} rufen, hört die Kurve, hört auf niemanden …",
+        "Noch zwanzig Meter bis zur Ewigkeit für {a} …"
+      ],
+      "mom": [
+        "Das ganze Stadion hält die Luft an …",
+        "Der Bildhauer greift zum Meißel …"
+      ],
+      "tor": [
+        "TOOOR für {v}! {a} trifft! Der Bildhauer hat den Auftrag!",
+        "TOR für {v}! {a} schreibt Pokalgeschichte. In Großbuchstaben!",
+        "TOR für {v}! {a} trifft und wird nie wieder ein Bier zahlen!"
+      ],
+      "nix": [
+        "{k} hält! Das Denkmal bekommt jemand anderes.",
+        "Vorbei! Der Bildhauer packt den Meißel wieder ein.",
+        "{d} grätscht den Ball ins Aus. Held ist heute {d}."
+      ],
+      "aus": [
+        "{a} läuft und läuft, leider ohne Ball.",
+        "{d} beendet den Heldenlauf nach vier Metern.",
+        "{a} winkt schon der Kurve. {d} nimmt den Ball mit."
+      ]
+    },
+    "sprachbarriere": {
+      "nur": "europa",
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "{v} und {g} schreien durcheinander, in drei Sprachen …",
+        "Der Schiri pfeift und erklärt es mit den Händen. {v} spielt weiter …",
+        "{b} ruft etwas auf Schulenglisch. {v} versteht es sogar …"
+      ],
+      "chance": [
+        "{d} ruft „Leo!“, das Wort kennt hier keiner. {a} ist da …",
+        "{b} zeigt nach links. Das ist international, {a} startet …",
+        "{d} fragt den Schiri nach dem Wort für Abseits. {a} läuft …",
+        "{k} brüllt ein Kommando, {d} blättert im Wörterbuch. {a} frei …"
+      ],
+      "mom": [
+        "„Tor“ versteht man überall. Falls es eins wird …",
+        "Der Dolmetscher legt den Kopfhörer ab …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft. Das muss niemand übersetzen!",
+        "TOOOR für {v}! Goal, Gol, But! {a} trifft in allen Sprachen!",
+        "TOR für {v}! {a} trifft, der Dolmetscher jubelt zeitversetzt!"
+      ],
+      "nix": [
+        "{k} hält! Das Schimpfwort von {a} lernen jetzt alle.",
+        "Vorbei! {b} erklärt {a} mit Händen und Füßen, warum.",
+        "Drüber! Der Dolmetscher verzichtet auf eine Übersetzung."
+      ],
+      "aus": [
+        "{b} ruft „Mine!“, {a} geht vorsichtshalber in Deckung.",
+        "{a} und {b} haben sich missverstanden. Zu Hause passiert das auch.",
+        "Der Schiri pfeift. Warum, steht morgen in vier Zeitungen."
+      ]
+    },
+    "rauchschwaden": {
+      "nur": "europa",
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "Bengalische Nacht! {v} taucht aus dem Rauch auf …",
+        "Rauch zieht über den Platz. {v} ist irgendwo darin …",
+        "Die Kurve zündelt, {v} nutzt den Nebel …"
+      ],
+      "chance": [
+        "Man sieht nur Beine. Das schnellste Paar gehört {a} …",
+        "{b} passt nach Gehör, {a} hat ihn gehört …",
+        "{d} deckt aus Versehen den Linienrichter, {a} ist frei …"
+      ],
+      "mom": [
+        "{k} wedelt sich die Sicht frei …",
+        "Der Fernsehreporter beschreibt vor allem Rauch …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft! Sagt jedenfalls der Jubel im Nebel!",
+        "TOR für {v}! {a} trifft, {k} sieht den Ball erst im Netz!",
+        "TOOOR für {v}! Der Rauch lichtet sich: {a} war es!"
+      ],
+      "nix": [
+        "{k} fängt etwas. Es ist zum Glück der Ball.",
+        "Vorbei! Der Kameramann hustet ins Bild.",
+        "{d} blockt ab. Mit welchem Körperteil, bleibt im Dunst."
+      ],
+      "aus": [
+        "Der Rauch verzieht sich, der Ball ist auch weg.",
+        "{b} spielt den perfekten Pass. Auf einen Ordner.",
+        "Der Schiri unterbricht kurz und putzt die Pfeife."
+      ]
+    },
+    "weltklasse": {
+      "nur": "europa",
+      "art": "kopf",
+      "gewicht": 2,
+      "auf": [
+        "Europapokal, da zeigt {v} auch die gute Flanke …",
+        "{b} hat die Schuhe extra geputzt. {v} kommt über außen …",
+        "Flutlicht, volle Ränge, {v} trägt den Ball fast vornehm nach vorn …"
+      ],
+      "chance": [
+        "Außenrist {b}! Wie im Fernsehen! {a} schraubt sich hoch …",
+        "{b} flankt mit Akzent, {a} versteht jede Silbe …",
+        "Die Flanke hat Visum und Stempel. Am Ziel wartet {a} …"
+      ],
+      "mom": [
+        "Halb Europa schaut zu …",
+        "{k} fliegt wie auf einer Briefmarke …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} köpft {v} auf die Landkarte!",
+        "TOOOR für {v}! {a} köpft ein, das läuft heute in elf Ländern!",
+        "TOR für {v}! {b} flankt, {a} trifft. Weltklasse, sagt der Zeugwart!"
+      ],
+      "nix": [
+        "{k} fliegt und hält! Das Foto hängt morgen beim Friseur.",
+        "Drüber! Halb Europa hat es gesehen. Tut uns leid, {a}.",
+        "Kopfball vorbei. Die Zeitlupe macht es nicht besser."
+      ],
+      "aus": [
+        "Die Flanke reist ohne Umsteigen ins Seitenaus.",
+        "{d} köpft klar und grüßt in die Fernsehkamera.",
+        "{b} will den Außenrist zeigen. Es wird der Knöchel."
+      ]
     }
   },
   "umschalten": {
@@ -978,13 +1325,33 @@
     },
     "pokal": {
       "auf": [
-        "Pokalabend! {v} spielt mit offenem Visier …"
+        "Pokalabend! {v} spielt mit offenem Visier …",
+        "Alles oder nichts, heißt es im Pokal. {v} nimmt alles …",
+        "{v} wirft den Taktikzettel weg. Es ist Pokal …",
+        "{b} hat heute drei Lungen. {v} rennt …"
       ],
       "mom": [
-        "Der Pokal hat seine eigenen Gesetze. Dieses hier auch? …"
+        "Der Pokal hat seine eigenen Gesetze. Dieses hier auch? …",
+        "Der Zeugwart drückt beide Daumen und einen Zeh …",
+        "Eine Runde weiter ist jetzt sehr nah. Oder sehr weit …",
+        "Der Kassenwart rechnet schon die nächste Prämie aus …"
       ],
       "tor": [
-        "TOR für {v}! {a} trifft. Der Pokal glänzt schon ein bisschen mehr."
+        "TOR für {v}! {a} trifft. Der Pokal glänzt schon ein bisschen mehr.",
+        "TOR für {v}! {a} trifft! So schreibt der Pokal seine Geschichten!",
+        "TOR für {v}! {a} trifft, die nächste Runde hat schon geklopft!",
+        "TOOOR für {v}! {a} trifft wie im Pokalmärchen, nur mit mehr Schweiß!"
+      ],
+      "nix": [
+        "{k} hält! Der Pokal liebt solche Torhüter.",
+        "Vorbei! Der Pokal lacht leise.",
+        "{d} blockt ab, als ginge es um das letzte Schnitzel.",
+        "Drüber! In der Lostrommel klappert es schadenfroh."
+      ],
+      "aus": [
+        "{d} grätscht den Ball weg und jubelt darüber. Pokal eben.",
+        "{b} will alles auf einmal. Der Ball will ins Aus.",
+        "{a} rennt sich fest. Mit Herz, aber ohne Plan."
       ]
     },
     "kurz": {
@@ -1171,6 +1538,296 @@
       ],
       "tor": [
         "TOR für {v}! {a} trifft, {k} fängt eine Fliege."
+      ]
+    },
+    "dorf": {
+      "auf": [
+        "{v} treibt den Ball über den Acker. Er hüpft wie ein Frosch …",
+        "{b} umkurvt erst {d} und dann eine Pfütze. {v} rückt auf …",
+        "{v} kombiniert, soweit der Rasen das erlaubt …",
+        "Ein Dackel jagt {b}, {b} jagt den Ball. {v} stürmt …",
+        "{v} greift auf der Seite mit dem Kuhzaun an …",
+        "{b} nimmt die trockene Seite, {v} kommt mit …",
+        "Der Ball holpert, {b} holpert hinterher. {v} ist vorn …",
+        "{v} spielt um den Bierwagen herum. Er steht recht nah am Feld …"
+      ],
+      "mom": [
+        "Der Ball hoppelt wie ein Kaninchen aufs Tor …",
+        "Am Bierwagen läuft ein Glas über, keiner merkt es …",
+        "Die Feuerwehrkapelle setzt die Tuba ab …",
+        "Der Bauer hinterm Tor zieht vorsichtshalber den Kopf ein …",
+        "Die Kuh am Zaun hört auf zu kauen …",
+        "Das halbe Dorf hält die Luft an, der Rest die Wurst …",
+        "Oma Hilde lässt den Kartoffelsalat sinken …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, der Ball fliegt durchs Netz in den Misthaufen!",
+        "TOOOR für {v}! {a} trifft. Das Netz ist vom Angelverein geliehen!",
+        "TOR für {v}! {a} trifft, und am Kirchturm läutet es. Zufall.",
+        "TOR für {v}! {a} trifft. Im Dorf gehen die Rollläden hoch.",
+        "TOR für {v}! {a} trifft, {k} zieht noch den Schuh aus dem Matsch.",
+        "TOR für {v}! {a} trifft. Der Ball hat Grasflecken und gute Laune.",
+        "TOR für {v}! {a} trifft, Onkel Heinz holt die Kreide für die Tafel!"
+      ],
+      "nix": [
+        "Drüber! Der Ball liegt jetzt im Rübenacker.",
+        "Vorbei! Ein Dackel trägt den Ball vom Platz.",
+        "Drüber! In der Nachbarschaft klirrt ein Gewächshaus.",
+        "{k} hält! Und rutscht mit dem Ball bis zur Eckfahne.",
+        "Vorbei! Die Wäscheleine von Oma Hilde fängt ihn auf.",
+        "{d} blockt ab und hat jetzt Löwenzahn zwischen den Zähnen.",
+        "Drüber! Der Ball ist im Bach. Der Jugendwart holt den Kescher.",
+        "{a} trifft die Grasnarbe. Sie fliegt weiter als der Ball.",
+        "{k} fängt ihn. Und dazu eine Handvoll Gänseblümchen.",
+        "Vorbei! Hinterm Tor bringt sich ein Huhn in Sicherheit."
+      ],
+      "aus": [
+        "Der Ball verspringt {b} und rollt ins Kornfeld.",
+        "Der Ball hüpft {a} über den Fuß. So ist das hier.",
+        "{b} bleibt mit dem Stollen hängen. Der Ball läuft allein weiter.",
+        "Der Pass von {b} bleibt in einer Pfütze stecken. {d} sagt danke.",
+        "Der Ball verspringt, {d} drischt ihn über die Scheune.",
+        "{a} will {d} umkurven und landet im Blumenbeet.",
+        "Der Ball liegt im Nachbargarten. Jemand muss klingeln gehen.",
+        "Der Ball springt {a} ans Knie und von da ins Aus.",
+        "{b} flankt in den Kirschgarten. Der Ball kommt mit Flecken wieder.",
+        "Der Ball verspringt genau vor {a}. Der tritt mit Schwung ins Nichts."
+      ]
+    },
+    "maulwurf": {
+      "auf": [
+        "{v} spielt Slalom um die Maulwurfshügel …",
+        "{b} lupft den Ball über drei Hügel, {v} geht mit …"
+      ],
+      "mom": [
+        "Der Ball fliegt knapp über den größten Hügel hinweg …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} nutzt einen Maulwurfshügel als Rampe!"
+      ],
+      "nix": [
+        "Der Ball trifft einen Maulwurfshügel und biegt ab. Vorbei!",
+        "{a} steht perfekt, aber leider auf einem Hügel. Drüber!"
+      ],
+      "aus": [
+        "{b} umspielt {d} und stolpert über einen Maulwurfshügel.",
+        "Der Ball kullert in ein Maulwurfsloch. Schiedsrichterball.",
+        "Der Pass verspringt am Hügel. Der Maulwurf streitet alles ab."
+      ]
+    },
+    "acker": {
+      "auf": [
+        "{v} pflügt sich durchs Mittelfeld …",
+        "{b} zieht den Ball aus dem Schlamm, {v} stapft nach vorn …"
+      ],
+      "mom": [
+        "Der Schlamm spritzt bis zum Bierwagen …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft und bleibt beim Jubeln stecken!"
+      ],
+      "nix": [
+        "Der Ball bleibt im Matsch liegen. {k} hebt ihn auf wie eine Kartoffel."
+      ],
+      "aus": [
+        "{a} verliert einen Schuh im Schlamm. Und dann den Ball.",
+        "Der Ball bleibt einfach liegen. {d} war näher dran.",
+        "{b} rutscht aus und legt zehn Meter auf dem Bauch zurück."
+      ]
+    },
+    "bergab": {
+      "auf": [
+        "{v} spielt bergab. Der Ball läuft fast von allein …",
+        "{v} lässt es laufen, der Hang hilft mit …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft bergab. Der Ball hatte Vorfahrt!"
+      ],
+      "nix": [
+        "Vorbei! Der Ball rollt bergab bis zur Bushaltestelle."
+      ],
+      "aus": [
+        "Der Pass bergab wird immer schneller. {a} nicht.",
+        "{b} will am Hang bremsen. Der Hang will nicht."
+      ]
+    },
+    "bergauf": {
+      "auf": [
+        "{v} kämpft sich den Hang hinauf …",
+        "{b} schiebt den Ball bergauf, {v} schnauft hinterher …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft bergauf. Dafür gibt es ein Gipfelkreuz!"
+      ],
+      "nix": [
+        "Zu schwach! Der Ball rollt den Hang wieder herunter."
+      ],
+      "aus": [
+        "Der Pass bergauf überlegt es sich und kommt zurück zu {b}.",
+        "{b} muss am Hang kurz verschnaufen. {d} wartet nicht."
+      ]
+    },
+    "traktor": {
+      "auf": [
+        "{v} läuft aus dem Dunkeln ins Traktorlicht …",
+        "Der Traktor blendet auf. {v} kommt aus dem Schatten …"
+      ],
+      "mom": [
+        "{k} blinzelt in den Scheinwerfer vom Traktor …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, {k} hat nur Traktor gesehen!"
+      ],
+      "nix": [
+        "Vorbei! Der Ball verschwindet im Dunkeln. Man hört ihn noch."
+      ],
+      "aus": [
+        "Der Pass von {b} verschwindet im Schatten. Kurze Suche.",
+        "Der Traktor hustet, das Licht flackert, {a} verliert den Ball."
+      ]
+    },
+    "enge": {
+      "auf": [
+        "{v} probiert es außen. Da ist aber schon der Zaun …",
+        "Zwischen Hecke und Scheune drängelt sich {v} nach vorn …"
+      ],
+      "mom": [
+        "Vor lauter Beinen sieht {k} den Ball nicht …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} findet zwischen Zaun und Scheune die Lücke!"
+      ],
+      "nix": [
+        "Der Ball trifft ein Tor. Leider das Scheunentor daneben."
+      ],
+      "aus": [
+        "{b} will außen vorbei und rennt in die Hecke.",
+        "Der Ball springt vom Scheunentor zurück. {d} klärt vor Schreck.",
+        "Die Flanke von {b} landet im Hühnerstall."
+      ]
+    },
+    "finale": {
+      "auf": [
+        "{v} greift an, der Pokal schaut vom Spielfeldrand zu …",
+        "{v} wirft sich nach vorn, als gäbe es kein Morgen …",
+        "Nervöse Beine überall, aber {v} kommt durch …",
+        "{b} treibt {v} nach vorn. So nah war der Pott noch nie …",
+        "{v} will den Pokal, {b} will zuerst den Ball …",
+        "Finale heißt: jeder Meter zählt. {v} holt sich gleich zwanzig …"
+      ],
+      "mom": [
+        "Auf der Ehrentribüne verschluckt sich einer am Lachs …",
+        "Der Graveur setzt schon mal die Nadel an …",
+        "Zwei Kurven, ein Atemzug …",
+        "Der Pokal beschlägt vor Aufregung …",
+        "{k} denkt kurz an den Pokal. Nur kurz …",
+        "Der Ehrengast lässt das Sektglas sinken …"
+      ],
+      "tor": [
+        "TOOOR für {v}! {a} trifft im Finale! Das hören noch die Enkel!",
+        "TOR für {v}! {a} trifft! Der Graveur übt schon den Vereinsnamen!",
+        "TOOOR für {v} im Endspiel! {a} hat eine Hand am Henkel!",
+        "TOR für {v}! {a} macht sich im Finale unsterblich. Bis Montag.",
+        "TOR für {v}! {a} trifft, der Pokal rückt ein Stück näher!",
+        "TOOOR für {v}! {a} trifft, die Ehrentribüne vergisst ihr Benehmen!"
+      ],
+      "nix": [
+        "Vorbei! {a} sieht den Pokal wieder kleiner werden.",
+        "{k} hält! Im Finale! Dafür gibt es später Freibier.",
+        "Drüber! Der Ball landet auf der Ehrentribüne im Kartoffelsalat.",
+        "{d} blockt ab! Für diesen Pott tut man alles.",
+        "Vorbei! Ein Raunen geht durchs Stadion, danach eine Bratwurst.",
+        "{k} pariert! Der Pokal wackelt vor Schreck auf dem Tischchen."
+      ],
+      "aus": [
+        "{b} sieht den Pokal glänzen und vergisst den Ball.",
+        "Zu nervös! {b} passt direkt zum Ehrengast.",
+        "{d} klärt. Im Finale wird nicht gefackelt.",
+        "{a} rutscht weg. Auch Pokalhelden brauchen Stollen.",
+        "{b} und {a} wollen beide der Held sein. Ball weg."
+      ]
+    },
+    "europa": {
+      "auf": [
+        "Europa schaut zu, {v} drückt den Rücken durch …",
+        "Internationales Parkett. {v} rutscht nicht aus …"
+      ],
+      "mom": [
+        "In elf Ländern wird jetzt geschwiegen …",
+        "Der fremde Reporter holt ganz tief Luft …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft auf der großen Bühne Europas!",
+        "TOOOR für {v}! {a} trifft, der fremde Reporter ruft elf Vokale!"
+      ],
+      "nix": [
+        "Drüber! In irgendeiner Sprache klingt das sicher hübsch.",
+        "{d} blockt ab und verbeugt sich vor fünf Kameras."
+      ],
+      "aus": [
+        "Der Schiri entscheidet auf Abseits. Auf Französisch.",
+        "{d} klärt. Der Ball fliegt fast über die Grenze."
+      ]
+    },
+    "pfuetzen": {
+      "auf": [
+        "{v} macht den Ball nass und sich selbst auch …",
+        "{b} hebt den Ball über die größte Pfütze, {v} watet nach …"
+      ],
+      "mom": [
+        "Der Ball zieht eine Wasserspur Richtung Tor …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, eine Ente klatscht mit den Flügeln!"
+      ],
+      "nix": [
+        "Der Ball gleitet übers Wasser und vorbei. Hübsch war es."
+      ],
+      "aus": [
+        "Der flache Pass von {b} geht einfach unter.",
+        "Der Ball bleibt bei den Enten. {d} holt ihn vorsichtig.",
+        "{a} rutscht durch drei Pfützen und winkt dabei."
+      ]
+    },
+    "baum": {
+      "auf": [
+        "{v} spielt lieber auf der Seite ohne Baum …",
+        "{b} spielt Doppelpass mit der Eiche, {v} staunt …"
+      ],
+      "mom": [
+        "Ein paar Blätter rieseln in den Strafraum …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft am Baum vorbei. Applaus vom Förster!"
+      ],
+      "nix": [
+        "Der Ball streift einen Ast und geht vorbei. Eichhörnchen flüchten."
+      ],
+      "aus": [
+        "{b} flankt genau in die Eiche. Zwei Eicheln fallen, kein Ball.",
+        "Der Ball hängt im Baum. {d} schüttelt.",
+        "{a} läuft in den Schatten und gegen den Stamm."
+      ]
+    },
+    "reise": {
+      "auf": [
+        "{v} spielt heute mit Reisepass im Stutzen …",
+        "{b} grüßt kurz die Heimat und treibt {v} nach vorn …"
+      ],
+      "mom": [
+        "Am Bildschirm zu Hause fällt die Tante vom Sofa …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, der Zoll meldet einen Treffer!",
+        "TOR für {v}! {a} trifft. Zu Hause wackelt die Antenne!"
+      ],
+      "nix": [
+        "{k} hält! Auch im Ausland gibt es gute Torhüter.",
+        "Vorbei! Der Ball reist ohne Papiere weiter."
+      ],
+      "aus": [
+        "{b} vertändelt den Ball vor Millionen. Grüße nach Hause.",
+        "Der Pass von {b} verpasst den Anschluss. Kein Ersatzverkehr."
       ]
     }
   }
