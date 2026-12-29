@@ -8,6 +8,7 @@ import { SPERREN, gelbeVon, kontoVon, sperreVon, verbucheKarten, waehleVergehen 
 import { berechneTabelle, neueSaison, neuesSpiel, platzwechsel, spieleHintergrund } from "../src/kern/liga.js";
 import { bankspieler, neuePartie, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { entpackePartie, packePartie } from "../src/kern/unterbrechung.js";
+import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
 
 const spiel = () => {
@@ -115,14 +116,37 @@ test("Unterbrochene Pokalspiele aus 0.2.11.1 laufen mit dem richtigen Konto weit
   assert.ok(P.d.every((m) => m.s.every((x) => x.konto === "P")));
 });
 
-test("Im Sommer verfallen alle Karten und Sperren", () => {
+test("Im Sommer verfallen Gelbe und Gelbsperren, Rotsperren gelten weiter", () => {
   const S = spiel(),
-    p = S.clubs[0].pl.find((q) => q.age < 30);
-  Object.assign(p, { yel: 2, sus: 1, yelP: 1, susP: 3, yelE: 2, susE: 1, inj: 3, ausfall: 2, praxis: 2 });
+    [p, q, alt] = S.clubs[0].pl.filter((x) => x.age < 30);
+  /* p: Rot im Pokal und in Europa, Gelbsperre in der Liga. q: Rot am letzten Spieltag. */
+  Object.assign(p, { yel: 5, yelP: 1, yelE: 2, red: "foul", inj: 3, ausfall: 2, praxis: 2 });
+  verbucheKarten(p, "P");
+  p.red = "gelbrot";
+  verbucheKarten(p, "E");
+  verbucheKarten(p, "L");
+  assert.deepEqual([p.sus, p.susP, p.susE], [1, 3, 1]);
+  /* alt: angebrochene Rotsperre aus einem Spielstand bis 0.2.11.1 */
+  Object.assign(alt, { sus: 2, yel: 3 });
   for (const l of S.ligen) while (l.res.length < 34) spieleHintergrund(S, l);
+  q.red = "notbremse";
+  verbucheKarten(q, "L");
   neueSaison(S);
-  assert.deepEqual(["L", "P", "E"].map((k) => gelbeVon(p, k) + sperreVon(p, k)), [0, 0, 0]);
+  for (const x of [p, q, alt]) assert.deepEqual(["L", "P", "E"].map((k) => gelbeVon(x, k)), [0, 0, 0]);
+  assert.deepEqual(["L", "P", "E"].map((k) => sperreVon(p, k)), [0, 3, 1]);
+  assert.deepEqual([q.sus, alt.sus], [2, 2]);
+  assert.ok(!S.clubs[0].xi.includes(q.id), "Fehlt auch in der neuen besten Elf");
   assert.ok(!("ausfall" in p) && !("praxis" in p));
+  /* Die Vorbereitung sitzt nichts ab, erst der 1. Spieltag */
+  while (S.vorb) {
+    spieleVorbereitungswoche(S);
+    naechsteVorbereitungswoche(S);
+  }
+  assert.equal(q.sus, 2);
+  schliesseSpieltagAb(S, starteSpieltag(S));
+  assert.equal(q.sus, 1);
+  schliesseSpieltagAb(S, starteSpieltag(S));
+  assert.ok(!q.sus && !("rotL" in q));
 });
 
 test("Platzwechsel gelten gegenüber dem Spieltag davor", () => {

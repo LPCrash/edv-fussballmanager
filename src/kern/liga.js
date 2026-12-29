@@ -4,7 +4,7 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
-import { loescheKarten } from "./karten.js";
+import { kartenImSommer } from "./karten.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
 import { ausDreiStufen, gibTalent, talentSpaeter } from "./talent.js";
@@ -227,7 +227,7 @@ function altereKader(c, manager) {
       inj: 0,
       g: 0,
     });
-    loescheKarten(p);
+    kartenImSommer(p);
     delete p.ausfall;
     delete p.praxis;
     return p;

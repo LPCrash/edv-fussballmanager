@@ -4,11 +4,12 @@
 import { POKALE } from "../datenbank/index.js";
 import { waehleNachGewicht } from "./helfer.js";
 
-/** `grenze`: Bei so vielen Gelben ist ein Spiel Pause. `wo` steht in der Aufstellung dabei. */
+/** `grenze`: Bei so vielen Gelben ist ein Spiel Pause. `wo` steht in der Aufstellung dabei.
+    `rot` merkt sich, dass die Sperre von einem Platzverweis stammt. */
 const KONTEN = {
-  L: { gelb: "yel", sperre: "sus", grenze: 5, wo: "" },
-  P: { gelb: "yelP", sperre: "susP", grenze: 2, wo: "im Pokal" },
-  E: { gelb: "yelE", sperre: "susE", grenze: 3, wo: "in Europa" },
+  L: { gelb: "yel", sperre: "sus", rot: "rotL", grenze: 5, wo: "" },
+  P: { gelb: "yelP", sperre: "susP", rot: "rotP", grenze: 2, wo: "im Pokal" },
+  E: { gelb: "yelE", sperre: "susE", rot: "rotE", grenze: 3, wo: "in Europa" },
 };
 
 /** Spiele Pause nach einem Platzverweis. */
@@ -41,10 +42,12 @@ export const waehleVergehen = (p) =>
 /** Nach dem Abpfiff einer Partie auf diesem Konto: Ein Spiel der Sperre ist abgesessen, neue kommen
     dazu. Kommt Rot zur letzten Gelben, zählt nur Rot, und der Spieler steht wieder kurz vor der Grenze. */
 export function verbucheKarten(p, konto) {
-  const { gelb, sperre: s, grenze } = KONTEN[konto];
+  const { gelb, sperre: s, rot, grenze } = KONTEN[konto];
   if (p[s]) p[s]--;
+  if (!p[s]) delete p[rot];
   if (p.red) {
     p[s] = SPERREN[p.red] || SPERRE_FRUEHER;
+    p[rot] = 1;
     if (p[gelb] >= grenze) p[gelb] = grenze - 1;
     delete p.red;
   }
@@ -54,11 +57,18 @@ export function verbucheKarten(p, konto) {
   }
 }
 
-/** Im Sommer ist alles vergeben und vergessen. */
-export function loescheKarten(p) {
-  for (const k of ["P", "E"]) {
-    delete p[KONTEN[k].gelb];
-    delete p[KONTEN[k].sperre];
+/** Stammt die laufende Sperre von einem Platzverweis? Spielstände bis 0.2.11.1 merken sich das nicht,
+    dort dauern nur Rotsperren länger als ein Spiel. */
+const istRotsperre = (p, { sperre: s, rot }) => !!p[rot] || p[s] > 1;
+
+/** Fehlende Werte heißen null, das hält den Spielstand klein. Im Sommer verfallen Gelbe Karten und Gelbsperren. Der Rest einer Rotsperre gilt weiter, bis der
+    Verein wieder in diesem Wettbewerb spielt. */
+export function kartenImSommer(p) {
+  for (const k of Object.values(KONTEN)) {
+    delete p[k.gelb];
+    if (istRotsperre(p, k)) p[k.rot] = 1;
+    else delete p[k.sperre];
   }
-  Object.assign(p, { yel: 0, sus: 0 });
+  p.yel = 0;
+  p.sus ||= 0;
 }
