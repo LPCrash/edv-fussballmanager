@@ -12,7 +12,7 @@ import {
   neuesSpiel,
   spieleHintergrund,
 } from "../src/kern/liga.js";
-import { neuePokalsaison } from "../src/kern/europa.js";
+import { neuePokalsaison, spielePokaleDurch, spielklasse } from "../src/kern/europa.js";
 import { vorjahreserfolge } from "../src/kern/vorsaison.js";
 
 const teilnehmer = (S, k) => S.eu[k].runden[0].flatMap((p) => [p.a, p.b]);
@@ -103,7 +103,7 @@ test("Ohne Vorsaison gibt es keine Markierungen, nach dem Saisonende schon", () 
   pruefeVorsaison(S);
 });
 
-test("DAU-Pokal: Töpfe, Heimrecht der Amateure", () => {
+test("DAU-Pokal: Töpfe, Heimrecht für die tiefere Liga in jeder Runde", () => {
   for (let n = 0; n < 40; n++) {
     const S = neuesSpiel([{ n: "Anna", club: 0 }]),
       amateur = (i) => !ligaVon(S, i),
@@ -116,6 +116,8 @@ test("DAU-Pokal: Töpfe, Heimrecht der Amateure", () => {
       assert.equal([p.a, p.b].filter((i) => oben.includes(i)).length, 1);
       assert.ok(!amateur(p.b), "Amateure spielen zu Hause");
     }
+    spielePokaleDurch(S);
+    for (const p of S.eu.P.runden.flat()) assert.ok(spielklasse(S, p.a) >= spielklasse(S, p.b));
   }
 });
 

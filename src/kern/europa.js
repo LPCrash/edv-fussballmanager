@@ -6,7 +6,7 @@ import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
 import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
-import { amateure, deutscheVereine } from "./liga.js";
+import { DEUTSCHE_LIGEN, amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
 import { kontoVon, verbucheKarten } from "./karten.js";
 import { kurzesEreignis } from "./kurztexte.js";
@@ -122,13 +122,18 @@ export function neuePokalsaison(S, vor) {
   }
 }
 
+/** Spielklasse eines deutschen Vereins: 1 bis 3, Amateure 4. `saison` braucht nur `ligen`. */
+export function spielklasse(saison, i) {
+  const k = DEUTSCHE_LIGEN.findIndex((id) => saison.ligen.find((l) => l.id === id)?.cl.includes(i));
+  return k < 0 ? DEUTSCHE_LIGEN.length + 1 : k + 1;
+}
+
 /** Lost die nächste Runde aus. Im deutschen Pokal trifft in der 1. Runde die obere auf die untere Hälfte des
-    Feldes, und Amateure haben immer Heimrecht. In Europa gehen sich zu Beginn Vereine eines Landes
+    Feldes, und der Verein aus der tieferen Liga hat immer Heimrecht. In Europa gehen sich zu Beginn Vereine eines Landes
     aus dem Weg. */
 function losaus(S, k, feld) {
   const e = S.eu[k],
     erste = !e.runden.length,
-    amateur = (i) => !S.ligen.some((l) => l.cl.includes(i)),
     land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
   let t;
   if (k === "P") {
@@ -139,7 +144,7 @@ function losaus(S, k, feld) {
       t = oben.flatMap((a, i) => mische([a, unten[i]]));
     }
     for (let i = 0; i < t.length; i += 2)
-      if (amateur(t[i + 1]) && !amateur(t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
+      if (spielklasse(S, t[i + 1]) > spielklasse(S, t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
   } else
     for (let versuch = 0; versuch < 200; versuch++) {
       t = mische(feld);

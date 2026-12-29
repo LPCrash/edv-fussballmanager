@@ -876,6 +876,26 @@ p .me {
   color: var(--yel);
   font-weight: 400;
 }
+/* Mit Liga hinter dem Namen: Bei Platzmangel bricht der Name um */
+.gm.klasse {
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+}
+.gm.klasse span {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.gm.klasse span:first-child {
+  justify-content: flex-end;
+}
+.gm i {
+  font-style: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gm small {
+  font-size: 16px;
+}
 .gm.new b {
   background: var(--yel);
   color: #000;
@@ -9790,8 +9810,12 @@ button.breit {
       losaus(S, k, feld2);
     }
   }
+  function spielklasse(saison, i) {
+    const k = DEUTSCHE_LIGEN.findIndex((id) => saison.ligen.find((l) => l.id === id)?.cl.includes(i));
+    return k < 0 ? DEUTSCHE_LIGEN.length + 1 : k + 1;
+  }
   function losaus(S, k, feld2) {
-    const e = S.eu[k], erste = !e.runden.length, amateur = (i) => !S.ligen.some((l) => l.cl.includes(i)), land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
+    const e = S.eu[k], erste = !e.runden.length, land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
     let t;
     if (k === "P") {
       t = mische(feld2);
@@ -9800,7 +9824,7 @@ button.breit {
         t = oben.flatMap((a, i) => mische([a, unten[i]]));
       }
       for (let i = 0; i < t.length; i += 2)
-        if (amateur(t[i + 1]) && !amateur(t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
+        if (spielklasse(S, t[i + 1]) > spielklasse(S, t[i])) [t[i], t[i + 1]] = [t[i + 1], t[i]];
     } else
       for (let versuch = 0; versuch < 200; versuch++) {
         t = mische(feld2);
@@ -10583,9 +10607,12 @@ button.breit {
     return b ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>` : "";
   }
   function ergebnisliste(zeilen, eigene2) {
-    const marke = markierer(eigene2), verein2 = (i) => `<span ${marke(i)}>${sicher(zustand.spiel.clubs[i].s)}</span>`;
+    const marke = markierer(eigene2), liga3 = (i) => {
+      const k = spielklasse(zustand.spiel, i);
+      return `<small>(${k > 3 ? "A" : k})</small>`;
+    }, verein2 = (i, wb) => `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga3(i)}` : sicher(zustand.spiel.clubs[i].s)}</span>`;
     return zeilen.map(
-      ({ h, a, erg, neu }) => `<div class="gm ${neu ? "new" : ""}">${verein2(h)}<b>${erg.join(":")}</b>${verein2(a)}</div>`
+      ({ h, a, erg, neu, wb }) => `<div class="gm ${neu ? "new" : ""} ${wb === "P" ? "klasse" : ""}">${verein2(h, wb)}<b>${erg.join(":")}</b>${verein2(a, wb)}</div>`
     ).join("");
   }
   var spielstandwahl = () => `<p class="dim">Spielstand: ${sicher(standname(zustand.spiel))}. ${zustand.ungesichert ? '<span class="r">Der Browser speichert gerade nicht. Vielleicht ist sein Speicher voll oder das Fenster privat.</span>' : "Gespeichert wird von selbst."}</p><button data-a="menue" class="breit">Spielstand wechseln</button>`;
@@ -12056,7 +12083,7 @@ button.breit {
     return neu && blatt.laufend && S.phase === "result" && S.ergebnis === k ? letzte - 1 : letzte;
   }
   var HILFE_POKAL = {
-    P: "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Amateure spielen immer zu Hause.",
+    P: "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Der Verein aus der tieferen Liga spielt immer zu Hause, bei gleicher Liga entscheidet das Los.",
     europa: "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen.",
     finale: " Das Finale ist ein einziges Spiel auf neutralem Platz."
   };
@@ -12327,7 +12354,7 @@ button.breit {
     return `${eigene2.length > 1 ? `<p class="dim">Los ${nr + 1} von ${eigene2.length}</p>` : ""}<pre id="trommel" aria-hidden="true">${los.bild}</pre>${paarung(los, eigene2[nr])}<p class="ansage" role="status">${dreht ? "Die Trommel dreht sich …" : schritt ? sicher(los.spruch) : `<span class="c">${sicher(fee.name)}:</span> „${sicher(fee.gruss)}“`}</p>${fussleiste(`${knopf2}${schritt === 2 && letzte ? "" : '<button data-a="losalles">Überspringen</button>'}`)}`;
   }
   function alle(los, eigene2) {
-    const S = zustand.spiel, danach = offeneAuslosungen(S)[1], weitere = los.runde.filter((p) => !eigene2.includes(p)), liste = (l) => ergebnisliste(l.map(({ a, b }) => ({ h: a, a: b, erg: ["–", "–"] })));
+    const S = zustand.spiel, danach = offeneAuslosungen(S)[1], weitere = los.runde.filter((p) => !eigene2.includes(p)), liste = (l) => ergebnisliste(l.map(({ a, b }) => ({ h: a, a: b, erg: ["–", "–"], wb: los.k })));
     return `<div class="paarungen"><h2>${eigene2.length > 1 ? "Eure Spiele" : S.hum.length > 1 ? "Euer Spiel" : "Dein Spiel"}</h2>${liste(eigene2)}${termine(los.k).einzeln ? "" : '<p class="dim">Das Hinspiel findet beim linken Verein statt.</p>'}${weitere.length ? `<h2>Weitere Paarungen</h2>${liste(weitere)}` : ""}</div>${fussleiste(
       `<button class="go" data-a="losfertig">${danach ? `Weiter zum ${pokale_default[danach].name}` : S.hum.length > 1 ? "Weiter" : "Zum Büro"}</button>`
     )}`;

@@ -171,7 +171,7 @@ function alle(los, eigene) {
   const S = zustand.spiel,
     danach = offeneAuslosungen(S)[1],
     weitere = los.runde.filter((p) => !eigene.includes(p)),
-    liste = (l) => ergebnisliste(l.map(({ a, b }) => ({ h: a, a: b, erg: ["–", "–"] })));
+    liste = (l) => ergebnisliste(l.map(({ a, b }) => ({ h: a, a: b, erg: ["–", "–"], wb: los.k })));
   return `<div class="paarungen"><h2>${eigene.length > 1 ? "Eure Spiele" : S.hum.length > 1 ? "Euer Spiel" : "Dein Spiel"}</h2>${liste(eigene)}${
     termine(los.k).einzeln ? "" : '<p class="dim">Das Hinspiel findet beim linken Verein statt.</p>'
   }${weitere.length ? `<h2>Weitere Paarungen</h2>${liste(weitere)}` : ""}</div>${fussleiste(

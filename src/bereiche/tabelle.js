@@ -347,7 +347,7 @@ function aktuelleRunde(k) {
 }
 
 const HILFE_POKAL = {
-  P: "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Amateure spielen immer zu Hause.",
+  P: "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Der Verein aus der tieferen Liga spielt immer zu Hause, bei gleicher Liga entscheidet das Los.",
   europa:
     "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen.",
   finale: " Das Finale ist ein einziges Spiel auf neutralem Platz.",

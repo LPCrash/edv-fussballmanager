@@ -51,6 +51,8 @@ test("Los für Los: erst der eigene Verein, dann der Gegner, zuletzt alle Paarun
         aktionen.losweiter();
       });
       assert.equal(ansicht().split('class="gm').length - 1, S.eu[k].runden[0].length);
+      const klassen = ansicht().match(/<small>\([123A]\)<\/small>/g) || [];
+      assert.equal(klassen.length, k === "P" ? 64 : 0);
       aktionen.losfertig();
     }
     assert.ok(pokale >= 1 && pokale <= 4);

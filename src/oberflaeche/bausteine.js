@@ -17,7 +17,7 @@ import { WACKELT, uebbar } from "../kern/uebung.js";
 import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
 import { gelbeVon, istVorbelastet, kontoname, sperreVon } from "../kern/karten.js";
-import { naechstesKonto } from "../kern/europa.js";
+import { naechstesKonto, spielklasse } from "../kern/europa.js";
 import { reinerText } from "../kern/spieltexte.js";
 import { markierer } from "./markierung.js";
 import { trikotfarben } from "./trikot.js";
@@ -282,11 +282,17 @@ export function scoutbericht(h) {
 /** Ergebnisse als Liste; jede Zeile ist { h, a, erg, neu }. `eigene` sind die Vereine der Manager. */
 export function ergebnisliste(zeilen, eigene) {
   const marke = markierer(eigene),
-    verein = (i) => `<span ${marke(i)}>${sicher(zustand.spiel.clubs[i].s)}</span>`;
+    /* Im deutschen Pokal steht die Liga dabei: (1) bis (3), (A) für Amateure */
+    liga = (i) => {
+      const k = spielklasse(zustand.spiel, i);
+      return `<small>(${k > 3 ? "A" : k})</small>`;
+    },
+    verein = (i, wb) =>
+      `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga(i)}` : sicher(zustand.spiel.clubs[i].s)}</span>`;
   return zeilen
     .map(
-      ({ h, a, erg, neu }) =>
-        `<div class="gm ${neu ? "new" : ""}">${verein(h)}<b>${erg.join(":")}</b>${verein(a)}</div>`,
+      ({ h, a, erg, neu, wb }) =>
+        `<div class="gm ${neu ? "new" : ""} ${wb === "P" ? "klasse" : ""}">${verein(h, wb)}<b>${erg.join(":")}</b>${verein(a, wb)}</div>`,
     )
     .join("");
 }

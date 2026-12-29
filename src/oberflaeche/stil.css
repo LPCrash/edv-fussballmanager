@@ -870,6 +870,26 @@ p .me {
   color: var(--yel);
   font-weight: 400;
 }
+/* Mit Liga hinter dem Namen: Bei Platzmangel bricht der Name um */
+.gm.klasse {
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+}
+.gm.klasse span {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.gm.klasse span:first-child {
+  justify-content: flex-end;
+}
+.gm i {
+  font-style: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.gm small {
+  font-size: 16px;
+}
 .gm.new b {
   background: var(--yel);
   color: #000;
