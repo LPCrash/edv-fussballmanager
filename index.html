@@ -11257,7 +11257,7 @@ button.breit {
           erg: zustand.partie.sc[g],
           neu: zustand.partie.nw === g
         })).filter((z) => z.wb === m.wb)
-      )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
+      )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="fin">${!m.pokal && zustand.spiel.rd + 1 === SPIELTAGE ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
     const fa = document.activeElement?.dataset?.a;
     const ball = ballstelle();
     app.innerHTML = h;
@@ -11625,7 +11625,7 @@ button.breit {
     const fehlen = zustand.spiel.vorb ? fehlendeSpieler(aktuellerVerein()) : [];
     if (!fehlen.length) return "";
     const liste = [...new Set(fehlen)].map((pos) => `${fehlen.filter((x) => x === pos).length} × ${kuerzel(pos)}`).join(", ");
-    return `<div class="box"><h2>Dein Kader ist zu klein</h2><p>Es fehlt: ${liste}. Von selbst rückt niemand nach.</p><p class="dim">Hol bis zum 1. Spieltag Ersatz vom Transfermarkt oder aus der Jugend. Sonst hilft die Thekenmannschaft aus, und so spielt sie auch.</p><button data-a="tab" data-v="markt" class="breit">Zum Transfermarkt</button></div>`;
+    return `<div class="box"><h2>Dein Kader ist zu klein</h2><p>Es fehlt: ${liste}. Von selbst rückt niemand nach.</p><p class="dim">${istWinter(zustand.spiel) ? "Hol noch in der Winterpause Ersatz, danach ist der Transfermarkt bis zum Sommer zu." : "Hol bis zum Ende der Vorbereitung Ersatz vom Transfermarkt oder aus der Jugend. Sonst hilft die Thekenmannschaft aus, und so spielt sie auch."}</p><button data-a="tab" data-v="markt" class="breit">Zum Transfermarkt</button></div>`;
   }
   function jugend() {
     const h = aktuellerManager(), c = aktuellerVerein();
@@ -11635,7 +11635,7 @@ button.breit {
       if (a.done) return `<div class="akte"><p class="g">${sicher(a.done)}</p></div>`;
       const { p } = a, nein = zugangVerboten(c, p), eigene2 = c.pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
       return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${alsStaerke(p.s)}</span> <span class="fest">Talent ca. ${talentsterne(p, "jugend")}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(urteilUeber(h, a))}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene2.length} Spieler` : `noch schwächer als deine ${eigene2.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
-    }).join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Je heller die Sterne, desto sicherer. Entscheide dich bis zum 1. Spieltag.</p>` : ""}</div>`;
+    }).join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Je heller die Sterne, desto sicherer. Entscheide dich bis zum Ende der Vorbereitung.</p>` : ""}</div>`;
   }
   function geuebte(c) {
     const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name} ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
@@ -12267,7 +12267,7 @@ button.breit {
 
   // src/bereiche/saison.js
   function ansichtErgebnis() {
-    const S = zustand.spiel, titel2 = S.ergebnis ? `${pokale_default[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`, weiter = offeneAuslosungen(S).length ? "Weiter zur Auslosung" : S.ergebnis ? "Weiter zum Wochenende" : "Zum Büro";
+    const S = zustand.spiel, titel2 = S.ergebnis ? `${pokale_default[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`, weiter = offeneAuslosungen(S).length ? "Weiter zur Auslosung" : "Zum Büro";
     return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht5(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${weiter}</button>`)}`;
   }
   function testbericht(h) {
@@ -12275,8 +12275,8 @@ button.breit {
     return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${e.g ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen3 ? `<p>Tore: ${schuetzen3}</p>` : ""}` : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"}<div style="margin-top:10px">${wert(`Eingespielt im ${e.f}`, e.eing)}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
   }
   function ansichtTestspiele() {
-    const S = zustand.spiel, danach = istWinter(S) ? `Auf zum ${S.rd + 1}. Spieltag` : S.eu?.P?.frueh ? `Auf zum ${pokale_default.P.name}` : "Auf zum 1. Spieltag";
-    return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zweite Woche" : danach}</button>`)}`;
+    const S = zustand.spiel, weiter = vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
+    return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${weiter}</button>`)}`;
   }
   function fazit(q, wechsel, felder) {
     const S = zustand.spiel, k = tabellenplatz(S, q.club), liga3 = ligadaten(ligaVon(S, q.club).id), runter = wechsel.find((w) => w.ab.includes(q.club)), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : runter ? runter.unten === AMATEURE ? "Abstieg zu den Amateuren! Dein Schreibtisch steht schon auf dem Parkplatz. Nächste Saison musst du woanders anfangen." : "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", pokal = Object.keys(felder).find((p) => felder[p].includes(q.club)), europa = pokal ? ` Nächste Saison: ${pokale_default[pokal].name}.` : "";
@@ -12407,7 +12407,7 @@ button.breit {
   function alle(los, eigene2) {
     const S = zustand.spiel, danach = offeneAuslosungen(S)[1], weitere = los.runde.filter((p) => !eigene2.includes(p)), liste = (l) => ergebnisliste(l.map(({ a, b }) => ({ h: a, a: b, erg: ["–", "–"], wb: los.k })));
     return `<div class="paarungen"><h2>${eigene2.length > 1 ? "Eure Spiele" : S.hum.length > 1 ? "Euer Spiel" : "Dein Spiel"}</h2>${liste(eigene2)}${termine(los.k).einzeln ? "" : '<p class="dim">Das Hinspiel findet beim linken Verein statt.</p>'}${weitere.length ? `<h2>Weitere Paarungen</h2>${liste(weitere)}` : ""}</div>${fussleiste(
-      `<button class="go" data-a="losfertig">${danach ? `Weiter zum ${pokale_default[danach].name}` : S.hum.length > 1 ? "Weiter" : "Zum Büro"}</button>`
+      `<button class="go" data-a="losfertig">${danach ? `Nächste Auslosung: ${pokale_default[danach].name}` : "Zum Büro"}</button>`
     )}`;
   }
   function ansicht7() {

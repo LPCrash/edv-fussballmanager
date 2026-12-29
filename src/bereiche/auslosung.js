@@ -175,7 +175,7 @@ function alle(los, eigene) {
   return `<div class="paarungen"><h2>${eigene.length > 1 ? "Eure Spiele" : S.hum.length > 1 ? "Euer Spiel" : "Dein Spiel"}</h2>${liste(eigene)}${
     termine(los.k).einzeln ? "" : '<p class="dim">Das Hinspiel findet beim linken Verein statt.</p>'
   }${weitere.length ? `<h2>Weitere Paarungen</h2>${liste(weitere)}` : ""}</div>${fussleiste(
-    `<button class="go" data-a="losfertig">${danach ? `Weiter zum ${POKALE[danach].name}` : S.hum.length > 1 ? "Weiter" : "Zum Büro"}</button>`,
+    `<button class="go" data-a="losfertig">${danach ? `Nächste Auslosung: ${POKALE[danach].name}` : "Zum Büro"}</button>`,
   )}`;
 }
 

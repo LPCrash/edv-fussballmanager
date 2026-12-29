@@ -104,7 +104,7 @@ test("In der ersten Vorbereitungswoche verrät niemand die Paarungen, danach wir
   S.vorb = 1;
   assert.match(gruppe("P"), /1\. Runde/);
   spieleVorbereitungswoche(S);
-  assert.match(ansichtTestspiele(), /Zweite Woche/);
+  assert.match(ansichtTestspiele(), /Zum Büro/);
   ordneTabellenseite();
 });
 

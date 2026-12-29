@@ -22,11 +22,7 @@ import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
 export function ansichtErgebnis() {
   const S = zustand.spiel,
     titel = S.ergebnis ? `${POKALE[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`,
-    weiter = offeneAuslosungen(S).length
-      ? "Weiter zur Auslosung"
-      : S.ergebnis
-        ? "Weiter zum Wochenende"
-        : "Zum Büro";
+    weiter = offeneAuslosungen(S).length ? "Weiter zur Auslosung" : "Zum Büro";
   return `<div class="head"><span class="y">${titel}</span><span>Saison ${S.season}</span></div>${tabelle(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${weiter}</button>`)}`;
 }
 
@@ -44,12 +40,8 @@ function testbericht(h) {
 
 export function ansichtTestspiele() {
   const S = zustand.spiel,
-    danach = istWinter(S)
-      ? `Auf zum ${S.rd + 1}. Spieltag`
-      : S.eu?.P?.frueh
-        ? `Auf zum ${POKALE.P.name}`
-        : "Auf zum 1. Spieltag";
-  return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? (vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zweite Woche") : danach}</button>`)}`;
+    weiter = vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
+  return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${weiter}</button>`)}`;
 }
 
 function fazit(q, wechsel, felder) {

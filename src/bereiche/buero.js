@@ -23,7 +23,7 @@ import { schickeWeg, uebernimm, urteilUeber } from "../kern/jugend.js";
 import { fehlendeSpieler, zugangVerboten } from "../kern/kader.js";
 import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
-import { testgegner } from "../kern/vorbereitung.js";
+import { istWinter, testgegner } from "../kern/vorbereitung.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
 
 export function naechstesSpiel() {
@@ -101,10 +101,10 @@ function kaderluecke() {
   const liste = [...new Set(fehlen)]
     .map((pos) => `${fehlen.filter((x) => x === pos).length} × ${kuerzel(pos)}`)
     .join(", ");
-  return `<div class="box"><h2>Dein Kader ist zu klein</h2><p>Es fehlt: ${liste}. Von selbst rückt niemand nach.</p><p class="dim">Hol bis zum 1. Spieltag Ersatz vom Transfermarkt oder aus der Jugend. Sonst hilft die Thekenmannschaft aus, und so spielt sie auch.</p><button data-a="tab" data-v="markt" class="breit">Zum Transfermarkt</button></div>`;
+  return `<div class="box"><h2>Dein Kader ist zu klein</h2><p>Es fehlt: ${liste}. Von selbst rückt niemand nach.</p><p class="dim">${istWinter(zustand.spiel) ? "Hol noch in der Winterpause Ersatz, danach ist der Transfermarkt bis zum Sommer zu." : "Hol bis zum Ende der Vorbereitung Ersatz vom Transfermarkt oder aus der Jugend. Sonst hilft die Thekenmannschaft aus, und so spielt sie auch."}</p><button data-a="tab" data-v="markt" class="breit">Zum Transfermarkt</button></div>`;
 }
 
-/** Wer aus der eigenen Jugend übernommen werden möchte, bis zum 1. Spieltag. */
+/** Wer aus der eigenen Jugend übernommen werden möchte, bis zum Ende der Vorbereitung. */
 function jugend() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
@@ -120,7 +120,7 @@ function jugend() {
         besser = eigene.filter((q) => q.s < p.s).length;
       return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre</p><p>Stärke <span class="y">${alsStaerke(p.s)}</span> <span class="fest">Talent ca. ${talentsterne(p, "jugend")}</span></p>${wirkungstext(p)}<p class="spruch"><span class="c">${sicher(wer)}:</span> „${sicher(a.auf)} ${sicher(urteilUeber(h, a))}“</p><p class="dim">${MANNSCHAFTSTEILE[p.pos]}: ${besser ? `schon besser als ${besser} deiner ${eigene.length} Spieler` : `noch schwächer als deine ${eigene.length} Spieler`}. Gehalt ${alsMark(Math.max(1, gehaltVon(p)))} pro Woche.</p>${nein ? `<p class="r">${nein}</p>` : ""}<div class="row"><button data-a="jja" data-v="${i}" class="go" ${nein ? "disabled" : ""}>Übernehmen</button><button data-a="jnein" data-v="${i}">Absagen</button></div></div>`;
     })
-    .join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Je heller die Sterne, desto sicherer. Entscheide dich bis zum 1. Spieltag.</p>` : ""}</div>`;
+    .join("")}${offen ? `<p class="dim">Kostet keine Ablöse und bleibt mindestens eine Saison. Viel Talent heißt: wächst schneller. Genau weiß das niemand, ${mitarbeiterAuf(h, "jugend") ? "auch der Jugendleiter schätzt nur" : "und ohne Jugendleiter rät der Platzwart"}. Je heller die Sterne, desto sicherer. Entscheide dich bis zum Ende der Vorbereitung.</p>` : ""}</div>`;
 }
 
 /** Wessen Fähigkeiten das gewählte Training verändert: Können aufbauen, Macken abgewöhnen. */

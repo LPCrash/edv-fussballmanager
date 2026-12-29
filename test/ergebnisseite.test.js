@@ -25,14 +25,14 @@ test("Nach dem Spieltag geht es ins Büro, auch vor einer Pokalwoche", () => {
   assert.equal(zustand.reiter, "buero");
 });
 
-test("Nach einem Pokalspiel geht es zur Auslosung, sonst weiter zum Wochenende", () => {
+test("Nach einem Pokalspiel geht es zur Auslosung, sonst ins Büro", () => {
   const S = (zustand.spiel = spiel());
   Object.assign(S, { vorb: 0, rd: 1, phase: "result", ergebnis: "P", europawoche: false });
-  assert.equal(knopf(), "Weiter zum Wochenende");
+  assert.equal(knopf(), "Zum Büro");
   /* Die nächste Runde ist mit dem eigenen Verein ausgelost */
   S.lose = ["P"];
   assert.equal(knopf(), "Weiter zur Auslosung");
   /* Ausgeschieden: Die Auslosung ohne eigenen Verein wird nicht gezeigt */
   S.eu.P.runden.at(-1).splice(0, Infinity, { a: 1, b: 2 });
-  assert.equal(knopf(), "Weiter zum Wochenende");
+  assert.equal(knopf(), "Zum Büro");
 });

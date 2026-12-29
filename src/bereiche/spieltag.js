@@ -32,7 +32,7 @@ import {
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
 import { naechstesDatum } from "../kern/kalender.js";
-import { berechneTabelle, ligadaten, ligaVon } from "../kern/liga.js";
+import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon } from "../kern/liga.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
@@ -613,7 +613,7 @@ export function zeichneSpieltag() {
        neu: zustand.partie.nw === g,
      }))
      .filter((z) => z.wb === m.wb),
- )}</div></div>${fussleiste(zustand.partie.end ? '<button class="go" data-a="fin">Spieltag abschließen</button>' : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+ )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="fin">${!m.pokal && zustand.spiel.rd + 1 === SPIELTAGE ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const fa = document.activeElement?.dataset?.a;
   const ball = ballstelle();
   app.innerHTML = h;
