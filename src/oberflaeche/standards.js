@@ -41,7 +41,7 @@ function kasten(x, h) {
     (art) => {
       const keiner = !schuetzen(x, art).some((id) => feldspieler(x).some((p) => p.id === id)),
         ersatz = keiner && schuetzeFuer(x, art);
-      return `<p>${STANDARDS[art].name} <small class="dim">${x.standards?.[art] ? "selbst gewählt" : `Vorschlag vom ${co}`}</small></p><div class="paar">${platzknopf(x, art, 0)}${platzknopf(x, art, 1)}</div>${ersatz ? `<p class="r">Beide fehlen. Dann tritt ${sicher(ersatz.n)} an.</p>` : ""}${zustand.standard?.art === art ? auswahl(x, zustand.standard) : ""}`;
+      return `<p>${STANDARDS[art].name} <small class="dim">${x.standards?.[art] ? "selbst gewählt" : `<span class="fest">vom ${co}</span>`}</small></p><div class="paar">${platzknopf(x, art, 0)}${platzknopf(x, art, 1)}</div>${ersatz ? `<p class="r">Beide fehlen. Dann tritt ${sicher(ersatz.n)} an.</p>` : ""}${zustand.standard?.art === art ? auswahl(x, zustand.standard) : ""}`;
     },
   ).join("")}<button data-a="stdauto" class="breit ${alles ? "on" : ""}">Automatisch</button><p class="dim erklaerung">${
     co === "Co-Trainer"

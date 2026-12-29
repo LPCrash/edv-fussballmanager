@@ -6,18 +6,19 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.11.2** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.12** (Beta)
 
-| Start | Büro | Team | Markt | Spieltag | Stats | Tabelle |
-| --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze](bilder/liga.png) |
+| Start | Büro | Team | Standards | Markt | Spieltag | Stats | Tabelle |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze](bilder/liga.png) |
 
 ## Das steckt drin
 
 - **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Unter der 3. Liga warten die Amateure. Du kannst in jeder Liga anfangen.
 - **Vier Pokale:** PUH-Pokal in Deutschland, dazu OHA-, HUI- und UFF-Pokal in Europa. Neun ausländische Ligen spielen im Hintergrund mit.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
-- **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache. Im Elfmeterschießen bestimmst du die Schützen.
+- **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
+- **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
 - **Karten und Verletzungen:** Gelbe zählen in Liga und Pokalen getrennt, und Rot kostet je nach Vergehen ein bis vier Spiele. Wer lange verletzt war, sucht danach erst mal den Ball.
 - **Typen statt Nummern:** 23 Fähigkeiten vom Kopfballungeheuer bis zum Fliegenfänger. Sie werden besser oder schlechter, gehen verloren oder entstehen neu, je nach Training, Spielen und Zwischenfällen.
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
@@ -40,6 +41,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - Jede Spielweise schlägt genau eine andere. Ein Scout sagt dir vorher, was der Gegner meistens spielt, ein Co-Trainer im Spiel, was er wirklich tut. Seine Hinweise kannst du auf der Trainerbank nachlesen.
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
+- Lass Ecken vom Flankengott treten und das Kopfballungeheuer im Strafraum: Wer die Ecke tritt, kann nicht selbst köpfen.
 - Ein Freistoßgott will Standards üben. Wer seine Stärke nie trainiert, verliert sie irgendwann.
 - Schau vor dem Wechseln auf der Trainerbank nach der kleinen gelben Karte: Wer sie neben dem Namen hat, dem droht Gelb-Rot.
 - In der Liga gesperrt heißt nicht im Pokal gesperrt. Unter „Team“ siehst du immer, wer im nächsten Spiel darf.
@@ -54,6 +56,14 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.12 (29. Dezember 2026)
+
+- Neuer Kasten „Standards“ unter der Ersatzbank: Du wählst je zwei Schützen für Elfmeter, direkte Freistöße, Freistoßflanken und Ecken. Fehlt der Erste, springt der Zweite ein. Auf der Trainerbank änderst du sie jederzeit, dann aber nur für das laufende Spiel
+- „Automatisch“ überlässt die Wahl dem Co-Trainer, das ist voreingestellt. Je mehr Sterne er hat, desto öfter findet er den Besten, aber auch mit drei Sternen liegt er mal daneben. Ohne Co-Trainer rät der Zeugwart
+- Die Wahl zählt: Ein Freistoßgott trifft direkte Freistöße dreimal so oft, ein Flankengott macht Kopfbälle nach Ecken und Freistoßflanken gefährlicher, vom Punkt helfen eiskalte Nerven. Stärke, Form und Fitness spielen ein wenig mit. Insgesamt fallen so viele Tore wie bisher
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel.
 
 ### 0.2.11.2 (29. Dezember 2026)
 
