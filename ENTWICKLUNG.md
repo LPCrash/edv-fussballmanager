@@ -224,6 +224,14 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Finalwoche:** Steht der Verein in dieser Woche im Endspiel (`istFinalwoche`), klopft es immer, und zwar mit einem Ereignis mit `"wenn": {"finale": true}`.
 - **Pokalsensation** (`src/kern/sensation.js`, `sensation.json`): Nur im DAU-Pokal und nur mit Manager. Zwei Klassen Unterschied reichen immer, eine nur bei Amateuren oder klarem Außenseiter. Der Artikel ersetzt die normale Schlagzeile.
 
+## Feiern, Trophäen, Saisonabschluss
+
+- **Trophäen** (`trophaeen.json`, `src/oberflaeche/trophaeen.js`): Jede deutsche Liga und jeder Pokal hat ein eigenes Pixelbild mit Namen. Schlüssel ist die Kennung der Liga oder des Pokals. Zu sehen bei Siegerehrung und Meisterfeier, im Saisonabschluss und in der Ehrentafel.
+- **Feiern** (`src/kern/saisonfeier.js`, `saison.json`): Nach jedem Ligaspieltag prüft `feieranlass`, ob ein Manager vorzeitig oder am Ende Meister ist, aufsteigt, absteigt oder sich am letzten Spieltag rettet. Gerettet heißt: vorher auf einem Abstiegsplatz oder weniger als drei Punkte davor. Die fertigen Texte liegen in `S.feiern` und kommen vor der Ergebnisseite oder dem Saisonabschluss. Entlassene feiern nicht.
+- **Vorzeitiger Titel:** Bierdusche sofort, Übergabe erst am letzten Spieltag, dann ohne zweite Dusche.
+- **Meisterrede:** Drei Möglichkeiten, die Wirkung (`h.rede`) kommt erst mit der neuen Saison (`wirkeRede`), nach dem frischen Vertrauen des Vorstands. Sonst wäre sie bei 100 % verpufft.
+- **Saisonabschluss** (`src/bereiche/saisonende.js`): Eine Seite je Manager, dann alle Titel mit Auf- und Absteigern, dann die Tabelle. `S.seite` ist die offene Seite.
+
 ## Ereignisse im Büro
 
 - **Ablauf:** Nach jedem Liga-Spieltag klopft es mit 75 %, ebenso vor beiden Wochen der Vorbereitung ab der zweiten Saison und vor der zweiten Woche in der ersten. Regeln in `src/kern/ereignisse.js`, Inhalte in `ereignisse.json`.

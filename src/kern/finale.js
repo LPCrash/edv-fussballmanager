@@ -55,7 +55,7 @@ export function siegerehrung(m, w) {
   if (faellt) m.delle = namen(m, w).a;
   return [
     schritt(e.medaillen, "medaillen", "Siegerehrung"),
-    schritt(e.podest, "wartet", "Gleich …"),
+    schritt(e.podest, "kiste", "Gleich …"),
     schritt(faellt ? e.faellt : e.hoch, faellt ? "delle" : "pokal", faellt ? "Oh nein!" : "Da ist das Ding!"),
     schritt(faellt ? e.feierdelle : e.feier, faellt ? "delle" : "pokal", "Pokalsieger!"),
     ...heimkehr,

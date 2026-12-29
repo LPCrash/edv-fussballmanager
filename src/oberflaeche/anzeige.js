@@ -8,7 +8,9 @@ import { ansicht as markt } from "../bereiche/markt.js";
 import { ansicht as start } from "../bereiche/start.js";
 import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
-import { ansichtErgebnis, ansichtSaisonende, ansichtTestspiele } from "../bereiche/saison.js";
+import { ansichtErgebnis, ansichtTestspiele } from "../bereiche/saison.js";
+import { ansichtSaisonende } from "../bereiche/saisonende.js";
+import { zeigeFeier } from "../bereiche/siegerehrung.js";
 import { POKALE } from "../datenbank/index.js";
 import { ansicht as auslosung } from "../bereiche/auslosung.js";
 import { SPIELTAGE } from "../kern/liga.js";
@@ -49,6 +51,7 @@ export function zeichne(keep) {
   let h;
   if (!zustand.spiel) h = start();
   else if (zustand.partie) return zeichneSpieltag();
+  else if (zustand.spiel.feiern?.length) h = zeigeFeier();
   else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
   else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
   else if (zustand.spiel.phase === "end") h = ansichtSaisonende();

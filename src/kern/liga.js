@@ -15,6 +15,7 @@ import { zieheEreignis } from "./ereignisse.js";
 import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.js";
 import { neuePokalsaison } from "./europa.js";
 import { uebernimmVerein, umzug } from "./amt.js";
+import { wirkeRede } from "./saisonfeier.js";
 import { schnellePartie } from "./spielberechnung.js";
 import { neuerMarkt, neueMarktwoche } from "./transfers.js";
 import { beginneVorbereitung, beginneWinter } from "./vorbereitung.js";
@@ -23,7 +24,7 @@ import { erfindeVorsaison, rueckblick } from "./vorsaison.js";
 export const SPIELTAGE = 34;
 /** So viele Vereine steigen je Liga auf und ab. */
 export const AUFSTEIGER = 3;
-const PUNKTE_SIEG = 3;
+export const PUNKTE_SIEG = 3;
 
 export const ligadaten = (id) => LIGEN.find((l) => l.id === id);
 
@@ -257,6 +258,8 @@ export function neueSaison(S) {
   archiv.push(packeSaison(S, S.vor));
   delete S.auslandspokal;
   delete S.rauf;
+  delete S.feiern;
+  delete S.seite;
   for (const w of wechsel) {
     const oben = S.ligen.find((l) => l.id === w.oben),
       unten = S.ligen.find((l) => l.id === w.unten);
@@ -319,6 +322,7 @@ export function neueSaison(S) {
         "Ziel des Vorstands: Platz " +
         saisonziel(S, h.club) +
         ".",
+      ...wirkeRede(S, h),
       ...(sommer.get(h.club) || []),
     ];
     delete h.gefeuert;

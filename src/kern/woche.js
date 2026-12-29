@@ -33,6 +33,7 @@ import {
   trageEuropaEin,
 } from "./europa.js";
 import { finalbericht } from "./finale.js";
+import { bereiteFeiernVor } from "./saisonfeier.js";
 import { istSensation, sensationsbericht } from "./sensation.js";
 import { ligazuschauer, pokalzuschauer, zuschauertext } from "./zuschauer.js";
 import { planeGegner } from "./beobachtung.js";
@@ -192,6 +193,7 @@ export function schliesseSpieltagAb(S, day) {
     loseAufsteiger(S);
   }
   S.ergebnis = null;
+  bereiteFeiernVor(S, day);
   if (rueckrundeBeginnt(S))
     S.hum.forEach((h) => {
       neueBandenrunde(S, h);

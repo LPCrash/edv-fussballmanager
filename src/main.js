@@ -8,6 +8,7 @@ import { aktionen as buero, passeZeitungskopfAn } from "./bereiche/buero.js";
 import { aktionen as geld } from "./bereiche/geld.js";
 import { aktionen as markt } from "./bereiche/markt.js";
 import { aktionen as saison } from "./bereiche/saison.js";
+import { aktionen as saisonende } from "./bereiche/saisonende.js";
 import { aktionen as spieltag } from "./bereiche/spieltag.js";
 import { aktionen as standards } from "./oberflaeche/standards.js";
 import { aktionen as start, chefzeile } from "./bereiche/start.js";
@@ -15,7 +16,7 @@ import { aktionen as tabelle } from "./bereiche/tabelle.js";
 import { aktionen as team } from "./bereiche/team.js";
 
 /** Jeder Knopf trägt data-a="name" und ruft damit die gleichnamige Aktion auf. */
-const AKTIONEN = { ...anzeige, ...start, ...auslosung, ...buero, ...team, ...standards, ...geld, ...markt, ...tabelle, ...spieltag, ...saison };
+const AKTIONEN = { ...anzeige, ...start, ...auslosung, ...buero, ...team, ...standards, ...geld, ...markt, ...tabelle, ...spieltag, ...saison, ...saisonende };
 
 /** Nach diesen Aktionen bleibt die Seite an ihrer Scrollposition. */
 const OHNE_SPRUNG = [

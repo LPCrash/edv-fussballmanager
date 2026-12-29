@@ -20,6 +20,7 @@ import POKALE from "./pokale.json" with { type: "json" };
 import RUFE from "./rufe.json" with { type: "json" };
 import SCHLAGZEILEN from "./schlagzeilen.json" with { type: "json" };
 import SCHWACHSTELLEN from "./schwachstellen.json" with { type: "json" };
+import SAISON from "./saison.json" with { type: "json" };
 import SENSATION from "./sensation.json" with { type: "json" };
 import SPIELTEXTE from "./spieltexte.json" with { type: "json" };
 import SPIELWEISEN from "./spielweisen.json" with { type: "json" };
@@ -30,6 +31,7 @@ import TESTSPIELE from "./testspiele.json" with { type: "json" };
 import TORZAEHLER from "./torzaehler.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
 import TRANSFERS from "./transfers.json" with { type: "json" };
+import TROPHAEEN from "./trophaeen.json" with { type: "json" };
 import VEREINE from "./vereine.json" with { type: "json" };
 import VORSTAND from "./vorstand.json" with { type: "json" };
 import ZUSCHAUER from "./zuschauer.json" with { type: "json" };
@@ -53,6 +55,7 @@ export {
   NAMEN_EUROPA,
   POKALE,
   RUFE,
+  SAISON,
   SCHLAGZEILEN,
   SCHWACHSTELLEN,
   SENSATION,
@@ -65,6 +68,7 @@ export {
   TORZAEHLER,
   TRAINING,
   TRANSFERS,
+  TROPHAEEN,
   VEREINE,
   VORSTAND,
   ZUSCHAUER,

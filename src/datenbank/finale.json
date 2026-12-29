@@ -73,7 +73,7 @@
     ],
     "faellt": [
       "{a} reißt den Pott hoch, und weg ist er! Er fällt {b} auf den Fuß. Delle!",
-      "{a} hebt den Pokal, aber nur der Henkel kommt mit. Der Rest liegt auf dem Rasen.",
+      "{a} hebt den Pokal, aber nur die Hälfte kommt mit. Der Rest liegt auf dem Rasen.",
       "Der Pokal ist nass vom Sekt. Er rutscht {a} aus der Hand und hüpft das Podest hinunter!",
       "{a} wirft den Pokal in die Luft. Fangen war nicht abgesprochen. Es scheppert.",
       "Das Podest gibt nach! {a} landet weich auf {b}, der Pokal landet hart.",
@@ -111,7 +111,7 @@
       "Der Pokal hat eine Delle. {a} sagt, die war vorher schon da.",
       "{a} ließ den Pokal fallen. Der Juwelier hat gelacht, dann gerechnet.",
       "Beim Jubeln verbogen: der Pokal, das Podest und {a}.",
-      "Fundbüro meldet: ein Henkel, vermutlich Pokal. {a} möge sich melden."
+      "Fundbüro meldet: ein Stück Blech, vermutlich Pokal. {a} möge sich melden."
     ],
     "niederlage": [
       "Finale verloren! {c} weint, {o} feiert",

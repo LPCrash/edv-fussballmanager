@@ -10,6 +10,7 @@ import { europafelder, offeneAuslosungen, rundenname, vorErsterAuslosung } from 
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { trophaee } from "../oberflaeche/trophaeen.js";
 
 /** Pokale ohne die Runden, die noch in der Lostrommel liegen. */
 function gezogenePokale(S) {
@@ -63,14 +64,14 @@ const EHRENTAFEL = Object.fromEntries([
     {
       name: "Deutschland",
       titel: [
-        ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id]]),
-        [POKALE.P.kurz, (e) => e.sieger.P],
+        ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id], id]),
+        [POKALE.P.kurz, (e) => e.sieger.P, "P"],
       ],
     },
   ],
   [
     "ehre-eu",
-    { name: "Europa", titel: ["L", "C", "U"].map((k) => [POKALE[k].kurz, (e) => e.sieger[k]]) },
+    { name: "Europa", titel: ["L", "C", "U"].map((k) => [POKALE[k].kurz, (e) => e.sieger[k], k]) },
   ],
   ...LIGEN.filter((l) => !istDeutsch(l.id)).map(({ id, land }) => [
     `ehre-${id}`,
@@ -443,10 +444,10 @@ function ansichtSpiele() {
 
 function ansichtEhrentafel(k) {
   const { clubs } = zustand.spiel,
-    zeile = (e, [name, sieger]) => {
+    zeile = (e, [name, sieger, bild]) => {
       const i = sieger(e),
         marke = markierer(e.hum.map(([c]) => c));
-      return `<div><small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
+      return `<div>${bild ? trophaee(bild) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
     };
   return ehrentafel(zustand.spiel)
     .map(

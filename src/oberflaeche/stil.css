@@ -1156,8 +1156,11 @@ h2 small {
 }
 .ehre > div {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  align-items: baseline;
+  grid-template-columns: 34px 92px minmax(0, 1fr);
+  align-items: center;
+}
+.ehre .trophaee {
+  font-size: 28px;
 }
 .ehre span {
   padding: 0 4px;
@@ -1478,9 +1481,109 @@ button.breit {
   min-height: 3.4em;
   text-wrap: balance;
 }
-.ehrung .pokal,
-.ehrung .delle {
+.trophaee {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.hoch {
+  position: relative;
+  margin: 14px 0;
+  font-size: 176px;
+}
+.hoch .trophaee {
+  margin: 0 auto;
+}
+.hoch .trophaee.delle {
+  transform: rotate(38deg);
+}
+.hoch figcaption {
+  margin-top: 8px;
+  font-size: 22px;
   color: var(--yel);
+}
+.hoch .klong {
+  position: absolute;
+  top: 0;
+  left: 4%;
+  z-index: 1;
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--pink);
+  transform: rotate(-14deg);
+}
+.reden {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ehrung .raenge {
+  margin-top: 10px;
+}
+.abschluss .platz {
+  margin: 6px 0;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--yel);
+}
+.abschluss blockquote {
+  margin: 14px 0 10px;
+  padding-left: 12px;
+  border-left: 4px solid var(--pink);
+}
+.abschluss cite {
+  display: block;
+  font-style: normal;
+  color: var(--dim);
+}
+.abschluss dl {
+  margin: 0;
+}
+.abschluss dl div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--blue);
+}
+.abschluss dt {
+  font-size: 18px;
+  color: var(--dim);
+}
+.abschluss dd {
+  margin: 0;
+}
+.vitrine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 12px 0;
+}
+.vitrine figure {
+  margin: 0;
+  font-size: 84px;
+}
+.vitrine figcaption {
+  font-size: 18px;
+  color: var(--yel);
+}
+.titel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.titel li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+.titel .trophaee {
+  flex: none;
+  font-size: 56px;
+}
+.titel small {
+  display: block;
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--dim);
 }
 .ehrung.pokal {
   animation: fl 0.5s steps(1) 2;

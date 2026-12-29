@@ -43,11 +43,12 @@ export const namensschild = (name, trikot) =>
 
 const PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
 
-/** Spieltagszeile als HTML, alle Namen als Schild ihrer Mannschaft. */
-export const zeilentext = (l) =>
+/** Spieltagszeile als HTML, alle Namen als Schild ihrer Mannschaft. Ohne laufende Partie stehen die
+    `farben` der Seiten dabei. */
+export const zeilentext = (l, farben) =>
   l.teile
     ? l.teile
-        .map((x) => (x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, zustand.partie.trikots[l.g][x.s]))))
+        .map((x) => (x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, (farben || zustand.partie.trikots[l.g])[x.s]))))
         .join("")
         /* Satzzeichen bleiben am Schild, sonst rutschen sie allein in die nächste Zeile */
         .replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>')

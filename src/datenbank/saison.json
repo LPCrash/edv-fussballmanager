@@ -1,0 +1,202 @@
+{
+  "meister": {
+    "podest": [
+      "Abpfiff, Platzsturm, Podest! Die Trophäe kommt mit der Schubkarre …",
+      "Der Mann vom Verband sucht seine Rede. {a} sucht schon den Griff …",
+      "{v} steht Schlange. {a} steht vorn, frisch gekämmt, zum ersten Mal …",
+      "34 Spieltage für diesen Moment. {a} wischt sich die Hände am Trikot ab …",
+      "Der Verbandsmann poliert noch schnell drüber. {a} wird ungeduldig …",
+      "{b} trommelt auf der Werbebande. {a} steigt aufs Podest …"
+    ],
+    "hoch": [
+      "{a} stemmt sie in den Himmel! {v} ist MEISTER!",
+      "MEISTER! {a} reißt die Arme hoch, das ganze Stadion gleich mit!",
+      "Da oben ist sie! {a} lässt sie nicht mehr los. {b} zieht von der anderen Seite.",
+      "Konfetti, Tränen, Blasmusik! {a} hebt sie hoch, {v} ist MEISTER!",
+      "{a} küsst sie erst links, dann rechts. {v} ist MEISTER, und alle dürfen gucken!"
+    ],
+    "panne": [
+      "{a} hebt sie falsch herum hoch. Es fällt ein Kassenzettel heraus. MEISTER ist {v} trotzdem!",
+      "{a} stemmt sie hoch und trifft das Mikrofon. DONG! Das ganze Stadion hat es gehört.",
+      "Zu viel Schwung! {a} kippt samt Trophäe vom Podest. {b} fängt beide. Fast.",
+      "{b} will auch mal und rutscht im Konfetti aus. Neue Delle, alter Jubel!",
+      "Die Schubkarre rollt los, mit Trophäe und {a} darin. {v} jubelt hinterher."
+    ],
+    "dusche": [
+      "Bierdusche! {m} rennt, {b} rennt schneller. Der Anzug ist hin.",
+      "{a} schleicht sich mit fünf Litern an. {m} ahnt nichts. {m} ist jetzt nass.",
+      "Bierdusche für {m}! Der Präsident lacht so lange, bis {b} sich umdreht.",
+      "{b} kippt daneben und trifft den Mann vom Verband. {m} bestellt Nachschub.",
+      "Der Zeugwart hat {m} vorsorglich einen Regenmantel gegeben. Er hat ein Loch."
+    ],
+    "korso": [
+      "Autokorso! 200 Autos hupen, eins davon sucht nur einen Parkplatz.",
+      "{a} steht im offenen Wagen und winkt. Hinter der Brücke fehlt der Hut.",
+      "Der Korso fährt dreimal um den Kreisverkehr. Der Fahrer von {v} findet die Ausfahrt nicht.",
+      "{b} sitzt auf dem Traktor und führt den Korso an. Tempo 12, Stimmung 100.",
+      "Der Korso hält am Imbiss. {v} bestellt 40-mal alles.",
+      "Ganz vorn die Feuerwehr, dahinter {v}, ganz hinten der Eismann. Bestes Geschäft des Jahres."
+    ],
+    "balkon": [
+      "Der Rathausbalkon ist voll. {a} schiebt {m} nach vorn. Alle rufen: „Rede!“",
+      "Der Bürgermeister reicht {m} das Mikrofon. Es pfeift. Die Menge auch.",
+      "Unten steht die ganze Stadt, oben steht {m}. „Rede! Rede!“",
+      "{b} schubst {m} ans Geländer. 20.000 Leute werden still. Fast."
+    ]
+  },
+  "vorzeitig": {
+    "dusche": [
+      "Rechenschieber raus: {v} ist nicht mehr einzuholen! Bierdusche für {m}!",
+      "MEISTER, und das vorzeitig! {b} leert den Eimer über {m} aus.",
+      "{v} ist durch! {a} holt das große Glas, {m} sucht den Ausgang.",
+      "Uneinholbar! {a} hat dreimal nachgerechnet, dann gab es Bier von oben."
+    ],
+    "warten": [
+      "Die Trophäe gibt es erst am letzten Spieltag. Der Verband hat den Schlüssel verlegt.",
+      "Überreicht wird erst am letzten Spieltag. {a} übt schon mal mit einem Wäschekorb.",
+      "Auf die Trophäe muss {v} noch warten. {b} hat den Platz in der Vitrine schon gemessen."
+    ]
+  },
+  "aufstieg": {
+    "jubel": [
+      "AUFSTIEG! {v} geht eine Etage höher. {b} nimmt vorsichtshalber die Treppe.",
+      "AUFSTIEG! {a} weint, {m} weint, der Kassenwart rechnet und weint auch.",
+      "{v} steigt auf! {b} schneidet ein Stück Tornetz ab und trägt es als Schal.",
+      "Oben! {v} ist aufgestiegen, und {a} ruft die Oma an. Aus dem Mittelkreis."
+    ],
+    "markt": [
+      "Freibier auf dem Marktplatz! {a} steht auf dem Brunnen und dirigiert die Blaskapelle.",
+      "Der Marktplatz tanzt. {b} hat mit der halben Stadt die Polonaise eröffnet.",
+      "Die Bühne ist ein Anhänger, die Musik ein Radio. {v} feiert wie die ganz Großen.",
+      "Um Mitternacht steht {m} am Grill und wendet Würstchen. Alle vom Verein sind da."
+    ]
+  },
+  "rettung": {
+    "sturm": [
+      "GERETTET! Die Fans von {v} stürmen den Platz. Einer nimmt den Elfmeterpunkt mit.",
+      "Klassenerhalt! {a} liegt unter 300 Leuten und winkt mit einem Schuh.",
+      "Drin geblieben! {b} umarmt den Schiri. Der Schiri umarmt zurück.",
+      "Platzsturm! {v} bleibt in der Liga, die Tore bleiben nicht stehen."
+    ],
+    "traenen": [
+      "{m} sitzt auf dem Rasen und heult Rotz und Wasser. Es sind gute Tränen.",
+      "Der Präsident küsst {m} auf die Stirn. Beide reden nie wieder darüber.",
+      "{a} verspricht: Nächstes Jahr wird es ruhiger. Das hat {a} letztes Jahr auch gesagt.",
+      "Im Radio läuft die Konferenz noch mal. {b} hört nur die Stelle mit dem Abpfiff."
+    ]
+  },
+  "abstieg": [
+    "Der Bus fährt heim. Keiner sagt etwas. Der Busfahrer macht das Licht aus.",
+    "{a} schaut aus dem Fenster. {b} setzt sich daneben. Mehr braucht es nicht.",
+    "Vor dem Stadion stehen noch ein paar Fans von {v}. Sie klatschen. Leise, aber lange.",
+    "Der Busfahrer hält noch mal an. „Wir kommen wieder“, sagt er. {a} nickt."
+  ],
+  "reden": [
+    {
+      "knopf": "Bescheiden bleiben",
+      "folge": "Vorstand +, Fans −",
+      "faelle": [
+        {
+          "wirkung": {
+            "board": 6,
+            "fan": -3
+          },
+          "ergebnis": "„Wir hatten auch Glück.“ Der Präsident nickt gerührt. Unten ruft einer: „Lauter!“"
+        },
+        {
+          "wirkung": {
+            "board": 6,
+            "fan": -3
+          },
+          "ergebnis": "{m} dankt allen, auch dem Platzwart. Nach 40 Minuten sind noch viele da. Der Vorstand zum Beispiel."
+        }
+      ]
+    },
+    {
+      "knopf": "Richtig dick auftragen",
+      "folge": "Fans +, Vorstand −",
+      "faelle": [
+        {
+          "wirkung": {
+            "fan": 8,
+            "board": -6
+          },
+          "ergebnis": "„Nächstes Jahr holen wir ALLES!“ Der Platz tobt. Der Präsident rechnet nach, was alles kostet."
+        },
+        {
+          "wirkung": {
+            "fan": 8,
+            "board": -6
+          },
+          "ergebnis": "{m} nennt sich selbst eine Legende. Die Kurve singt es nach. Der Präsident hustet."
+        }
+      ]
+    },
+    {
+      "knopf": "Zeugwart ans Mikrofon",
+      "folge": "Alles ist möglich",
+      "faelle": [
+        {
+          "wirkung": {
+            "form": 0.6,
+            "fan": 4
+          },
+          "ergebnis": "Der Zeugwart liest die Waschliste vor. Mit Gefühl. Die Mannschaft liegt sich in den Armen."
+        },
+        {
+          "wirkung": {
+            "fan": 5,
+            "board": -5
+          },
+          "ergebnis": "Der Zeugwart verrät, wessen Socken am schlimmsten sind. Es sind die vom Präsidenten."
+        },
+        {
+          "wirkung": {
+            "form": 0.4,
+            "board": 3
+          },
+          "ergebnis": "„Ich hab euch alle lieb.“ Mehr sagt der Zeugwart nicht. Sogar der Kassenwart schnieft."
+        }
+      ]
+    }
+  ],
+  "nachklang": "Deine Meisterrede hallt noch nach: {folge}.",
+  "schlagzeile": [
+    "MEISTER! {c} ist nicht mehr einzuholen",
+    "{c} ist durch: Meister, und keiner kann mehr was machen",
+    "Vorzeitig Meister! {c} rechnet richtig, {m} ist nass"
+  ],
+  "fazit": {
+    "meister": [
+      "Meister! Ich habe geweint. Schreiben Sie das nicht auf.",
+      "Meister! Ich habe die Trophäe heute Nacht zugedeckt.",
+      "Besser geht es nicht. Nächstes Jahr bitte trotzdem.",
+      "Meister! Meine Schwiegermutter hat gratuliert. Das gab es noch nie."
+    ],
+    "aufstieg": [
+      "Aufgestiegen! Ich brauche neue Visitenkarten.",
+      "Eine Liga höher! Die Luft ist dünner, das Bier teurer.",
+      "Aufstieg! Ich habe vor Freude den Rasen geküsst. Er war frisch gedüngt."
+    ],
+    "uebertroffen": [
+      "Mehr als bestellt! So etwas passiert mir sonst nur beim Metzger.",
+      "Ich hatte weniger erwartet. Verzeihung. Das war ein Lob.",
+      "Über dem Ziel! Ich habe schon mal den guten Stuhl für Sie reserviert."
+    ],
+    "erreicht": [
+      "Ziel erreicht. Es gibt Schnittchen, auch die mit Gürkchen.",
+      "Geliefert wie bestellt. Ich habe nichts zu meckern. Ungewohnt.",
+      "Genau so war es ausgemacht. Sie dürfen Ihren Parkplatz behalten."
+    ],
+    "verfehlt": [
+      "Das Ziel war weiter oben. Ich habe extra einen Pfeil gemalt.",
+      "Wir müssen mal reden. Sie bringen den Kuchen mit.",
+      "Ich hatte mir mehr erhofft. Meine Frau übrigens auch."
+    ],
+    "abstieg": [
+      "Abgestiegen. Ich mache jetzt das Fenster zu und bin kurz traurig.",
+      "Das tut weh. Wir stehen wieder auf. Erst mal bleiben wir aber sitzen.",
+      "Abstieg. Ich habe die Fahne auf Halbmast gesetzt. Sie klemmt."
+    ]
+  }
+}

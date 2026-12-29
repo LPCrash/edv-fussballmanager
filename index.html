@@ -1162,8 +1162,11 @@ h2 small {
 }
 .ehre > div {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  align-items: baseline;
+  grid-template-columns: 34px 92px minmax(0, 1fr);
+  align-items: center;
+}
+.ehre .trophaee {
+  font-size: 28px;
 }
 .ehre span {
   padding: 0 4px;
@@ -1484,9 +1487,109 @@ button.breit {
   min-height: 3.4em;
   text-wrap: balance;
 }
-.ehrung .pokal,
-.ehrung .delle {
+.trophaee {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.hoch {
+  position: relative;
+  margin: 14px 0;
+  font-size: 176px;
+}
+.hoch .trophaee {
+  margin: 0 auto;
+}
+.hoch .trophaee.delle {
+  transform: rotate(38deg);
+}
+.hoch figcaption {
+  margin-top: 8px;
+  font-size: 22px;
   color: var(--yel);
+}
+.hoch .klong {
+  position: absolute;
+  top: 0;
+  left: 4%;
+  z-index: 1;
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--pink);
+  transform: rotate(-14deg);
+}
+.reden {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ehrung .raenge {
+  margin-top: 10px;
+}
+.abschluss .platz {
+  margin: 6px 0;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--yel);
+}
+.abschluss blockquote {
+  margin: 14px 0 10px;
+  padding-left: 12px;
+  border-left: 4px solid var(--pink);
+}
+.abschluss cite {
+  display: block;
+  font-style: normal;
+  color: var(--dim);
+}
+.abschluss dl {
+  margin: 0;
+}
+.abschluss dl div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--blue);
+}
+.abschluss dt {
+  font-size: 18px;
+  color: var(--dim);
+}
+.abschluss dd {
+  margin: 0;
+}
+.vitrine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 12px 0;
+}
+.vitrine figure {
+  margin: 0;
+  font-size: 84px;
+}
+.vitrine figcaption {
+  font-size: 18px;
+  color: var(--yel);
+}
+.titel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.titel li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+.titel .trophaee {
+  flex: none;
+  font-size: 56px;
+}
+.titel small {
+  display: block;
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--dim);
 }
 .ehrung.pokal {
   animation: fl 0.5s steps(1) 2;
@@ -3033,7 +3136,7 @@ button.breit {
       ],
       faellt: [
         "{a} reißt den Pott hoch, und weg ist er! Er fällt {b} auf den Fuß. Delle!",
-        "{a} hebt den Pokal, aber nur der Henkel kommt mit. Der Rest liegt auf dem Rasen.",
+        "{a} hebt den Pokal, aber nur die Hälfte kommt mit. Der Rest liegt auf dem Rasen.",
         "Der Pokal ist nass vom Sekt. Er rutscht {a} aus der Hand und hüpft das Podest hinunter!",
         "{a} wirft den Pokal in die Luft. Fangen war nicht abgesprochen. Es scheppert.",
         "Das Podest gibt nach! {a} landet weich auf {b}, der Pokal landet hart.",
@@ -3071,7 +3174,7 @@ button.breit {
         "Der Pokal hat eine Delle. {a} sagt, die war vorher schon da.",
         "{a} ließ den Pokal fallen. Der Juwelier hat gelacht, dann gerechnet.",
         "Beim Jubeln verbogen: der Pokal, das Podest und {a}.",
-        "Fundbüro meldet: ein Henkel, vermutlich Pokal. {a} möge sich melden."
+        "Fundbüro meldet: ein Stück Blech, vermutlich Pokal. {a} möge sich melden."
       ],
       niederlage: [
         "Finale verloren! {c} weint, {o} feiert",
@@ -5421,6 +5524,210 @@ button.breit {
       text: "Ohne Gegenwehr werden sie leichtsinnig und schimpfen nur mit dem Schiri.",
       rat: "Einsatz „Brav“",
       ein: -1
+    }
+  };
+
+  // src/datenbank/saison.json
+  var saison_default = {
+    meister: {
+      podest: [
+        "Abpfiff, Platzsturm, Podest! Die Trophäe kommt mit der Schubkarre …",
+        "Der Mann vom Verband sucht seine Rede. {a} sucht schon den Griff …",
+        "{v} steht Schlange. {a} steht vorn, frisch gekämmt, zum ersten Mal …",
+        "34 Spieltage für diesen Moment. {a} wischt sich die Hände am Trikot ab …",
+        "Der Verbandsmann poliert noch schnell drüber. {a} wird ungeduldig …",
+        "{b} trommelt auf der Werbebande. {a} steigt aufs Podest …"
+      ],
+      hoch: [
+        "{a} stemmt sie in den Himmel! {v} ist MEISTER!",
+        "MEISTER! {a} reißt die Arme hoch, das ganze Stadion gleich mit!",
+        "Da oben ist sie! {a} lässt sie nicht mehr los. {b} zieht von der anderen Seite.",
+        "Konfetti, Tränen, Blasmusik! {a} hebt sie hoch, {v} ist MEISTER!",
+        "{a} küsst sie erst links, dann rechts. {v} ist MEISTER, und alle dürfen gucken!"
+      ],
+      panne: [
+        "{a} hebt sie falsch herum hoch. Es fällt ein Kassenzettel heraus. MEISTER ist {v} trotzdem!",
+        "{a} stemmt sie hoch und trifft das Mikrofon. DONG! Das ganze Stadion hat es gehört.",
+        "Zu viel Schwung! {a} kippt samt Trophäe vom Podest. {b} fängt beide. Fast.",
+        "{b} will auch mal und rutscht im Konfetti aus. Neue Delle, alter Jubel!",
+        "Die Schubkarre rollt los, mit Trophäe und {a} darin. {v} jubelt hinterher."
+      ],
+      dusche: [
+        "Bierdusche! {m} rennt, {b} rennt schneller. Der Anzug ist hin.",
+        "{a} schleicht sich mit fünf Litern an. {m} ahnt nichts. {m} ist jetzt nass.",
+        "Bierdusche für {m}! Der Präsident lacht so lange, bis {b} sich umdreht.",
+        "{b} kippt daneben und trifft den Mann vom Verband. {m} bestellt Nachschub.",
+        "Der Zeugwart hat {m} vorsorglich einen Regenmantel gegeben. Er hat ein Loch."
+      ],
+      korso: [
+        "Autokorso! 200 Autos hupen, eins davon sucht nur einen Parkplatz.",
+        "{a} steht im offenen Wagen und winkt. Hinter der Brücke fehlt der Hut.",
+        "Der Korso fährt dreimal um den Kreisverkehr. Der Fahrer von {v} findet die Ausfahrt nicht.",
+        "{b} sitzt auf dem Traktor und führt den Korso an. Tempo 12, Stimmung 100.",
+        "Der Korso hält am Imbiss. {v} bestellt 40-mal alles.",
+        "Ganz vorn die Feuerwehr, dahinter {v}, ganz hinten der Eismann. Bestes Geschäft des Jahres."
+      ],
+      balkon: [
+        "Der Rathausbalkon ist voll. {a} schiebt {m} nach vorn. Alle rufen: „Rede!“",
+        "Der Bürgermeister reicht {m} das Mikrofon. Es pfeift. Die Menge auch.",
+        "Unten steht die ganze Stadt, oben steht {m}. „Rede! Rede!“",
+        "{b} schubst {m} ans Geländer. 20.000 Leute werden still. Fast."
+      ]
+    },
+    vorzeitig: {
+      dusche: [
+        "Rechenschieber raus: {v} ist nicht mehr einzuholen! Bierdusche für {m}!",
+        "MEISTER, und das vorzeitig! {b} leert den Eimer über {m} aus.",
+        "{v} ist durch! {a} holt das große Glas, {m} sucht den Ausgang.",
+        "Uneinholbar! {a} hat dreimal nachgerechnet, dann gab es Bier von oben."
+      ],
+      warten: [
+        "Die Trophäe gibt es erst am letzten Spieltag. Der Verband hat den Schlüssel verlegt.",
+        "Überreicht wird erst am letzten Spieltag. {a} übt schon mal mit einem Wäschekorb.",
+        "Auf die Trophäe muss {v} noch warten. {b} hat den Platz in der Vitrine schon gemessen."
+      ]
+    },
+    aufstieg: {
+      jubel: [
+        "AUFSTIEG! {v} geht eine Etage höher. {b} nimmt vorsichtshalber die Treppe.",
+        "AUFSTIEG! {a} weint, {m} weint, der Kassenwart rechnet und weint auch.",
+        "{v} steigt auf! {b} schneidet ein Stück Tornetz ab und trägt es als Schal.",
+        "Oben! {v} ist aufgestiegen, und {a} ruft die Oma an. Aus dem Mittelkreis."
+      ],
+      markt: [
+        "Freibier auf dem Marktplatz! {a} steht auf dem Brunnen und dirigiert die Blaskapelle.",
+        "Der Marktplatz tanzt. {b} hat mit der halben Stadt die Polonaise eröffnet.",
+        "Die Bühne ist ein Anhänger, die Musik ein Radio. {v} feiert wie die ganz Großen.",
+        "Um Mitternacht steht {m} am Grill und wendet Würstchen. Alle vom Verein sind da."
+      ]
+    },
+    rettung: {
+      sturm: [
+        "GERETTET! Die Fans von {v} stürmen den Platz. Einer nimmt den Elfmeterpunkt mit.",
+        "Klassenerhalt! {a} liegt unter 300 Leuten und winkt mit einem Schuh.",
+        "Drin geblieben! {b} umarmt den Schiri. Der Schiri umarmt zurück.",
+        "Platzsturm! {v} bleibt in der Liga, die Tore bleiben nicht stehen."
+      ],
+      traenen: [
+        "{m} sitzt auf dem Rasen und heult Rotz und Wasser. Es sind gute Tränen.",
+        "Der Präsident küsst {m} auf die Stirn. Beide reden nie wieder darüber.",
+        "{a} verspricht: Nächstes Jahr wird es ruhiger. Das hat {a} letztes Jahr auch gesagt.",
+        "Im Radio läuft die Konferenz noch mal. {b} hört nur die Stelle mit dem Abpfiff."
+      ]
+    },
+    abstieg: [
+      "Der Bus fährt heim. Keiner sagt etwas. Der Busfahrer macht das Licht aus.",
+      "{a} schaut aus dem Fenster. {b} setzt sich daneben. Mehr braucht es nicht.",
+      "Vor dem Stadion stehen noch ein paar Fans von {v}. Sie klatschen. Leise, aber lange.",
+      "Der Busfahrer hält noch mal an. „Wir kommen wieder“, sagt er. {a} nickt."
+    ],
+    reden: [
+      {
+        knopf: "Bescheiden bleiben",
+        folge: "Vorstand +, Fans −",
+        faelle: [
+          {
+            wirkung: {
+              board: 6,
+              fan: -3
+            },
+            ergebnis: "„Wir hatten auch Glück.“ Der Präsident nickt gerührt. Unten ruft einer: „Lauter!“"
+          },
+          {
+            wirkung: {
+              board: 6,
+              fan: -3
+            },
+            ergebnis: "{m} dankt allen, auch dem Platzwart. Nach 40 Minuten sind noch viele da. Der Vorstand zum Beispiel."
+          }
+        ]
+      },
+      {
+        knopf: "Richtig dick auftragen",
+        folge: "Fans +, Vorstand −",
+        faelle: [
+          {
+            wirkung: {
+              fan: 8,
+              board: -6
+            },
+            ergebnis: "„Nächstes Jahr holen wir ALLES!“ Der Platz tobt. Der Präsident rechnet nach, was alles kostet."
+          },
+          {
+            wirkung: {
+              fan: 8,
+              board: -6
+            },
+            ergebnis: "{m} nennt sich selbst eine Legende. Die Kurve singt es nach. Der Präsident hustet."
+          }
+        ]
+      },
+      {
+        knopf: "Zeugwart ans Mikrofon",
+        folge: "Alles ist möglich",
+        faelle: [
+          {
+            wirkung: {
+              form: 0.6,
+              fan: 4
+            },
+            ergebnis: "Der Zeugwart liest die Waschliste vor. Mit Gefühl. Die Mannschaft liegt sich in den Armen."
+          },
+          {
+            wirkung: {
+              fan: 5,
+              board: -5
+            },
+            ergebnis: "Der Zeugwart verrät, wessen Socken am schlimmsten sind. Es sind die vom Präsidenten."
+          },
+          {
+            wirkung: {
+              form: 0.4,
+              board: 3
+            },
+            ergebnis: "„Ich hab euch alle lieb.“ Mehr sagt der Zeugwart nicht. Sogar der Kassenwart schnieft."
+          }
+        ]
+      }
+    ],
+    nachklang: "Deine Meisterrede hallt noch nach: {folge}.",
+    schlagzeile: [
+      "MEISTER! {c} ist nicht mehr einzuholen",
+      "{c} ist durch: Meister, und keiner kann mehr was machen",
+      "Vorzeitig Meister! {c} rechnet richtig, {m} ist nass"
+    ],
+    fazit: {
+      meister: [
+        "Meister! Ich habe geweint. Schreiben Sie das nicht auf.",
+        "Meister! Ich habe die Trophäe heute Nacht zugedeckt.",
+        "Besser geht es nicht. Nächstes Jahr bitte trotzdem.",
+        "Meister! Meine Schwiegermutter hat gratuliert. Das gab es noch nie."
+      ],
+      aufstieg: [
+        "Aufgestiegen! Ich brauche neue Visitenkarten.",
+        "Eine Liga höher! Die Luft ist dünner, das Bier teurer.",
+        "Aufstieg! Ich habe vor Freude den Rasen geküsst. Er war frisch gedüngt."
+      ],
+      uebertroffen: [
+        "Mehr als bestellt! So etwas passiert mir sonst nur beim Metzger.",
+        "Ich hatte weniger erwartet. Verzeihung. Das war ein Lob.",
+        "Über dem Ziel! Ich habe schon mal den guten Stuhl für Sie reserviert."
+      ],
+      erreicht: [
+        "Ziel erreicht. Es gibt Schnittchen, auch die mit Gürkchen.",
+        "Geliefert wie bestellt. Ich habe nichts zu meckern. Ungewohnt.",
+        "Genau so war es ausgemacht. Sie dürfen Ihren Parkplatz behalten."
+      ],
+      verfehlt: [
+        "Das Ziel war weiter oben. Ich habe extra einen Pfeil gemalt.",
+        "Wir müssen mal reden. Sie bringen den Kuchen mit.",
+        "Ich hatte mir mehr erhofft. Meine Frau übrigens auch."
+      ],
+      abstieg: [
+        "Abgestiegen. Ich mache jetzt das Fenster zu und bin kurz traurig.",
+        "Das tut weh. Wir stehen wieder auf. Erst mal bleiben wir aber sitzen.",
+        "Abstieg. Ich habe die Fahne auf Halbmast gesetzt. Sie klemmt."
+      ]
     }
   };
 
@@ -8121,6 +8428,312 @@ button.breit {
     }
   };
 
+  // src/datenbank/trophaeen.json
+  var trophaeen_default = {
+    d1: {
+      name: "Der große Salatteller",
+      farben: {
+        k: "#05060f",
+        h: "#ffffff",
+        m: "#c3cede",
+        d: "#7d8bab",
+        G: "#c98a00",
+        g: "#ffd21f",
+        w: "#fffbe0",
+        R: "#d8232a",
+        B: "#2a5cff",
+        E: "#0fae4b"
+      },
+      bild: [
+        "............................",
+        ".........kkkkkkkkkk.........",
+        ".......kkddddddddddkk.......",
+        "......kddmmmRRmmmmmddk......",
+        ".....kdEEmmmRRmmmmmBBdk.....",
+        "....kdmEEmmmmddmmmmBBmdk....",
+        "...kdmmmmmdhhhhhhdmmmmmdk...",
+        "..kddmmmdhhhhhhhhhhdmmEEdk..",
+        "..kdBBmdhhhhhhhhhhhhdmEEdk..",
+        ".kdmBBmhhhhhGGGGhhhhhmmmmdk.",
+        ".kdmmmdhhhGGgwwgGGhhhdmmmdk.",
+        ".kdmmmhhhhGggwwggGhhhhmmmdk.",
+        ".kdmmmhhhGwwwwwwwwGhhhmmmdk.",
+        ".kdmmdhhhGgwwwwwwgGhhhdmmdk.",
+        ".kdRRdhhhGggwwwwggGhhhdmRRk.",
+        ".kdRRmhhhGgwwwwwwgGhhhmmRRk.",
+        ".kdmmmhhhhGwwggwwGhhhhmmmdk.",
+        ".kdmmmdhhhGGggggGGhhhdmmmdk.",
+        ".kdmmmmhhhhhGGGGhhhhhmmmmdk.",
+        "..kdEEmdhhhhhhhhhhhhdmBBdk..",
+        "..kdEEmmdhhhhhhhhhhdmmBBdk..",
+        "...kdmmmmmdhhhhhhdmmmmmdk...",
+        "....kdmmBBmmmddmmmmEEmdk....",
+        ".....kddBBmmmmmmmmmEEdk.....",
+        "......kddmmmmmRRmmmddk......",
+        ".......kkdddddRRdddkk.......",
+        ".........kkkkkkkkkk.........",
+        "............................"
+      ]
+    },
+    d2: {
+      name: "Der verbeulte Blecheimer",
+      farben: {
+        k: "#05060f",
+        h: "#e8f6ff",
+        m: "#8fb8d6",
+        d: "#53799b",
+        D: "#2f4a66",
+        r: "#d8232a",
+        w: "#ffffff"
+      },
+      bild: [
+        "............kkkk............",
+        ".........kkkrrrrkkk.........",
+        ".......kkDDDrrrrDDDkk.......",
+        "......kDDDkkkkkkkkDDDk......",
+        ".....kDDkk........kkDDk.....",
+        ".....kDDk..........kDDk.....",
+        "....kDDk...kkkkkk...kDDk....",
+        "....kDDkkkkmmmmmmkkkkDDk....",
+        "...kDDmmmmmDDDDDDmmmmmDDk...",
+        "...kmmDDDDDDDDDDDDDDDDmmk...",
+        "...kmmDDDDDDDDDDDDDDDDmmk...",
+        "....kmmmmmmDDDDDDmmmmmdk....",
+        "....kmmmhhhmmmmmmddddddk....",
+        "....kmmmhhhmmmmmmddddddk....",
+        "....kmdddddddddddddddddk....",
+        ".....kmmhhhhmmmmDDDdddk.....",
+        ".....kmmhhhhmmmddddDddk.....",
+        ".....kmmwwwrwmmddddDddk.....",
+        ".....kmmwrwwwmmDDDDDddk.....",
+        ".....kmmhhhhmmmmDDDhddk.....",
+        "......kmmhhhmmmmdddddk......",
+        "......kmdddddddddddddk......",
+        "......kmmhhhmmmmdddddk......",
+        "......kmmhhhmmmmdddddk......",
+        ".......kmmhhmmmmddddk.......",
+        ".......kmmhhmmmmddddk.......",
+        "........kkkkkkkkkkkk........",
+        "............................"
+      ]
+    },
+    d3: {
+      name: "Die goldene Ananas",
+      farben: {
+        k: "#05060f",
+        h: "#fff6b0",
+        m: "#ffd21f",
+        d: "#c98a00",
+        s: "#8a5a2b",
+        S: "#5c3716",
+        l: "#4df06a",
+        L: "#0d8a2c"
+      },
+      bild: [
+        ".............kllk...........",
+        "..........kkkllk..kk........",
+        ".........kllklllkkLLk.......",
+        ".........kllklllkLLk........",
+        ".......kkkllllllLLLk.kk.....",
+        "......kllkkllllLLLkkkLLk....",
+        ".......kllklllLLLkkLLkk.....",
+        "........klllllLLLLLkk.......",
+        ".........kklllLLLkk.........",
+        "..........kdmdmdmk..........",
+        ".........kdmmmdmmmk.........",
+        "........kdmdmdmdmdmk........",
+        ".......kdmhmdmmmdmmmk.......",
+        ".......kmdmdmdmdmdmdk.......",
+        "......kmhmdmmmdmmmdmmk......",
+        "......kdmdmdmdmdmdmdmk......",
+        "......kmdmhmdmmmdmmmdk......",
+        "......kdmdmdmdmdmdmdmk......",
+        "......kmhmdmmmdmmmdmmk......",
+        ".......kmdmdmdmdmdmdk.......",
+        ".......kdmhmdmmmdmmmk.......",
+        "........kdmdmdmdmdmk........",
+        ".........kdmmmdmmmk.........",
+        "..........kdmdmdmk..........",
+        ".........kkmmmmmmkk.........",
+        "........kssssssssssk........",
+        ".......kSSSSSSSSSSSSk.......",
+        "........kkkkkkkkkkkk........"
+      ]
+    },
+    P: {
+      name: "Der goldene Humpen",
+      farben: {
+        k: "#05060f",
+        h: "#fff6b0",
+        m: "#ffd21f",
+        d: "#c98a00",
+        w: "#ffffff",
+        o: "#c9d4ea"
+      },
+      bild: [
+        "..........kk................",
+        "........kkwwkkkkk...........",
+        "......kkwwwwwwwwwk..........",
+        ".....kwwwwwwwowwwwk.........",
+        "....kwwwwwwwwwwwwwkk........",
+        "...kwwwwwwwwwwwwwwwwk.......",
+        "...kwwwwwwwwowwwwwwwwk......",
+        "....kwwwowwwwwwwowwwwk......",
+        ".....kwwwwwwwwwwwwwwkkkkk...",
+        ".....kmwwdhmmdmwwddmmmmmmk..",
+        ".....kmwwdhmmdmwwddmmmmddk..",
+        ".....kmwwdhmmdmddddkkkkddk..",
+        ".....kmmwdhmmdmddddk..kddk..",
+        ".....kmmhdhmmdmddddk..kddk..",
+        ".....kmmhdhmmdmddddk..kddk..",
+        ".....kmmhdhmmdmddddk..kddk..",
+        ".....kmmhdhmmdmddddk..kddk..",
+        ".....kmmhdhmmdmddddkkkkddk..",
+        ".....kmmhdhmmdmddddddddddk..",
+        ".....kmmhdhmmdmdddddddddk...",
+        ".....kmmhdhmmdmddddkkkkk....",
+        ".....kmmhhhmmmmddddk........",
+        "....kdddddddddddddddk.......",
+        "....kdddddddddddddddk.......",
+        "...khhhhhmmmmmmmmmmmmk......",
+        "...kmmmmmmmmmmmmmmmmmk......",
+        "....kkkkkkkkkkkkkkkkk.......",
+        "............................"
+      ]
+    },
+    L: {
+      name: "Das silberne Segelohr",
+      farben: {
+        k: "#05060f",
+        h: "#ffffff",
+        m: "#c3cede",
+        d: "#7d8bab",
+        p: "#ffb3c7",
+        q: "#e0708f",
+        B: "#2a5cff",
+        b: "#142f9a"
+      },
+      bild: [
+        "............................",
+        "...kkkkk............kkkkk...",
+        "..kmmmmmk..........kdddddk..",
+        ".kmmmmmmmkkkkkkkkkkdddddddk.",
+        "kmmpppphhhhhhhhhhhhhhppppddk",
+        "kmmpqpppmmhhmmmmddddpppqpddk",
+        "kmpqqqppmmhhmmmmddddppqqqpdk",
+        "kmpqqqqpmmhhmmmmddddpqqqqpdk",
+        "mmpqqqqpmmhkkmmkkdddpqqqqpdd",
+        "kmpqqqqpmmhkkmmkkdddpqqqqpdk",
+        "kmpqqqppmmhhmmmmddddppqqqpdk",
+        "kmmpqpppmmmhhmmmddddpppqpddk",
+        "kmmppppmmmmhkkkkdddddppppddk",
+        ".kmmmmmmmmmhhmmmddddddddddk.",
+        "..kmmmmmkkmhhmmdddkkdddddk..",
+        "...kkkkk..kmhmmddk..kkkkk...",
+        "...........kmhmdk...........",
+        "...........kddddk...........",
+        "...........kmhmdk...........",
+        "...........kmhmdk...........",
+        ".........kkmhmmddkk.........",
+        "........kmmhhmmmdddk........",
+        ".......kmmhhmmmmddddk.......",
+        ".......kBBBBBBBBBBBBk.......",
+        ".......kBBBBBBBBBBBBk.......",
+        "......kbbbbbbbbbbbbbbk......",
+        "......kbbbbbbbbbbbbbbk......",
+        ".......kkkkkkkkkkkkkk......."
+      ]
+    },
+    C: {
+      name: "Der königliche Eierbecher",
+      farben: {
+        k: "#05060f",
+        h: "#ffc2f0",
+        m: "#e044b8",
+        d: "#8c1a75",
+        y: "#ffd21f",
+        w: "#fff3dc",
+        W: "#ffffff",
+        o: "#d9b98c"
+      },
+      bild: [
+        "............kkkk............",
+        "...........kwwwwk...........",
+        "..........kwwwwwwk..........",
+        ".........kwwwwwwwwk.........",
+        "........kwwWWwwwwwwk........",
+        "........kwWWWWwwwwwk........",
+        "........kwWWWWwwwwwk........",
+        ".......kwwwWWwwwwwwwk.......",
+        ".......kwwowwwowwwowk.......",
+        ".......kwwwwowwwowwwk.......",
+        "......kkkwwwwwwwwwwkkk......",
+        ".....kyyyyyyyyyyyyyyyyk.....",
+        ".....kmmhyyhmyymmyydddk.....",
+        "......kmmyyhmyymdyyddk......",
+        "......kyyyyyyyyyyyyyyk......",
+        ".......kmmhhmmmmddddk.......",
+        "........kmmhhmmmdddk........",
+        ".........kkmhmmddkk.........",
+        "...........kkmdkk...........",
+        "............kmdk............",
+        "...........kmhmdk...........",
+        "............kmdk............",
+        "..........kkmhmdkk..........",
+        "........kkmhhmmdddkk........",
+        ".......kmmhhmmmmddddk.......",
+        "......kyyyyyyyyyyyyyyk......",
+        ".......kkkkkkkkkkkkkk.......",
+        "............................"
+      ]
+    },
+    U: {
+      name: "Der bronzene Schirmständer",
+      farben: {
+        k: "#05060f",
+        h: "#ffc08a",
+        m: "#d2752f",
+        d: "#874014",
+        y: "#3fe3ea",
+        Y: "#1a8c9a",
+        b: "#b9c0e6",
+        r: "#d8232a",
+        w: "#ffffff",
+        u: "#7a3df0"
+      },
+      bild: [
+        "................kkkk........",
+        "...............kbbbbk.......",
+        "........k.....kbkkkbk.......",
+        ".......kbk....kbk.kbk.......",
+        ".......krrk...kbk.kbk.......",
+        ".......krrk...kbk.kbk.......",
+        "......kwwwk...kbkkuuuk......",
+        "......kwwwk...kbkkuuuk......",
+        "......krrrk...kbkkuuuk......",
+        ".....krrrrk...kbkkuuuk......",
+        ".....kwwwwwkkkkkkkuuukk.....",
+        "....kyyyyyyyyyyyyyyyyyyk....",
+        "....kYYYYYYYYYYYYYYYYYYk....",
+        ".....kmmhhhhmmmmmdddddk.....",
+        "......kmmhhhmmmmdddddk......",
+        "......kmmhhhmmmmdddddk......",
+        "......kmmyhhmymmdydddk......",
+        ".......kmyyhmyymdyydk.......",
+        ".......kmyyhmyymdyydk.......",
+        ".......kmmyhmmymddydk.......",
+        "......kmmhhhmmmmdddddk......",
+        "......kmmhhhmmmmdddddk......",
+        "......kmmhhhmmmmdddddk......",
+        ".....kmmhhhhmmmmmdddddk.....",
+        ".....kmmhhhhmmmmmdddddk.....",
+        "....kyyyyyyyyyyyyyyyyyyk....",
+        "....kYYYYYYYYYYYYYYYYYYk....",
+        ".....kkkkkkkkkkkkkkkkkk....."
+      ]
+    }
+  };
+
   // src/datenbank/vereine.json
   var vereine_default = [
     { id: "weissbierhausen", name: "FC Weißbierhausen", kurz: "Weißbierhausen", silben: "Weißbier|hausen", liga: "d1", farbe1: "#d8232a", farbe2: "#ffffff", staerke: 7.9, stadion: 63e3 },
@@ -10467,6 +11080,113 @@ button.breit {
   }
   var umzug = (h) => (Object.keys(h.mit || {}).length ? " Deine Mitarbeiter ziehen mit um." : "") + neuerChef(h.club);
 
+  // src/kern/finale.js
+  var FAELLT = 0.4;
+  var elf = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
+  function kapitaen(x) {
+    const e = elf(x), aelteste = [...e].sort((a, b) => b.age - a.age)[0];
+    return e.find((p) => p.t === "chef") || e.find((p) => p.t === "stein") || aelteste;
+  }
+  function namen(m, i) {
+    const [x, y] = [m.s[i], m.s[1 - i]], a = kapitaen(x);
+    return {
+      v: x.c.s,
+      g: y.c.s,
+      a: a?.n || "Der Zeugwart",
+      b: waehle(elf(x).filter((p) => p !== a))?.n || "Der Busfahrer",
+      d: kapitaen(y)?.n || "Der Zeugwart"
+    };
+  }
+  var zeile = (texte, m, i) => fuelle(waehleFrisch(texte), namen(m, i), i);
+  var einlauf = (m) => [["kurven", "fans"], ["mannschaften"], ["hymne", "rekorder"], ["panne", "rekorder"], ["handschlag"]].map(
+    ([k, bild2]) => ({ ...zeile(finale_default.einlauf[k], m, 0), bild: bild2 })
+  );
+  function siegerehrung(m, w) {
+    const e = finale_default.ehrung, faellt = zufall() < FAELLT, schritt = (texte, bild2, titel2, seite = w) => ({ ...zeile(texte, m, seite), bild: bild2, titel: titel2 }), heimkehr = [w, 1 - w].filter((i) => m.s[i].hu).map(
+      (i) => i === w ? schritt(finale_default.heimkehr.balkon, "balkon", "Empfang am Rathaus") : schritt(finale_default.heimkehr.trost, "bus", "Die Heimfahrt", i)
+    );
+    if (faellt) m.delle = namen(m, w).a;
+    return [
+      schritt(e.medaillen, "medaillen", "Siegerehrung"),
+      schritt(e.podest, "kiste", "Gleich …"),
+      schritt(faellt ? e.faellt : e.hoch, faellt ? "delle" : "pokal", faellt ? "Oh nein!" : "Da ist das Ding!"),
+      schritt(faellt ? e.feierdelle : e.feier, faellt ? "delle" : "pokal", "Pokalsieger!"),
+      ...heimkehr
+    ];
+  }
+  function finalbericht(m, { gewonnen, c, o, h, pokal }) {
+    const z = finale_default.zeitung, setze = (texte) => waehle(texte).replace(/{(\w)}/g, (_, k) => ({ c: c.s, o: o.s, m: h.n, p: pokal, a: m.delle })[k]);
+    return gewonnen ? [setze(z.sieg), setze(z.siegtext), ...m.delle ? [setze(z.delle)] : []] : [setze(z.niederlage), setze(z.niederlagetext)];
+  }
+
+  // src/kern/saisonfeier.js
+  var PANNE = 0.4;
+  var istUneinholbar = (tab, gespielt) => tab[0].p - tab[1].p > PUNKTE_SIEG * (SPIELTAGE - gespielt);
+  var warInGefahr = (tab, club) => {
+    const platz = tab.findIndex((z) => z.i === club), strich = tab.length - AUFSTEIGER;
+    return platz >= strich || tab[platz].p - tab[strich].p < PUNKTE_SIEG;
+  };
+  function feieranlass(S, club) {
+    const l = ligaVon(S, club), n = l.res.length, tab = berechneTabelle(S, l), davor = berechneTabelle(S, l, n - 1), platz = tab.findIndex((z) => z.i === club);
+    if (n < SPIELTAGE)
+      return !platz && istUneinholbar(tab, n) && !(davor[0].i === club && istUneinholbar(davor, n - 1)) ? "vorzeitig" : null;
+    if (!platz) return "meister";
+    if (platz < AUFSTEIGER && l.id !== "d1") return "aufstieg";
+    if (platz >= tab.length - AUFSTEIGER) return "abstieg";
+    return warInGefahr(davor, club) ? "rettung" : null;
+  }
+  function schritte(S, art, x, h) {
+    const l = ligaVon(S, x.ci), a = kapitaen(x), b = waehle(x.xi.map((id) => spielerVon(x.c, id)).filter((p) => p && p !== a)), namen2 = { v: x.c.s, a: a?.n || "Der Zeugwart", b: b?.n || "Der Busfahrer", m: h.n }, zeile4 = (texte, bild2, titel2, ex) => ({ ...fuelle(waehleFrisch(texte), namen2, 0), bild: bild2, titel: titel2, ...ex }), t = saison_default[art], { name } = ligadaten(l.id), aufstieg = [
+      zeile4(saison_default.aufstieg.jubel, "jubel", "Aufstieg!"),
+      zeile4(saison_default.aufstieg.markt, "markt", "Fest am Marktplatz")
+    ];
+    if (art === "vorzeitig")
+      return [zeile4(t.dusche, "dusche", "Vorzeitig Meister!"), zeile4(t.warten, "kiste", "Geduld …")];
+    if (art === "aufstieg") return aufstieg;
+    if (art === "rettung")
+      return [zeile4(t.sturm, "jubel", "Klassenerhalt!"), zeile4(t.traenen, "jubel", "Freudentränen")];
+    if (art === "abstieg") return [zeile4(t, "bus", "Abgestiegen")];
+    const panne = zufall() < PANNE, tab = berechneTabelle(S, l, SPIELTAGE - 1), trocken = !(tab[0].i === x.ci && istUneinholbar(tab, SPIELTAGE - 1));
+    return [
+      zeile4(t.podest, "kiste", `Meister der ${name.replace(" ", " ")}`),
+      zeile4(panne ? t.panne : t.hoch, panne ? "delle" : "pokal", panne ? "Hoppla!" : "Da ist das Ding!"),
+      ...trocken ? [zeile4(t.dusche, "dusche", "Bierdusche!")] : [],
+      ...l.id === "d1" ? [zeile4(t.korso, "korso", "Autokorso")] : aufstieg.slice(1),
+      zeile4(t.balkon, "balkon", "Meisterfeier", { rede: true })
+    ];
+  }
+  function bereiteFeiernVor(S, day) {
+    S.feiern = [];
+    for (const h of S.hum) {
+      const x = day.flatMap((m) => m.s).find((q) => q.hu && q.ci === h.club), art = x && !h.gefeuert && feieranlass(S, h.club);
+      if (!art) continue;
+      S.feiern.push({ art, club: h.club, liga: ligaVon(S, h.club).id, nr: 0, schritte: schritte(S, art, x, h) });
+      if (art === "vorzeitig")
+        h.news.unshift(waehle(saison_default.schlagzeile).replace("{c}", x.c.s).replace("{m}", h.n));
+    }
+  }
+  function halteRede(S, f, nr) {
+    const l = f.schritte[f.nr], h = S.hum.find((q) => q.club === f.club);
+    if (!l.rede) return;
+    const { faelle, knopf: knopf2 } = saison_default.reden[nr], fall = Math.floor(zufall() * faelle.length);
+    h.rede = { nr, fall };
+    f.schritte[f.nr] = { ...fuelle(faelle[fall].ergebnis, { m: h.n }, 0), bild: "balkon", titel: knopf2 };
+  }
+  var NAMEN = { fan: "Fans", board: "Vorstand", form: "Form der Mannschaft" };
+  function wirkeRede(S, h) {
+    if (!h.rede) return [];
+    const { wirkung: wirkung2 } = saison_default.reden[h.rede.nr].faelle[h.rede.fall], c = S.clubs[h.club];
+    delete h.rede;
+    for (const k of ["fan", "board"]) if (wirkung2[k]) aendereStimmung(c, k, wirkung2[k], "Deine Meisterrede");
+    if (wirkung2.form) aendereAlle(c, "form", wirkung2.form);
+    const folge = Object.entries(wirkung2).map(([k, v]) => `${NAMEN[k]} ${v > 0 ? "besser" : "schlechter"}`);
+    return [saison_default.nachklang.replace("{folge}", folge.join(", "))];
+  }
+  function fazit(S, h, { platz, ziel, art }) {
+    const sorte = saison_default.fazit[art] ? art : platz < ziel ? "uebertroffen" : platz === ziel ? "erreicht" : "verfehlt", texte = saison_default.fazit[sorte];
+    return texte[(S.season * 7 + h.club) % texte.length];
+  }
+
   // src/kern/kurztexte.js
   var AUSGAENGE = [
     ["Abseits", /^Abseits|^Fahne oben/],
@@ -11778,6 +12498,8 @@ button.breit {
     archiv.push(packeSaison(S, S.vor));
     delete S.auslandspokal;
     delete S.rauf;
+    delete S.feiern;
+    delete S.seite;
     for (const w of wechsel) {
       const oben = S.ligen.find((l) => l.id === w.oben), unten = S.ligen.find((l) => l.id === w.unten);
       oben.cl = oben.cl.filter((i) => !w.ab.includes(i)).concat(w.auf);
@@ -11831,6 +12553,7 @@ button.breit {
       zieheEreignis(S, h);
       h.news = [
         (neu.get(h.club) || (h.gefeuert ? "Neuer Verein, neues Glück, alter Kaffee. " : "Neue Saison, neues Glück, alter Kaffee. ")) + "Ziel des Vorstands: Platz " + saisonziel(S, h.club) + ".",
+        ...wirkeRede(S, h),
         ...sommer.get(h.club) || []
       ];
       delete h.gefeuert;
@@ -12352,45 +13075,6 @@ button.breit {
   }
   var ratlos = (h) => waehleFrisch(spieltexte_default.coratlos).replace("{n}", mitarbeiterAuf(h, "co").name);
 
-  // src/kern/finale.js
-  var FAELLT = 0.4;
-  var elf = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
-  function kapitaen(x) {
-    const e = elf(x), aelteste = [...e].sort((a, b) => b.age - a.age)[0];
-    return e.find((p) => p.t === "chef") || e.find((p) => p.t === "stein") || aelteste;
-  }
-  function namen(m, i) {
-    const [x, y] = [m.s[i], m.s[1 - i]], a = kapitaen(x);
-    return {
-      v: x.c.s,
-      g: y.c.s,
-      a: a?.n || "Der Zeugwart",
-      b: waehle(elf(x).filter((p) => p !== a))?.n || "Der Busfahrer",
-      d: kapitaen(y)?.n || "Der Zeugwart"
-    };
-  }
-  var zeile = (texte, m, i) => fuelle(waehleFrisch(texte), namen(m, i), i);
-  var einlauf = (m) => [["kurven", "fans"], ["mannschaften"], ["hymne", "rekorder"], ["panne", "rekorder"], ["handschlag"]].map(
-    ([k, bild2]) => ({ ...zeile(finale_default.einlauf[k], m, 0), bild: bild2 })
-  );
-  function siegerehrung(m, w) {
-    const e = finale_default.ehrung, faellt = zufall() < FAELLT, schritt = (texte, bild2, titel2, seite = w) => ({ ...zeile(texte, m, seite), bild: bild2, titel: titel2 }), heimkehr = [w, 1 - w].filter((i) => m.s[i].hu).map(
-      (i) => i === w ? schritt(finale_default.heimkehr.balkon, "balkon", "Empfang am Rathaus") : schritt(finale_default.heimkehr.trost, "bus", "Die Heimfahrt", i)
-    );
-    if (faellt) m.delle = namen(m, w).a;
-    return [
-      schritt(e.medaillen, "medaillen", "Siegerehrung"),
-      schritt(e.podest, "wartet", "Gleich …"),
-      schritt(faellt ? e.faellt : e.hoch, faellt ? "delle" : "pokal", faellt ? "Oh nein!" : "Da ist das Ding!"),
-      schritt(faellt ? e.feierdelle : e.feier, faellt ? "delle" : "pokal", "Pokalsieger!"),
-      ...heimkehr
-    ];
-  }
-  function finalbericht(m, { gewonnen, c, o, h, pokal }) {
-    const z = finale_default.zeitung, setze = (texte) => waehle(texte).replace(/{(\w)}/g, (_, k) => ({ c: c.s, o: o.s, m: h.n, p: pokal, a: m.delle })[k]);
-    return gewonnen ? [setze(z.sieg), setze(z.siegtext), ...m.delle ? [setze(z.delle)] : []] : [setze(z.niederlage), setze(z.niederlagetext)];
-  }
-
   // src/kern/sensation.js
   var CHANCENLOS = -0.6;
   var AMATEUR = 4;
@@ -12516,6 +13200,7 @@ button.breit {
       loseAufsteiger(S);
     }
     S.ergebnis = null;
+    bereiteFeiernVor(S, day);
     if (rueckrundeBeginnt(S))
       S.hum.forEach((h) => {
         neueBandenrunde(S, h);
@@ -12832,7 +13517,7 @@ button.breit {
   var alsStaerke = (s) => s.toFixed(1).replace(".", ",");
   var namensschild = (name, trikot2) => `<span class="schild" style="${trikotfarben(trikot2)}">${sicher(name)}</span>`;
   var PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
-  var zeilentext = (l) => l.teile ? l.teile.map((x) => x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, zustand.partie.trikots[l.g][x.s]))).join("").replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>') : sicher(l.t);
+  var zeilentext = (l, farben) => l.teile ? l.teile.map((x) => x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, (farben || zustand.partie.trikots[l.g])[x.s]))).join("").replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>') : sicher(l.t);
   var mitPfeil = (pfeil2, schild) => pfeil2 ? `<span class="fest">${PFEILE[pfeil2]}${schild}</span>` : schild;
   function mannschaftszeile(x, k, stuecke) {
     const { d, min } = zustand.partie, g = d.findIndex((m) => m.s.includes(x)), s = d[g].s.indexOf(x), teile = stuecke.map((q) => q.n == null ? q : { ...q, s });
@@ -13006,18 +13691,18 @@ button.breit {
     zustand.markiert = null;
   }
 
+  // src/oberflaeche/trophaeen.js
+  var trophaeenname = (id) => trophaeen_default[id].name;
+  function trophaee(id, klasse = "") {
+    const { farben, bild: bild2, name } = trophaeen_default[id], teile = bild2.flatMap(
+      (zeile4, y) => [...zeile4.matchAll(/([^.])\1*/g)].map(
+        ({ 0: lauf, 1: farbe2, index }) => `<path fill="${farben[farbe2]}" d="M${index} ${y}h${lauf.length}v1h-${lauf.length}z"/>`
+      )
+    );
+    return `<svg class="trophaee ${klasse}" viewBox="0 0 ${bild2[0].length} ${bild2.length}" shape-rendering="crispEdges" role="img" aria-label="${sicher(name)}">${teile.join("")}</svg>`;
+  }
+
   // src/bereiche/siegerehrung.js
-  var POKAL3 = String.raw`
- .-=========-.
- \'-=======-'/
- _|   .=.   |_
-((|   {1}   |))
- \|   /|\   |/
-  \__ '-' __/
-    _') ('_
-  _/_______\_
- /___________\
-`;
   var BILDER = {
     rekorder: String.raw`
       ______________
@@ -13034,17 +13719,6 @@ button.breit {
 ( =2= ) ( =2= ) ( =2= )
  '-.-'   '-.-'   '-.-'
 `,
-    wartet: String.raw`
-      .-=====-.
-     /  ? ? ?  \
-    /           \
-   /_/\_/\_/\_/\_\
- ___________________
-|___________________|
-   ||           ||
-`,
-    pokal: `  *    .   *    .    *
-.   *    .    *    .${POKAL3.replace(/\n(?=.)/g, "\n   ")}`,
     balkon: String.raw`
           |>
      _____|_____
@@ -13065,19 +13739,55 @@ button.breit {
  |____________________|___|
 ___(_)__(_)________(_)_____
 `,
-    delle: String.raw`
-        .-==.__
- KLONG!  \'-=='=-.
-     __   |  .=. /_
-   ((  \  /  {1}  <  ))
-        \/  /|\  \_/
-   *     \__'-'__/
-     *    _')('_
-        _/_____\_ ,o
-       /____  ___\
+    dusche: String.raw`
+    .  o  .  o   .
+   _______________
+  |=-=-=-=-=-=-=-=|__
+  |               |  \
+  |   P R O S T   |  |
+  |               |__/
+  |_______________|
+   ' , ' ,  ' , '
+    '  ,  '  ,  '
+        \o_o/
+`,
+    korso: String.raw`
+  TUUUT!       TUUUT!
+     \o/ \o/
+    __|___|__     ____
+  _/__|__|___\_ _/__|_\_
+ |_ __   __ __||_ __ _ _|
+__(_)______(_)___(_)_(_)__
+`,
+    markt: String.raw`
+ v^v^v^v^v^v^v^v^v^v^v
+ |   ___________     |
+ |  | FREIBIER! |    |
+ |  |___________|    |
+ |   \o/  o/  \o     |
+ |____|___|____|_____|
+  \o/ \o/ \o/ \o/ \o/
+`,
+    jubel: String.raw`
+   *   .   *   .   *
+ \o/  \o/ _  _ \o/ \o/
+  |  \o/ (_)/ \ | \o/
+ / \  |  \o/ \o/   |
+  \o/ / \  |   |  / \
+   |  \o/ / \ / \ \o/
+  / \  |  \o/ \o/  |
+`,
+    kiste: String.raw`
+      .-=====-.
+     /  ? ? ?  \
+    /           \
+   /_/\_/\_/\_/\_\
+ ___________________
+|___________________|
+   ||           ||
 `
   };
-  var bild = (art) => `<pre class="zeichnung ${art}" aria-hidden="true">${sicher(BILDER[art].replace(/^\n|\n$/g, ""))}</pre>`;
+  var bild = (art, id) => art === "pokal" || art === "delle" ? `<figure class="hoch">${art === "delle" ? '<b class="klong">KLONG!</b>' : ""}${trophaee(id, art === "delle" ? "delle" : "")}<figcaption>${trophaeenname(id)}</figcaption></figure>` : `<pre class="zeichnung ${art}" aria-hidden="true">${sicher(BILDER[art].replace(/^\n|\n$/g, ""))}</pre>`;
   var endspiele = () => zustand.partie.hg.filter((g) => zustand.partie.d[g].finale && siegerVon(zustand.partie.d[g]) != null);
   function beginne(g) {
     const m = zustand.partie.d[g];
@@ -13085,10 +13795,28 @@ ___(_)__(_)________(_)_____
   }
   var naechstes = () => endspiele().find((g) => g > zustand.partie.ehrung.g);
   function zeigeEhrung() {
-    const { g, nr, schritte } = zustand.partie.ehrung, m = zustand.partie.d[g], l = schritte[nr], letzter = nr === schritte.length - 1, knopf2 = !letzter ? '<button class="go" data-a="ehrungweiter">Weiter</button><button data-a="ehrungende">Überspringen</button>' : naechstes() != null ? '<button class="go" data-a="ehrungende">Nächste Siegerehrung</button>' : '<button class="go" data-a="fin">Zu den Ergebnissen</button>';
-    return `<div class="head"><span class="y">${pokale_default[m.wb].name}, Finale</span><span>Saison ${zustand.spiel.season}</span></div><div class="box ehrung ${l.bild}"><h1>${l.titel}</h1>${bild(l.bild)}<p class="t" role="status">${zeilentext({ ...l, g })}</p>${["pokal", "delle", "balkon"].includes(l.bild) ? raenge(g, siegerVon(m)) : ""}</div>${fussleiste(knopf2)}`;
+    const { g, nr, schritte: schritte2 } = zustand.partie.ehrung, m = zustand.partie.d[g], l = schritte2[nr], letzter = nr === schritte2.length - 1, knopf2 = !letzter ? '<button class="go" data-a="ehrungweiter">Weiter</button><button data-a="ehrungende">Überspringen</button>' : naechstes() != null ? '<button class="go" data-a="ehrungende">Nächste Siegerehrung</button>' : '<button class="go" data-a="fin">Zu den Ergebnissen</button>';
+    return `<div class="head"><span class="y">${pokale_default[m.wb].name}, Finale</span><span>Saison ${zustand.spiel.season}</span></div><div class="box ehrung ${l.bild}"><h1>${l.titel}</h1>${bild(l.bild, m.wb)}<p class="t" role="status">${zeilentext({ ...l, g })}</p>${["pokal", "delle", "balkon"].includes(l.bild) ? raenge(g, siegerVon(m)) : ""}</div>${fussleiste(knopf2)}`;
+  }
+  var FROH = ["pokal", "delle", "dusche", "korso", "markt", "jubel", "balkon"];
+  function zeigeFeier() {
+    const S = zustand.spiel, f = S.feiern[0], c = S.clubs[f.club], h = S.hum.find((q) => q.club === f.club), farben = trikots(c, c), l = f.schritte[f.nr], letzter = f.nr === f.schritte.length - 1, knopf2 = letzter ? '<button class="go" data-a="feierende">Weiter</button>' : '<button class="go" data-a="feierweiter">Weiter</button><button data-a="feierende">Überspringen</button>', reden = saison_default.reden.map((r, i) => `<button data-a="meisterrede" data-v="${i}" class="kachel">${r.knopf}<small>${r.folge}</small></button>`).join("");
+    return `<div class="head"><span class="y">${sicher(h.n)}, ${ligadaten(f.liga).name}</span><span>Saison ${S.season}</span></div><div class="box ehrung ${l.bild}"><h1>${l.titel}</h1>${bild(l.bild, f.liga)}<p class="t" role="status">${zeilentext(l, farben)}</p>${l.rede ? `<div class="reden">${reden}</div>` : FROH.includes(l.bild) ? `<div class="raenge" aria-hidden="true"><span style="${trikotfarben(farben[0])}">\\o/ \\o/ \\o/ \\o/</span></div>` : ""}</div>${l.rede ? "" : fussleiste(knopf2)}`;
   }
   var aktionen = {
+    feierweiter() {
+      const [f] = zustand.spiel.feiern;
+      if (f.nr < f.schritte.length - 1) f.nr++;
+    },
+    /** Überspringen führt erst zum letzten Bild, dort wartet beim Meister die Rede */
+    feierende() {
+      const { feiern } = zustand.spiel, [f] = feiern;
+      if (f.nr < f.schritte.length - 1) f.nr = f.schritte.length - 1;
+      else feiern.shift();
+    },
+    meisterrede(nr) {
+      halteRede(zustand.spiel, zustand.spiel.feiern[0], +nr);
+    },
     ehrung() {
       beginne(endspiele()[0]);
     },
@@ -14447,14 +15175,14 @@ ___(_)__(_)________(_)_____
       {
         name: "Deutschland",
         titel: [
-          ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id]]),
-          [pokale_default.P.kurz, (e) => e.sieger.P]
+          ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id], id]),
+          [pokale_default.P.kurz, (e) => e.sieger.P, "P"]
         ]
       }
     ],
     [
       "ehre-eu",
-      { name: "Europa", titel: ["L", "C", "U"].map((k) => [pokale_default[k].kurz, (e) => e.sieger[k]]) }
+      { name: "Europa", titel: ["L", "C", "U"].map((k) => [pokale_default[k].kurz, (e) => e.sieger[k], k]) }
     ],
     ...ligen_default.filter((l) => !istDeutsch(l.id)).map(({ id, land }) => [
       `ehre-${id}`,
@@ -14645,9 +15373,9 @@ ___(_)__(_)________(_)_____
     return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet die nächste Runde hier gleich nach der Auslosung." : ""}</p>`;
   }
   function ansichtEhrentafel(k) {
-    const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger]) => {
+    const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger, bild2]) => {
       const i = sieger(e), marke = markierer(e.hum.map(([c]) => c));
-      return `<div><small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
+      return `<div>${bild2 ? trophaee(bild2) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
     };
     return ehrentafel(zustand.spiel).map(
       (e) => `<div class="ehre"><h2>Saison ${e.season}</h2>${EHRENTAFEL[k].titel.map((t) => zeile4(e, t)).join("")}</div>`
@@ -14755,24 +15483,6 @@ ___(_)__(_)________(_)_____
     const S = zustand.spiel, weiter = vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";
     return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${weiter}</button>`)}`;
   }
-  function fazit(q, wechsel, felder) {
-    const S = zustand.spiel, k = tabellenplatz(S, q.club), liga3 = ligadaten(ligaVon(S, q.club).id), runter = wechsel.find((w) => w.ab.includes(q.club)), text = wechsel.some((w) => w.auf.includes(q.club)) ? "AUFSTIEG! Der Rathausbalkon ist reserviert." : runter ? runter.unten === AMATEURE ? "Abstieg zu den Amateuren! Dein Schreibtisch steht schon auf dem Parkplatz. Nächste Saison musst du woanders anfangen." : "Abstieg. Der Vorstand möchte „mal reden“. Laut." : k === 1 ? "Bierdusche! Der Anzug ist hin." : k <= saisonziel(S, q.club) ? "Vorstandsziel erreicht, es gibt Schnittchen." : "Der Vorstand möchte „mal reden“.", pokal = Object.keys(felder).find((p) => felder[p].includes(q.club)), europa = pokal ? ` Nächste Saison: ${pokale_default[pokal].name}.` : "";
-    if (q.gefeuert)
-      return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: <span class="r">ENTLASSEN!</span> Der Vorstand von ${sicher(q.gefeuert.von)} hatte kein Vertrauen mehr. Nächste Saison sitzt du auf der Bank von ${sicher(S.clubs[q.club].n)}.</p>`;
-    return `<p style="margin-top:8px"><span class="y">${sicher(q.n)}</span>: Platz ${k} in der ${liga3.name} mit ${sicher(S.clubs[q.club].s)}. ${text}${europa}</p>`;
-  }
-  function ansichtSaisonende() {
-    const S = zustand.spiel, erste = S.ligen[0], meister = (l) => S.clubs[berechneTabelle(S, l)[0].i], [[koenig, , treffer]] = torjaeger(S, erste), wechsel = aufUndAbstieg(S), ende = rueckblick(S), felder = europafelder(ende), namen2 = (l) => l.map((i) => sicher(S.clubs[i].s)).join(", ");
-    return `<div class="box"><h1>Meister: ${sicher(meister(erste).n)}</h1><p style="margin-top:8px">Torschützenkönig: ${sicher(koenig)} mit ${treffer} Treffern.</p>${S.hum.map((q) => fazit(q, wechsel, felder)).join("")}</div>
- <div class="cols"><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten)?.name || "Amateure"}</p><p><span class="g">▲</span> ${namen2(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen2(w.ab)}</p>`).join("")}</div>
- <div class="box"><h2>Pokale und Ausland</h2>${S.eu ? Object.entries(pokale_default).map(
-      ([k, p]) => `<p>${p.name}: <span class="y">${!S.eu[k] ? "ab nächster Saison" : S.eu[k].sieger == null ? rundenname(k, rundennummer(S, k)) : sicher(S.clubs[S.eu[k].sieger].n)}</span></p>`
-    ).join("") : ""}${S.ligen.filter((l) => l !== erste && ligadaten(l.id).europaplaetze).map(
-      (l) => `<p><span class="c">${ligadaten(l.id).land}</span>: Meister ${sicher(meister(l).s)}, Pokalsieger ${sicher(S.clubs[ende.pokal[l.id][0]].s)}</p>`
-    ).join(
-      ""
-    )}</div></div>${ansicht5()}${fussleiste('<button class="go" data-a="season">Neue Saison</button>')}`;
-  }
   function insBuero() {
     zustand.bereit = false;
     zustand.reiter = "buero";
@@ -14786,10 +15496,78 @@ ___(_)__(_)________(_)_____
     vorb() {
       naechsteVorbereitungswoche(zustand.spiel);
       insBuero();
+    }
+  };
+
+  // src/bereiche/saisonende.js
+  var seitenzahl = (S) => S.hum.length + 2;
+  function bilanz(l, club) {
+    const b = { s: 0, u: 0, n: 0, tore: [0, 0] };
+    l.res.forEach(
+      (tag, k) => tag.forEach(([x, y], j) => {
+        const seite = l.fx[k][j].indexOf(club);
+        if (seite < 0) return;
+        const [e, g] = seite ? [y, x] : [x, y];
+        b[e > g ? "s" : e === g ? "u" : "n"]++;
+        b.tore[0] += e;
+        b.tore[1] += g;
+      })
+    );
+    return b;
+  }
+  var pokalweg = (S, club) => Object.entries(S.eu || {}).flatMap(([k, e]) => {
+    const nr = (e?.runden || []).findLastIndex((r) => r.some((p) => p.a === club || p.b === club));
+    if (nr < 0) return [];
+    const runde = rundenname(k, nr);
+    return [[k, e.sieger === club ? "gewonnen!" : runde === "Finale" ? "Finale verloren" : `raus, ${runde}`, e.sieger === club]];
+  });
+  var AUSBLICK = {
+    aufstieg: "Nächste Saison geht es eine Liga höher weiter.",
+    abstieg: "Nächste Saison geht es eine Liga tiefer weiter."
+  };
+  function eigeneSaison(h, felder, wechsel) {
+    const S = zustand.spiel, c = S.clubs[h.club], kopf3 = `<h1>${sicher(h.n)}</h1>`;
+    if (h.gefeuert)
+      return `<div class="box abschluss">${kopf3}<p><span class="r">ENTLASSEN!</span> Der Vorstand von ${sicher(h.gefeuert.von)} hatte kein Vertrauen mehr.</p><p>Nächste Saison sitzt du auf der Bank von <span class="c">${sicher(c.n)}</span>. Der Stuhl ist noch warm.</p></div>`;
+    const l = ligaVon(S, h.club), liga3 = ligadaten(l.id), tab = berechneTabelle(S, l), platz = tab.findIndex((z) => z.i === h.club) + 1, ziel = saisonziel(S, h.club), art = feieranlass(S, h.club), b = bilanz(l, h.club), [bester] = [...c.pl].sort((x, y) => y.g - x.g), [koenig] = torjaeger(S, l), runter = wechsel.find((w) => w.ab.includes(h.club)), europa = Object.keys(felder).find((p) => felder[p].includes(h.club)), ausblick = [
+      runter?.unten === AMATEURE ? "Der Verein muss zu den Amateuren, du suchst dir nächste Saison einen neuen." : art === "abstieg" ? AUSBLICK.abstieg : wechsel.some((w) => w.auf.includes(h.club)) ? AUSBLICK.aufstieg : "",
+      europa ? `Nächste Saison im ${pokale_default[europa].name}!` : ""
+    ].filter(Boolean), titel2 = [...platz === 1 ? [l.id] : [], ...pokalweg(S, h.club).filter(([, , ja]) => ja).map(([k]) => k)], zeile4 = (name, wert) => `<div><dt>${name}</dt><dd>${wert}</dd></div>`;
+    return `<div class="box abschluss">${kopf3}<p class="c">${sicher(c.n)}</p><p class="platz">Platz ${platz}</p><p>${liga3.name}, Ziel war Platz ${ziel}</p>${titel2.length ? `<div class="vitrine">${titel2.map((k) => `<figure>${trophaee(k)}<figcaption>${trophaeenname(k)}</figcaption></figure>`).join("")}</div>` : ""}<blockquote>„${fazit(S, h, { platz, ziel, art })}“<cite>${sicher(praesident(h.club).name)}, Präsident</cite></blockquote>${ausblick.map((t) => `<p class="${art === "abstieg" ? "r" : "g"}">${t}</p>`).join("")}</div>
+ <div class="box abschluss"><h2>Deine Saison</h2><dl>${[
+      zeile4("Bilanz", `${b.s} ${b.s === 1 ? "Sieg" : "Siege"}, ${b.u} Remis, ${b.n} ${b.n === 1 ? "Niederlage" : "Niederlagen"}`),
+      zeile4("Tore", b.tore.join(":")),
+      bester?.g ? zeile4("Bester Torschütze", `${sicher(bester.n)} (${bester.g})`) : "",
+      koenig ? zeile4(`Torschützenkönig der ${liga3.name}`, `${sicher(koenig[0])}, ${sicher(S.clubs[koenig[1]].s)} (${koenig[2]})`) : "",
+      ...pokalweg(S, h.club).map(([k, t, ja]) => zeile4(pokale_default[k].name, ja ? `<span class="y">${t}</span>` : t))
+    ].join("")}</dl></div>`;
+  }
+  function titelseite(ende, wechsel) {
+    const S = zustand.spiel, eigen = (i) => S.hum.some((h) => h.club === i && !h.gefeuert), verein2 = (i) => `<span class="${eigen(i) ? "y" : ""}">${sicher(S.clubs[i].s)}</span>`, namen2 = (l) => l.map(verein2).join(", "), zeile4 = (k, name, i) => `<li>${trophaee(k)}<div><small>${name}: ${trophaeenname(k)}</small>${i == null ? "noch nicht vergeben" : verein2(i)}</div></li>`, ausland = S.ligen.filter((l) => !DEUTSCHE_LIGEN.includes(l.id));
+    return `<div class="cols"><div class="box"><h2>Alle Titel</h2><ul class="titel">${DEUTSCHE_LIGEN.map((id) => zeile4(id, ligadaten(id).name, ende.tab[id][0].i)).join("")}${Object.entries(
+      pokale_default
+    ).map(([k, p]) => zeile4(k, p.name, S.eu?.[k]?.sieger)).join("")}</ul></div>
+ <div><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten)?.name || "Amateure"}</p><p><span class="g">▲</span> ${namen2(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen2(w.ab)}</p>`).join("")}</div>
+ <div class="box"><h2>Ausland</h2>${ausland.map(
+      (l) => `<p><span class="c">${ligadaten(l.id).land}</span>: Meister ${verein2(ende.tab[l.id][0].i)}, Pokalsieger ${verein2(ende.pokal[l.id][0])}</p>`
+    ).join("")}</div></div></div>`;
+  }
+  function ansichtSaisonende() {
+    const S = zustand.spiel, nr = S.seite || 0, letzte = seitenzahl(S) - 1, ende = rueckblick(S), wechsel = aufUndAbstieg(S), inhalt = S.hum[nr] ? eigeneSaison(S.hum[nr], europafelder(ende), wechsel) : nr < letzte ? titelseite(ende, wechsel) : ansicht5();
+    return `<div class="head"><span class="y">Saisonabschluss</span><span>Saison ${S.season} · ${nr + 1}/${letzte + 1}</span></div>${inhalt}${fussleiste(`${nr ? '<button data-a="abschluss" data-v="-1">Zurück</button>' : ""}<button class="go" ${nr < letzte ? 'data-a="abschluss" data-v="1">Weiter' : 'data-a="season">Neue Saison'}</button>`)}`;
+  }
+  var aktionen11 = {
+    /** Eine Seite vor (1) oder zurück (-1) */
+    abschluss(d) {
+      const S = zustand.spiel;
+      S.seite = Math.max(0, Math.min(seitenzahl(S) - 1, (S.seite || 0) + +d));
+      ordneTabellenseite();
     },
     season() {
       neueSaison(zustand.spiel);
-      insBuero();
+      zustand.bereit = false;
+      zustand.reiter = "buero";
+      ordneTabellenseite();
     }
   };
 
@@ -14891,7 +15669,7 @@ ___(_)__(_)________(_)_____
     const S = zustand.spiel, los = aktuell(), { k } = los, eigene2 = eigenePaarungen(S, k), runde = rundenname(k, rundennummer(S, k));
     return `<div class="head"><span class="y">Pokalauslosung</span><span>Saison ${S.season}</span></div><div class="box auslosung"><h1>${pokale_default[k].name}</h1><p class="c">${pokale_default[k].untertitel}</p><p>Auslosung: ${runde}, <span class="fest">${pokaldatum(termine(k).tage[0])}</span></p>${los.alles ? alle(los, eigene2) : ziehung(los, eigene2)}</div>`;
   }
-  var aktionen11 = {
+  var aktionen12 = {
     losziehen() {
       const los = aktuell();
       if (!los.dreht && los.schritt < 2) ziehe2(los);
@@ -15069,6 +15847,7 @@ ___(_)__(_)________(_)_____
     let h;
     if (!zustand.spiel) h = ansicht4();
     else if (zustand.partie) return zeichneSpieltag();
+    else if (zustand.spiel.feiern?.length) h = zeigeFeier();
     else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
     else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
     else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
@@ -15086,7 +15865,7 @@ ___(_)__(_)________(_)_____
     passeZeitungskopfAn();
     scrollTo(0, keep ? y : 0);
   }
-  var aktionen12 = {
+  var aktionen13 = {
     tab(v) {
       zustand.reiter = v;
       zustand.hilfe = false;
@@ -15116,7 +15895,7 @@ ___(_)__(_)________(_)_____
   };
 
   // src/main.js
-  var AKTIONEN = { ...aktionen12, ...aktionen7, ...aktionen11, ...aktionen3, ...aktionen9, ...aktionen4, ...aktionen6, ...aktionen2, ...aktionen8, ...aktionen5, ...aktionen10 };
+  var AKTIONEN = { ...aktionen13, ...aktionen7, ...aktionen12, ...aktionen3, ...aktionen9, ...aktionen4, ...aktionen6, ...aktionen2, ...aktionen8, ...aktionen5, ...aktionen10, ...aktionen11 };
   var OHNE_SPRUNG = [
     "num",
     "startfarbe",
