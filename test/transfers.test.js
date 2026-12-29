@@ -10,7 +10,7 @@ import { starteSpieltag } from "../src/kern/spielberechnung.js";
 import { spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import * as T from "../src/kern/transfers.js";
 import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
-import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { beginneWoche, schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
 
 const spiel = (...clubs) => neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
 const verein = (S, h) => S.clubs[h.club];
@@ -18,11 +18,13 @@ const mann = (x) => ({ pos: "M", age: 27, t: "", inj: 0, s: 6, ...x });
 
 function woche(S) {
   for (const h of S.hum) verein(S, h).board = 80;
+  if (S.phase === "result") beginneWoche(S);
   if (S.vorb) {
     spieleVorbereitungswoche(S);
     naechsteVorbereitungswoche(S);
   } else if (S.europawoche) schliesseEuropawocheAb(S, spieleDurch(S, starteEuropa(S)));
   else schliesseSpieltagAb(S, starteSpieltag(S));
+  if (S.phase === "result") beginneWoche(S);
 }
 
 /** Kauft den ersten Spieler, bei dem niemand auflegt, zur vollen Forderung. */
@@ -70,14 +72,14 @@ test("Offen ist der Markt nur in der Vorbereitung und zwei Wochen im Winter", ()
     offen = [];
   while (S.phase !== "end") {
     if (T.marktOffen(S)) {
-      offen.push(S.vorb ? "v" + S.vorb : S.rd);
+      offen.push(`${S.rd}/${S.vorb}`);
       const l = T.angebotFuer(S, S.hum[0]);
       for (const [pos, n] of Object.entries({ T: 2, A: 4, M: 4, S: 4 }))
         assert.ok(l.filter(({ p }) => p.pos === pos).length >= n, pos);
     } else assert.equal(S.markt.liste.length, 0);
     woche(S);
   }
-  assert.deepEqual([...new Set(offen)], ["v1", "v2", 17, 18]);
+  assert.deepEqual([...new Set(offen)], ["0/1", "0/2", "17/1", "17/2"]);
 });
 
 test("Kaufen: Geld, Kader, Ersatz beim Verkäufer, Eingespieltheit, höchstens vier Neue", () => {
@@ -193,8 +195,7 @@ test("Ein ungedeckter Scheck platzt, Gebote überleben das Fensterende um eine W
   assert.equal(S.markt.gebote.length, 1);
   verein(S, a).cash = 100;
   assert.match(T.schlageEin(S, b, nr), /nicht gedeckt/);
-  woche(S);
-  while (S.europawoche) woche(S);
+  while (!S.rd) woche(S);
   assert.equal(S.markt.gebote.length, 0);
 });
 
@@ -231,7 +232,7 @@ for (const v of ["v1", "v2"])
   test(`Alter Spielstand ${v} bekommt einen Transfermarkt`, async () => {
     const alt = JSON.parse(await readFile(new URL(`spielstand-${v}.json`, import.meta.url), "utf8")),
       S = aktualisiereSpielstand(alt);
-    assert.equal(S.v, 11);
+    assert.equal(S.v, 12);
     while (!T.marktOffen(S)) {
       woche(S);
       if (S.phase === "end") neueSaison(S);

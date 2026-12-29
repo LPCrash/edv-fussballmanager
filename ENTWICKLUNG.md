@@ -20,12 +20,22 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 - **Deutschland:** 1. bis 3. Liga mit je 18 Vereinen, drei Auf- und drei Absteiger. Drei Punkte pro Sieg. Aus der 3. Liga geht es zu den Amateuren (`amateure` in `liga.js`): kein Spielbetrieb, nur ein Topf aus 24 Vereinen. Drei davon steigen am Saisonende per Los auf (`loseAufsteiger`), Absteiger können zurückkehren. Heutige Amateure erkennt man an der fehlenden Liga, nie an `liga` in `vereine.json`.
 - **Ausland:** Erste Ligen aus England, Spanien, Italien, Frankreich, den Niederlanden, Portugal, Belgien, der Türkei und Schottland laufen im Hintergrund, nur mit Ergebnissen.
-- **OHA-Pokal (Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
-- **HUI-Pokal (Pokal der Pokalsieger):** 16 Teilnehmer: Pokalsieger, Titelverteidiger und Gäste. Spielt der Pokalsieger schon im OHA-Pokal, rückt der Finalist nach. Format wie im OHA-Pokal. Im Ausland laufen die Landespokale am Saisonende unsichtbar.
-- Wer für UFF-Plätze schon anderweitig qualifiziert ist, macht Platz für den Nächsten der Liga. Niemand spielt in zwei Europapokalen.
-- **UFF-Pokal:** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`uffplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
-- **PUH-Pokal (deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen (Aufsteiger der Amateure zuletzt) und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im HUI-Pokal.
+- **ESC-Pokal (Europas Stolzeste Champions, Pokal der Landesmeister):** 16 Teilnehmer: Meister, Titelverteidiger und Gäste aus kleineren Ländern. Finale in einem Spiel.
+- **EPS-Pokal (Europas Pokal-Sieger):** 16 Teilnehmer: Pokalsieger, Titelverteidiger und Gäste. Spielt der Pokalsieger schon im ESC-Pokal, rückt der Finalist nach. Format wie im ESC-Pokal. Im Ausland laufen die Landespokale am Saisonende unsichtbar.
+- Wer für IDE-Plätze schon anderweitig qualifiziert ist, macht Platz für den Nächsten der Liga. Niemand spielt in zwei Europapokalen.
+- **IDE-Pokal (Irgendwie Doch Europa):** 32 Teilnehmer: Plätze 2 bis 5 aus Deutschland, England, Spanien, Italien und Frankreich, Plätze 2 und 3 der übrigen Ligen (`europaplaetze` in `ligen.json`), Titelverteidiger und Gäste. Auch das Finale mit Hin- und Rückspiel.
+- **DAU-Pokal (Dorfplatz, Amateure, Underdogs, deutscher Pokal):** 64 Teilnehmer, ein Spiel pro Runde, Finale auf neutralem Platz. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 Vereine der drei Ligen (Aufsteiger der Amateure zuletzt) und zehn zufällige Amateurvereine, danach wird frei gelost. Amateure haben Heimrecht, Einnahmen werden geteilt. Der Sieger spielt im EPS-Pokal.
 - Bei Gleichstand zählen in Europa Auswärtstore doppelt, dann folgen Verlängerung und Elfmeterschießen. In der ersten Saison zählt dafür die Saison 0.
+
+- **Namen:** Im Code heißen die Pokale P, L, C und U. Bis 0.2.12.1 hießen sie PUH-, OHA-, HUI- und UFF-Pokal. `untertitel` ist die Bedeutung des Namens, `zeichen` der Buchstabe in der Tabelle, `art` die Erklärung hinter dem „?“.
+- **1. Runde im deutschen Pokal:** immer das erste Pflichtspiel der Saison, am Mittwoch vor dem 1. Spieltag (`TERMINE`, Tag 0). `eu.P.frueh` im Spielstand und `frueh` im Archiv stehen für diesen Termin. Saisons ohne das Zeichen haben sie nach dem 1. Spieltag.
+
+## Pokalauslosung
+
+- **Wann:** am Saisonanfang und nach jeder Runde, bevor das Büro öffnet, aber nur für Pokale, in denen noch ein Manager dabei ist. `losaus` in `europa.js` lost sofort aus und merkt den Pokal in `S.lose` vor. `src/bereiche/auslosung.js` zeigt nur, was feststeht, und ändert nichts an den Paarungen.
+- **Ablauf:** je Paarung eines Managers erst der eigene Verein, dann der Gegner, zuletzt alle Paarungen. Treffen zwei Manager aufeinander, ist es ein Los. Nach dem Neuladen beginnt der laufende Pokal von vorn, mit denselben Paarungen.
+- **Nichts verraten:** Solange ein Los verdeckt ist, lässt „Stats“ die neue Runde weg (`gezogenePokale` in `tabelle.js`).
+- **Texte** (`auslosung.json`): Losfeen, Sprüche zum Heimrecht (`eigener`) und zum Gegner (`gegner`). `{v}` ist der eigene Verein, `{g}` der Gegner.
 
 Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Termine und Regeln in `src/kern/europa.js`.
 
@@ -38,7 +48,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Kalender und Saisonspiele
 
-- **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, Winterpause nach dem 17. Spieltag bis 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend donnerstags. Testspiele haben kein eigenes Datum.
+- **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, Winterpause nach dem 17. Spieltag, Wintervorbereitung vom 6. bis 19. Januar, 18. Spieltag am 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend donnerstags. Testspiele haben kein eigenes Datum.
 - **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden, deren Gegner feststeht. Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv. „Stats“ öffnet mit diesem Reiter, die Seiten nach dem Spieltag und am Saisonende mit Liga oder Pokal.
 
 ## Aufstellung
@@ -51,7 +61,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Karten, Karriereende, Entlassung
 
-- **Karten** (`src/kern/karten.js`): Gelbe und Sperren zählen je Wettbewerb auf eigenen Konten: Liga (`yel`, `sus`), PUH-Pokal (`yelP`, `susP`), Europapokal (`yelE`, `susE`). Ein Spiel Pause gibt es nach der fünften, zweiten und dritten Gelben. Das Konto der Liga hieß schon früher so, deshalb gelten Karten und Sperren aus Spielständen bis 0.2.11.1 dort weiter.
+- **Karten** (`src/kern/karten.js`): Gelbe und Sperren zählen je Wettbewerb auf eigenen Konten: Liga (`yel`, `sus`), DAU-Pokal (`yelP`, `susP`), Europapokal (`yelE`, `susE`). Ein Spiel Pause gibt es nach der fünften, zweiten und dritten Gelben. Das Konto der Liga hieß schon früher so, deshalb gelten Karten und Sperren aus Spielständen bis 0.2.11.1 dort weiter.
 - **Rot:** Gelb-Rot sperrt ein Spiel, Notbremse zwei, grobes Foul drei, Tätlichkeit vier (`SPERREN`), nur im selben Wettbewerb. Bei Gelb-Rot wird die Gelbe aus diesem Spiel gestrichen (`streicheGelb`), bei glatt Rot zählt sie. Kommt Rot zur letzten Gelben vor der Sperre, zählt nur Rot, und der Spieler steht wieder eine Karte davor. Abgesessen wird nur, wenn der Verein in diesem Wettbewerb spielt. Im Sommer verfallen Gelbe und Gelbsperren, der Rest einer Rotsperre gilt in der neuen Saison weiter (`kartenImSommer`, Merker `rotL`, `rotP`, `rotE`). Testspiele sitzen nichts ab, und wer in der Liga gesperrt ist, fehlt auch dort.
 - **Welches Konto gilt**, sagt im Spiel `x.konto` und im Büro `naechstesKonto`. Es muss an `einsatzbereit`, `besteElf` und `ergaenzeElf` weitergegeben werden, ohne Angabe zählt die Liga. Gelbe stehen ab der ersten unter dem Namen, vor der drohenden Sperre in Rot. Wer im laufenden Spiel verwarnt ist (`x.yel`), hat auf der Trainerbank eine kleine Gelbe Karte neben dem Namen.
 - **Karriereende:** Mit 36 ist Schluss. Zur Winterpause steht es in der Zeitung und danach unter dem Namen (`hoertAuf`). Bei Computervereinen rückt Nachwuchs nach, bei Managern niemand: Kaderplanung ist ihre Sache. Das Büro warnt in der Vorbereitung. Fehlen am 1. Spieltag immer noch Spieler zu den Mindestzahlen (`fehlendeSpieler`), hilft je Lücke ein Amateur mit höchstens 2,0 Stärke aus.
@@ -115,7 +125,8 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Co-Trainer:** erkennt im Spiel die wirkliche Taktik mit 2, 5 oder 10 % je Minute (`beobachte`). Nach jeder Umstellung beginnt er von vorn, bis dahin gilt sein alter Stand. Ohne Co-Trainer erfährt man nichts. Alle Hinweise eines Spiels stehen in `x.hinweise` und mit Minute auf der Trainerbank, die Meldung im Spiel bleibt doppelt so lange stehen wie andere Texte (`dauer`).
 - **Physio:** lindert eine frische Verletzung mit 10, 20 oder 30 % sofort um eine Woche, später jede Woche mit 30, 50 oder 75 %. Es steht dann in der Zeitung. „Erholung“ verkürzt nur ältere Verletzungen.
 - **Rückkehr nach Verletzung** (`src/kern/verletzung.js`): `ausfall` zählt die Wochen, die jemand wirklich fehlt. Nach einer Woche kostet das 0,3 Form, nach zwei bis drei 1,5, ab vier 2,5 und dazu 25 % Fitness. Der Physio mildert den Einbruch um 20, 35 oder 50 %. In den ersten drei Einsätzen (`praxis`) kommt zusätzlich Form zurück. Die Zeitung meldet jeden Rückkehrer. Computervereine trifft es genauso, ohne Physio.
-- **Vorbereitung** (`testspiele.json`): Zwei Wochen vor dem 1. Spieltag, je ein Training und ein Testspiel. Karten und Tore zählen nicht, Verletzungen schon. Gehälter fallen keine an. Computervereine bereiten sich ebenfalls vor. Regeln in `src/kern/vorbereitung.js`.
+- **Winterpause:** Sind alle Spiele nach dem 17. Spieltag gespielt, beginnt `beginneWoche` in `woche.js` zwei Wochen Vorbereitung (`beginneWinter`). Sie laufen wie im Sommer über `S.vorb`, `istWinter` unterscheidet beide. Alle verlieren 6 Fitness (`WINTERSPECK`, im Sommer 12), Verletzungen heilen je Woche eine Woche ab, Sperren bleiben, Gehälter und Fernsehgeld ruhen, nur Testspiele bringen etwas ein. Ereignisse mit `winter` gibt es nur dann. Simuliert gehen Manager mit rund 80 % Fitness in die Rückrunde, etwa 5 Punkte mehr als vor der Pause.
+- **Vorbereitung im Sommer** (`testspiele.json`): Zwei Wochen vor der 1. Pokalrunde, je ein Training und ein Testspiel. Karten und Tore zählen nicht, Verletzungen schon. Gehälter fallen keine an. Computervereine bereiten sich ebenfalls vor. Regeln in `src/kern/vorbereitung.js`.
 
 ## Finanzen
 
@@ -129,7 +140,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Transfermarkt
 
-- **Fenster:** offen in beiden Wochen der Vorbereitung und vor den ersten zwei Spieltagen der Rückrunde. `neueMarktwoche` läuft nach jedem Liga-Spieltag und jeder Woche der Vorbereitung. Alles zum Markt steht in `S.markt`, Verhandlungen eines Managers in `h.verh`, Angebote für seine Spieler in `h.kauf`.
+- **Fenster:** offen in beiden Wochen der Vorbereitung im Sommer und in der Winterpause, sonst zu. `neueMarktwoche` läuft nach jedem Liga-Spieltag und jeder Woche der Vorbereitung. Alles zum Markt steht in `S.markt`, Verhandlungen eines Managers in `h.verh`, Angebote für seine Spieler in `h.kauf`.
 - **Marktwert** (`src/kern/kader.js`): wächst mit der Stärke, jeder Punkt mehr kostet gut das Doppelte. Talente kosten Aufschlag, ab 30 fällt der Wert. Fähigkeiten machen wenige Prozent aus.
 - **Kaufen:** Die Liste zeigt jedem Manager mindestens 14 Spieler, die zur Stärke seiner Mannschaft passen. Erst wird mit dem Verein um die Ablöse gefeilscht, dann mit dem Berater ums Handgeld. Höchstens vier Neue je Fenster.
 - **Verkaufen:** Computervereine bieten für Spieler auf der Verkaufsliste 72 bis 100 % des Marktwerts, unaufgefordert 100 bis 120 %. Wer im laufenden Fenster kam, darf erst im nächsten weiter. Kaufpreis und Handgeld liegen im Schnitt über dem Erlös, ein Test prüft das.
@@ -178,7 +189,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Ereignisse im Büro
 
 - **Ablauf:** Nach jedem Liga-Spieltag klopft es mit 75 %, ebenso vor beiden Wochen der Vorbereitung ab der zweiten Saison und vor der zweiten Woche in der ersten. Regeln in `src/kern/ereignisse.js`, Inhalte in `ereignisse.json`.
-- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`), `heim` heißt: Das nächste Ligaspiel ist zu Hause. Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`.
+- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`), `heim` heißt: Das nächste Ligaspiel ist zu Hause. Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`, in der Winterpause nur solche mit `winter`.
 - **Antworten:** immer zwei, beide mit Vor- und Nachteil. `wirkung` gilt sofort, `faelle` lost einen Ausgang aus (`gewicht`, sonst 1).
 - **Wirkung:** `geld` in Tausend Mark der 1. Liga (darunter weniger), `fan`, `board`, `form`, `fit`, `eing`, `preis` sowie `p` und `q` für einzelne Spieler. Geld aus `wirkung` steht automatisch auf dem Knopf, bei `faelle` und Spätfolgen muss `{geld}` im Text stehen.
 - **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.

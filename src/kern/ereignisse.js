@@ -46,7 +46,8 @@ const imPokal = (S, k, club) => {
 /** Jede Bedingung aus `wenn`; alle angegebenen müssen erfüllt sein. */
 const BEDINGUNGEN = {
   rd: (S, h, [von, bis]) => S.rd >= von && S.rd <= bis,
-  vorb: (S) => !!S.vorb,
+  vorb: (S) => !!S.vorb && !S.rd,
+  winter: (S) => !!S.vorb && S.rd > 0,
   folge: () => false,
   platz: (S, h, w) => {
     if (S.rd < TABELLE_AB) return false;
@@ -65,7 +66,7 @@ const BEDINGUNGEN = {
     return d.length === SERIE && d.every((x) => (w === "siege" ? x > 0 : x < 0));
   },
   liga: (S, h, w) => w.includes(liga(S, h).id),
-  pokal: (S, h, w) => (w === "puh" ? ["P"] : ["L", "C", "U"]).some((k) => imPokal(S, k, h.club)),
+  pokal: (S, h, w) => (w === "deutsch" ? ["P"] : ["L", "C", "U"]).some((k) => imPokal(S, k, h.club)),
   fan: (S, h, w) => (w === "tief" ? S.clubs[h.club].fan < 30 : S.clubs[h.club].fan > 80),
   /* Das nächste Ligaspiel ist zu Hause */
   heim: (S, h) => ligaVon(S, h.club).fx[S.rd]?.some(([heim]) => heim === h.club) ?? false,
@@ -99,7 +100,7 @@ const zeitFuerFolgen = (S, e) =>
 
 const passt = (S, h, e) =>
   /* In der Vorbereitung nur, was dorthin gehört */
-  (!S.vorb || !!e.wenn?.vorb) &&
+  (!S.vorb || !!(e.wenn?.vorb || e.wenn?.winter)) &&
   Object.entries(e.wenn || {}).every(([k, w]) => BEDINGUNGEN[k](S, h, w)) &&
   zeitFuerFolgen(S, e);
 

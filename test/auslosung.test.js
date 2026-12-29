@@ -1,0 +1,105 @@
+/* Prüft die Pokalauslosung: wer wann gezogen wird, Ablauf, Texte, keine Vorschau auf verdeckte Runden */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { AUSLOSUNG, POKALE } from "../src/datenbank/index.js";
+import { eigenePaarungen, offeneAuslosungen, spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { neuesSpiel } from "../src/kern/liga.js";
+import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
+import { beginneWoche, schliesseEuropawocheAb } from "../src/kern/woche.js";
+
+globalThis.document ??= { querySelector: () => ({}) };
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+const { ordneTabellenseite, zustand } = await import("../src/oberflaeche/zustand.js"),
+  { ansicht, aktionen, deckeAuf } = await import("../src/bereiche/auslosung.js"),
+  { ansicht: tabelle } = await import("../src/bereiche/tabelle.js");
+
+const neu = (...clubs) => {
+  zustand.los = null;
+  ordneTabellenseite();
+  return (zustand.spiel = neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club }))));
+};
+
+test("Die Pokale heißen DAU, ESC, EPS und IDE und haben eigene Zeichen", () => {
+  assert.deepEqual(
+    Object.values(POKALE).map((p) => [p.name, p.zeichen]),
+    [["DAU-Pokal", "D"], ["ESC-Pokal", "E"], ["EPS-Pokal", "S"], ["IDE-Pokal", "I"]],
+  );
+});
+
+test("Los für Los: erst der eigene Verein, dann der Gegner, zuletzt alle Paarungen", () => {
+  for (let n = 0; n < 30; n++) {
+    const S = neu(0, 20, 40);
+    let pokale = 0;
+    while (offeneAuslosungen(S).length) {
+      const k = offeneAuslosungen(S)[0],
+        eigene = eigenePaarungen(S, k);
+      pokale++;
+      assert.match(ansicht(), new RegExp(`${POKALE[k].name}.*${POKALE[k].untertitel}`));
+      eigene.forEach((p, i) => {
+        const zu = () => ansicht().split("???").length - 1,
+          namen = [p.a, p.b].map((c) => `>${S.clubs[c].n}<`);
+        assert.equal(zu(), 2);
+        deckeAuf(zustand.los);
+        assert.equal(zu(), 1);
+        assert.equal(namen.filter((x) => ansicht().includes(x)).length, 1);
+        assert.ok(S.hum.some((h) => ansicht().includes(`>${S.clubs[h.club].n}<`)));
+        deckeAuf(zustand.los);
+        assert.equal(zu(), 0);
+        assert.ok(namen.every((x) => ansicht().includes(x)));
+        assert.doesNotMatch(ansicht(), /[{}]|undefined/);
+        assert.equal(zustand.los.nr, i);
+        aktionen.losweiter();
+      });
+      assert.equal(ansicht().split('class="gm').length - 1, S.eu[k].runden[0].length);
+      aktionen.losfertig();
+    }
+    assert.ok(pokale >= 1 && pokale <= 4);
+  }
+});
+
+test("Zwei Manager gegeneinander sind ein Los, Überspringen zeigt gleich alles", () => {
+  const S = neu(0, 20),
+    runde = S.eu.P.runden[0],
+    mit = (c) => runde.find((p) => p.a === c || p.b === c),
+    [x, y] = [mit(0), mit(20)];
+  if (x !== y) {
+    const g = x.a === 0 ? x.b : x.a;
+    if (y.a === 20) y.a = g;
+    else y.b = g;
+    if (x.a === 0) x.b = 20;
+    else x.a = 20;
+  }
+  S.lose = ["P"];
+  assert.equal(eigenePaarungen(S, "P").length, 1);
+  ansicht();
+  deckeAuf(zustand.los);
+  deckeAuf(zustand.los);
+  assert.ok(AUSLOSUNG.gegner.manager.some((t) => t.startsWith(zustand.los.spruch.slice(0, 5)) || t.startsWith("{v}")));
+  zustand.los = null;
+  aktionen.losalles();
+  assert.match(ansicht(), /Weitere Paarungen/);
+});
+
+test("Nach der Runde: Verdeckte Lose verrät die Ergebnisseite nicht, wer raus ist, bekommt keine Auslosung", () => {
+  let gesehen = 0;
+  for (let n = 0; n < 12 || !gesehen; n++) {
+    const S = neu(n % 2 ? 0 : 50);
+    S.lose = [];
+    while (S.vorb) {
+      spieleVorbereitungswoche(S);
+      naechsteVorbereitungswoche(S);
+    }
+    schliesseEuropawocheAb(S, spieleDurch(S, starteEuropa(S)));
+    const dabei = eigenePaarungen(S, "P").length > 0,
+      seite = tabelle("P");
+    assert.deepEqual(offeneAuslosungen(S), dabei ? ["P"] : []);
+    assert.equal(seite.includes("<span>2. Runde</span>"), !dabei);
+    beginneWoche(S);
+    if (!dabei) continue;
+    gesehen++;
+    assert.match(ansicht(), /Auslosung: 2\. Runde, .*2\. Oktober/);
+    aktionen.losalles();
+    aktionen.losfertig();
+    assert.match(tabelle("P"), /2\. Runde/);
+  }
+});

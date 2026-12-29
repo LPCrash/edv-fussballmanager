@@ -1,4 +1,4 @@
-/* Pokale: PUH-Pokal und die drei Europapokale. Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung,
+/* Pokale: DAU-Pokal (deutscher Pokal) und die drei Europapokale. Teilnehmer, Auslosung, Hin- und Rückspiel, Verlängerung,
    Elfmeterschießen */
 import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
@@ -23,22 +23,26 @@ const EUROPA = [
 ];
 
 /** Nach diesen Liga-Spieltagen wird unter der Woche gespielt: je Runde ein Spiel oder Hin- und Rückspiel.
-    PUH-Pokal und Europapokale teilen sich keinen Termin. */
+    Deutscher Pokal und Europapokale teilen sich keinen Termin. */
 const TERMINE = {
-  P: [[1], [6], [12], [19], [26], [33]],
+  P: [[0], [6], [12], [19], [26], [33]],
   L: EUROPA.slice(1),
   C: EUROPA.slice(1),
   U: EUROPA,
 };
+
+/** Bis Version 0.2.12.1 lag die 1. Runde des deutschen Pokals nach dem 1. Spieltag. Saisons von damals
+    fehlt das Zeichen `frueh`, sie laufen mit dem alten Termin zu Ende. */
+const FRUEHER = [1];
 
 /** Name der Runde `nr` (ab 0) eines Pokals. */
 export const rundenname = (k, nr) =>
   ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][TERMINE[k].length - 1 - nr] || `${nr + 1}. Runde`;
 
 /** Wann und wie Runde `nr` gespielt wird: `tage` sind die Liga-Spieltage davor, bei nur einem Spiel zählt
-    der letzte. */
-export function pokaltermine(k, nr) {
-  const termine = TERMINE[k][nr],
+    der letzte. `e` ist der Pokal im Spielstand oder Archiv. */
+export function pokaltermine(k, nr, e) {
+  const termine = k === "P" && !nr && !e?.frueh ? FRUEHER : TERMINE[k][nr],
     neutral = POKALE[k].einzelfinale && nr === TERMINE[k].length - 1,
     einzeln = neutral || !!POKALE[k].einzelspiel;
   return { tage: einzeln ? termine.slice(-1) : termine, einzeln, neutral };
@@ -59,7 +63,7 @@ export function europafelder({ tab, sieger, pokal = {} }) {
       feld.push(i);
       return true;
     },
-    ligen = LIGEN.filter((l) => l.uffplaetze),
+    ligen = LIGEN.filter((l) => l.europaplaetze),
     L = [],
     C = [],
     U = [];
@@ -74,7 +78,7 @@ export function europafelder({ tab, sieger, pokal = {} }) {
     );
   nimm(U, sieger.U);
   for (const l of ligen) {
-    let frei = l.uffplaetze;
+    let frei = l.europaplaetze;
     for (const { i } of tab[l.id]) if (frei && nimm(U, i)) frei--;
   }
   return { L, C, U };
@@ -110,14 +114,15 @@ export function neuePokalsaison(S, vor) {
     /* Auch ein Gast kann Titelverteidiger sein und ist dann schon dabei */
     gaeste = mische(vereineMit("gast")).filter((i) => !Object.values(felder).flat().includes(i));
   S.eu = {};
+  S.lose = [];
   for (const [k, feld] of Object.entries(felder)) {
     while (feld.length < POKALE[k].teilnehmer) feld.push(gaeste.pop());
-    S.eu[k] = { runden: [], sieger: null };
+    S.eu[k] = { runden: [], sieger: null, ...(k === "P" && { frueh: 1 }) };
     losaus(S, k, feld);
   }
 }
 
-/** Lost die nächste Runde aus. Im PUH-Pokal trifft in der 1. Runde die obere auf die untere Hälfte des
+/** Lost die nächste Runde aus. Im deutschen Pokal trifft in der 1. Runde die obere auf die untere Hälfte des
     Feldes, und Amateure haben immer Heimrecht. In Europa gehen sich zu Beginn Vereine eines Landes
     aus dem Weg. */
 function losaus(S, k, feld) {
@@ -143,7 +148,16 @@ function losaus(S, k, feld) {
   e.runden.push(
     t.flatMap((a, i) => (i % 2 ? [] : [{ a, b: t[i + 1], hin: null, rueck: null, w: null, zus: "" }])),
   );
+  if (feld.some((i) => S.hum.some((h) => h.club === i))) (S.lose ??= []).push(k);
 }
+
+/** Paarungen der Manager in der neuesten Runde, in der Reihenfolge der Manager. */
+export const eigenePaarungen = (S, k) => [
+  ...new Set(S.hum.flatMap((h) => S.eu[k].runden.at(-1).filter((p) => p.a === h.club || p.b === h.club))),
+];
+
+/** Pokale, deren neue Runde ausgelost ist, aber den Managern noch nicht gezeigt wurde. */
+export const offeneAuslosungen = (S) => (S.lose || []).filter((k) => eigenePaarungen(S, k).length);
 
 /** Nummer der laufenden Runde, ab 0. */
 export const rundennummer = (S, k) => S.eu[k].runden.length - 1;
@@ -155,7 +169,7 @@ export function pokalpartien(S, rd = S.rd) {
   return Object.keys(POKALE).flatMap((k) => {
     const e = S.eu?.[k];
     if (!e || e.sieger != null) return [];
-    const { tage, einzeln, neutral } = pokaltermine(k, rundennummer(S, k)),
+    const { tage, einzeln, neutral } = pokaltermine(k, rundennummer(S, k), e),
       spiel = tage.indexOf(rd) + 1;
     if (!spiel) return [];
     return e.runden.at(-1).map(({ a, b }, nr) => ({
@@ -170,8 +184,8 @@ export function pokalpartien(S, rd = S.rd) {
   });
 }
 
-/** Steht in dieser Woche der PUH-Pokal an und nicht Europa? */
-export const istPuhWoche = (S) => pokalpartien(S)[0]?.k === "P";
+/** Steht in dieser Woche der deutsche Pokal an und nicht Europa? */
+export const istDeutschePokalwoche = (S) => pokalpartien(S)[0]?.k === "P";
 
 const partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
 
@@ -323,12 +337,12 @@ export function spieleDurch(S, d) {
 /** Spielt eine ganze Pokalsaison ohne Manager im Hintergrund, von der Auslosung bis zum Finale. */
 export function spielePokaleDurch(S) {
   neuePokalsaison(S);
-  for (S.rd = 1; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
+  for (S.rd = 0; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
     trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
 }
 
-/** [Sieger, Finalist] des PUH-Pokals, solange er nicht entschieden ist undefined. */
-export function puhFinale(eu) {
+/** [Sieger, Finalist] des deutschen Pokals, solange er nicht entschieden ist undefined. */
+export function deutschesFinale(eu) {
   const e = eu?.P;
   if (e?.sieger == null) return undefined;
   const { a, b } = e.runden.at(-1)[0];
@@ -393,7 +407,8 @@ export function trageEuropaEin(S, d) {
   return sieger;
 }
 
-/** Nach einem Liga-Spieltag: Pokalwoche (`europawoche`, auch für den PUH-Pokal) ansetzen oder, wenn kein Manager spielt, im Hintergrund austragen. */
+/** Nach einem Liga-Spieltag und vor dem ersten: Pokalwoche (`europawoche`, auch für den deutschen Pokal)
+    ansetzen oder, wenn kein Manager spielt, im Hintergrund austragen. */
 export function pruefeEuropawoche(S) {
   const partien = pokalpartien(S);
   S.europawoche = partien.some((p) => S.hum.some((h) => h.club === p.h || h.club === p.a));

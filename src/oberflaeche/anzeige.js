@@ -9,12 +9,14 @@ import { ansicht as start } from "../bereiche/start.js";
 import { ansicht as tabelle } from "../bereiche/tabelle.js";
 import { ansicht as team } from "../bereiche/team.js";
 import { ansichtErgebnis, ansichtSaisonende, ansichtTestspiele } from "../bereiche/saison.js";
+import { POKALE } from "../datenbank/index.js";
+import { ansicht as auslosung } from "../bereiche/auslosung.js";
 import { SPIELTAGE } from "../kern/liga.js";
 import { heute } from "../kern/kalender.js";
 import { planeGegner } from "../kern/beobachtung.js";
-import { istPuhWoche, naechsterDran } from "../kern/europa.js";
+import { istDeutschePokalwoche, naechsterDran, offeneAuslosungen } from "../kern/europa.js";
 import { waehleSponsor } from "../kern/finanzen.js";
-import { WOCHEN, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
+import { WOCHEN, istWinter, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
 
 /** Die Reiter der Woche. Ein neuer Bereich braucht nur eine Datei und eine Zeile hier. */
@@ -29,7 +31,7 @@ export const BEREICHE = {
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `Vorbereitung ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istPuhWoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
+  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <span class="${c.cash < 0 ? "r" : "g"}">${alsMark(c.cash)}</span></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>
@@ -50,6 +52,7 @@ export function zeichne(keep) {
   else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
   else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
   else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
+  else if (offeneAuslosungen(zustand.spiel).length) h = auslosung();
   else if (zustand.spiel.hum.length > 1 && !zustand.bereit) h = ansichtUebergabe();
   else {
     /* Spielstände von früher kennen ihren nächsten Gegner noch nicht */
@@ -59,7 +62,7 @@ export function zeichne(keep) {
       kopfzeile() +
       BEREICHE[zustand.reiter].ansicht() +
       fussleiste(
-        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? (istPuhWoche(zustand.spiel) ? "Zum PUH-Pokal" : "Zum Europapokal") : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
+        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? (istDeutschePokalwoche(zustand.spiel) ? `Zum ${POKALE.P.name}` : "Zum Europapokal") : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
       );
   }
   app.innerHTML = h;

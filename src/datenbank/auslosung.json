@@ -1,0 +1,29 @@
+{
+  "feen": [
+    { "name": "Oma Hedwig, Platzwartin a. D.", "gruss": "Ich zieh hier Lose, keine Zähne. Also ruhig bleiben." },
+    { "name": "Detlef, dreifacher Tombola-Sieger", "gruss": "Beim letzten Mal war es ein Toaster." },
+    { "name": "Schwester Irmtraud vom Kirchenbasar", "gruss": "Von oben ist alles geregelt. Ich zieh nur." },
+    { "name": "Horst, Lottokönig von 1974", "gruss": "Alles weg. Aber die Finger können es noch." },
+    { "name": "Die Bürgermeisterin", "gruss": "Ich hätte da noch ein paar einleitende Worte. Nein? Gut." },
+    { "name": "Kalle vom Kiosk", "gruss": "Die Kugeln sind gewaschen. Ich nicht." },
+    { "name": "Der kleine Justus, 7", "gruss": "Darf ich danach die Kugeln behalten?" },
+    { "name": "Magic Manfred, Zauberer", "gruss": "Nichts im Ärmel. Außer dem Kaninchen." },
+    { "name": "Fräulein Ilse vom Einwohnermeldeamt", "gruss": "Bitte einzeln ziehen und eine Nummer vortreten." },
+    { "name": "Ex-Schiri Rudi", "gruss": "Ich sehe immer noch nichts. Perfekt für diese Aufgabe." }
+  ],
+  "eigener": {
+    "heim": ["Heimspiel! Und wer kommt?", "Zu Hause! Die Bratwurst ist gesichert. Und der Gegner?", "Ihr dürft im eigenen Bett schlafen. Wer nicht?"],
+    "gast": ["Ihr müsst reisen. Aber wohin?", "Auswärts! Der Busfahrer faltet schon die Karte auf.", "Koffer packen. Fragt sich nur, für welches Wetter."],
+    "heimhin": ["Erst zu Hause, dann auswärts. Und gegen wen?", "Das Hinspiel steigt bei euch. Wer kommt vorbei?"],
+    "gasthin": ["Erst auswärts, dann zu Hause. Das Los, das alle wollen. Und der Gegner?", "Das Rückspiel ist daheim. Fehlt nur noch, gegen wen."],
+    "neutral": ["Finale! Neutraler Platz, neutrale Bratwurst. Und wer steht drüben?"]
+  },
+  "gegner": {
+    "manager": ["Ausgerechnet! Ab sofort wird im selben Raum geschwiegen.", "{v} gegen {g}. Wer verliert, macht den Abwasch.", "Das gibt Ärger am Küchentisch."],
+    "amateur": ["Der Platz ist schief, die Umkleide ist ein Bauwagen. Viel Spaß.", "{g} hat sofort einen Bierwagen bestellt. Und noch einen.", "Leichtes Los, sagen alle. Das sagen sie immer."],
+    "stark": ["Oha. {g} hat mehr Pokale als ihr Ersatzspieler.", "Bei {v} fragt jemand, ob man auch krank sein darf.", "Ein Traumlos. Für den Kassenwart."],
+    "schwach": ["Machbar. Dieser Satz hat schon Trainer den Job gekostet.", "{g} zündet eine Kerze an. Für euch reicht wohl Licht.", "Auf dem Papier ganz klar. Gespielt wird leider auf Rasen."],
+    "gleich": ["Ein Los wie eine Käsestulle: Es hätte schlimmer kommen können.", "Fünfzig zu fünfzig. Der Rest ist Dusel.", "Der Co-Trainer nickt. Er nickt aber immer."],
+    "europa": ["Der Zeugwart sucht den Reisepass, der Präsident das Buffet.", "Niemand kann den Namen aussprechen. {g} hat mit eurem dasselbe Problem.", "Flutlicht, Flughafen, Fußball. Bitte drei Wörterbücher einpacken."]
+  }
+}

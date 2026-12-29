@@ -26,7 +26,7 @@ test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => 
     felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q"],
     spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb", "ks", "neu", "weg"],
     bedingungen =
-      "rd vorb folge platz kasse serie liga pokal fan heim preis mehrere sponsor person posten spieler".split(" "),
+      "rd vorb winter folge platz kasse serie liga pokal fan heim preis mehrere sponsor person posten spieler".split(" "),
     texte = new Set();
   for (const e of EREIGNISSE) {
     assert.ok(!texte.has(e.text), e.text);

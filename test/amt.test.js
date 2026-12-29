@@ -130,7 +130,7 @@ test("Aus der 3. Liga steigen drei Vereine ab, Amateure kommen nach, Absteiger k
       warUnten.add(i);
     }
     assert.equal(amateure(S).length, 24);
-    assert.equal(new Set(S.eu.P.runden[0].flatMap((p) => [p.a, p.b])).size, 64, "Niemand doppelt im PUH-Pokal");
+    assert.equal(new Set(S.eu.P.runden[0].flatMap((p) => [p.a, p.b])).size, 64, "Niemand doppelt im DAU-Pokal");
   }
   assert.ok(zurueck > 0);
 });

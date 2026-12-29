@@ -257,10 +257,10 @@
 {"wenn":{"liga":["d1"]},"text":"Ein Restaurantkritiker hat eure Ehrenloge getestet: „Schnittchen von gestern, Gespräche von vorgestern“.","antworten":[
 {"knopf":"Neues Buffet","wirkung":{"geld":-50,"board":6},"ergebnis":"Es gibt jetzt Krabben. Der Präsident hat sie in der Jackentasche."},
 {"knopf":"Stadionwurst für alle","wirkung":{"board":-4,"fan":5},"ergebnis":"Die feinen Leute stehen in der Wurstschlange. Die Kurve hält ihnen den Platz frei."}]},
-{"wenn":{"pokal":"puh"},"text":"Pokalfieber! Der Fanklub hat einen Pokal aus Alufolie gebastelt. Zwei Meter hoch.","antworten":[
+{"wenn":{"pokal":"deutsch"},"text":"Pokalfieber! Der Fanklub hat einen Pokal aus Alufolie gebastelt. Zwei Meter hoch.","antworten":[
 {"knopf":"Ab in die Vitrine","wirkung":{"geld":-10,"fan":5},"ergebnis":"Die Vitrine musste erhöht werden. Er knistert bei Wind."},
 {"knopf":"Bringt Unglück","wirkung":{"fan":-3,"form":0.3},"ergebnis":"Die Kantine hat ihn genommen. Er hält 80 Schnitzel warm."}]},
-{"wenn":{"pokal":"puh"},"text":"Ein Fan hat geträumt, ihr holt den PUH-Pokal. Er träumt sonst nur von seiner Steuererklärung.","antworten":[
+{"wenn":{"pokal":"deutsch"},"text":"Ein Fan hat geträumt, ihr holt den DAU-Pokal. Er träumt sonst nur von seiner Steuererklärung.","antworten":[
 {"knopf":"Der Mannschaft erzählen","wirkung":{},"faelle":[{"wirkung":{"form":0.6},"ergebnis":"Alle wollen, dass er weiterschläft. {p} singt ihn abends ein."},{"wirkung":{"form":-0.3,"fan":2},"ergebnis":"Im Traum hat {p} den Elfmeter verschossen. Jetzt schläft {p} nicht mehr."}]},
 {"knopf":"Träume sind Schäume","wirkung":{"board":2},"ergebnis":"Der Vorstand mag nüchterne Trainer. Zumindest auf dem Papier."}]},
 {"wenn":{"pokal":"europa"},"text":"Europapokal! Der Dolmetscher kann nur Latein, dafür sehr gut.","antworten":[
@@ -509,5 +509,30 @@
 {"knopf":"Bett besorgen","wirkung":{"geld":-10,"p":{"fit":6,"ks":-5}},"ergebnis":"Ausgeschlafen, aber nicht mehr ganz so geschmeidig."}]},
 {"wenn":{"spieler":{"t":"abr"}},"text":"{p} hat beim Umzug seiner Schwester geholfen. Die Wand zwischen Küche und Bad ist jetzt weg.","antworten":[
 {"knopf":"Schaden zahlen","wirkung":{"geld":-20,"p":{"ks":8}},"ergebnis":"Die Schwester mag die offene Küche. {p} räumt im Training weiter ab."},
-{"knopf":"Vorsicht beibringen","wirkung":{"board":2,"p":{"ks":-6,"form":0.5}},"ergebnis":"{p} klopft jetzt an, bevor er grätscht."}]}
+{"knopf":"Vorsicht beibringen","wirkung":{"board":2,"p":{"ks":-6,"form":0.5}},"ergebnis":"{p} klopft jetzt an, bevor er grätscht."}]},
+
+{"wenn":{"winter":true},"text":"{p} kommt mit einem Gipsbein aus dem Skiurlaub. Es ist nur aufgemalt.","antworten":[
+{"knopf":"Mitlachen","wirkung":{"form":0.3,"board":-2},"ergebnis":"Die Kabine tobt. Der Präsident hat den Hubschrauber leider schon bezahlt."},
+{"knopf":"Strafrunden im Schnee","wirkung":{"p":{"fit":8,"form":-0.8}},"ergebnis":"{p} läuft. Der Gips hält."}]},
+{"wenn":{"winter":true},"text":"Hallenturnier! Der Boden ist aus dem Tanzsaal nebenan, der Pokal auch.","antworten":[
+{"knopf":"Mitspielen","wirkung":{"geld":40,"fan":3,"fit":-3},"ergebnis":"Dritter Platz und ein Schinken. {p} grätscht jetzt nur noch auf Parkett."},
+{"knopf":"Absagen","wirkung":{"fan":-2,"fit":3},"ergebnis":"Die Beine danken es. Der Schinken fehlt."}]},
+{"wenn":{"winter":true},"text":"Die Rasenheizung ist kaputt. Der Platzwart schlägt 400 Wärmflaschen vor.","antworten":[
+{"knopf":"Wärmflaschen kaufen","wirkung":{"geld":-15,"eing":2},"ergebnis":"Der Strafraum ist auf 37 Grad. {p} will ihn nicht mehr verlassen."},
+{"knopf":"Auf Eis trainieren","wirkung":{"fit":4,"form":-0.3},"ergebnis":"Die Pässe laufen wunderbar. Sie hören nur nicht mehr auf."}]},
+{"wenn":{"winter":true},"text":"{p} hat im Urlaub nur Käsefondue gegessen. „Das sind Milchproteine, Trainer.“","antworten":[
+{"knopf":"Fondue-Verbot","wirkung":{"p":{"fit":8,"form":-0.8}},"ergebnis":"{p} zieht beim Laufen keine Fäden mehr."},
+{"knopf":"Rezept geben lassen","wirkung":{"form":0.3,"fit":-3},"ergebnis":"Mannschaftsabend mit vier Töpfen. {q} hat sein Brot verloren und musste singen."}]},
+{"wenn":{"winter":true},"text":"Der Fanklub baut vor dem Stadion einen Schneemann. Er sieht dir verdächtig ähnlich.","antworten":[
+{"knopf":"Mütze spenden","wirkung":{"fan":4,"board":-1},"ergebnis":"Der Schneemann hat jetzt bessere Umfragewerte als der Präsident."},
+{"knopf":"Karotte verlangen","wirkung":{"fan":-2,"fit":3},"ergebnis":"Die Mannschaft isst Rohkost. Der Schneemann schaut beleidigt."}]},
+{"wenn":{"winter":true},"text":"Neujahrsempfang! Der Vorstand möchte eine Rede hören. {p} möchte ans Buffet.","antworten":[
+{"knopf":"Rede halten","wirkung":{"board":4,"form":-0.2},"ergebnis":"Vierzig Minuten. Der Präsident hat an zwei Stellen geweint, an einer vor Hunger."},
+{"knopf":"Buffet eröffnen","wirkung":{"form":0.4,"board":-3},"ergebnis":"Die kürzeste Rede der Vereinsgeschichte: „Mahlzeit.“"}]},
+{"wenn":{"winter":true},"text":"Die Mannschaft hat gute Vorsätze an die Kabinentür gehängt. Ganz oben steht: „Weniger laufen.“","antworten":[
+{"knopf":"Zettel umschreiben","wirkung":{"fit":4,"form":-0.2},"ergebnis":"Da steht jetzt „Weniger maulen“. Beides wurde sofort gebrochen."},
+{"knopf":"Eigenen dazuhängen","wirkung":{"form":0.3},"ergebnis":"„Weniger brüllen“, hast du geschrieben. Leise natürlich."}]},
+{"wenn":{"winter":true},"text":"Ein Eisangler hat auf dem Trainingsplatz ein Loch gebohrt. Er hat sogar etwas gefangen.","antworten":[
+{"knopf":"Platz verpachten","wirkung":{"geld":30,"eing":-2},"ergebnis":"Zwölf Angler, drei Karpfen. Wo kommen die her?"},
+{"knopf":"Loch zuschütten","wirkung":{"geld":-5,"eing":2},"ergebnis":"Der Angler sitzt noch da. Aus Prinzip."}]}
 ]

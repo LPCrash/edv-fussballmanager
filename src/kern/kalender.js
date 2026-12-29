@@ -36,17 +36,18 @@ function alsDatum(zeit) {
 /** Datum des Liga-Spieltags `tag`, ab 1. */
 export const ligadatum = (tag) => alsDatum(samstag(tag));
 
-/** Datum der Pokalspiele nach dem Liga-Spieltag `tag`: der Mittwoch darauf. */
+/** Datum der Pokalspiele nach dem Liga-Spieltag `tag`: der Mittwoch darauf. Tag 0 ist der Mittwoch vor dem
+    1. Spieltag. */
 export const pokaldatum = (tag) => alsDatum(samstag(tag) + 4 * TAG);
 
 /** Datum der Spiele, die als Nächstes anstehen oder gerade laufen. */
 export const naechstesDatum = (S) => (S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1));
 
 /** Der heutige Tag für die Kopfzeile: montags vor dem Spiel, nach einem Pokalabend am Donnerstag.
-    `S.ergebnis` nennt den Pokal, wenn zuletzt einer gespielt wurde. In der Vorbereitung sind es die
-    Montage der `wochen` Wochen vor dem 1. Spieltag. */
+    `S.ergebnis` nennt den Pokal, wenn zuletzt einer gespielt wurde. In der Vorbereitung im Sommer und im
+    Winter sind es die Montage der `wochen` Wochen vor der Woche des nächsten Spieltags. */
 export function heute(S, wochen) {
-  if (S.vorb) return alsDatum(samstag(1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG);
+  if (S.vorb) return alsDatum(samstag(S.rd + 1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG);
   if (S.europawoche) return alsDatum(samstag(S.rd) + 2 * TAG);
   return alsDatum(samstag(S.rd + 1) - (S.ergebnis ? 2 : 5) * TAG);
 }

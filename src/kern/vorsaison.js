@@ -1,6 +1,6 @@
 /* Vorsaison: Abschlusstabellen, Meister, Pokalsieger, Auf- und Absteiger der letzten Saison */
 import { mische } from "./helfer.js";
-import { puhFinale, spieleAuslandspokale, spielePokaleDurch } from "./europa.js";
+import { deutschesFinale, spieleAuslandspokale, spielePokaleDurch } from "./europa.js";
 import {
   AMATEURE,
   AUFSTEIGER,
@@ -23,7 +23,7 @@ const saisonrueckblick = (season, tab, wechsel, eu, ausland) => ({
   auf: wechsel.flatMap((w) => w.auf),
   ab: wechsel.flatMap((w) => w.ab),
   sieger: pokalsieger(eu),
-  pokal: { d1: puhFinale(eu), ...ausland },
+  pokal: { d1: deutschesFinale(eu), ...ausland },
 });
 
 /** Rückblick auf die laufende, zu Ende gespielte Saison. */

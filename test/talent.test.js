@@ -102,7 +102,7 @@ test("Spielstand aus Version 0.2.4: Alle bekommen Talent, Jugendspieler behalten
   a.p.tal = 3;
   a.urteil = "Ein Rohdiamant! Bitte nicht fallen lassen.";
   const neu = aktualisiereSpielstand(JSON.parse(JSON.stringify(S)));
-  assert.equal(neu.v, 11);
+  assert.equal(neu.v, 12);
   assert.ok(alleSpieler(neu).every(hatTalent));
   assert.equal(neu.hum[0].jugend[0].p.tal, 5, "Drei von drei Sternen werden fünf von fünf");
   assert.ok(urteilUeber(neu.hum[0], neu.hum[0].jugend[0]));
@@ -114,6 +114,6 @@ for (const v of ["v1", "v2"])
     const S = aktualisiereSpielstand(
       JSON.parse(await readFile(new URL(`spielstand-${v}.json`, import.meta.url), "utf8")),
     );
-    assert.equal(S.v, 11);
+    assert.equal(S.v, 12);
     assert.ok(alleSpieler(S).every(hatTalent));
   });

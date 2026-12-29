@@ -43,11 +43,11 @@ function pruefeVorsaison(S) {
       assert.equal(ab.includes(z.i), runter);
       assert.equal(vorjahreserfolge(S, z.i).includes("meister"), k === 0 && stufe < 1);
     });
-    if (stufe < 1) assert.ok(teilnehmer(S, "L").includes(t[0].i), "Meister im OHA-Pokal");
+    if (stufe < 1) assert.ok(teilnehmer(S, "L").includes(t[0].i), "Meister im ESC-Pokal");
   }
   /* Meister, Pokalsieger oder Finalist, dann die nächsten der Liga */
   const [L, C, U] = ["L", "C", "U"].map((k) => teilnehmer(S, k));
-  for (const { id, uffplaetze } of LIGEN.filter((l) => l.uffplaetze)) {
+  for (const { id, europaplaetze } of LIGEN.filter((l) => l.europaplaetze)) {
     const [erster, zweiter] = S.vor.pokal[id] || [];
     if (erster != null) {
       assert.notEqual(erster, zweiter);
@@ -57,7 +57,7 @@ function pruefeVorsaison(S) {
     const rest = tab[id].map((z) => z.i).filter((i) => !L.includes(i) && !C.includes(i) && i !== sieger.U);
     assert.deepEqual(
       rest.filter((i) => U.includes(i)),
-      rest.slice(0, uffplaetze),
+      rest.slice(0, europaplaetze),
     );
   }
   for (const k of Object.keys(POKALE))
@@ -103,7 +103,7 @@ test("Ohne Vorsaison gibt es keine Markierungen, nach dem Saisonende schon", () 
   pruefeVorsaison(S);
 });
 
-test("PUH-Pokal: Töpfe, Heimrecht der Amateure", () => {
+test("DAU-Pokal: Töpfe, Heimrecht der Amateure", () => {
   for (let n = 0; n < 40; n++) {
     const S = neuesSpiel([{ n: "Anna", club: 0 }]),
       amateur = (i) => !ligaVon(S, i),

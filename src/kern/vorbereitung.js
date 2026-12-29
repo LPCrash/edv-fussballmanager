@@ -1,5 +1,6 @@
-/* Saisonvorbereitung: zwei Wochen mit Training und je einem Testspiel vor dem 1. Spieltag */
-import { TESTSPIELE } from "../datenbank/index.js";
+/* Vorbereitung im Sommer und im Winter: je zwei Wochen mit Training und einem Testspiel. `S.vorb` ist die
+   laufende Woche. Im Winter sind schon Spieltage gespielt, im Sommer noch keine. */
+import { EREIGNISSE, TESTSPIELE } from "../datenbank/index.js";
 import { spielbericht } from "./spielbericht.js";
 import {
   eingespieltheit,
@@ -9,6 +10,7 @@ import {
   uebeImSpiel,
 } from "./eingespieltheit.js";
 import { buche } from "./finanzen.js";
+import { naechsterDran, pruefeEuropawoche } from "./europa.js";
 import { planeGegner } from "./beobachtung.js";
 import { besteElf } from "./aufstellung.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
@@ -27,12 +29,16 @@ import { erhole, trainiere, vergissTraining } from "./training.js";
 
 export const WOCHEN = 2;
 /** Fitness, die im Urlaub verloren geht. */
-const SOMMERSPECK = 12;
+const SOMMERSPECK = 12,
+  WINTERSPECK = 6;
 /** Im Testspiel wird viel gewechselt, das kostet nur einen Teil der Kraft eines Pflichtspiels. */
 const MUEDE = 0.5,
   MUEDE_COMPUTER = 7;
 const LERNEN_COMPUTER = 3;
 const DORFSTAERKE = 2;
+
+/** Läuft gerade die Vorbereitung auf die Rückrunde? */
+export const istWinter = (S) => !!S.vorb && S.rd > 0;
 
 const istMensch = (S, i) => S.hum.some((h) => h.club === i);
 
@@ -40,6 +46,19 @@ export function beginneVorbereitung(S) {
   S.vorb = 1;
   for (const i of deutscheVereine(S)) aendereAlle(S.clubs[i], "fit", -SOMMERSPECK);
   verabredeTestspiele(S);
+}
+
+/** Zwei Wochen Winterpause vor der Rückrunde. */
+export function beginneWinter(S) {
+  S.vorb = 1;
+  for (const i of deutscheVereine(S)) aendereAlle(S.clubs[i], "fit", -WINTERSPECK);
+  verabredeTestspiele(S);
+  for (const h of S.hum) {
+    h.news.push(waehle(TESTSPIELE.winterspeck));
+    /* Was vor Weihnachten klopfte, ist vorbei. Nur späte Folgen früherer Antworten warten noch. */
+    if (!h.ev || h.ev.done || !EREIGNISSE[h.ev.i].wenn?.folge) zieheEreignis(S, h);
+  }
+  neueMarktwoche(S);
 }
 
 /** Legt für jeden Manager die möglichen Testgegner der Woche fest. */
@@ -154,11 +173,11 @@ function wocheEinesManagers(S, h) {
     fit: [vor.fit, fitness(c)],
   };
   h.bericht = m && spielbericht(m, "Testspiel");
-  h.news = [schlagzeile(c, h.testergebnis, art, d), ...versorgt, ...zurueck, ...geuebt];
+  h.news = [schlagzeile(c, h.testergebnis, art, d, istWinter(S)), ...versorgt, ...zurueck, ...geuebt];
 }
 
-function schlagzeile(c, e, art, d) {
-  if (!e.g) return `Ruhe bei ${c.s}: Mannschaft übt das Liegen im Freibad`;
+function schlagzeile(c, e, art, d, winter) {
+  if (!e.g) return `Ruhe bei ${c.s}: Mannschaft übt das Liegen im ${winter ? "Thermalbad" : "Freibad"}`;
   const stand = e.g.join(":");
   if (art === "dorf")
     return d > 0
@@ -183,6 +202,10 @@ export function spieleVorbereitungswoche(S) {
     erhole(c);
     pendleUebung(c);
   }
+  /* Auch bei allen anderen heilt eine Woche ab. Die Vereine der Manager versorgt ihr Physio. */
+  S.clubs.forEach((c, i) => {
+    if (!istMensch(S, i)) begruesseRueckkehrer(c.pl.filter((p) => p.inj && heileEineWoche(p)));
+  });
   for (const h of S.hum) wocheEinesManagers(S, h);
   S.turn = 0;
   S.phase = "test";
@@ -207,7 +230,8 @@ function holeAushilfen(S, h) {
   c.xi = besteElf(c);
 }
 
-/** Zur zweiten Woche oder zum 1. Spieltag. */
+/** Zur zweiten Woche oder in die Saison: im Sommer zur 1. Runde im deutschen Pokal, im Winter zum
+    18. Spieltag. */
 export function naechsteVorbereitungswoche(S) {
   S.phase = "office";
   if (S.vorb < WOCHEN) {
@@ -217,14 +241,21 @@ export function naechsteVorbereitungswoche(S) {
     neueMarktwoche(S);
     return;
   }
+  const winter = istWinter(S);
   S.vorb = 0;
   for (const h of S.hum) {
     delete h.test;
     delete h.testergebnis;
+    if (winter) {
+      h.news.push("Die Winterpause ist vorbei. Der Platz ist hart, die Gegner sind es auch.");
+      continue;
+    }
     h.news.push("Die Vorbereitung ist vorbei. Ab jetzt zählt es.");
     schliesseJugend(h);
     holeAushilfen(S, h);
   }
   neueMarktwoche(S);
+  if (!winter) pruefeEuropawoche(S);
+  S.turn = naechsterDran(S, 0);
   planeGegner(S);
 }

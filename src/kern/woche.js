@@ -22,7 +22,16 @@ import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { neueMarktwoche } from "./transfers.js";
 import { spielbericht } from "./spielbericht.js";
-import { rundenname, pruefeEuropawoche, siegerVon, spieleAuslandspokale, trageEuropaEin } from "./europa.js";
+import {
+  naechsterDran,
+  pruefeEuropawoche,
+  rundenname,
+  siegerVon,
+  spieleAuslandspokale,
+  trageEuropaEin,
+} from "./europa.js";
+import { planeGegner } from "./beobachtung.js";
+import { beginneWinter } from "./vorbereitung.js";
 import {
   AUFSTEIGER,
   SPIELTAGE,
@@ -38,7 +47,7 @@ import {
 const LETZTE_SAISON = 35;
 
 /** Hat dieser Spieler sein Karriereende schon angekündigt? */
-export const hoertAuf = (S, p) => p.age >= LETZTE_SAISON && !S.vorb && S.rd >= SPIELTAGE / 2;
+export const hoertAuf = (S, p) => p.age >= LETZTE_SAISON && S.rd >= SPIELTAGE / 2;
 
 /** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, frische noch nicht. In Pokalwochen heilt
     nichts. Liefert, wer wieder gesund ist. */
@@ -181,6 +190,14 @@ export function schliesseSpieltagAb(S, day) {
   meldePokalsieger(S, pruefeEuropawoche(S));
 }
 
+/** Nach der Ergebnisseite zurück ins Büro. Sind alle Spiele vor der Winterpause gespielt, beginnt sie hier. */
+export function beginneWoche(S) {
+  S.phase = "office";
+  if (rueckrundeBeginnt(S) && !S.europawoche) beginneWinter(S);
+  S.turn = naechsterDran(S, 0);
+  planeGegner(S);
+}
+
 function meldePokalsieger(S, sieger) {
   for (const [k, i] of sieger)
     S.hum.forEach(
@@ -222,7 +239,7 @@ export function schliesseEuropawocheAb(S, d) {
       delete h.geuebt;
       if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
       else if (!i || national) {
-        /* Im PUH-Pokal teilen sich beide Vereine die Einnahmen */
+        /* Im deutschen Pokal teilen sich beide Vereine die Einnahmen */
         const heim = m.s[0].c,
           z = zuschauer(heim, 0.5 + heim.fan / 160 + nr * 0.05 - (heim.price - 16) * 0.03);
         b.push([
@@ -256,7 +273,7 @@ export function schliesseEuropawocheAb(S, d) {
         h.news.push(
           finale
             ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.`
-            : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Ganz Fußballdeutschland sagt: Puh." : "Der Busfahrer übt schon Vokabeln."}`,
+            : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Der Platzwart kreidet schon mal nach." : "Der Busfahrer übt schon Vokabeln."}`,
         );
       } else if (w != null) {
         aendereStimmung(c, "board", -2);
@@ -267,7 +284,7 @@ export function schliesseEuropawocheAb(S, d) {
               ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch."
               : o.land === "Amateure"
                 ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.`
-                : "Raus aus dem PUH-Pokal. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.",
+                : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`,
         );
       }
       if (b.length) bucheAbrechnung(S, h, b);

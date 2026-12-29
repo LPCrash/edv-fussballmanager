@@ -59,13 +59,14 @@ const packePokale = (eu) =>
     ]),
   );
 
-const entpackePokale = (eu, sieger) =>
+const entpackePokale = (eu, sieger, frueh) =>
   eu &&
   Object.fromEntries(
     Object.entries(eu).map(([k, runden]) => [
       k,
       {
         sieger: sieger[k],
+        ...(k === "P" && frueh && { frueh }),
         runden: runden.map((r) => r.map(([a, b, hin, rueck, w, zus]) => ({ a, b, hin, rueck, w, zus }))),
       },
     ]),
@@ -79,6 +80,8 @@ export function packeSaison(S, { tab, ...vor }) {
     hum: S.hum.map((h) => [h.club, h.n]),
     ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
     eu: packePokale(S.eu),
+    /* Termin der 1. Runde im deutschen Pokal, siehe `pokaltermine` */
+    ...(S.eu?.P?.frueh && { frueh: 1 }),
     tore: Object.fromEntries(
       S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).map((l) => [l.id, torjaeger(S, l)]),
     ),
@@ -108,7 +111,7 @@ export function beendeteSaison(S, season) {
       ...a,
       ligen,
       tab: Object.fromEntries(ligen.map((l) => [l.id, berechneTabelle(S, l)])),
-      eu: entpackePokale(a.eu, a.sieger),
+      eu: entpackePokale(a.eu, a.sieger, a.frueh),
     });
   }
   return gelesen.get(a);

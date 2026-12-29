@@ -6,10 +6,22 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { ligadatum } from "../kern/kalender.js";
 import { saisonspiele } from "../kern/saisonspiele.js";
-import { europafelder, rundenname } from "../kern/europa.js";
+import { europafelder, offeneAuslosungen, rundenname } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+
+/** Pokale ohne die Runden, die noch in der Lostrommel liegen. */
+function gezogenePokale(S) {
+  if (!S.eu) return S.eu;
+  const offen = offeneAuslosungen(S);
+  return Object.fromEntries(
+    Object.entries(S.eu).map(([k, e]) => [
+      k,
+      offen.includes(k) && e.runden.length > 1 ? { ...e, runden: e.runden.slice(0, -1) } : e,
+    ]),
+  );
+}
 
 /** Die gezeigte Saison: `ligen` und `eu` wie im Spielstand, `hum` als [Verein, Name], `davor` für die
     Zeichen der Vorsaison. `tab` gibt es erst, wenn sie zu Ende ist. */
@@ -23,7 +35,7 @@ function gezeigteSaison() {
       season,
       laufend: true,
       ligen: S.ligen,
-      eu: S.eu,
+      eu: gezogenePokale(S),
       hum,
       davor: S.vor,
     };
@@ -148,7 +160,7 @@ const zeitwahl = (tag, tage) =>
 
 /* ---------- Zeichen und Farbstreifen ---------- */
 
-const pokalzeichen = (k, farbe) => [POKALE[k].kurz[0], farbe, `${POKALE[k].kurz}-Sieger`];
+const pokalzeichen = (k, farbe) => [POKALE[k].zeichen, farbe, `${POKALE[k].kurz}-Sieger`];
 
 /** Zeichen für die Erfolge der Vorsaison: [Zeichen, Farbe, Erklärung] */
 const ERFOLGE = {
@@ -185,19 +197,19 @@ const steigtAb = (tabelle) => !blatt.ab || tabelle.some((r) => blatt.ab.includes
     nur der Platz. */
 function streifen(id, tabelle, abschluss) {
   const stufe = DEUTSCHE_LIGEN.indexOf(id),
-    { uffplaetze } = ligadaten(id),
+    { europaplaetze } = ligadaten(id),
     felder = abschluss?.pokal && europafelder(abschluss);
   return tabelle.map((r, k) => {
     if (stufe > 0 && k < AUFSTEIGER) return "auf";
     if (stufe >= 0 && k >= tabelle.length - AUFSTEIGER && steigtAb(tabelle)) return "ab";
     if (felder) return Object.keys(felder).find((p) => felder[p].includes(r.i)) || "";
-    return !uffplaetze || k > uffplaetze ? "" : k ? "U" : "L";
+    return !europaplaetze || k > europaplaetze ? "" : k ? "U" : "L";
   });
 }
 
 function hilfeLiga(id, tabelle, farben) {
   const da = new Set(tabelle.flatMap((r) => erfolge(r.i))),
-    { uffplaetze } = ligadaten(id),
+    { europaplaetze } = ligadaten(id),
     pokal = istDeutsch(id) ? `${POKALE.P.kurz}-Sieger` : "Pokalsieger",
     eigener = eigeneVereine().findIndex((c) => tabelle.some((r) => r.i === c)),
     punkte =
@@ -205,9 +217,9 @@ function hilfeLiga(id, tabelle, farben) {
         ? ""
         : `<p class="dim"><i class="gegner" style="--gf:${managerfarbe(eigener)}"></i> Gegner am gezeigten Spieltag, in der Farbe des Managers.</p>`,
     text = ["Drei Punkte pro Sieg."];
-  if (uffplaetze)
+  if (europaplaetze)
     text.push(
-      `Der Meister spielt im ${POKALE.L.kurz}, der ${pokal} im ${POKALE.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${uffplaetze} ohne Startplatz spielen im ${POKALE.U.kurz}. Titelverteidiger sind immer dabei.`,
+      `Der Meister spielt im ${POKALE.L.kurz}, der ${pokal} im ${POKALE.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${POKALE.U.kurz}. Titelverteidiger sind immer dabei.`,
     );
   return `<div class="hilfe"><p class="legende">${Object.keys(STREIFEN)
     .filter((f) => farben.includes(f))
@@ -314,7 +326,7 @@ function ansichtLiga(id) {
 function pokalpaarung(p, k, einzeln) {
   const S = zustand.spiel,
     marke = markierer(eigeneVereine()),
-    /* Im PUH-Pokal die Liga in jener Saison, in Europa das Land. Ohne Liga ist es ein Gast oder ein
+    /* Im deutschen Pokal die Liga in jener Saison, in Europa das Land. Ohne Liga ist es ein Gast oder ein
        Amateurverein, der seither aufgestiegen sein kann. */
     herkunft = (i) => {
       const l = ligaVon(blatt, i);
@@ -347,7 +359,7 @@ function ansichtPokal(k) {
     e = blatt.eu?.[k],
     hu = new Set(eigeneVereine()),
     hilfe = zustand.hilfe
-      ? `<div class="hilfe"><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
+      ? `<div class="hilfe"><p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${p.einzelfinale ? HILFE_POKAL.finale : ""}</p></div>`
       : "";
   if (!e)
     return `${zeitwahl()}${hilfe}${
@@ -444,7 +456,7 @@ function ansichtEhrentafel(k) {
 
 const eigeneLiga = () => ligaVon(zustand.spiel, aktuellerManager().club).id;
 
-/** Der Pokal, in dem der Manager gerade spielt, sonst der PUH-Pokal. */
+/** Der Pokal, in dem der Manager gerade spielt, sonst der deutsche Pokal. */
 function eigenerPokal() {
   const { eu } = zustand.spiel,
     { club } = aktuellerManager(),

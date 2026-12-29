@@ -14,13 +14,20 @@ import {
 } from "../src/kern/liga.js";
 import { elfmeterschiessen, siegerVon, spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
-import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
+import { beginneWoche, schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
 import { VERSION } from "../src/version.js";
 import { baue } from "../werkzeug/build.js";
 
 function spieleSaison(spiel) {
   let europawochen = 0;
   while (spiel.phase !== "end") {
+    if (spiel.phase === "result") beginneWoche(spiel);
+    if (spiel.vorb) {
+      spieleVorbereitungswoche(spiel);
+      naechsteVorbereitungswoche(spiel);
+      continue;
+    }
     if (spiel.europawoche) {
       europawochen++;
       schliesseEuropawocheAb(spiel, spieleDurch(spiel, starteEuropa(spiel)));
@@ -66,7 +73,7 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
     const europawochen = spieleSaison(spiel);
     assert.ok(
       europawochen >= 1 + 2 * (saison === 1 && europa.includes(0)),
-      "PUH-Pokal und, wenn Anna dabei ist, Europa",
+      "DAU-Pokal und, wenn Anna dabei ist, Europa",
     );
     pruefeEndstand(spiel);
     for (const e of Object.values(spiel.eu)) assert.ok(e.sieger != null);

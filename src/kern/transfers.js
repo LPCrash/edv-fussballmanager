@@ -25,9 +25,6 @@ import { gehaltVon, istUrgestein, neuerSpieler, spielerVon } from "./spieler.js"
 import { aendereStimmung, vereinsstaerke } from "./verein.js";
 import { vergissSpieler } from "./ereignisse.js";
 
-/** Der Wintermarkt ist vor den ersten beiden Spieltagen der Rückrunde offen. */
-const WINTERWOCHEN = 2;
-const winterwoche = (S) => S.rd - SPIELTAGE / 2 + 1;
 /** So viele Neue darf ein Manager je Fenster holen. */
 export const ZUGAENGE_MAX = 4;
 
@@ -65,10 +62,12 @@ const zwischen = ([a, b]) => a + zufall() * (b - a);
 
 /* ---------- Fenster ---------- */
 
-export const marktOffen = (S) => !!S.vorb || (winterwoche(S) >= 1 && winterwoche(S) <= WINTERWOCHEN);
+/** Offen in beiden Wochen der Vorbereitung, im Sommer wie im Winter. `letzterTag`: In Spielständen bis
+    0.2.12.1, die beim Laden schon in der Rückrunde waren, läuft das alte Winterfenster noch zu Ende. */
+export const marktOffen = (S) => !!S.vorb || (S.markt?.letzterTag ?? -1) === S.rd;
 
 /** „Woche 1 von 2“ */
-export const marktwoche = (S) => S.vorb || winterwoche(S);
+export const marktwoche = (S) => S.vorb || 2;
 
 /** Kennung des Fensters, damit frisch Verpflichtete nicht sofort weiterverkauft werden. */
 const fenster = (S) => S.season + (S.rd < SPIELTAGE / 2 ? "s" : "w");
@@ -538,6 +537,7 @@ export function neueMarktwoche(S, leise = false) {
   S.markt ??= neuerMarkt();
   const m = S.markt,
     offen = marktOffen(S);
+  if (m.letzterTag < S.rd || !S.rd) delete m.letzterTag;
   m.woche++;
   for (const h of S.hum) {
     h.verh = {};
@@ -565,7 +565,7 @@ export function neueMarktwoche(S, leise = false) {
     const c = verein(S, h);
     if (marktwoche(S) === 1)
       h.news.push(
-        S.vorb
+        !S.rd
           ? "Der Transfermarkt ist offen. Zwei Wochen lang klingeln die Telefone."
           : "Winterpause: Der Transfermarkt ist zwei Wochen offen. Die Berater haben neue Mäntel.",
       );

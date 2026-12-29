@@ -15,8 +15,8 @@ import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.j
 import { neuePokalsaison } from "./europa.js";
 import { uebernimmVerein, umzug } from "./amt.js";
 import { schnellePartie } from "./spielberechnung.js";
-import { neueMarktwoche } from "./transfers.js";
-import { beginneVorbereitung } from "./vorbereitung.js";
+import { neuerMarkt, neueMarktwoche } from "./transfers.js";
+import { beginneVorbereitung, beginneWinter } from "./vorbereitung.js";
 import { erfindeVorsaison, rueckblick } from "./vorsaison.js";
 
 export const SPIELTAGE = 34;
@@ -71,7 +71,7 @@ export const ligaVon = (S, i) => S.ligen.find((l) => l.cl.includes(i));
 export function neuesSpiel(hum) {
   setzeIds(1);
   const S = {
-    v: 11,
+    v: 12,
     clubs: VEREINE.map(neuerVerein),
     hum,
     ligen: LIGEN.map((l) => neueLiga(l.id, vereineAusDatenbank(l.id))),
@@ -351,19 +351,32 @@ function tauscheMitAmateuren(S, { auf, ab }, neu) {
     v3: ohne Eingespieltheit, mit Grillabend als Training.
     v4: ohne Mitarbeiter und Vorbereitung; beides fehlt in S einfach, Vorbereitung gibt es ab der
     nächsten Saison.
-    v5: ohne Amateurvereine und PUH-Pokal, der mit der nächsten Saison beginnt.
+    v5: ohne Amateurvereine und deutschen Pokal, der mit der nächsten Saison beginnt.
     v6: ohne Spielweisen; jeder Verein bekommt eine.
     v7: Sponsor als Nummer, ohne Bandenwerbung und Saisonübersicht.
     v8: ohne Transfermarkt; er öffnet sofort, wenn gerade ein Fenster ist.
     v9: ohne Talent, außer bei Jugendspielern; deren Urteil stand als fertiger Text da.
     v10: nur in einer Testfassung, Talent für alle in drei Stufen.
+    v11: ohne Winterpause, 1. Runde im deutschen Pokal nach dem 1. Spieltag.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 11) return S;
+  if (!S || S.v >= 12) return S;
   if (S.v < 9) aufVersion9(S);
-  verteileTalent(S);
-  S.v = 11;
+  if (S.v < 11) verteileTalent(S);
+  aufVersion12(S);
+  S.v = 12;
   return S;
+}
+
+function aufVersion12(S) {
+  /* Noch in der Sommervorbereitung: Der neue Termin im Pokal passt noch, sonst bleibt es beim alten */
+  if (S.vorb && !S.rd && S.eu?.P) S.eu.P.frueh = 1;
+  const pause = S.rd === SPIELTAGE / 2 && S.phase === "office" && !S.europawoche;
+  if (pause && !S.live) {
+    /* Im Büro vor dem 18. Spieltag: Die Winterpause wird nachgeholt, alle fangen gemeinsam an */
+    beginneWinter(S);
+    S.turn = 0;
+  } else if (pause || S.rd === SPIELTAGE / 2 + 1) (S.markt ??= neuerMarkt()).letzterTag = SPIELTAGE / 2 + 1;
 }
 
 function verteileTalent(S) {

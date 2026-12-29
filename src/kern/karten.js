@@ -1,5 +1,5 @@
 /* Karten und Sperren, für jeden Wettbewerb getrennt. Jeder Spieler hat drei Konten: Liga (L),
-   PUH-Pokal (P) und Europapokal (E). Das Konto der Liga heißt `yel` und `sus` wie früher das
+   DAU-Pokal (P) und Europapokal (E). Das Konto der Liga heißt `yel` und `sus` wie früher das
    gemeinsame, deshalb laufen ältere Spielstände damit einfach weiter. */
 import { POKALE } from "../datenbank/index.js";
 import { waehleNachGewicht } from "./helfer.js";

@@ -1,14 +1,14 @@
 [
-  { "id": "d1", "name": "1. Liga", "land": "Deutschland", "uffplaetze": 4, "nachfrage": 1, "geld": 1, "tv": 1 },
+  { "id": "d1", "name": "1. Liga", "land": "Deutschland", "europaplaetze": 4, "nachfrage": 1, "geld": 1, "tv": 1 },
   { "id": "d2", "name": "2. Liga", "land": "Deutschland", "nachfrage": 0.9, "geld": 0.7, "tv": 0.5 },
   { "id": "d3", "name": "3. Liga", "land": "Deutschland", "nachfrage": 0.85, "geld": 0.5, "tv": 0.25 },
-  { "id": "en", "name": "Teatime League", "land": "England", "uffplaetze": 4 },
-  { "id": "es", "name": "Liga Siesta", "land": "Spanien", "uffplaetze": 4 },
-  { "id": "it", "name": "Serie Espresso", "land": "Italien", "uffplaetze": 4 },
-  { "id": "fr", "name": "Ligue Baguette", "land": "Frankreich", "uffplaetze": 4 },
-  { "id": "nl", "name": "Grachten-Liga", "land": "Niederlande", "uffplaetze": 2 },
-  { "id": "pt", "name": "Liga Fado", "land": "Portugal", "uffplaetze": 2 },
-  { "id": "be", "name": "Fritten-Liga", "land": "Belgien", "uffplaetze": 2 },
-  { "id": "tr", "name": "Süper Döner Ligi", "land": "Türkei", "uffplaetze": 2 },
-  { "id": "sc", "name": "Dudelsack Premier", "land": "Schottland", "uffplaetze": 2 }
+  { "id": "en", "name": "Teatime League", "land": "England", "europaplaetze": 4 },
+  { "id": "es", "name": "Liga Siesta", "land": "Spanien", "europaplaetze": 4 },
+  { "id": "it", "name": "Serie Espresso", "land": "Italien", "europaplaetze": 4 },
+  { "id": "fr", "name": "Ligue Baguette", "land": "Frankreich", "europaplaetze": 4 },
+  { "id": "nl", "name": "Grachten-Liga", "land": "Niederlande", "europaplaetze": 2 },
+  { "id": "pt", "name": "Liga Fado", "land": "Portugal", "europaplaetze": 2 },
+  { "id": "be", "name": "Fritten-Liga", "land": "Belgien", "europaplaetze": 2 },
+  { "id": "tr", "name": "Süper Döner Ligi", "land": "Türkei", "europaplaetze": 2 },
+  { "id": "sc", "name": "Dudelsack Premier", "land": "Schottland", "europaplaetze": 2 }
 ]

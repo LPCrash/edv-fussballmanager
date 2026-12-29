@@ -47,7 +47,7 @@ import { zeichne } from "../oberflaeche/anzeige.js";
 import { standardsAufDerBank } from "../oberflaeche/standards.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
-/** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des PUH-Pokals. */
+/** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des deutschen Pokals. */
 const VIELE_PARTIEN = 30;
 
 export function anpfiff() {

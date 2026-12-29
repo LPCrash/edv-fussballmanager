@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { beendeteSaison } from "../src/kern/archiv.js";
-import { spieleDurch, spielePokaleDurch, starteEuropa } from "../src/kern/europa.js";
+import { pruefeEuropawoche, spieleDurch, spielePokaleDurch, starteEuropa } from "../src/kern/europa.js";
 import { heute, ligadatum, pokaldatum } from "../src/kern/kalender.js";
 import { neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { saisonspiele } from "../src/kern/saisonspiele.js";
@@ -21,6 +21,7 @@ test("Liga samstags von August bis Mai, Pokal mittwochs, dazwischen Winterpause"
   assert.equal(ligadatum(1), "Sa., 24. August");
   assert.equal(ligadatum(4), "Sa., 14. September");
   assert.equal(ligadatum(17), "Sa., 14. Dezember");
+  assert.equal(pokaldatum(0), "Mi., 21. August");
   assert.equal(pokaldatum(17), "Mi., 18. Dezember");
   assert.equal(ligadatum(18), "Sa., 25. Januar");
   assert.equal(pokaldatum(33), "Mi., 14. Mai");
@@ -32,20 +33,24 @@ test("Liga samstags von August bis Mai, Pokal mittwochs, dazwischen Winterpause"
 });
 
 test("Heute ist ein Tag zwischen dem letzten und dem nächsten Spiel", () => {
-  const tag = (S) => heute({ vorb: 0, ...S }, 2);
+  const tag = (S) => heute({ vorb: 0, rd: 0, ...S }, 2);
   assert.equal(tag({ vorb: 1 }), "Mo., 5. August");
   assert.equal(tag({ vorb: 2 }), "Mo., 12. August");
-  assert.equal(tag({ rd: 0 }), "Mo., 19. August");
+  assert.equal(tag({ rd: 0, europawoche: true }), "Mo., 19. August");
+  assert.equal(tag({ rd: 0, ergebnis: "P" }), "Do., 22. August");
+  assert.equal(tag({ rd: 17, vorb: 1 }), "Mo., 6. Januar");
+  assert.equal(tag({ rd: 17, vorb: 2 }), "Mo., 13. Januar");
   assert.equal(tag({ rd: 1, europawoche: true }), "Mo., 26. August");
   assert.equal(tag({ rd: 1, europawoche: false, ergebnis: "P" }), "Do., 29. August");
   assert.equal(tag({ rd: 17, ergebnis: null }), "Mo., 20. Januar");
 });
 
 test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
-  /* Ein Verein, der sicher im PUH-Pokal spielt; mehrere Saisons, damit auch Europa vorkommt */
+  /* Ein Verein, der sicher im DAU-Pokal spielt; mehrere Saisons, damit auch Europa vorkommt */
   const S = neuesSpiel([{ n: "A", club: 0, farbe: 0 }]),
     gespielt = [];
   S.vorb = 0;
+  pruefeEuropawoche(S);
   let kommend = 0;
   while (S.phase !== "end") {
     const club = S.hum[0].club,

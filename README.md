@@ -15,7 +15,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 ## Das steckt drin
 
 - **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Unter der 3. Liga warten die Amateure. Du kannst in jeder Liga anfangen.
-- **Vier Pokale:** PUH-Pokal in Deutschland, dazu OHA-, HUI- und UFF-Pokal in Europa. Neun ausländische Ligen spielen im Hintergrund mit.
+- **Vier Pokale:** DAU-Pokal (Dorfplatz, Amateure, Underdogs) in Deutschland, dazu ESC-, EPS- und IDE-Pokal in Europa. Vor jeder Runde zieht eine Losfee eure Gegner aus der Lostrommel. Neun ausländische Ligen spielen im Hintergrund mit.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
 - **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
 - **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
@@ -26,13 +26,13 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
-- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 168 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 176 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
 1. **Anfangen:** Zahl der Manager, Namen, Vereine und Farben wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
-2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele.
-3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und zwei Wochen im Winter ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
+2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele, in der Winterpause noch einmal.
+3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Zum Abpfiff“ kürzen ab.
 5. **Im Amt bleiben:** Steht der Vorstand nach einem Ligaspiel bei 0 % oder steigst du aus der 3. Liga ab, bist du deinen Job los.
 

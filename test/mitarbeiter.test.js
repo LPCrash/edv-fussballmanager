@@ -14,7 +14,8 @@ import {
 } from "../src/kern/mitarbeiter.js";
 import { mannschaftswerte, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { WOCHEN, naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
-import { schliesseSpieltagAb } from "../src/kern/woche.js";
+import { spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
 
 const spiel = (...clubs) => neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
 
@@ -27,6 +28,9 @@ function bereiteVor(S, wahl = "gleich") {
     assert.equal(S.phase, "test");
     naechsteVorbereitungswoche(S);
   }
+  /* Zwischen Vorbereitung und 1. Spieltag liegt die 1. Runde im deutschen Pokal */
+  if (S.europawoche) schliesseEuropawocheAb(S, spieleDurch(S, starteEuropa(S)));
+  planeGegner(S);
   return wochen;
 }
 
@@ -90,7 +94,7 @@ test("Der Scoutbericht stimmt, und die passende Taktik macht stärker", () => {
 test("Vorbereitung: zwei Wochen vor jeder Saison, ohne Karten und Tore in der Statistik", () => {
   const S = spiel(0, 20, 40);
   for (const art of Object.keys(TESTSPIELE.arten)) {
-    const ausland = () => S.clubs.filter((k, i) => !DEUTSCHE_LIGEN.includes(ligaVon(S, i)?.id)),
+    const ausland = () => S.clubs.filter((k, i) => !DEUTSCHE_LIGEN.includes(ligaVon(S, i)?.id) && k.land !== "Amateure"),
       vorher = S.clubs[0].eing[S.clubs[0].tac.f];
     assert.equal(bereiteVor(S, art), WOCHEN);
     const c = S.clubs[0];
@@ -100,7 +104,7 @@ test("Vorbereitung: zwei Wochen vor jeder Saison, ohne Karten und Tore in der St
       ausland().every((k) => !k.pl.length),
       "Testgegner bleiben unberührt",
     );
-    assert.equal(S.phase, "office");
+    assert.equal(S.phase, "result", "Der Pokalabend ist gespielt");
     assert.ok(S.hum.every((h) => h.geg && !h.test));
     neueSaison(S);
     assert.equal(S.vorb, 1);
@@ -114,7 +118,7 @@ test("Spielstand ohne Mitarbeiter und Vorbereitung läuft weiter", () => {
   delete S.vorb;
   delete S.hum[0].test;
   const neu = aktualisiereSpielstand(JSON.parse(JSON.stringify(S)));
-  assert.equal(neu.v, 11);
+  assert.equal(neu.v, 12);
   planeGegner(neu);
   assert.ok(neu.hum[0].geg && !neu.vorb);
   assert.equal(personalkosten(neu, neu.hum[0]), 0);

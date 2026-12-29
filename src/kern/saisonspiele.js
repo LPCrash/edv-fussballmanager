@@ -36,7 +36,7 @@ function pokalspiele(k, e, club) {
   return e.runden.flatMap((runde, nr) => {
     const p = runde.find((q) => q.a === club || q.b === club);
     if (!p) return [];
-    const { tage, einzeln, neutral } = pokaltermine(k, nr);
+    const { tage, einzeln, neutral } = pokaltermine(k, nr, e);
     return tage.map((tag, i) => {
       const erg = (i ? p.rueck : p.hin) || null,
         /* Im Rückspiel hat der andere Heimrecht */

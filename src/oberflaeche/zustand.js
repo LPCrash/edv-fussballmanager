@@ -30,6 +30,8 @@ export const zustand = {
   posten: null,
   /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
   markt: null,
+  /** Laufende Pokalauslosung, siehe auslosung.js */
+  los: null,
   bereit: false,
   einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15], farben: [0, 1, 2, 3] },
   hinweis: "",

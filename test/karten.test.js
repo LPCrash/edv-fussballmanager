@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { KURZTEXTE, MITARBEITER, SPIELTEXTE } from "../src/datenbank/index.js";
 import { besteElf, ergaenzeElf } from "../src/kern/aufstellung.js";
-import { naechstesKonto, spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { naechstesKonto, pruefeEuropawoche, spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { SPERREN, gelbeVon, kontoVon, sperreVon, verbucheKarten, waehleVergehen } from "../src/kern/karten.js";
 import { berechneTabelle, neueSaison, neuesSpiel, platzwechsel, spieleHintergrund } from "../src/kern/liga.js";
 import { bankspieler, neuePartie, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -17,8 +17,9 @@ const spiel = () => {
   return S;
 };
 
-/** Spielt Ligaspieltage ohne Verletzungen und Karten, bis der Verein im PUH-Pokal dran ist. */
+/** Spielt Ligaspieltage ohne Verletzungen und Karten, bis der Verein im DAU-Pokal dran ist. Die 1. Runde liegt vor dem 1. Spieltag. */
 function bisZumPokal(S) {
+  pruefeEuropawoche(S);
   while (!S.europawoche) schliesseSpieltagAb(S, starteSpieltag(S));
   S.phase = "office";
 }
@@ -175,6 +176,8 @@ test("Im Sommer verfallen Gelbe und Gelbsperren, Rotsperren gelten weiter", () =
     naechsteVorbereitungswoche(S);
   }
   assert.equal(q.sus, 2);
+  assert.ok(S.europawoche);
+  S.europawoche = false;
   schliesseSpieltagAb(S, starteSpieltag(S));
   assert.equal(q.sus, 1);
   schliesseSpieltagAb(S, starteSpieltag(S));

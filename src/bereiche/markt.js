@@ -134,7 +134,7 @@ function kaufen() {
 
 const geschlossen = () => {
   const { rd } = zustand.spiel;
-  return `<div class="box"><h2>Markt geschlossen</h2><p>${rd < SPIELTAGE / 2 ? `In der Winterpause, nach dem ${SPIELTAGE / 2}. Spieltag, wird wieder gehandelt.` : "Im Sommer, in der Vorbereitung auf die neue Saison, wird wieder gehandelt."}</p><p class="dim" style="margin-top:8px">Unter „Verkaufen“ kannst du schon vormerken, wer gehen darf.</p></div>`;
+  return `<div class="box"><h2>Markt geschlossen</h2><p>${rd < SPIELTAGE / 2 || (rd === SPIELTAGE / 2 && zustand.spiel.europawoche) ? `In der Winterpause, vom 6. bis 19. Januar, wird wieder gehandelt.` : "Im Sommer, in der Vorbereitung auf die neue Saison, wird wieder gehandelt."}</p><p class="dim" style="margin-top:8px">Unter „Verkaufen“ kannst du schon vormerken, wer gehen darf.</p></div>`;
 };
 
 /* ---------- Verkaufen ---------- */

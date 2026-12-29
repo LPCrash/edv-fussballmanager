@@ -3,6 +3,7 @@ import { $, app } from "./oberflaeche/bausteine.js";
 import { aktionen as anzeige, zeichne } from "./oberflaeche/anzeige.js";
 import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zustand } from "./oberflaeche/zustand.js";
 import { aktualisiereSpielstand } from "./kern/liga.js";
+import { aktionen as auslosung } from "./bereiche/auslosung.js";
 import { aktionen as buero, passeZeitungskopfAn } from "./bereiche/buero.js";
 import { aktionen as geld } from "./bereiche/geld.js";
 import { aktionen as markt } from "./bereiche/markt.js";
@@ -14,7 +15,7 @@ import { aktionen as tabelle } from "./bereiche/tabelle.js";
 import { aktionen as team } from "./bereiche/team.js";
 
 /** Jeder Knopf trägt data-a="name" und ruft damit die gleichnamige Aktion auf. */
-const AKTIONEN = { ...anzeige, ...start, ...buero, ...team, ...standards, ...geld, ...markt, ...tabelle, ...spieltag, ...saison };
+const AKTIONEN = { ...anzeige, ...start, ...auslosung, ...buero, ...team, ...standards, ...geld, ...markt, ...tabelle, ...spieltag, ...saison };
 
 /** Nach diesen Aktionen bleibt die Seite an ihrer Scrollposition. */
 const OHNE_SPRUNG = [
@@ -69,6 +70,8 @@ const OHNE_SPRUNG = [
   "mgegen",
   "mgegenab",
   "mende",
+  "losziehen",
+  "losweiter",
 ];
 
 app.addEventListener("click", (e) => {
