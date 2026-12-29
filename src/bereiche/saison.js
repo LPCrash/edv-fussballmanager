@@ -1,7 +1,7 @@
 /* Seiten nach dem Spieltag und am Saisonende */
 import { ansicht as tabelle } from "./tabelle.js";
 import { POKALE } from "../datenbank/index.js";
-import { europafelder, offeneAuslosungen, rundenname, rundennummer } from "../kern/europa.js";
+import { europafelder, offeneAuslosungen, rundenname, rundennummer, vorErsterAuslosung } from "../kern/europa.js";
 import {
   AMATEURE,
   aufUndAbstieg,
@@ -49,7 +49,7 @@ export function ansichtTestspiele() {
       : S.eu?.P?.frueh
         ? `Auf zum ${POKALE.P.name}`
         : "Auf zum 1. Spieltag";
-  return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? "Zweite Woche" : danach}</button>`)}`;
+  return `<div class="head"><span class="y">${istWinter(S) ? "Winterpause" : "Vorbereitung"}, Woche ${S.vorb} von ${WOCHEN}</span><span>Saison ${S.season}</span></div><div class="cols">${S.hum.map(testbericht).join("")}</div>${fussleiste(`<button class="go" data-a="vorb">${S.vorb < WOCHEN ? (vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zweite Woche") : danach}</button>`)}`;
 }
 
 function fazit(q, wechsel, felder) {

@@ -6,7 +6,7 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { ligadatum } from "../kern/kalender.js";
 import { saisonspiele } from "../kern/saisonspiele.js";
-import { europafelder, offeneAuslosungen, rundenname } from "../kern/europa.js";
+import { europafelder, offeneAuslosungen, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
@@ -14,11 +14,11 @@ import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 /** Pokale ohne die Runden, die noch in der Lostrommel liegen. */
 function gezogenePokale(S) {
   if (!S.eu) return S.eu;
-  const offen = offeneAuslosungen(S);
+  const offen = vorErsterAuslosung(S) ? Object.keys(S.eu) : offeneAuslosungen(S);
   return Object.fromEntries(
     Object.entries(S.eu).map(([k, e]) => [
       k,
-      offen.includes(k) && e.runden.length > 1 ? { ...e, runden: e.runden.slice(0, -1) } : e,
+      offen.includes(k) ? { ...e, runden: e.runden.slice(0, -1) } : e,
     ]),
   );
 }
@@ -369,6 +369,12 @@ function ansichtPokal(k) {
           ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>"
           : `${pokalsieger([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`
     }`;
+  const verteidiger =
+    blatt.davor?.sieger[k] != null
+      ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>`
+      : "";
+  if (!e.runden.length)
+    return `${zeitwahl()}${hilfe}${verteidiger}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>`;
   const aktuell = aktuelleRunde(k),
     einzeln = (i) => p.einzelspiel || (p.einzelfinale && rundenname(k, i) === "Finale"),
     eigene = (q) => hu.has(q.a) || hu.has(q.b),
@@ -386,9 +392,7 @@ function ansichtPokal(k) {
   return `${zeitwahl()}${hilfe}${
     e.sieger != null
       ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>`
-      : blatt.davor?.sieger[k] != null
-        ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>`
-        : ""
+      : verteidiger
   }${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden
     .map((r, i) => {
       const offen = zustand.runden[i] ?? i === aktuell,

@@ -14,7 +14,7 @@ import { ansicht as auslosung } from "../bereiche/auslosung.js";
 import { SPIELTAGE } from "../kern/liga.js";
 import { heute } from "../kern/kalender.js";
 import { planeGegner } from "../kern/beobachtung.js";
-import { istDeutschePokalwoche, naechsterDran, offeneAuslosungen } from "../kern/europa.js";
+import { istDeutschePokalwoche, naechsterDran, offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
 import { waehleSponsor } from "../kern/finanzen.js";
 import { WOCHEN, istWinter, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
@@ -52,7 +52,7 @@ export function zeichne(keep) {
   else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
   else if (zustand.spiel.phase === "test") h = ansichtTestspiele();
   else if (zustand.spiel.phase === "end") h = ansichtSaisonende();
-  else if (offeneAuslosungen(zustand.spiel).length) h = auslosung();
+  else if (!vorErsterAuslosung(zustand.spiel) && offeneAuslosungen(zustand.spiel).length) h = auslosung();
   else if (zustand.spiel.hum.length > 1 && !zustand.bereit) h = ansichtUebergabe();
   else {
     /* Spielstände von früher kennen ihren nächsten Gegner noch nicht */

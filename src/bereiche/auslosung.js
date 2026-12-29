@@ -1,5 +1,5 @@
-/* Pokalauslosung: Eine Losfee zieht die Spiele der Manager aus der Lostrommel, am Saisonanfang und nach
-   jeder Pokalrunde. Ausgelost ist da schon alles (`losaus` in europa.js), hier wird es nur gezeigt. */
+/* Pokalauslosung: Eine Losfee zieht die Spiele der Manager aus der Lostrommel, nach der ersten Woche der
+   Vorbereitung und nach jeder Pokalrunde. Ausgelost ist da schon alles (`losaus` in europa.js), hier wird es nur gezeigt. */
 import { AUSLOSUNG, POKALE } from "../datenbank/index.js";
 import { eigenePaarungen, offeneAuslosungen, pokaltermine, rundenname, rundennummer } from "../kern/europa.js";
 import { waehle, zufall } from "../kern/helfer.js";

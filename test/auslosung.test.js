@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AUSLOSUNG, POKALE } from "../src/datenbank/index.js";
-import { eigenePaarungen, offeneAuslosungen, spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { eigenePaarungen, offeneAuslosungen, spieleDurch, starteEuropa, vorErsterAuslosung } from "../src/kern/europa.js";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { naechsteVorbereitungswoche, spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
 import { beginneWoche, schliesseEuropawocheAb } from "../src/kern/woche.js";
@@ -11,6 +11,7 @@ globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 const { ordneTabellenseite, zustand } = await import("../src/oberflaeche/zustand.js"),
   { ansicht, aktionen, deckeAuf } = await import("../src/bereiche/auslosung.js"),
+  { ansichtTestspiele } = await import("../src/bereiche/saison.js"),
   { ansicht: tabelle } = await import("../src/bereiche/tabelle.js");
 
 const neu = (...clubs) => {
@@ -80,6 +81,31 @@ test("Zwei Manager gegeneinander sind ein Los, Überspringen zeigt gleich alles"
   zustand.los = null;
   aktionen.losalles();
   assert.match(ansicht(), /Weitere Paarungen/);
+});
+
+test("In der ersten Vorbereitungswoche verrät niemand die Paarungen, danach wird ausgelost", () => {
+  const S = neu(0),
+    gruppe = (k) => {
+      zustand.wettbewerb = k;
+      return tabelle();
+    };
+  assert.ok(vorErsterAuslosung(S));
+  for (const k of Object.keys(POKALE)) assert.match(gruppe(k), /Ausgelost wird nach der ersten Woche/);
+  assert.doesNotMatch(gruppe("spiele"), /-Pokal, /);
+  spieleVorbereitungswoche(S);
+  assert.match(ansichtTestspiele(), /Weiter zur Auslosung/);
+  naechsteVorbereitungswoche(S);
+  assert.ok(!vorErsterAuslosung(S));
+  assert.ok(offeneAuslosungen(S).includes("P"));
+  S.lose = [];
+  assert.match(gruppe("P"), /1\. Runde/);
+  assert.match(gruppe("spiele"), /DAU-Pokal, 1\. Runde/);
+  /* Alter Spielstand in der ersten Woche: Die Paarungen waren schon zu sehen */
+  S.vorb = 1;
+  assert.match(gruppe("P"), /1\. Runde/);
+  spieleVorbereitungswoche(S);
+  assert.match(ansichtTestspiele(), /Zweite Woche/);
+  ordneTabellenseite();
 });
 
 test("Nach der Runde: Verdeckte Lose verrät die Ergebnisseite nicht, wer raus ist, bekommt keine Auslosung", () => {
