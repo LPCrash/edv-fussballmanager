@@ -157,3 +157,39 @@ test("Neues Spiel: Farbwahl ohne Dopplung, auch wenn Manager dazukommen", () => 
     farben,
   );
 });
+
+test("Tabelle zeigt hinter jedem Gegner einen Punkt in der Farbe des Managers", () => {
+  const S = neuesSpiel([
+      { n: "A", club: 0, farbe: 3 },
+      { n: "B", club: 1, farbe: 1 },
+    ]),
+    liga = S.ligen.find((l) => l.fx[0].flat().includes(0)),
+    /* [Kurzname, Farbe] je Punkt, in der Reihenfolge der Tabelle */
+    punkte = () =>
+      [...ansicht(liga.id).matchAll(/<td>([^<]*)<i class="gegner" style="--gf:(#\w+)"/g)].map((m) => [m[1], m[2]]),
+    erwartet = (tag) =>
+      S.hum
+        .map(({ club, farbe }) => {
+          const p = liga.fx[tag - 1].find((q) => q.includes(club));
+          return p && [S.clubs[p[0] === club ? p[1] : p[0]].s, MANAGERFARBEN[farbe][1]];
+        })
+        .filter(Boolean);
+  Object.assign(zustand, { spiel: S, saison: null, spieltag: null, wettbewerb: null, tabellenteil: "tabelle" });
+  assert.deepEqual(punkte(), [], "vor dem ersten Spieltag kein Punkt");
+  S.vorb = 0;
+  while (liga.res.length < 34) {
+    if (S.europawoche) {
+      const d = spieleDurch(S, starteEuropa(S));
+      schliesseEuropawocheAb(S, d);
+      continue;
+    }
+    const d = starteSpieltag(S);
+    for (let min = 1; min <= 92; min++) for (const p of d) spieleMinute(S, p, min);
+    schliesseSpieltagAb(S, d);
+  }
+  for (const tag of [1, 7, 20, 34]) {
+    zustand.spieltag = tag;
+    assert.deepEqual(punkte().sort(), erwartet(tag).sort(), `Spieltag ${tag}`);
+  }
+  zustand.spieltag = null;
+});

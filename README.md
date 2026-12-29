@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.12** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.12.1** (Beta)
 
 | Start | Büro | Team | Standards | Markt | Spieltag | Stats | Tabelle |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze](bilder/liga.png) |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Spieltag mit Anzeigetafel und Textticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) |
 
 ## Das steckt drin
 
@@ -56,6 +56,11 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.12.1 (29. Dezember 2026)
+
+- In den Ligatabellen steht hinter deinem Gegner ein kleiner Punkt in deiner Managerfarbe. Beim Zurückblättern gilt er für den gezeigten Spieltag, mit mehreren Managern hat jeder Gegner die passende Farbe
+- Das O für den OHA-Pokal-Sieger ist jetzt auch in deiner eigenen Zeile zu lesen
 
 ### 0.2.12 (29. Dezember 2026)
 

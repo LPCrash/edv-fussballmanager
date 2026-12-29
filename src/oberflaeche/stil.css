@@ -377,8 +377,25 @@ tr.me td {
 .me :is(small, .dim, .y):not(.erfolg) {
   color: inherit;
 }
+/* Das weiße Zeichen des OHA-Pokals erbt sonst die schwarze Schrift der Zeile */
+.me .erfolg:not(.y, .c, .g, .r, .o, .p) {
+  color: #fff;
+}
 p .me {
   padding: 0 4px;
+}
+/* Punkt hinter dem Gegner eines Managers, der Rand hebt ihn von der Zeile eines anderen Managers ab */
+.gegner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 2px 0 7px;
+  border-radius: 50%;
+  background: var(--gf);
+  vertical-align: 1px;
+}
+.me .gegner {
+  box-shadow: 0 0 0 2px #000;
 }
 /* Farbfelder zur Wahl der Managerfarbe */
 .farben {

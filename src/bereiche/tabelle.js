@@ -199,6 +199,11 @@ function hilfeLiga(id, tabelle, farben) {
   const da = new Set(tabelle.flatMap((r) => erfolge(r.i))),
     { uffplaetze } = ligadaten(id),
     pokal = istDeutsch(id) ? `${POKALE.P.kurz}-Sieger` : "Pokalsieger",
+    eigener = eigeneVereine().findIndex((c) => tabelle.some((r) => r.i === c)),
+    punkte =
+      eigener < 0
+        ? ""
+        : `<p class="dim"><i class="gegner" style="--gf:${managerfarbe(eigener)}"></i> Gegner am gezeigten Spieltag, in der Farbe des Managers.</p>`,
     text = ["Drei Punkte pro Sieg."];
   if (uffplaetze)
     text.push(
@@ -214,7 +219,7 @@ function hilfeLiga(id, tabelle, farben) {
           .map((k) => `<span>${zeichen(k)} ${ERFOLGE[k][2]}</span>`)
           .join(" ")}</p>`
       : ""
-  }<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p><p class="dim">${text.join(" ")}</p></div>`;
+  }<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p>${punkte}<p class="dim">${text.join(" ")}</p></div>`;
 }
 
 /* ---------- Ligen ---------- */
@@ -227,14 +232,24 @@ function platzpfeil(d) {
   return `<span class="${d > 0 ? "g" : "r"}" role="img" title="${text}" aria-label="${text}">${d > 0 ? "▲" : "▼"}${n}</span>`;
 }
 
-/** `wechsel` sind die Platzwechsel seit dem Spieltag davor, null ohne Vergleich. */
-function vereinstabelle(tabelle, farben, wechsel) {
+/** Punkt in der Farbe des Managers, der an diesem Spieltag gegen den Verein gespielt hat, sonst leer. */
+function gegnerpunkt(verein, paarungen) {
+  const paarung = paarungen.find((p) => p.includes(verein)),
+    i = paarung ? eigeneVereine().indexOf(paarung[0] === verein ? paarung[1] : paarung[0]) : -1;
+  if (i < 0) return "";
+  const text = `Gegner von ${sicher(blatt.hum[i][1])}`;
+  return `<i class="gegner" style="--gf:${managerfarbe(i)}" role="img" title="${text}" aria-label="${text}"></i>`;
+}
+
+/** `wechsel` sind die Platzwechsel seit dem Spieltag davor, null ohne Vergleich. `paarungen` sind die
+    Spiele des gezeigten Spieltags. */
+function vereinstabelle(tabelle, farben, wechsel, paarungen) {
   const S = zustand.spiel,
     marke = markierer(eigeneVereine());
   return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
     .map(
       (r, i) =>
-        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
+        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
     )
     .join("")}</tbody></table>`;
 }
@@ -288,7 +303,7 @@ function ansichtLiga(id) {
   if (teil === "spieltag") inhalt = spieltag(liga, tag);
   else if (teil === "tore") inhalt = torjaegerliste(id);
   else
-    inhalt = `${zuletzt ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben, liga && platzwechsel(S, liga, tag))}${
+    inhalt = `${zuletzt ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben, liga && platzwechsel(S, liga, tag), liga?.fx[tag - 1] || [])}${
       zuletzt && !istDeutsch(id) && blatt.pokal?.[id] ? `<div class="unten">${pokalsieger(blatt.pokal[id])}</div>` : ""
     }${liga ? "" : '<p class="dim unten">Von dieser Saison ist nur die Abschlusstabelle erhalten.</p>'}`;
   return `${zeitwahl(tag, tage)}${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
