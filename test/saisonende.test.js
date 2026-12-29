@@ -50,7 +50,9 @@ test("Jede deutsche Liga und jeder Pokal hat eine eigene Trophäe", () => {
   assert.deepEqual(Object.keys(TROPHAEEN).sort(), [...DEUTSCHE_LIGEN, ...Object.keys(POKALE)].sort());
   assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.name)).size, 7);
   assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.bild.join())).size, 7);
-  for (const { bild, farben } of Object.values(TROPHAEEN)) {
+  for (const { bild, farben, hoch } of Object.values(TROPHAEEN)) {
+    assert.ok(hoch.length >= 2);
+    for (const t of hoch) assert.doesNotMatch(t.replace(/{[av]}/g, ""), /[{}]/);
     assert.ok(bild.every((z) => z.length === bild[0].length));
     for (const z of new Set(bild.join(""))) assert.ok(z === "." || /^#[0-9a-f]{6}$/.test(farben[z]), z);
   }
@@ -130,7 +132,7 @@ test("Saisonabschluss: eine Seite je Manager, Titel, Tabelle, dann die neue Sais
     if (n < 3) ende.abschluss("1");
   }
   assert.match(seiten[0], /M0/);
-  assert.match(seiten[0], /Der große Salatteller/);
+  assert.match(seiten[0], /Die goldene Festplatte/);
   assert.match(seiten[1], /M1/);
   for (const t of Object.values(TROPHAEEN)) assert.ok(seiten[2].includes(t.name), t.name);
   assert.match(seiten[3], /data-a="season"/);

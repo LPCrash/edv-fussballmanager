@@ -226,7 +226,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Feiern, Trophäen, Saisonabschluss
 
-- **Trophäen** (`trophaeen.json`, `src/oberflaeche/trophaeen.js`): Jede deutsche Liga und jeder Pokal hat ein eigenes Pixelbild mit Namen. Schlüssel ist die Kennung der Liga oder des Pokals. Zu sehen bei Siegerehrung und Meisterfeier, im Saisonabschluss und in der Ehrentafel.
+- **Trophäen** (`trophaeen.json`, `src/oberflaeche/trophaeen.js`): Jede deutsche Liga und jeder Pokal hat ein eigenes Pixelbild mit Namen, alle aus der Computerwelt, dazu eigene Sprüche für die Übergabe (`hoch`, in der Hälfte der Fälle). Schlüssel ist die Kennung der Liga oder des Pokals. Zu sehen bei Siegerehrung und Meisterfeier, im Saisonabschluss und in der Ehrentafel.
 - **Feiern** (`src/kern/saisonfeier.js`, `saison.json`): Nach jedem Ligaspieltag prüft `feieranlass`, ob ein Manager vorzeitig oder am Ende Meister ist, aufsteigt, absteigt oder sich am letzten Spieltag rettet. Gerettet heißt: vorher auf einem Abstiegsplatz oder weniger als drei Punkte davor. Die fertigen Texte liegen in `S.feiern` und kommen vor der Ergebnisseite oder dem Saisonabschluss. Entlassene feiern nicht.
 - **Vorzeitiger Titel:** Bierdusche sofort, Übergabe erst am letzten Spieltag, dann ohne zweite Dusche.
 - **Meisterrede:** Drei Möglichkeiten, die Wirkung (`h.rede`) kommt erst mit der neuen Saison (`wirkeRede`), nach dem frischen Vertrauen des Vorstands. Sonst wäre sie bei 100 % verpufft.

@@ -2,7 +2,7 @@
    `S.feiern` enthält fertige Texte, bis sie jemand gesehen hat, und übersteht so das Neuladen. Texte in
    `saison.json`, gezeigt werden sie in `src/bereiche/siegerehrung.js`. */
 import { SAISON } from "../datenbank/index.js";
-import { kapitaen } from "./finale.js";
+import { kapitaen, uebergabe } from "./finale.js";
 import { waehle, zufall } from "./helfer.js";
 import { AUFSTEIGER, PUNKTE_SIEG, SPIELTAGE, berechneTabelle, ligaVon, ligadaten } from "./liga.js";
 import { spielerVon } from "./spieler.js";
@@ -62,7 +62,7 @@ function schritte(S, art, x, h) {
     trocken = !(tab[0].i === x.ci && istUneinholbar(tab, SPIELTAGE - 1));
   return [
     zeile(t.podest, "kiste", `Meister der ${name.replace(" ", "\u00a0")}`),
-    zeile(panne ? t.panne : t.hoch, panne ? "delle" : "pokal", panne ? "Hoppla!" : "Da ist das Ding!"),
+    zeile(panne ? t.panne : uebergabe(t.hoch, l.id), panne ? "delle" : "pokal", panne ? "Hoppla!" : "Da ist das Ding!"),
     ...(trocken ? [zeile(t.dusche, "dusche", "Bierdusche!")] : []),
     ...(l.id === "d1" ? [zeile(t.korso, "korso", "Autokorso")] : aufstieg.slice(1)),
     zeile(t.balkon, "balkon", "Meisterfeier", { rede: true }),

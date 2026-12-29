@@ -1,12 +1,15 @@
 /* Das Pokalfinale: Einlauf mit Hymne, Siegerehrung und was die Zeitung schreibt. Texte in `finale.json`.
    `m.finale` heißt: Endspiel. Den Verlauf des Spiels ändert das nicht. */
-import { FINALE } from "../datenbank/index.js";
+import { FINALE, TROPHAEEN } from "../datenbank/index.js";
 import { waehle, zufall } from "./helfer.js";
 import { spielerVon } from "./spieler.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
 
 /** So oft fällt der Pokal bei der Übergabe herunter. */
 const FAELLT = 0.4;
+
+/** Zur Übergabe passt in der Hälfte der Fälle ein Spruch genau zu dieser Trophäe. */
+export const uebergabe = (texte, id) => (zufall() < 0.5 ? TROPHAEEN[id].hoch : texte);
 
 const elf = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
 
@@ -56,7 +59,7 @@ export function siegerehrung(m, w) {
   return [
     schritt(e.medaillen, "medaillen", "Siegerehrung"),
     schritt(e.podest, "kiste", "Gleich …"),
-    schritt(faellt ? e.faellt : e.hoch, faellt ? "delle" : "pokal", faellt ? "Oh nein!" : "Da ist das Ding!"),
+    schritt(faellt ? e.faellt : uebergabe(e.hoch, m.wb), faellt ? "delle" : "pokal", faellt ? "Oh nein!" : "Da ist das Ding!"),
     schritt(faellt ? e.feierdelle : e.feier, faellt ? "delle" : "pokal", "Pokalsieger!"),
     ...heimkehr,
   ];
