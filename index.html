@@ -484,6 +484,39 @@ p .me {
   margin-bottom: 8px;
   text-align: left;
 }
+.schrank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  text-align: left;
+}
+.schrank > span:not(.spinne) {
+  min-width: 0;
+}
+.schrank > span,
+.nebenan > span {
+  display: inline-flex;
+  align-items: center;
+}
+.schrank .trophaee {
+  font-size: 36px;
+}
+.nebenan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+}
+.nebenan .trophaee {
+  font-size: 28px;
+}
+.spinne {
+  white-space: nowrap;
+  color: var(--dim);
+}
 .gruende {
   list-style: none;
   margin: 0;
@@ -1590,6 +1623,12 @@ button.breit {
   font-size: 17px;
   line-height: 1.1;
   color: var(--dim);
+}
+.akte .titel {
+  margin-bottom: 8px;
+}
+.akte .titel .trophaee {
+  font-size: 42px;
 }
 .ehrung.pokal {
   animation: fl 0.5s steps(1) 2;
@@ -8428,6 +8467,18 @@ button.breit {
     }
   };
 
+  // src/datenbank/schrank.json
+  var schrank_default = {
+    leer: [
+      "Leer. Hier wohnt Erna.",
+      "Viel Platz, sagt Erna.",
+      "Erna sucht Untermieter.",
+      "Leer, aber schön gewebt.",
+      "Erna glaubt an dich."
+    ],
+    erster: "Spinne Erna ist ausgezogen. Es war ihr zu voll."
+  };
+
   // src/datenbank/trophaeen.json
   var trophaeen_default = {
     d1: {
@@ -9700,6 +9751,20 @@ button.breit {
         tafel.push({ season: S.season, hum, sieger, pokal: {}, meister: {} });
     }
     return tafel.reverse();
+  }
+
+  // src/kern/schrank.js
+  var stelleInSchrank = (S, h, id) => (h.titel ??= []).push([id, S.season, h.club]);
+  function ergaenzeTitel(S) {
+    if (S.hum.every((h) => h.titel)) return;
+    const tafel = ehrentafel(S).reverse();
+    S.hum.forEach((h, nr) => {
+      h.titel ??= tafel.flatMap(({ season, hum, meister, sieger }) => {
+        if (!hum[nr] || h.gefeuert?.season === season) return [];
+        const [club] = hum[nr];
+        return Object.entries({ ...meister, ...sieger }).filter(([id, i]) => trophaeen_default[id] && i === club).map(([id]) => [id, season, club]);
+      });
+    });
   }
 
   // src/kern/kader.js
@@ -12423,6 +12488,7 @@ button.breit {
     neuePokalsaison(S, S.vor);
     beginneVorbereitung(S);
     hum.forEach((h) => {
+      h.titel = [];
       neueVertraege(S, h);
       h.buch = neuesKassenbuch(S);
       h.news = [
@@ -12631,11 +12697,12 @@ button.breit {
     }
   }
   function aktualisiereSpielstand(S) {
-    if (!S || S.v >= 12) return S;
+    if (!S) return S;
     if (S.v < 9) aufVersion9(S);
     if (S.v < 11) verteileTalent(S);
-    aufVersion12(S);
-    S.v = 12;
+    if (S.v < 12) aufVersion12(S);
+    S.v = Math.max(S.v, 12);
+    ergaenzeTitel(S);
     return S;
   }
   function aufVersion12(S) {
@@ -13228,6 +13295,7 @@ button.breit {
         bewerteErgebnis(c, d, e, { serie: siegesserie(S, x.ci) });
         if (!i) feiereLiebling(c, x.played, fehlten.get(x.ci));
         if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price, "Karten zu teuer");
+        if (rk === 1 && S.rd === SPIELTAGE - 1) stelleInSchrank(S, h, m.wb);
         bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
         h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
         h.news = [schlagzeile2(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
@@ -13321,6 +13389,7 @@ button.breit {
         bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
         if (w === i) {
           b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
+          if (finale) stelleInSchrank(S, h, m.wb);
           bewertePokal(S, x.ci, finale ? "sieger" : "weiter", chancen);
           aendereStimmung(c, "fan", finale ? 30 : 4, finale ? "Pokalsieg" : "Weiter im Pokal");
           if (!finale)
@@ -13418,6 +13487,8 @@ button.breit {
     posten: null,
     /** Aufgeklappte Zeile unter „Stimmung“: "vorstand" oder "fans" */
     laune: null,
+    /** Trophäenschrank im Büro aufgeklappt */
+    schrank: false,
     /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
     markt: null,
     /** Laufende Pokalauslosung, siehe auslosung.js */
@@ -14241,6 +14312,17 @@ __(_)______(_)___(_)_(_)__
       return `<button data-a="laune" data-v="${k}" aria-expanded="${offen}" class="launezeile">${zeile4}</button>${offen ? `<div class="akte">${mehr()}</div>` : ""}`;
     }).join("")}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}.</p></div>`;
   }
+  var regal = (titel2) => [...new Set(titel2.map(([id]) => id))].map((id) => {
+    const n = titel2.filter((t) => t[0] === id).length;
+    return `<span>${trophaee(id)}${n > 1 ? `×${n}` : ""}</span>`;
+  }).join("");
+  var SPINNE = '<span class="spinne" aria-hidden="true">/\\(oo)/\\</span>';
+  function schrank(h) {
+    const { hum, clubs, season } = zustand.spiel, titel2 = h.titel || [], andere = hum.filter((x) => x !== h), leer = schrank_default.leer[(season + hum.indexOf(h)) % schrank_default.leer.length], inhalt = titel2.length ? regal(titel2) : `${SPINNE}<span>${leer}</span>`, liste = titel2.map(
+      ([id, saison, club]) => `<li>${trophaee(id)}<div>${trophaeenname(id)}<small>Saison ${saison}, ${pokale_default[id]?.name || ligadaten(id).name}, ${sicher(clubs[club].s)}</small></div></li>`
+    ).reverse().join(""), vergleich2 = andere.map((x) => `<div class="nebenan"><span class="c">${sicher(x.n)}:</span> ${x.titel?.length ? regal(x.titel) : `${SPINNE} <span class="dim">leer</span>`}</div>`).join(""), mehr = `${titel2.length ? `<ul class="titel">${liste}</ul>` : ""}${titel2.length === 1 ? `<p class="dim">${schrank_default.erster}</p>` : ""}${vergleich2 ? `<p class="y">Bei den anderen</p>${vergleich2}` : ""}`;
+    return `<div class="box"><h2>Trophäenschrank</h2>${mehr ? `<button data-a="schrank" aria-expanded="${zustand.schrank}" class="schrank">${inhalt}</button>${zustand.schrank ? `<div class="akte">${mehr}</div>` : ""}` : `<p class="schrank">${inhalt}</p>`}</div>`;
+  }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
     let ev = "";
@@ -14257,7 +14339,7 @@ __(_)______(_)___(_)_(_)__
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
       ""
-    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
   }
   var aktionen3 = {
     spon(v) {
@@ -14280,6 +14362,9 @@ __(_)______(_)___(_)_(_)__
     },
     laune(v) {
       zustand.laune = zustand.laune === v ? null : v;
+    },
+    schrank() {
+      zustand.schrank = !zustand.schrank;
     },
     posten(v) {
       zustand.posten = zustand.posten === v ? null : v;
@@ -15063,7 +15148,7 @@ __(_)______(_)___(_)_(_)__
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
   }
   function beginne2() {
-    Object.assign(zustand, { reiter: "buero", posten: null, laune: null, bereit: false, markiert: null, umbau: null });
+    Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null });
     neueMarktseite();
     ordneTabellenseite();
   }
@@ -15932,6 +16017,7 @@ __(_)______(_)___(_)_(_)__
       zustand.standard = null;
       zustand.posten = null;
       zustand.laune = null;
+      zustand.schrank = false;
       zustand.hilfe = false;
       waehleSponsor(zustand.spiel, aktuellerManager(), 0);
       zustand.bereit = false;

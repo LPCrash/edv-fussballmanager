@@ -80,7 +80,7 @@ export function ansicht() {
 
 /** Ein anderes Spiel beginnt: Nichts von der Anzeige des vorigen bleibt übrig. */
 function beginne() {
-  Object.assign(zustand, { reiter: "buero", posten: null, laune: null, bereit: false, markiert: null, umbau: null });
+  Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null });
   neueMarktseite();
   ordneTabellenseite();
 }

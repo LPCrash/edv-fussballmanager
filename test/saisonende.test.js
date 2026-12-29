@@ -3,12 +3,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 globalThis.document = { querySelector: () => null };
 const { POKALE, SAISON, TROPHAEEN } = await import("../src/datenbank/index.js"),
-  { DEUTSCHE_LIGEN, SPIELTAGE, ligaVon, neueSaison, neuesSpiel, spieleHintergrund } = await import("../src/kern/liga.js"),
+  { DEUTSCHE_LIGEN, SPIELTAGE, aktualisiereSpielstand, ligaVon, neueSaison, neuesSpiel, spieleHintergrund } = await import("../src/kern/liga.js"),
   { feieranlass } = await import("../src/kern/saisonfeier.js"),
   { starteSpieltag } = await import("../src/kern/spielberechnung.js"),
   { schliesseSpieltagAb } = await import("../src/kern/woche.js"),
   { aktionen: feier, zeigeFeier } = await import("../src/bereiche/siegerehrung.js"),
   { ansichtSaisonende, aktionen: ende, bilanz } = await import("../src/bereiche/saisonende.js"),
+  { ansicht: buero, aktionen: aktionenBuero } = await import("../src/bereiche/buero.js"),
+  { uebernimmVerein } = await import("../src/kern/amt.js"),
   { zustand } = await import("../src/oberflaeche/zustand.js");
 
 const VERBOTEN = /{\w}|undefined|NaN|\?\?/;
@@ -112,8 +114,10 @@ test("Abstieg, Aufstieg und Rettung werden erkannt", () => {
   const drei = stand(34, () => 1, [40]);
   assert.equal(feieranlass(drei, 40), "meister");
   const arten = new Set();
-  for (let siege = 0; siege <= 34; siege++) {
-    const S = stand(34, (k) => (k >= 34 - siege ? 1 : -1), [20]);
+  /* Die Gegner spielen zufällig, eine Rettung kommt nicht in jedem Durchgang vor */
+  for (let n = 0; n < 35 * 10 && arten.size < 5; n++) {
+    const siege = n % 35,
+      S = stand(34, (k) => (k >= 34 - siege ? 1 : -1), [20]);
     arten.add(feieranlass(S, 20));
   }
   for (const a of ["abstieg", "aufstieg", "meister", "rettung"]) assert.ok(arten.has(a), a);
@@ -154,4 +158,31 @@ test("Entlassene Manager feiern nicht und lesen es auf ihrer Seite", () => {
   S.hum[0].gefeuert = { season: S.season, von: "SV Probe" };
   assert.match(ansichtSaisonende(), /ENTLASSEN/);
   assert.doesNotMatch(text(ansichtSaisonende()), VERBOTEN);
+});
+
+test("Trophäenschrank: Titel gehören dem Manager und kommen in alten Spielständen aus dem Archiv", () => {
+  const S = stand(33, () => 1, [0, 1]);
+  assert.match(text(buero()), /Trophäenschrank[^]*(Erna|gewebt)/);
+  spieltag(S, 3);
+  assert.deepEqual(S.hum[0].titel, [["d1", 1, 0]]);
+  S.eu.P.sieger = S.hum[1].club;
+  const alt = () => {
+    const T = JSON.parse(JSON.stringify(S));
+    for (const h of T.hum) delete h.titel;
+    return aktualisiereSpielstand(T).hum.map((h) => h.titel);
+  };
+  assert.deepEqual(alt(), [[["d1", 1, 0]], [["P", 1, 1]]]);
+  S.hum[1].gefeuert = { season: 1, von: "X" };
+  assert.deepEqual(alt()[1], []);
+  delete S.hum[1].gefeuert;
+  neueSaison(S);
+  assert.deepEqual(alt(), [[["d1", 1, 0]], [["P", 1, 1]]]);
+  uebernimmVerein(S, S.hum[0], 5);
+  assert.deepEqual(S.hum[0].titel, [["d1", 1, 0]]);
+  aktionenBuero.schrank();
+  const seite = text(buero());
+  assert.match(seite, /Die goldene Festplatte Saison 1, 1. Liga, /);
+  assert.match(seite, /Bei den anderen/);
+  assert.doesNotMatch(seite, VERBOTEN);
+  zustand.schrank = false;
 });

@@ -33,6 +33,7 @@ import {
   trageEuropaEin,
 } from "./europa.js";
 import { finalbericht } from "./finale.js";
+import { stelleInSchrank } from "./schrank.js";
 import { bereiteFeiernVor } from "./saisonfeier.js";
 import { istSensation, sensationsbericht } from "./sensation.js";
 import { ligazuschauer, pokalzuschauer, zuschauertext } from "./zuschauer.js";
@@ -173,6 +174,7 @@ export function schliesseSpieltagAb(S, day) {
       bewerteErgebnis(c, d, e, { serie: siegesserie(S, x.ci) });
       if (!i) feiereLiebling(c, x.played, fehlten.get(x.ci));
       if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price, "Karten zu teuer");
+      if (rk === 1 && S.rd === SPIELTAGE - 1) stelleInSchrank(S, h, m.wb);
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
       h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
@@ -292,6 +294,7 @@ export function schliesseEuropawocheAb(S, d) {
       bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
       if (w === i) {
         b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
+        if (finale) stelleInSchrank(S, h, m.wb);
         bewertePokal(S, x.ci, finale ? "sieger" : "weiter", chancen);
         aendereStimmung(c, "fan", finale ? 30 : 4, finale ? "Pokalsieg" : "Weiter im Pokal");
         if (!finale)

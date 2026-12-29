@@ -30,6 +30,8 @@ export const zustand = {
   posten: null,
   /** Aufgeklappte Zeile unter „Stimmung“: "vorstand" oder "fans" */
   laune: null,
+  /** Trophäenschrank im Büro aufgeklappt */
+  schrank: false,
   /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
   markt: null,
   /** Laufende Pokalauslosung, siehe auslosung.js */

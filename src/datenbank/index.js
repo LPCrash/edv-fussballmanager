@@ -31,6 +31,7 @@ import TESTSPIELE from "./testspiele.json" with { type: "json" };
 import TORZAEHLER from "./torzaehler.json" with { type: "json" };
 import TRAINING from "./training.json" with { type: "json" };
 import TRANSFERS from "./transfers.json" with { type: "json" };
+import SCHRANK from "./schrank.json" with { type: "json" };
 import TROPHAEEN from "./trophaeen.json" with { type: "json" };
 import VEREINE from "./vereine.json" with { type: "json" };
 import VORSTAND from "./vorstand.json" with { type: "json" };
@@ -68,6 +69,7 @@ export {
   TORZAEHLER,
   TRAINING,
   TRANSFERS,
+  SCHRANK,
   TROPHAEEN,
   VEREINE,
   VORSTAND,

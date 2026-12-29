@@ -478,6 +478,39 @@ p .me {
   margin-bottom: 8px;
   text-align: left;
 }
+.schrank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  text-align: left;
+}
+.schrank > span:not(.spinne) {
+  min-width: 0;
+}
+.schrank > span,
+.nebenan > span {
+  display: inline-flex;
+  align-items: center;
+}
+.schrank .trophaee {
+  font-size: 36px;
+}
+.nebenan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+}
+.nebenan .trophaee {
+  font-size: 28px;
+}
+.spinne {
+  white-space: nowrap;
+  color: var(--dim);
+}
 .gruende {
   list-style: none;
   margin: 0;
@@ -1584,6 +1617,12 @@ button.breit {
   font-size: 17px;
   line-height: 1.1;
   color: var(--dim);
+}
+.akte .titel {
+  margin-bottom: 8px;
+}
+.akte .titel .trophaee {
+  font-size: 42px;
 }
 .ehrung.pokal {
   animation: fl 0.5s steps(1) 2;

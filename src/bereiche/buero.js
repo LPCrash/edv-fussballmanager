@@ -1,10 +1,11 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { DORFPLATZ, EIGENSCHAFTEN, FANS, MITARBEITER, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
+import { DORFPLATZ, EIGENSCHAFTEN, FANS, MITARBEITER, POKALE, SCHRANK, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { zuschauertext } from "../kern/zuschauer.js";
 import { $, alsMark, alsStaerke, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
+import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
@@ -243,6 +244,38 @@ function stimmung(h, c) {
     .join("")}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}.</p></div>`;
 }
 
+/** Eine Trophäe je Sorte, bei mehreren mit Anzahl. */
+const regal = (titel) =>
+  [...new Set(titel.map(([id]) => id))]
+    .map((id) => {
+      const n = titel.filter((t) => t[0] === id).length;
+      return `<span>${trophaee(id)}${n > 1 ? `×${n}` : ""}</span>`;
+    })
+    .join("");
+
+const SPINNE = '<span class="spinne" aria-hidden="true">/\\(oo)/\\</span>';
+
+/** Der Trophäenschrank: eine Zeile, ein Tipp zeigt alle Titel und die Schränke der anderen Manager. */
+function schrank(h) {
+  const { hum, clubs, season } = zustand.spiel,
+    titel = h.titel || [],
+    andere = hum.filter((x) => x !== h),
+    leer = SCHRANK.leer[(season + hum.indexOf(h)) % SCHRANK.leer.length],
+    inhalt = titel.length ? regal(titel) : `${SPINNE}<span>${leer}</span>`,
+    liste = titel
+      .map(
+        ([id, saison, club]) =>
+          `<li>${trophaee(id)}<div>${trophaeenname(id)}<small>Saison ${saison}, ${POKALE[id]?.name || ligadaten(id).name}, ${sicher(clubs[club].s)}</small></div></li>`,
+      )
+      .reverse()
+      .join(""),
+    vergleich = andere
+      .map((x) => `<div class="nebenan"><span class="c">${sicher(x.n)}:</span> ${x.titel?.length ? regal(x.titel) : `${SPINNE} <span class="dim">leer</span>`}</div>`)
+      .join(""),
+    mehr = `${titel.length ? `<ul class="titel">${liste}</ul>` : ""}${titel.length === 1 ? `<p class="dim">${SCHRANK.erster}</p>` : ""}${vergleich ? `<p class="y">Bei den anderen</p>${vergleich}` : ""}`;
+  return `<div class="box"><h2>Trophäenschrank</h2>${mehr ? `<button data-a="schrank" aria-expanded="${zustand.schrank}" class="schrank">${inhalt}</button>${zustand.schrank ? `<div class="akte">${mehr}</div>` : ""}` : `<p class="schrank">${inhalt}</p>`}</div>`;
+}
+
 export function ansicht() {
   const h = aktuellerManager(),
     c = aktuellerVerein(),
@@ -279,7 +312,7 @@ export function ansicht() {
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
 }
 
 export const aktionen = {
@@ -303,6 +336,9 @@ export const aktionen = {
   },
   laune(v) {
     zustand.laune = zustand.laune === v ? null : v;
+  },
+  schrank() {
+    zustand.schrank = !zustand.schrank;
   },
   posten(v) {
     zustand.posten = zustand.posten === v ? null : v;

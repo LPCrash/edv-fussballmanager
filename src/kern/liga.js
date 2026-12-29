@@ -3,6 +3,7 @@ import { beginneTorzaehler } from "./torzaehler.js";
 import { LIGEN, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
+import { ergaenzeTitel } from "./schrank.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { kartenImSommer } from "./karten.js";
@@ -92,6 +93,7 @@ export function neuesSpiel(hum) {
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   hum.forEach((h) => {
+    h.titel = [];
     neueVertraege(S, h);
     h.buch = neuesKassenbuch(S);
     h.news = [
@@ -370,11 +372,12 @@ function tauscheMitAmateuren(S, { auf, ab }, neu) {
     v11: ohne Winterpause, 1. Runde im deutschen Pokal nach dem 1. Spieltag.
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
-  if (!S || S.v >= 12) return S;
+  if (!S) return S;
   if (S.v < 9) aufVersion9(S);
   if (S.v < 11) verteileTalent(S);
-  aufVersion12(S);
-  S.v = 12;
+  if (S.v < 12) aufVersion12(S);
+  S.v = Math.max(S.v, 12);
+  ergaenzeTitel(S);
   return S;
 }
 
