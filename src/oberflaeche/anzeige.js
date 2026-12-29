@@ -89,6 +89,7 @@ export const aktionen = {
     zustand.markiert = null;
     zustand.standard = null;
     zustand.posten = null;
+    zustand.laune = null;
     zustand.hilfe = false;
     /* Wer keinen Sponsor aussucht, bekommt den ersten */
     waehleSponsor(zustand.spiel, aktuellerManager(), 0);

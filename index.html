@@ -479,25 +479,10 @@ p .me {
   height: 100%;
   background: var(--lime);
 }
-.stufen {
-  display: flex;
-  gap: 4px;
-  margin: 3px 0 6px;
-}
-.stufen b {
-  flex: 1;
-  height: 14px;
-  background: #000;
-}
-.stufen .an {
-  background: var(--lime);
-}
-.laune0 .an,
-.laune1 .an {
-  background: #ff5a5a;
-}
-.laune2 .an {
-  background: var(--yel);
+.launezeile {
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
 }
 .gruende {
   list-style: none;
@@ -505,10 +490,7 @@ p .me {
   padding: 0;
 }
 .liebling {
-  color: var(--pink, #ff7be5);
-}
-.fans {
-  margin-top: 16px;
+  color: var(--pink);
 }
 /* Immer zwei Knöpfe pro Zeile, eine einzelne Trainerbank füllt die ganze Zeile. */
 .spielknoepfe {
@@ -10818,6 +10800,8 @@ button.breit {
     standard: null,
     /** Aufgeklappter Mitarbeiterposten im Büro */
     posten: null,
+    /** Aufgeklappte Zeile unter „Stimmung“: "vorstand" oder "fans" */
+    laune: null,
     /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
     markt: null,
     /** Laufende Pokalauslosung, siehe auslosung.js */
@@ -10966,7 +10950,7 @@ button.breit {
   var namensschild = (name, trikot2) => `<span class="schild" style="${trikotfarben(trikot2)}">${sicher(name)}</span>`;
   var PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
   var zeilentext = (l) => l.teile ? l.teile.map((x) => x.n == null ? sicher(x) : mitPfeil(x.pfeil, namensschild(x.n, zustand.partie.trikots[l.g][x.s]))).join("").replace(/<span class="schild"[^>]*>[^<]*<\/span>[!,.:]/g, '<span class="fest">$&</span>') : sicher(l.t);
-  var mitPfeil = (pfeil, schild) => pfeil ? `<span class="fest">${PFEILE[pfeil]}${schild}</span>` : schild;
+  var mitPfeil = (pfeil2, schild) => pfeil2 ? `<span class="fest">${PFEILE[pfeil2]}${schild}</span>` : schild;
   function mannschaftszeile(x, k, stuecke) {
     const { d, min } = zustand.partie, g = d.findIndex((m) => m.s.includes(x)), s = d[g].s.indexOf(x), teile = stuecke.map((q) => q.n == null ? q : { ...q, s });
     return { min, k, g, ci: x.ci, hu: true, t: reinerText(teile), teile };
@@ -10974,13 +10958,15 @@ button.breit {
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
-  var stufenanzeige = (titel2, stufen, nr) => `<p>${titel2}: <span class="${["r", "r", "y"][nr] || "g"}">${stufen[nr].name}</span></p><div class="stufen laune${Math.min(nr, 3)}" aria-hidden="true">${stufen.map((_, i) => `<b class="${i <= nr ? "an" : ""}"></b>`).join("")}</div><p class="dim">${stufen[nr].text}</p>`;
+  var pfeile = (v) => (v > 0 ? "▲" : "▼").repeat(Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1);
+  var pfeil = (v) => `<span class="fest ${v > 0 ? "g" : "r"}" role="img" aria-label="${v > 0 ? "besser" : "schlechter"}">${pfeile(v)}</span>`;
+  function launezeile(titel2, stufen, nr, gruende = []) {
+    const v = gruende.reduce((s, [, w]) => s + w, 0);
+    return `${titel2}: <span class="${["r", "r", "y"][nr] || "g"}">${stufen[nr].name}</span>${Math.abs(v) >= 0.5 ? ` ${pfeil(v)}` : ""}`;
+  }
   function launegruende(gruende = []) {
-    const liste = gruende.filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4).map(([grund, v]) => {
-      const n = Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1;
-      return `<li><span class="${v > 0 ? "g" : "r"}" role="img" aria-label="${v > 0 ? "besser" : "schlechter"}">${(v > 0 ? "▲" : "▼").repeat(n)}</span> ${sicher(grund)}</li>`;
-    });
-    return liste.length ? `<p>Zuletzt:</p><ul class="gruende">${liste.join("")}</ul>` : "";
+    const liste = gruende.filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([grund, v]) => `<li>${pfeil(v)} ${sicher(grund)}</li>`);
+    return liste.length ? `<ul class="gruende">${liste.join("")}</ul>` : "";
   }
   function uebungsangabe(p) {
     if (!uebbar(p)) return "";
@@ -12103,12 +12089,29 @@ button.breit {
     return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
   }
   function cheftermin(h) {
-    if (h.chef?.art !== "termin") return "";
     return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
   }
+  function chefwarnung(h, c) {
+    const w = versprechen(h), letzte = vorstandsstufe(c) === 0;
+    if (h.chef?.art === "termin") return cheftermin(h);
+    if (!w && !letzte) return "";
+    return `<div class="box verwarnung">${letzte ? `<p><span class="r">${vorstand_default.stufen[0].name}:</span> Noch so eine Pleite, und du könntest deinen Job los sein.</p>` : ""}${w ? `<p>Dein Wort an den Präsidenten: <span class="y">${w.soll} Punkte</span>. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}</div>`;
+  }
   function stimmung(h, c) {
-    const S = zustand.spiel, p = praesident(h.club), w = versprechen(h), star = liebling(c), kurve = fanstufe(c);
-    return `<div class="box"><h2>Stimmung</h2>${stufenanzeige("Vorstand", vorstand_default.stufen, vorstandsstufe(c))}<div class="akte" style="margin-top:8px"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel} ${p.gegner}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}${launegruende(c.gruende?.board)}</div><p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Spricht er dir das „vollste Vertrauen“ aus, bestellt er dich ein. Ist seine Geduld nach einem Spiel ganz aufgebraucht, bist du weg, in der Liga wie im Pokal.</p><div class="fans">${stufenanzeige("Fans", fans_default.stufen, kurve)}<div class="akte" style="margin-top:8px"><p>${fans_default.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span>. Zu Hause wollen sie ihn sehen.</p>` : ""}${launegruende(c.gruende?.fan)}</div></div></div>`;
+    const S = zustand.spiel, p = praesident(h.club), star = liebling(c), kurve = fanstufe(c), teile = {
+      vorstand: {
+        zeile: launezeile("Vorstand", vorstand_default.stufen, vorstandsstufe(c), c.gruende?.board),
+        mehr: () => `<p><span class="y">${sicher(p.name)}</span>, <span class="c">${p.titel}</span></p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel} ${p.gegner}</p>${launegruende(c.gruende?.board)}`
+      },
+      fans: {
+        zeile: launezeile("Fans", fans_default.stufen, kurve, c.gruende?.fan),
+        mehr: () => `<p>${fans_default.stufen[kurve].text}</p><p class="dim">${fans_default.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span></p>` : ""}${launegruende(c.gruende?.fan)}`
+      }
+    };
+    return `<div class="box"><h2>Stimmung</h2>${Object.entries(teile).map(([k, { zeile: zeile3, mehr }]) => {
+      const offen = zustand.laune === k;
+      return `<button data-a="laune" data-v="${k}" aria-expanded="${offen}" class="launezeile">${zeile3}</button>${offen ? `<div class="akte">${mehr()}</div>` : ""}`;
+    }).join("")}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}.</p></div>`;
   }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
@@ -12118,15 +12121,15 @@ button.breit {
       ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag2(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
     }
     return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
- ${cheftermin(h)}${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
+ ${chefwarnung(h, c)}${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i) => `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
     ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${kaderluecke()}${jugend()}${ev}${hinweis()}</div>
- <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>${stimmung(h, c)}
+ <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>
  <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
       ""
-    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
   }
   var aktionen4 = {
     spon(v) {
@@ -12146,6 +12149,9 @@ button.breit {
     },
     test(v) {
       aktuellerManager().test.wahl = v;
+    },
+    laune(v) {
+      zustand.laune = zustand.laune === v ? null : v;
     },
     posten(v) {
       zustand.posten = zustand.posten === v ? null : v;
@@ -12263,7 +12269,7 @@ button.breit {
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
   }
   function beginne() {
-    Object.assign(zustand, { reiter: "buero", posten: null, bereit: false, markiert: null, umbau: null });
+    Object.assign(zustand, { reiter: "buero", posten: null, laune: null, bereit: false, markiert: null, umbau: null });
     neueMarktseite();
     ordneTabellenseite();
   }
@@ -12463,7 +12469,7 @@ button.breit {
     return istDeutsch(k) ? [l.name, ""] : [l.land, l.name];
   }
   function kopf2(k) {
-    const g = gruppeVon(k), { ids } = GRUPPEN[g], i = ids.indexOf(k), [name, zusatz] = titel(k), pfeil = (d, zeichen3) => {
+    const g = gruppeVon(k), { ids } = GRUPPEN[g], i = ids.indexOf(k), [name, zusatz] = titel(k), pfeil2 = (d, zeichen3) => {
       const ziel = ids.at((i + d) % ids.length);
       return `<button data-a="wb" data-v="${ziel}" aria-label="${titel(ziel)[0]}">${zeichen3}</button>`;
     };
@@ -12471,11 +12477,11 @@ button.breit {
       "gruppe",
       g,
       Object.entries(GRUPPEN).map(([id, { name: name2 }]) => [id, name2])
-    )}<div class="blatt">${ids.length > 1 ? pfeil(-1, "&lt;") : ""}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${ids.length > 1 ? pfeil(1, "&gt;") : ""}${g === "ehre" || g === "spiele" ? "" : hilfeknopf()}</div>`;
+    )}<div class="blatt">${ids.length > 1 ? pfeil2(-1, "&lt;") : ""}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${ids.length > 1 ? pfeil2(1, "&gt;") : ""}${g === "ehre" || g === "spiele" ? "" : hilfeknopf()}</div>`;
   }
   function blaettern(aktion, name, wert, liste) {
-    const i = liste.findIndex(([v]) => v === wert), pfeil = (ziel, zeichen3, text) => `<button data-a="${aktion}" data-v="${ziel?.[0]}" aria-label="${text}" ${ziel ? "" : "disabled"}>${zeichen3}</button>`;
-    return `<div class="schritt">${pfeil(liste[i - 1], "&lt;", `${name} zurück`)}<select data-wahl="${aktion}" aria-label="${name}">${liste.map(([v, text]) => `<option value="${v}" ${v === wert ? "selected" : ""}>${text}</option>`).join("")}</select>${pfeil(liste[i + 1], "&gt;", `${name} vor`)}</div>`;
+    const i = liste.findIndex(([v]) => v === wert), pfeil2 = (ziel, zeichen3, text) => `<button data-a="${aktion}" data-v="${ziel?.[0]}" aria-label="${text}" ${ziel ? "" : "disabled"}>${zeichen3}</button>`;
+    return `<div class="schritt">${pfeil2(liste[i - 1], "&lt;", `${name} zurück`)}<select data-wahl="${aktion}" aria-label="${name}">${liste.map(([v, text]) => `<option value="${v}" ${v === wert ? "selected" : ""}>${text}</option>`).join("")}</select>${pfeil2(liste[i + 1], "&gt;", `${name} vor`)}</div>`;
   }
   var zeitwahl = (tag, tage) => `<div class="zeit">${blaettern(
     "saisonwahl",
@@ -13080,6 +13086,7 @@ button.breit {
       zustand.markiert = null;
       zustand.standard = null;
       zustand.posten = null;
+      zustand.laune = null;
       zustand.hilfe = false;
       waehleSponsor(zustand.spiel, aktuellerManager(), 0);
       zustand.bereit = false;
@@ -13127,6 +13134,7 @@ button.breit {
     "hilfe",
     "runde",
     "posten",
+    "laune",
     "einstellen",
     "entlassen",
     "test",

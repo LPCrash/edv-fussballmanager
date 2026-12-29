@@ -53,6 +53,7 @@ const OHNE_SPRUNG = [
   "hilfe",
   "runde",
   "posten",
+  "laune",
   "einstellen",
   "entlassen",
   "test",

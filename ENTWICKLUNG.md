@@ -75,7 +75,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Vorstand
 
 - **Präsidenten** (`vorstand.json`, Regeln in `src/kern/vorstand.js`): Jeder deutsche Verein, auch jeder Amateurverein, hat einen festen Präsidenten mit Name und einem von fünf Typen. Beides hängt an der `id` des Vereins und steht nicht im Spielstand. Neue deutsche Vereine brauchen dort einen Eintrag, ein Test prüft das.
-- **Anzeige:** Vorstand und Fans stehen im Büro nur als Stufe da, nie in Prozent. Gerechnet wird mit `c.board` und `c.fan` (0 bis 100). Sechs Stufen für den Vorstand ab 0, 10, 25, 45, 65 und 85 (`vorstandsstufe`), Namen in `vorstand.json`.
+- **Anzeige:** Vorstand und Fans stehen im Büro nur als Stufe da, nie in Prozent, je eine Zeile weit unten. Ein Tipp klappt Präsident, Gründe und Wirkung auf (`zustand.laune`). Oben erscheint nur die Einbestellung, ein laufendes Versprechen oder die unterste Stufe (`chefwarnung`). Gerechnet wird mit `c.board` und `c.fan` (0 bis 100). Sechs Stufen für den Vorstand ab 0, 10, 25, 45, 65 und 85 (`vorstandsstufe`), Namen in `vorstand.json`.
 - **Typen** (`TYPEN`), Punkte je Ligaspiel für Sieg / Niederlage / Minus auf dem Konto: Gemütlicher 3/−2/−6, Schleudersitz 7/−8/−6, Pfennigfuchser 3/−4/−12, Pokalnarr 3/−4/−6, Fanversteher 3/−4/−6. Dazu bei allen ±1 für das Saisonziel. Beim Pfennigfuchser zählt eine Niederlage nur −2, wenn mindestens 500 T in der Kasse liegen (2. Liga 350, 3. Liga 250). Beim Fanversteher kommen je nach Stimmung der Fans −3 bis +3 dazu.
 - **Gegner:** Die Erwartung (siehe „Fans“) dreht jedes Ergebnis um höchstens 4 Punkte beim Schleudersitz, 3 beim Fanversteher, 2 beim Pokalnarren, 1 beim Gemütlichen, 0 beim Pfennigfuchser. Ein Sieg bringt immer mindestens 1, eine Niederlage kostet mindestens 1.
 - **Pokal** (`POKAL`): Weiterkommen 6, Pokalsieg 30, Ausscheiden −2, jeweils nach Erwartung verschoben, im DAU-Pokal gegen einen Verein aus einer tieferen Liga weitere −6. Beim Pokalnarren zählt alles doppelt.
@@ -89,7 +89,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Fünf Stufen** (`GRENZEN`, Namen in `fans.json`) ab 0, 15, 35, 55 und 88, im Code Boykott, Pfiffe, Skepsis, gute Laune, Ekstase. Boykott: 25 % weniger Andrang. Ekstase: 25 % mehr für Wurst, Bier, Schals.
 - **Heimspiel** (`HEIMSPIEL`): Die Stufe ändert die Chancen der Heimelf, ab Minute 76 stärker: Boykott −5/−12 %, Pfiffe −3/−9 %, Ekstase +3/+14 %. Auf neutralem Platz gilt nichts davon. Computervereine bleiben bei 60, also ohne Wirkung. Simuliert mit je 2.700 Spielen: 41,6 % Heimsiege normal, 44,0 % in Ekstase, 39,5 % beim Boykott.
 - **Publikumsliebling** (`c.lieb`): gewählt nach dem 5. Spieltag, nach einem Verkauf erst wieder nach dem 22. oder in der nächsten Saison. Es zählen Tore, Stärke, Vereinsurgestein und eigene Jugend (`p.eigen`). Spielt er zu Hause, +1, sitzt er gesund auf der Bank, −1. Geht er, −10.
-- **Gründe** (`c.gruende`): Jede Änderung über `bucheStimmung` oder `aendereStimmung` nennt einen Grund, das Büro zeigt die vier wichtigsten seit dem letzten Spiel mit ein bis drei Pfeilen. Vor jedem Spiel des Managers beginnt die Liste neu.
+- **Gründe** (`c.gruende`): Jede Änderung über `bucheStimmung` oder `aendereStimmung` nennt einen Grund, das Büro zeigt die drei wichtigsten seit dem letzten Spiel mit ein bis drei Pfeilen, die Zeile selbst die Summe. Vor jedem Spiel des Managers beginnt die Liste neu.
 
 ## Fähigkeiten der Spieler
 

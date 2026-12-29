@@ -17,7 +17,7 @@ import {
 import { berechneTabelle, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { fuerSpeicher } from "../src/oberflaeche/zustand.js";
-import { vorstandsstufe } from "../src/kern/vorstand.js";
+import { praesident, vorstandsstufe } from "../src/kern/vorstand.js";
 import { schliesseSpieltagAb } from "../src/kern/woche.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
@@ -137,10 +137,18 @@ test("Büro zeigt Stufen und Gründe, aber keine Prozente für Fans und Vorstand
     [95, 95],
   ]) {
     Object.assign(c, { fan, board });
-    const box = buero.ansicht().split("<h2>Stimmung</h2>")[1].split("<h2>")[0];
-    assert.ok(box.includes(FANS.stufen[fanstufe(c)].name) && box.includes(VORSTAND.stufen[vorstandsstufe(c)].name));
-    assert.doesNotMatch(box, /%|undefined|NaN/);
-    assert.ok(box.includes("Karten zu teuer"));
+    const kasten = () => buero.ansicht().split("<h2>Stimmung</h2>")[1].split("<h2>")[0];
+    zustand.laune = null;
+    const zu = kasten();
+    assert.ok(zu.includes(FANS.stufen[fanstufe(c)].name) && zu.includes(VORSTAND.stufen[vorstandsstufe(c)].name));
+    assert.ok(!zu.includes("Karten zu teuer"), "Einzelheiten erst nach dem Antippen");
+    const texte = ["vorstand", "fans"].map((v) => {
+      buero.aktionen.laune(v);
+      return kasten();
+    });
+    assert.ok(texte[0].includes(praesident(0).name) && texte[1].includes("Karten zu teuer"));
+    for (const t of [zu, ...texte]) assert.doesNotMatch(t, /%|undefined|NaN/);
+    assert.equal(buero.ansicht().includes("Koffer gepackt:</span>"), board === 5, "Gefahr steht oben");
   }
   assert.ok(JSON.stringify(fuerSpeicher(S)));
   neueSaison(S);

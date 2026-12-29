@@ -473,25 +473,10 @@ p .me {
   height: 100%;
   background: var(--lime);
 }
-.stufen {
-  display: flex;
-  gap: 4px;
-  margin: 3px 0 6px;
-}
-.stufen b {
-  flex: 1;
-  height: 14px;
-  background: #000;
-}
-.stufen .an {
-  background: var(--lime);
-}
-.laune0 .an,
-.laune1 .an {
-  background: #ff5a5a;
-}
-.laune2 .an {
-  background: var(--yel);
+.launezeile {
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
 }
 .gruende {
   list-style: none;
@@ -499,10 +484,7 @@ p .me {
   padding: 0;
 }
 .liebling {
-  color: var(--pink, #ff7be5);
-}
-.fans {
-  margin-top: 16px;
+  color: var(--pink);
 }
 /* Immer zwei Knöpfe pro Zeile, eine einzelne Trainerbank füllt die ganze Zeile. */
 .spielknoepfe {

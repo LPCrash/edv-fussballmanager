@@ -1,7 +1,7 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
 import { EIGENSCHAFTEN, FANS, MITARBEITER, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { $, alsMark, alsStaerke, hilfeknopf, kuerzel, launegruende, scoutbericht, sicher, spielstandwahl, stufenanzeige, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { $, alsMark, alsStaerke, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
@@ -188,18 +188,42 @@ function ergebniskasten(b) {
 
 /** Der Präsident hat den Manager einbestellt: Punkte versprechen oder aussitzen. */
 function cheftermin(h) {
-  if (h.chef?.art !== "termin") return "";
   return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
 }
 
-/** Laune von Vorstand und Fans als Stufen, dazu Präsident, laufendes Versprechen und Publikumsliebling. */
+/** Steht der Vorstand auf der untersten Stufe oder läuft ein Versprechen, fällt das oben im Büro auf. */
+function chefwarnung(h, c) {
+  const w = versprechen(h),
+    letzte = vorstandsstufe(c) === 0;
+  if (h.chef?.art === "termin") return cheftermin(h);
+  if (!w && !letzte) return "";
+  return `<div class="box verwarnung">${letzte ? `<p><span class="r">${VORSTAND.stufen[0].name}:</span> Noch so eine Pleite, und du könntest deinen Job los sein.</p>` : ""}${w ? `<p>Dein Wort an den Präsidenten: <span class="y">${w.soll} Punkte</span>. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}</div>`;
+}
+
+/** Je eine Zeile für Vorstand und Fans mit Stufe und Pfeil. Ein Tipp klappt die Einzelheiten auf. */
 function stimmung(h, c) {
   const S = zustand.spiel,
     p = praesident(h.club),
-    w = versprechen(h),
     star = liebling(c),
-    kurve = fanstufe(c);
-  return `<div class="box"><h2>Stimmung</h2>${stufenanzeige("Vorstand", VORSTAND.stufen, vorstandsstufe(c))}<div class="akte" style="margin-top:8px"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel} ${p.gegner}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}${launegruende(c.gruende?.board)}</div><p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Spricht er dir das „vollste Vertrauen“ aus, bestellt er dich ein. Ist seine Geduld nach einem Spiel ganz aufgebraucht, bist du weg, in der Liga wie im Pokal.</p><div class="fans">${stufenanzeige("Fans", FANS.stufen, kurve)}<div class="akte" style="margin-top:8px"><p>${FANS.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span>. Zu Hause wollen sie ihn sehen.</p>` : ""}${launegruende(c.gruende?.fan)}</div></div></div>`;
+    kurve = fanstufe(c),
+    teile = {
+      vorstand: {
+        zeile: launezeile("Vorstand", VORSTAND.stufen, vorstandsstufe(c), c.gruende?.board),
+        mehr: () =>
+          `<p><span class="y">${sicher(p.name)}</span>, <span class="c">${p.titel}</span></p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel} ${p.gegner}</p>${launegruende(c.gruende?.board)}`,
+      },
+      fans: {
+        zeile: launezeile("Fans", FANS.stufen, kurve, c.gruende?.fan),
+        mehr: () =>
+          `<p>${FANS.stufen[kurve].text}</p><p class="dim">${FANS.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span></p>` : ""}${launegruende(c.gruende?.fan)}`,
+      },
+    };
+  return `<div class="box"><h2>Stimmung</h2>${Object.entries(teile)
+    .map(([k, { zeile, mehr }]) => {
+      const offen = zustand.laune === k;
+      return `<button data-a="laune" data-v="${k}" aria-expanded="${offen}" class="launezeile">${zeile}</button>${offen ? `<div class="akte">${mehr()}</div>` : ""}`;
+    })
+    .join("")}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}.</p></div>`;
 }
 
 export function ansicht() {
@@ -216,7 +240,7 @@ export function ansicht() {
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
     .join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
- ${cheftermin(h)}${
+ ${chefwarnung(h, c)}${
    !c.sp && h.angebote
      ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote
          .map(
@@ -230,7 +254,7 @@ export function ansicht() {
      ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>`
      : ""
  }${kaderluecke()}${jugend()}${ev}${markthinweis()}</div>
- <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>${stimmung(h, c)}
+ <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>
  <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(TRAINING)
    .map(
      ([k, t]) =>
@@ -238,7 +262,7 @@ export function ansicht() {
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
 }
 
 export const aktionen = {
@@ -259,6 +283,9 @@ export const aktionen = {
   },
   test(v) {
     aktuellerManager().test.wahl = v;
+  },
+  laune(v) {
+    zustand.laune = zustand.laune === v ? null : v;
   },
   posten(v) {
     zustand.posten = zustand.posten === v ? null : v;
