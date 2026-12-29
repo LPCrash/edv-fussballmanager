@@ -473,6 +473,31 @@ p .me {
   height: 100%;
   background: var(--lime);
 }
+/* Immer zwei Knöpfe pro Zeile, eine einzelne Trainerbank füllt die ganze Zeile. */
+.spielknoepfe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.spielknoepfe:empty {
+  display: none;
+}
+.spielknoepfe > button {
+  padding-inline: 4px;
+}
+.spielknoepfe > .bank:nth-child(odd):not(:has(+ .bank)) {
+  grid-column: 1 / -1;
+}
+.bank > span,
+.bank > small {
+  display: block;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.bank > small {
+  font-size: 18px;
+}
 .score {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -891,6 +916,11 @@ p .me {
 }
 .gm small {
   font-size: 16px;
+}
+@media (max-width: 375px) {
+  .gm.klasse i {
+    font-size: 0.86em;
+  }
 }
 .gm.new b {
   background: var(--yel);

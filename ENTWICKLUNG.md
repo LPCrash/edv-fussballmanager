@@ -227,7 +227,7 @@ npm test
 
 ## Datenbank pflegen
 
-- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur`, jeweils zu Beginn eines neuen Spiels. `silben` trennt lange Namen für die Anzeigetafel („Schwarzwald|heim“), Teile höchstens elf Zeichen. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
+- **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur`, jeweils zu Beginn eines neuen Spiels. `silben` trennt lange Namen für die Anzeigetafel („Schwarz|wald|heim“), Teile samt Trennstrich höchstens zehn Zeichen, damit es auch bei großer Handyschrift passt. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
 - **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`. Jeder Nachname kommt im Kader nur einmal vor, jeder volle Name im ganzen Spiel nur einmal; Tests melden Dopplungen.
 - **Nachnamen** (`nachnamen.json`): Daraus entstehen Nachwuchs, Amateure und Aushilfen.
 - **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.

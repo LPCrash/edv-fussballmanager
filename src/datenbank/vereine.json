@@ -11,7 +11,7 @@
   { "id": "wildpark", "name": "Wildparker SC", "kurz": "Wildpark", "liga": "d1", "farbe1": "#1746d1", "farbe2": "#ffffff", "staerke": 6.2, "stadion": 32000 },
   { "id": "ziegenbock", "name": "1. FC Ziegenbock", "kurz": "Ziegenbock", "liga": "d1", "farbe1": "#d8232a", "farbe2": "#ffffff", "staerke": 6.1, "stadion": 46000 },
   { "id": "grantelhausen", "name": "TSV Grantelhausen 60", "kurz": "Grantelhausen", "silben": "Grantel|hausen", "liga": "d1", "farbe1": "#3fb4ea", "farbe2": "#ffffff", "staerke": 5.7, "stadion": 34000 },
-  { "id": "schwarzwaldheim", "name": "SC Schwarzwaldheim", "kurz": "Schwarzwaldheim", "silben": "Schwarzwald|heim", "liga": "d1", "farbe1": "#d8232a", "farbe2": "#111111", "staerke": 5.7, "stadion": 22000 },
+  { "id": "schwarzwaldheim", "name": "SC Schwarzwaldheim", "kurz": "Schwarzwaldheim", "silben": "Schwarz|wald|heim", "liga": "d1", "farbe1": "#d8232a", "farbe2": "#111111", "staerke": 5.7, "stadion": 22000 },
   { "id": "bratwurstberg", "name": "1. FC Bratwurstberg", "kurz": "Bratwurstberg", "silben": "Bratwurst|berg", "liga": "d1", "farbe1": "#7a1220", "farbe2": "#111111", "staerke": 5.5, "stadion": 40000 },
   { "id": "hupfingen", "name": "Hertha Hupfingen", "kurz": "Hupfingen", "liga": "d1", "farbe1": "#1746d1", "farbe2": "#ffffff", "staerke": 5.4, "stadion": 45000 },
   { "id": "stollenschuh", "name": "Dynamo Stollenschuh", "kurz": "Stollenschuh", "silben": "Stollen|schuh", "liga": "d1", "farbe1": "#ffd900", "farbe2": "#111111", "staerke": 5.0, "stadion": 28000 },

@@ -479,6 +479,31 @@ p .me {
   height: 100%;
   background: var(--lime);
 }
+/* Immer zwei Knöpfe pro Zeile, eine einzelne Trainerbank füllt die ganze Zeile. */
+.spielknoepfe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.spielknoepfe:empty {
+  display: none;
+}
+.spielknoepfe > button {
+  padding-inline: 4px;
+}
+.spielknoepfe > .bank:nth-child(odd):not(:has(+ .bank)) {
+  grid-column: 1 / -1;
+}
+.bank > span,
+.bank > small {
+  display: block;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.bank > small {
+  font-size: 18px;
+}
 .score {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -897,6 +922,11 @@ p .me {
 }
 .gm small {
   font-size: 16px;
+}
+@media (max-width: 375px) {
+  .gm.klasse i {
+    font-size: 0.86em;
+  }
 }
 .gm.new b {
   background: var(--yel);
@@ -6432,7 +6462,7 @@ button.breit {
     { id: "wildpark", name: "Wildparker SC", kurz: "Wildpark", liga: "d1", farbe1: "#1746d1", farbe2: "#ffffff", staerke: 6.2, stadion: 32e3 },
     { id: "ziegenbock", name: "1. FC Ziegenbock", kurz: "Ziegenbock", liga: "d1", farbe1: "#d8232a", farbe2: "#ffffff", staerke: 6.1, stadion: 46e3 },
     { id: "grantelhausen", name: "TSV Grantelhausen 60", kurz: "Grantelhausen", silben: "Grantel|hausen", liga: "d1", farbe1: "#3fb4ea", farbe2: "#ffffff", staerke: 5.7, stadion: 34e3 },
-    { id: "schwarzwaldheim", name: "SC Schwarzwaldheim", kurz: "Schwarzwaldheim", silben: "Schwarzwald|heim", liga: "d1", farbe1: "#d8232a", farbe2: "#111111", staerke: 5.7, stadion: 22e3 },
+    { id: "schwarzwaldheim", name: "SC Schwarzwaldheim", kurz: "Schwarzwaldheim", silben: "Schwarz|wald|heim", liga: "d1", farbe1: "#d8232a", farbe2: "#111111", staerke: 5.7, stadion: 22e3 },
     { id: "bratwurstberg", name: "1. FC Bratwurstberg", kurz: "Bratwurstberg", silben: "Bratwurst|berg", liga: "d1", farbe1: "#7a1220", farbe2: "#111111", staerke: 5.5, stadion: 4e4 },
     { id: "hupfingen", name: "Hertha Hupfingen", kurz: "Hupfingen", liga: "d1", farbe1: "#1746d1", farbe2: "#ffffff", staerke: 5.4, stadion: 45e3 },
     { id: "stollenschuh", name: "Dynamo Stollenschuh", kurz: "Stollenschuh", silben: "Stollen|schuh", liga: "d1", farbe1: "#ffd900", farbe2: "#111111", staerke: 5, stadion: 28e3 },
@@ -11202,7 +11232,7 @@ button.breit {
       const x = zustand.partie.bench;
       h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${standardsAufDerBank(x, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
-      h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="row" style="margin-top:14px">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : hs.filter((x) => !partieMit(x).aus).map((x) => `<button data-a="bench" data-v="${x.ci}">${hs.length > 1 ? nm(x) + ": " : ""}Trainerbank</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
+      h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h2) => hs.find((x) => x.ci === h2.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
         zustand.partie.d.map((q, g) => ({
           wb: q.wb,

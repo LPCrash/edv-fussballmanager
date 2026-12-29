@@ -295,7 +295,8 @@ test("Die Abfindung eines Spielers steht unter Gehälter", () => {
 test("Trennstellen ergeben ohne Strich wieder den Vereinsnamen", () => {
   for (const v of VEREINE) {
     if (v.silben) assert.equal(v.silben.replaceAll("|", ""), v.kurz);
-    /* Auf dem schmalsten Handy passen elf Zeichen neben den Spielstand */
-    for (const wort of (v.silben || v.kurz).split(/[| -]/)) assert.ok(wort.length <= 11, v.kurz);
+    /* Bei großer Handyschrift passen zehn Zeichen neben den Spielstand, der Trennstrich zählt mit. */
+    const teile = (v.silben || v.kurz).replaceAll("|", "-|").split(/\||\s|(?<=[^|]-)(?=[^|])/);
+    for (const wort of teile) assert.ok(wort.length <= 10, v.kurz);
   }
 });
