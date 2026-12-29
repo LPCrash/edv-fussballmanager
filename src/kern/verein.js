@@ -59,6 +59,19 @@ export function vereinsstaerke(c) {
 export const aendereAlle = (c, k, v) =>
   c.pl.forEach((p) => (p[k] = k === "fit" ? begrenze(p.fit + v, 30, 100) : begrenze(p.form + v, -3, 3)));
 
-export const aendereStimmung = (c, k, v) => (c[k] = begrenze(c[k] + v, 0, 100));
+/** Ändert die Laune von Fans (`fan`) oder Vorstand (`board`) auf einmal um alle `teile` [Grund, Wert].
+    Die Gründe stehen bis zum nächsten Spiel in `c.gruende`, das Büro zeigt sie. */
+export function bucheStimmung(c, k, teile) {
+  c[k] = begrenze(c[k] + teile.reduce((s, [, v]) => s + v, 0), 0, 100);
+  const liste = ((c.gruende ??= {})[k] ??= []);
+  for (const [grund, v] of teile) {
+    if (!grund || !v) continue;
+    const alt = liste.find((z) => z[0] === grund);
+    if (alt) alt[1] += v;
+    else liste.push([grund, v]);
+  }
+}
+
+export const aendereStimmung = (c, k, v, grund) => bucheStimmung(c, k, [[grund, v]]);
 
 export const gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + gehaltVon(p), 0));

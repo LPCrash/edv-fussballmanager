@@ -298,6 +298,7 @@ export function neueSaison(S) {
     h.bill = null;
     h.bericht = null;
     h.folgen = [];
+    delete S.clubs[h.club].gruende;
     delete h.chef;
     /* Wer gerade erst übernommen hat, startet mit frischem Vertrauen */
     if (gefeuert(h)) delete h.vorbuch;

@@ -117,6 +117,7 @@ export function entferne(c, p) {
 export function nimmAuf(c, p) {
   delete p.vk;
   delete p.nu;
+  delete p.eigen;
   if (istUrgestein(p)) p.t = "";
   p.id = neueId();
   c.pl.push(p);

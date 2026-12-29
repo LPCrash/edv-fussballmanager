@@ -1,6 +1,7 @@
 /* Leerlauf: Sprüche im Szenenfeld, solange nichts passiert. Sie kündigen nie eine Chance an und
    passen zu dem Spielstand, der gerade zu sehen ist. */
 import { LEERLAUF } from "../datenbank/index.js";
+import { fanstufe } from "./fans.js";
 import { waehle, zufall } from "./helfer.js";
 import { spielerVon } from "./spieler.js";
 import { fuelle, neulich, waehleFrisch } from "./spieltexte.js";
@@ -53,8 +54,8 @@ export function leerlauflagen({ m, stand, min, rd, finale }) {
         mauer: x.tac.aus < 0,
         unterzahl: leute.length < feld(y).length,
         platt: min >= 60 && leute.reduce((s, p) => s + p.fit, 0) < 60 * leute.length,
-        heimvoll: !i && !m.neutral && x.c.fan >= 75,
-        heimmies: !i && !m.neutral && x.c.fan <= 35,
+        heimvoll: !i && !m.neutral && fanstufe(x.c) === 4,
+        heimmies: !i && !m.neutral && fanstufe(x.c) <= 1,
         auswaerts: !!i && !m.neutral,
         amateur: x.c.land === "Amateure" && y.c.land !== "Amateure",
       })

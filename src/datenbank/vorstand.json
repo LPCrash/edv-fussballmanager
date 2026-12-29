@@ -1,8 +1,17 @@
 {
+  "stufen": [
+    { "name": "Koffer gepackt", "text": "Es ist deiner. Noch so eine Pleite, dann könnte es das gewesen sein." },
+    { "name": "Vollstes Vertrauen", "text": "Öffentlich ausgesprochen, also Alarm!" },
+    { "name": "Stirnrunzeln", "text": "Er fragt jetzt öfter, wie es denn so läuft." },
+    { "name": "Wohlwollen", "text": "Alles ruhig, der Kaffee ist warm." },
+    { "name": "Schulterklopfen", "text": "Der Präsident duzt dich." },
+    { "name": "Denkmal in Planung", "text": "Dein Kopf steht schon als Entwurf in Gips." }
+  ],
   "typen": {
     "gemuetlich": {
       "name": "Der Gemütliche",
       "regel": "Verzeiht Niederlagen, jubelt aber auch weniger.",
+      "gegner": "Der Gegner ist ihm fast egal. Verlieren kann jeder mal.",
       "gut": ["Schön, schön. Noch ein Stück Kuchen?", "Läuft doch. Ich hab in der zweiten Halbzeit geschlafen.", "Wusste ich doch. Also, gehofft."],
       "mittel": ["Wird schon.", "Kein Grund zur Eile. Setzen Sie sich erst mal.", "Ist doch nur Fußball. Und Kaffee."],
       "mies": ["Wird schon. Glaube ich. Oder?", "Mein Kuchen schmeckt mir nicht mehr. Das ist ernst.", "Ich rege mich nicht auf. Meine Frau regt sich auf."],
@@ -12,6 +21,7 @@
     "schleudersitz": {
       "name": "Der Schleudersitz",
       "regel": "Siege und Niederlagen zählen fast doppelt. Heute Held, morgen Parkplatz.",
+      "gegner": "Gegen Kleine verlangt er Siege. Schlägst du einen Großen, hängt er dein Bild auf.",
       "gut": ["Denkmal! Sofort! In Bronze!", "Ich nenne meinen Sohn nach Ihnen. Den, den ich schon habe.", "Vertrag auf Lebenszeit! Bis Samstag."],
       "mittel": ["Ich habe zwei Reden vorbereitet. Mal sehen, welche passt.", "Ihr Parkplatz ist mit Kreide beschriftet. Nur so.", "Ich bin ganz ruhig. Das ist kein gutes Zeichen."],
       "mies": ["Ich habe schon mal Umzugskartons bestellt.", "Ihr Nachfolger hat eine nette Stimme am Telefon.", "Der Schlosser war da. Ihr Schlüssel klemmt vielleicht."],
@@ -21,6 +31,7 @@
     "pfennigfuchser": {
       "name": "Der Pfennigfuchser",
       "regel": "Das Konto ist wichtiger als die Tabelle. Minus wird richtig teuer, ein Polster macht ihn milde.",
+      "gegner": "Wer der Gegner ist, interessiert ihn nicht. Hauptsache, er bezahlt seine Anreise selbst.",
       "gut": ["Ein schöner Tag. Die Bank hat gegrüßt.", "Ich habe Ihnen etwas mitgebracht: einen halben Keks.", "Schwarze Zahlen sind auch eine Vereinsfarbe."],
       "mittel": ["Brennt da in Ihrem Büro noch Licht?", "Der Kugelschreiber ist geliehen. Ich zähle nach.", "Tore sind schön. Was kostet eins?"],
       "mies": ["Ich habe Ihr Gehalt mal laut vorgelesen. Keiner hat gelacht.", "Sie sind der teuerste Posten auf Seite 3.", "Ich rechne gerade. Es geht nicht zu Ihren Gunsten auf."],
@@ -30,6 +41,7 @@
     "pokalnarr": {
       "name": "Der Pokalnarr",
       "regel": "Pokalspiele zählen doppelt, die Liga etwas weniger.",
+      "gegner": "Gegen Kleine will er weiterkommen, gegen Große träumt er.",
       "gut": ["Ich habe schon mal Politur gekauft.", "Die Vitrine ist geputzt. Von mir persönlich.", "Ich träume von Henkeln. Von großen Henkeln."],
       "mittel": ["Liga ist, was zwischen den Pokalspielen passiert.", "Wann ist Mittwoch?", "In die Vitrine passt noch was. Eigentlich alles."],
       "mies": ["In der Vitrine wohnt jetzt eine Spinne.", "Ich trinke aus dem Pokal von 1958. Allein.", "Mein Neffe hat beim Minigolf gewonnen. Mein Neffe!"],
@@ -39,6 +51,7 @@
     "fanversteher": {
       "name": "Der Fanversteher",
       "regel": "Richtet sich nach der Stimmung in der Kurve.",
+      "gegner": "Er erwartet, was die Kurve erwartet: gegen Kleine viel, gegen Große wenig.",
       "gut": ["Die Kurve singt Ihren Namen. Ich singe mit!", "Ich stand am Samstag im Block. Mir fehlt ein Schuh. Herrlich!", "Drei Schals hab ich schon. Der vierte ist für Sie."],
       "mittel": ["Ich hör mich mal am Bierstand um.", "Was sagt die Kurve? Dann sag ich das auch.", "Der Trommler ist unentschlossen. Ich also auch."],
       "mies": ["Am Bierstand wurde es still, als Ihr Name fiel.", "Der Trommler trommelt langsamer. Das macht mir Sorgen.", "Ich musste einen Sprechchor übersetzen lassen. Er war über Sie."],

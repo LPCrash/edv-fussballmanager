@@ -1,12 +1,13 @@
 /* Büro: Zeitung, Sponsor, Ereignisse, Testspiel oder nächstes Spiel, Training, Mitarbeiter */
-import { EIGENSCHAFTEN, MITARBEITER, TESTSPIELE, TRAINING } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, FANS, MITARBEITER, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { $, alsMark, alsStaerke, balken, hilfeknopf, kuerzel, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { $, alsMark, alsStaerke, hilfeknopf, kuerzel, launegruende, scoutbericht, sicher, spielstandwahl, stufenanzeige, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
+import { erwartung, erwartungstext, fanstufe, liebling } from "../kern/fans.js";
 import { naechstesDatum } from "../kern/kalender.js";
 import { naechstePartie } from "../kern/europa.js";
 import { beantworte, ereignistexte } from "../kern/ereignisse.js";
@@ -25,12 +26,12 @@ import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
 import { hinweis as markthinweis } from "./markt.js";
 import { istWinter, testgegner } from "../kern/vorbereitung.js";
 import {
-  EINBESTELLT,
   antworteDemChef,
   praesident,
   terminspruch,
   versprechen,
   vorstandsspruch,
+  vorstandsstufe,
 } from "../kern/vorstand.js";
 import { firmenspruch, halbserie, vertragstext, waehleSponsor } from "../kern/finanzen.js";
 
@@ -48,7 +49,7 @@ export function naechstesSpiel() {
         ? "Amateurverein"
         : `Meisterlich unbekannt, ${c.land}`,
     hu = zustand.spiel.hum.find((h) => h.club === o);
-  return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p>`;
+  return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
 }
 
 /** In der Vorbereitung: Testgegner der Woche wählen. */
@@ -185,18 +186,20 @@ function ergebniskasten(b) {
   return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}</div>`;
 }
 
-/** Unter 25 % bestellt der Präsident den Manager ein: Punkte versprechen oder aussitzen. */
+/** Der Präsident hat den Manager einbestellt: Punkte versprechen oder aussitzen. */
 function cheftermin(h) {
   if (h.chef?.art !== "termin") return "";
   return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
 }
 
-/** Vorstand und Fans, dazu der Präsident mit Typ, Spruch zur Laune und laufendem Versprechen. */
+/** Laune von Vorstand und Fans als Stufen, dazu Präsident, laufendes Versprechen und Publikumsliebling. */
 function stimmung(h, c) {
   const S = zustand.spiel,
     p = praesident(h.club),
-    w = versprechen(h);
-  return `<div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}<div class="akte"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}</div>${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Unter ${EINBESTELLT} % bestellt dich der Präsident ein. Steht der Vorstand nach einem Spiel bei 0 %, bist du weg, in der Liga wie im Pokal.</p></div>`;
+    w = versprechen(h),
+    star = liebling(c),
+    kurve = fanstufe(c);
+  return `<div class="box"><h2>Stimmung</h2>${stufenanzeige("Vorstand", VORSTAND.stufen, vorstandsstufe(c))}<div class="akte" style="margin-top:8px"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel} ${p.gegner}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}${launegruende(c.gruende?.board)}</div><p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Spricht er dir das „vollste Vertrauen“ aus, bestellt er dich ein. Ist seine Geduld nach einem Spiel ganz aufgebraucht, bist du weg, in der Liga wie im Pokal.</p><div class="fans">${stufenanzeige("Fans", FANS.stufen, kurve)}<div class="akte" style="margin-top:8px"><p>${FANS.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span>. Zu Hause wollen sie ihn sehen.</p>` : ""}${launegruende(c.gruende?.fan)}</div></div></div>`;
 }
 
 export function ansicht() {

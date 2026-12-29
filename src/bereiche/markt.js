@@ -63,9 +63,10 @@ const steckbrief = (p, fremd) => {
   return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
 };
 
-/** Warnung, bevor ein eigenes Vereinsurgestein geht. */
+/** Warnung, bevor ein eigenes Vereinsurgestein oder der Publikumsliebling geht. */
 const trauer = (p) =>
-  istUrgestein(p) ? absatz("Ein Vereinsurgestein! Geht er, sind die Fans schwer enttäuscht.", "r") : "";
+  (aktuellerVerein().lieb === p.id ? absatz("Der Liebling der Kurve! Geht er, brennt der Baum.", "r") : "") +
+  (istUrgestein(p) ? absatz("Ein Vereinsurgestein! Geht er, sind die Fans schwer enttäuscht.", "r") : "");
 
 /** Wo der Neue im eigenen Kader stünde. */
 function vergleich(p) {

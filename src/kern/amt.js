@@ -9,7 +9,13 @@ export function uebernimmVerein(S, h, neu) {
   h.club = neu;
   raeumeMarkt(S, h, alt);
   h.folgen = [];
+  /* Beim alten Verein beruhigt sich die Kurve wieder */
+  Object.assign(S.clubs[alt], { fan: 60 });
   Object.assign(S.clubs[neu], { board: 55, fan: 55, cash: 900 });
+  for (const i of [alt, neu]) {
+    delete S.clubs[i].lieb;
+    delete S.clubs[i].gruende;
+  }
   neueVertraege(S, h);
   h.buch = neuesKassenbuch(S);
   h.buch.ab++;

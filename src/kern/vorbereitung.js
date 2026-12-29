@@ -153,7 +153,8 @@ function wocheEinesManagers(S, h) {
   if (c.tr === "erholung") for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
   const versorgt = behandle(h, c);
   if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
-  if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
+  delete c.gruende;
+  if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan, "Testspiel");
   buche(S, h, "sonst", geld);
   const zurueck = begruesseRueckkehrer(
     c.pl.filter((p) => !p.nu && p.inj && heileEineWoche(p)),

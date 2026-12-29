@@ -5,6 +5,7 @@ import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { gibGelb, kontoVon, streicheGelb, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
+import { SCHLUSSPHASE, heimwirkung, schlussphasentext } from "./fans.js";
 import { planwirkung } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
 import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirkung } from "./spielweise.js";
@@ -333,6 +334,8 @@ export function spieleMinute(S, m, min) {
       reagiere(x, y, m.g[i] - m.g[1 - i]);
       wechsleAutomatisch(x);
     }
+    /* Zu Hause entscheidet die Laune der Fans über die Schlussphase mit */
+    if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
     const pc =
       0.057 *
       (r[i].M / r[1 - i].M) ** 0.7 *
@@ -341,7 +344,7 @@ export function spieleMinute(S, m, min) {
       trainiert("zweikampf", y.c.zwk) *
       (ruf?.chancen || 1) *
       (gerufen[1 - i]?.gegner ?? 1) *
-      (i || m.neutral ? 1 : 1.18);
+      (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
     if (zufall() < pc) {
       m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
       const pool = angreifer(x);

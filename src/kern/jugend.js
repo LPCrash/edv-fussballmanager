@@ -62,6 +62,8 @@ export function uebernimm(S, h, nr) {
   frischeIds(S);
   nimmAuf(c, a.p);
   a.p.lehre = S.season;
+  /* Eigengewächse mag die Kurve besonders */
+  a.p.eigen = 1;
   ergaenzeElf(c);
   h.jugend[nr] = { done: meldung("ja", a.p) };
 }

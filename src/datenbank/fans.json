@@ -1,0 +1,21 @@
+{
+  "stufen": [
+    { "name": "Mäht lieber den Rasen", "text": "Samstags um halb vier ist es in der Kurve still. In den Vorgärten nicht.", "wirkung": "Ganze Blöcke bleiben leer, und die Pfiffe der übrigen machen deine Elf zu Hause nervös." },
+    { "name": "Pfeift schon beim Aufwärmen", "text": "Sogar der Platzwart wurde ausgepfiffen. Er war gar nicht dran.", "wirkung": "Zu Hause wird deine Elf nervös, vor allem in der Schlussphase." },
+    { "name": "Kommt wegen der Bratwurst", "text": "Arme verschränkt, Augenbrauen oben. Die Bratwurst wird gelobt, das Spiel nicht.", "wirkung": "Auf dem Platz merkst du davon nichts." },
+    { "name": "Schal auch im Hochsommer", "text": "Es wird gesungen. Meistens sogar dasselbe Lied.", "wirkung": "Auf dem Platz merkst du davon nichts, am Wurststand schon." },
+    { "name": "Vereinswappen tätowiert", "text": "Choreo über drei Blöcke! Sie zeigt dich. Oder den Zeugwart.", "wirkung": "Dein Stadion ist ein Hexenkessel, vor allem in der Schlussphase. Schals gehen weg wie warme Wurst." }
+  ],
+  "erwartung": {
+    "sieg": "Einen Sieg. Alles andere gibt Ärger.",
+    "offen": "Mindestens einen Punkt.",
+    "punkt": "Nicht viel. Jeder Punkt wäre ein Fest."
+  },
+  "gewaehlt": {
+    "tore": "Die Kurve hat einen Liebling: {n}. Wer trifft, muss nie wieder selbst Bier holen.",
+    "stein": "Die Kurve hat einen Liebling: {n}. Er war schon da, als das Stadion noch eine Wiese war.",
+    "eigen": "Die Kurve hat einen Liebling: {n}. Einer von hier! Seine Oma kennt den halben Block.",
+    "star": "Die Kurve hat einen Liebling: {n}. Sein Name passt genau auf ein Bettlaken."
+  },
+  "verkauft": "{n} ist weg, und mit ihm der Liebling der Kurve. Vor der Geschäftsstelle brennt ein Baum. Es ist deiner."
+}

@@ -24,6 +24,7 @@ import { DEUTSCHE_LIGEN, SPIELTAGE, ligaVon, ligadaten } from "./liga.js";
 import { gehaltVon, istUrgestein, neuerSpieler, spielerVon } from "./spieler.js";
 import { aendereStimmung, vereinsstaerke } from "./verein.js";
 import { vergissSpieler } from "./ereignisse.js";
+import { trauereUmLiebling } from "./fans.js";
 
 /** So viele Neue darf ein Manager je Fenster holen. */
 export const ZUGAENGE_MAX = 4;
@@ -252,7 +253,7 @@ const istStar = (c, p) => c.pl.filter((q) => q !== p && q.s >= p.s).length < 3;
 
 function begruesse(S, h, p) {
   const c = verein(S, h);
-  if (istStar(c, p)) aendereStimmung(c, "fan", 3);
+  if (istStar(c, p)) aendereStimmung(c, "fan", 3, `${p.n} ist da`);
   frischeIds(S);
   nimmAuf(c, p);
   p.seit = fenster(S);
@@ -264,8 +265,10 @@ function begruesse(S, h, p) {
 /** `nach` ist der neue Verein, leer bei einem Abgang ohne Ziel. */
 function verabschiede(S, h, p, nach) {
   const c = verein(S, h);
-  if (istStar(c, p)) aendereStimmung(c, "fan", -4);
-  if (istUrgestein(p)) aendereStimmung(c, "fan", -FANTRAUER);
+  const trauer = trauereUmLiebling(c, p);
+  h.news.push(...trauer);
+  if (!trauer.length && istStar(c, p)) aendereStimmung(c, "fan", -4, `${p.n} ist weg`);
+  if (istUrgestein(p)) aendereStimmung(c, "fan", -FANTRAUER, `${p.n} ist weg`);
   if (c.xi.includes(p.id)) mischeKader(c, VERLUST_STAMM);
   vergissSpieler(h, p.id);
   /* Alle anderen Angebote für ihn sind hinfällig */

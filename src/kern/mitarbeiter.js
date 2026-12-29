@@ -141,7 +141,7 @@ export function macke(S, h) {
     c = S.clubs[h.club],
     w = p.macke.wirkung;
   if (w.geld) buche(S, h, "sonst", Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld));
-  for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
+  for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k], `Dank ${p.name}`);
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   return p.macke.meldung.replace("{n}", p.name);
 }

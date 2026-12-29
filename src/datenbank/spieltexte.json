@@ -328,5 +328,15 @@
     "{a} fällt ohne Gegner. Gelb für die Schwalbe, Applaus vom Turmspringer.",
     "Schwalbe! {a} sieht Gelb. Haltungsnote 5,9, Glaubwürdigkeit 0,3.",
     "{a} hebt ab, der Schiri hebt Gelb. Der nächste Gegner stand drei Meter weg."
+  ],
+  "hexenkessel": [
+    "Schlussphase im Hexenkessel! Die Kurve von {v} schreit den Ball nach vorn.",
+    "Das ganze Stadion steht. {v} wird jetzt getragen, und zwar laut.",
+    "Der Trommler von {v} hat sein Fell durchgehauen und nimmt den Klappstuhl. {g} hält sich die Ohren zu."
+  ],
+  "pfiffe": [
+    "Pfiffe für {v}, und das im eigenen Stadion. Die Beine werden schwer.",
+    "Die eigene Kurve singt das Lied von {g}. {v} spielt den Ball lieber zurück.",
+    "Bei jedem Rückpass raunt das Stadion. {v} wird sichtlich nervös."
   ]
 }

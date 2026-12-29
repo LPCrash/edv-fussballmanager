@@ -72,26 +72,34 @@ test("Jeder deutsche Verein hat einen eigenen Präsidenten, alle Typen kommen in
       liga,
     );
   for (const t of Object.values(VORSTAND.typen)) {
-    assert.ok(t.name && t.regel && t.termin);
+    assert.ok(t.name && t.regel && t.termin && t.gegner);
     for (const laune of ["gut", "mittel", "mies", "ende"]) assert.equal(new Set(t[laune]).size, 3);
   }
 });
 
 test("Jeder Typ wertet Siege, Niederlagen, Kasse und Fans auf seine Art", () => {
-  const wertung = (typ, d, { cash = 1500, fan = 50, ziel = true } = {}) => {
+  const wertung = (typ, d, { cash = 1500, fan = 65, ziel = true, e = 0 } = {}) => {
     const i = mitTyp(typ),
       S = spiel(i);
     Object.assign(S.clubs[i], { board: 50, cash, fan });
-    bewerteLigaspiel(S, i, d, ziel);
+    bewerteLigaspiel(S, i, d, ziel, e);
     return S.clubs[i].board - 50;
   };
   assert.deepEqual([1, 0, -1].map((d) => wertung("gemuetlich", d)), [4, 1, -1]);
-  assert.deepEqual([1, 0, -1].map((d) => wertung("schleudersitz", d, { ziel: false })), [6, -1, -8]);
+  assert.deepEqual([1, 0, -1].map((d) => wertung("schleudersitz", d, { ziel: false })), [6, -1, -9]);
   assert.equal(wertung("pfennigfuchser", -1, { cash: 100 }), -3);
   assert.equal(wertung("pfennigfuchser", -1), -1);
   assert.equal(wertung("pfennigfuchser", 1, { cash: -1 }), -8);
   assert.equal(wertung("fanversteher", 0, { fan: 90 }), 4);
   assert.equal(wertung("fanversteher", 0, { fan: 10 }), -2);
+  /* Je nach Typ zählt mit, wer der Gegner war */
+  const spanne = (typ) => wertung(typ, 1, { e: -1 }) - wertung(typ, 1, { e: 1 });
+  assert.deepEqual(["gemuetlich", "schleudersitz", "pfennigfuchser", "pokalnarr", "fanversteher"].map(spanne), [2, 8, 0, 4, 5]);
+  for (const typ of Object.keys(VORSTAND.typen))
+    for (const e of [-1, 0, 1]) {
+      assert.ok(wertung(typ, 1, { e }) > 1 && wertung(typ, -1, { e }) < 1, "Siege nützen, Niederlagen schaden");
+      assert.ok(wertung(typ, 0, { e: 1 }) <= wertung(typ, 0, { e: -1 }));
+    }
 });
 
 test("Im Pokal zählt eine Blamage extra, beim Pokalnarren alles doppelt", () => {
@@ -103,8 +111,8 @@ test("Im Pokal zählt eine Blamage extra, beim Pokalnarren alles doppelt", () =>
     return S.clubs[i].board - 50;
   };
   assert.deepEqual([wertung("gemuetlich", "weiter"), wertung("pokalnarr", "weiter")], [6, 12]);
-  assert.deepEqual([wertung("gemuetlich", "raus"), wertung("gemuetlich", "raus", true)], [-2, -8]);
-  assert.equal(wertung("pokalnarr", "raus", true), -16);
+  assert.deepEqual([wertung("gemuetlich", "raus"), wertung("gemuetlich", "raus", 0, true)], [-2, -8]);
+  assert.equal(wertung("pokalnarr", "raus", 0, true), -16);
   const S = spiel(0);
   assert.ok(istBlamage(S, "P", 0, 20) && !istBlamage(S, "P", 0, 1) && !istBlamage(S, "P", 20, 0));
   assert.ok(!istBlamage(S, "U", 0, 200), "Nur im deutschen Pokal");
@@ -147,7 +155,8 @@ test("Wer im Pokal rausfliegt, aber noch Vertrauen hat, bleibt und liest von der
   assert.equal(gegner, 20);
   assert.ok(spielklasse(S, gegner) > spielklasse(S, 0));
   assert.equal(h.club, 0);
-  assert.equal(S.clubs[0].board, 52);
+  assert.ok(S.clubs[0].board >= 46 && S.clubs[0].board < 52);
+  assert.ok(S.clubs[0].gruende.board.some(([t]) => t.startsWith("Blamage")));
   assert.ok(h.news.some((t) => t.includes("gegen einen Kleineren")));
 });
 
@@ -157,7 +166,7 @@ test("Unter 25 % einbestellt: Wort gehalten, gebrochen, ausgesessen oder ignorie
       S = spiel(i),
       [h] = S.hum;
     vorspulen(S, 8);
-    S.clubs[i].board = 25;
+    S.clubs[i].board = 24;
     ligaspiel(S, -1);
     assert.equal(h.chef.art, "termin");
     assert.ok(h.news.some((t) => t.includes("Gelbe Karte vom Chef")));
@@ -175,7 +184,7 @@ test("Unter 25 % einbestellt: Wort gehalten, gebrochen, ausgesessen oder ignorie
     }
     assert.equal(versprechen(h), null);
     assert.ok(h.news.some((t) => t.includes("Wort gehalten")));
-    assert.ok(c.board > 34);
+    assert.ok(c.board > 30);
   }
   {
     const { S, h, c } = bestellt();
@@ -185,7 +194,7 @@ test("Unter 25 % einbestellt: Wort gehalten, gebrochen, ausgesessen oder ignorie
       ligaspiel(S, -1);
     }
     assert.ok(h.news.some((t) => t.includes("Wort gebrochen")));
-    assert.ok(c.board < 14);
+    assert.ok(c.board <= 16);
     assert.equal(h.chef.art, "ruhe", "Danach ist erst einmal Ruhe");
   }
   {
@@ -222,7 +231,7 @@ test("Kein Versprechen reicht über das Saisonende, im Sommer und beim Vereinswe
   const S = spiel(i);
   vorspulen(S, 8);
   S.hum[0].chef = { art: "wort", soll: 3, spiele: 0, punkte: 0 };
-  S.clubs[i].board = 1;
+  S.clubs[i].board = 0;
   ligaspiel(S, -1);
   assert.ok(S.hum[0].club !== i && !S.hum[0].chef);
 });
@@ -233,6 +242,7 @@ test("Der Spruch passt zur Laune und bleibt eine Woche lang gleich", () => {
     t = VORSTAND.typen[praesident(0).typ];
   for (const [board, laune] of [
     [90, "gut"],
+    [70, "gut"],
     [50, "mittel"],
     [30, "mies"],
     [10, "ende"],

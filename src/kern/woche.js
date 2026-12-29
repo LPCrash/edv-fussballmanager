@@ -2,11 +2,12 @@
 import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
 import { uebernimmVerein, umzug } from "./amt.js";
 import { arbeite, behandle, macke, milderung, personalkosten, verlernfaktor } from "./mitarbeiter.js";
-import { grad } from "./spieler.js";
+import { einsatzbereit, grad } from "./spieler.js";
 import { kontoVon, verbucheKarten } from "./karten.js";
 import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
 import { PUBLIKUM } from "./eigenschaften.js";
+import { andrangsfaktor, bewerteErgebnis, erwartung, feiereLiebling, liebling, waehleLiebling } from "./fans.js";
 import { aendereStimmung } from "./verein.js";
 import {
   bucheAbrechnung,
@@ -16,7 +17,7 @@ import {
   rueckrundeBeginnt,
   spieltagszeilen,
 } from "./finanzen.js";
-import { neueEreigniswoche } from "./ereignisse.js";
+import { letzteSpiele, neueEreigniswoche } from "./ereignisse.js";
 import { uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
@@ -60,7 +61,24 @@ function heile(c, europa) {
   });
 }
 
-const zuschauer = (c, andrang) => Math.round((c.cap * begrenze(andrang, 0.06, 1)) / 100) * 100;
+const zuschauer = (c, andrang) =>
+  Math.round((c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1)) / 100) * 100;
+
+/** Der Publikumsliebling jedes Managers, der für dieses Spiel verletzt oder gesperrt war. */
+const fehlendeLieblinge = (S) =>
+  new Map(
+    S.hum.map((h) => {
+      const p = liebling(S.clubs[h.club]);
+      return [h.club, p && !einsatzbereit(p, "L") ? p.id : null];
+    }),
+  );
+
+/** Ligasiege in Folge. */
+function siegesserie(S, club) {
+  const d = letzteSpiele(S, club, SPIELTAGE).reverse(),
+    ende = d.findIndex((x) => x <= 0);
+  return ende < 0 ? d.length : ende;
+}
 
 const schlagzeile = (d, c, o, h) =>
   waehle(
@@ -111,6 +129,8 @@ export function schliesseSpieltagAb(S, day) {
     if (partien.length) l.res.push(partien.map((m) => [...m.g]));
     else spieleHintergrund(S, l);
   }
+  const fehlten = fehlendeLieblinge(S);
+  for (const h of S.hum) delete S.clubs[h.club].gruende;
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
   const gesund = new Map(S.clubs.map((c) => [c, heile(c)]));
   for (const c of S.clubs) for (const p of c.pl) verbucheKarten(p, "L");
@@ -137,13 +157,14 @@ export function schliesseSpieltagAb(S, day) {
         h = chef,
         rk = tb.findIndex((q) => q.i === x.ci) + 1,
         zielErreicht = rk <= saisonziel(S, x.ci),
+        e = erwartung(S, x.ci, m.s[1 - i].ci, i ? -1 : 1),
         b = [];
       if (!i) {
-        const liebling = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
-        aendereStimmung(c, "fan", PUBLIKUM.fan * liebling);
+        const show = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
+        aendereStimmung(c, "fan", PUBLIKUM.fan * show, "Show im Tor");
         const z = zuschauer(
           c,
-          (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * liebling) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
+          (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036,
         );
         b.push(...heimspielzeilen(S, h, z));
       }
@@ -151,11 +172,12 @@ export function schliesseSpieltagAb(S, day) {
       const personal = personalkosten(S, h);
       if (personal) b.push(["Mitarbeiter", -personal, "personal"]);
       bucheAbrechnung(S, h, b);
-      aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
-      if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price);
-      bewerteLigaspiel(S, x.ci, d, zielErreicht);
+      bewerteErgebnis(c, d, e, { serie: siegesserie(S, x.ci) });
+      if (!i) feiereLiebling(c, x.played, fehlten.get(x.ci));
+      if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price, "Karten zu teuer");
+      bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
-      h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt];
+      h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
       if (c.cash < 0)
@@ -206,6 +228,7 @@ export function schliesseEuropawocheAb(S, d) {
   const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
     sieger = trageEuropaEin(S, d);
+  for (const x of d.flatMap((m) => m.s)) if (x.hu) delete x.c.gruende;
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
   for (const m of d)
     for (const { c } of m.s) {
@@ -230,6 +253,8 @@ export function schliesseEuropawocheAb(S, d) {
         h = S.hum.find((q) => q.club === x.ci),
         o = m.s[1 - i].c,
         tore = m.g[i] - m.g[1 - i],
+        /* Über das Weiterkommen urteilt der Vorstand ohne Heimvorteil */
+        chancen = erwartung(S, x.ci, m.s[1 - i].ci, 0),
         b = [];
       geuebt.unshift(...versorgt.get(x.ci), ...(h.geuebt || []));
       delete h.geuebt;
@@ -261,11 +286,11 @@ export function schliesseEuropawocheAb(S, d) {
           .join(" · "),
       );
       h.news = [schlagzeile(tore, c, o, h), ...geuebt];
-      aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
+      bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
       if (w === i) {
         b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
-        bewertePokal(S, x.ci, finale ? "sieger" : "weiter");
-        aendereStimmung(c, "fan", finale ? 30 : 4);
+        bewertePokal(S, x.ci, finale ? "sieger" : "weiter", chancen);
+        aendereStimmung(c, "fan", finale ? 30 : 4, finale ? "Pokalsieg" : "Weiter im Pokal");
         h.news.push(
           finale
             ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.`
@@ -273,7 +298,7 @@ export function schliesseEuropawocheAb(S, d) {
         );
       } else if (w != null) {
         const blamage = istBlamage(S, m.wb, x.ci, m.s[1 - i].ci);
-        bewertePokal(S, x.ci, "raus", blamage);
+        bewertePokal(S, x.ci, "raus", chancen, blamage);
         h.news.push(
           finale
             ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut."

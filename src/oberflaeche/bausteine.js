@@ -72,6 +72,23 @@ export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i
 export const balken = (n, v) =>
   `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
 
+/** Laune als Stufe statt in Prozent: `nr` von unten gezählt, Name und Spruch aus der Datenbank. */
+export const stufenanzeige = (titel, stufen, nr) =>
+  `<p>${titel}: <span class="${["r", "r", "y"][nr] || "g"}">${stufen[nr].name}</span></p><div class="stufen laune${Math.min(nr, 3)}" aria-hidden="true">${stufen.map((_, i) => `<b class="${i <= nr ? "an" : ""}"></b>`).join("")}</div><p class="dim">${stufen[nr].text}</p>`;
+
+/** Was die Laune seit dem letzten Spiel verändert hat, das Wichtigste zuerst. */
+export function launegruende(gruende = []) {
+  const liste = gruende
+    .filter(([, v]) => Math.abs(v) >= 0.5)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0, 4)
+    .map(([grund, v]) => {
+      const n = Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1;
+      return `<li><span class="${v > 0 ? "g" : "r"}" role="img" aria-label="${v > 0 ? "besser" : "schlechter"}">${(v > 0 ? "▲" : "▼").repeat(n)}</span> ${sicher(grund)}</li>`;
+    });
+  return liste.length ? `<p>Zuletzt:</p><ul class="gruende">${liste.join("")}</ul>` : "";
+}
+
 /** „62 %“: wie gut die Fähigkeit sitzt, rot, wenn sie bald verloren geht. Leer bei Charaktersache. */
 export function uebungsangabe(p) {
   if (!uebbar(p)) return "";
@@ -152,6 +169,7 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
         ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
         : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
       : "",
+    (zustand.partie?.bench?.c ?? aktuellerVerein()).lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "",
     spielerangaben(p, gezeigtesKonto()),
   ]
     .filter(Boolean)

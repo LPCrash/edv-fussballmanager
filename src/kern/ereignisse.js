@@ -29,7 +29,7 @@ const SERIE = 3;
 const liga = (S, h) => ligadaten(ligaVon(S, h.club).id);
 
 /** Tordifferenzen der letzten Ligaspiele, das jüngste zuletzt. */
-function letzteSpiele(S, club, n = SERIE) {
+export function letzteSpiele(S, club, n = SERIE) {
   const l = ligaVon(S, club);
   return l.res.slice(-n).map((r, k) => {
     const partien = l.fx[Math.max(0, l.res.length - n) + k],
@@ -255,7 +255,7 @@ function wende(S, h, w, wer) {
   const c = S.clubs[h.club],
     f = c.tac.f;
   buche(S, h, "sonst", betrag(S, h, w.geld));
-  for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
+  for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k], "Ereignis im Büro");
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);
   if (w.preis) c.price = begrenze(c.price + w.preis, 5, 35);

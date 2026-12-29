@@ -31,3 +31,6 @@ export function mische(a) {
 }
 
 export const begrenze = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** Stufe eines Werts: so viele der aufsteigenden `grenzen` hat er erreicht. */
+export const stufeVon = (v, grenzen) => grenzen.filter((g) => v >= g).length;

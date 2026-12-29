@@ -479,6 +479,37 @@ p .me {
   height: 100%;
   background: var(--lime);
 }
+.stufen {
+  display: flex;
+  gap: 4px;
+  margin: 3px 0 6px;
+}
+.stufen b {
+  flex: 1;
+  height: 14px;
+  background: #000;
+}
+.stufen .an {
+  background: var(--lime);
+}
+.laune0 .an,
+.laune1 .an {
+  background: #ff5a5a;
+}
+.laune2 .an {
+  background: var(--yel);
+}
+.gruende {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.liebling {
+  color: var(--pink, #ff7be5);
+}
+.fans {
+  margin-top: 16px;
+}
 /* Immer zwei Knöpfe pro Zeile, eine einzelne Trainerbank füllt die ganze Zeile. */
 .spielknoepfe {
   display: grid;
@@ -2414,6 +2445,29 @@ button.breit {
     ] }
   ];
 
+  // src/datenbank/fans.json
+  var fans_default = {
+    stufen: [
+      { name: "Mäht lieber den Rasen", text: "Samstags um halb vier ist es in der Kurve still. In den Vorgärten nicht.", wirkung: "Ganze Blöcke bleiben leer, und die Pfiffe der übrigen machen deine Elf zu Hause nervös." },
+      { name: "Pfeift schon beim Aufwärmen", text: "Sogar der Platzwart wurde ausgepfiffen. Er war gar nicht dran.", wirkung: "Zu Hause wird deine Elf nervös, vor allem in der Schlussphase." },
+      { name: "Kommt wegen der Bratwurst", text: "Arme verschränkt, Augenbrauen oben. Die Bratwurst wird gelobt, das Spiel nicht.", wirkung: "Auf dem Platz merkst du davon nichts." },
+      { name: "Schal auch im Hochsommer", text: "Es wird gesungen. Meistens sogar dasselbe Lied.", wirkung: "Auf dem Platz merkst du davon nichts, am Wurststand schon." },
+      { name: "Vereinswappen tätowiert", text: "Choreo über drei Blöcke! Sie zeigt dich. Oder den Zeugwart.", wirkung: "Dein Stadion ist ein Hexenkessel, vor allem in der Schlussphase. Schals gehen weg wie warme Wurst." }
+    ],
+    erwartung: {
+      sieg: "Einen Sieg. Alles andere gibt Ärger.",
+      offen: "Mindestens einen Punkt.",
+      punkt: "Nicht viel. Jeder Punkt wäre ein Fest."
+    },
+    gewaehlt: {
+      tore: "Die Kurve hat einen Liebling: {n}. Wer trifft, muss nie wieder selbst Bier holen.",
+      stein: "Die Kurve hat einen Liebling: {n}. Er war schon da, als das Stadion noch eine Wiese war.",
+      eigen: "Die Kurve hat einen Liebling: {n}. Einer von hier! Seine Oma kennt den halben Block.",
+      star: "Die Kurve hat einen Liebling: {n}. Sein Name passt genau auf ein Bettlaken."
+    },
+    verkauft: "{n} ist weg, und mit ihm der Liebling der Kurve. Vor der Geschäftsstelle brennt ein Baum. Es ist deiner."
+  };
+
   // src/datenbank/formationen.json
   var formationen_default = {
     "4-4-2": [
@@ -3635,7 +3689,9 @@ button.breit {
       rotwechsel: "Neu: {b} für {a}",
       rotruecken: "{a} rückt um",
       elfdrin: "{a} trifft",
-      elfnix: "{a} vergibt"
+      elfnix: "{a} vergibt",
+      hexenkessel: "Hexenkessel!",
+      pfiffe: "Pfiffe im Stadion"
     }
   };
 
@@ -4891,6 +4947,16 @@ button.breit {
       "{a} fällt ohne Gegner. Gelb für die Schwalbe, Applaus vom Turmspringer.",
       "Schwalbe! {a} sieht Gelb. Haltungsnote 5,9, Glaubwürdigkeit 0,3.",
       "{a} hebt ab, der Schiri hebt Gelb. Der nächste Gegner stand drei Meter weg."
+    ],
+    hexenkessel: [
+      "Schlussphase im Hexenkessel! Die Kurve von {v} schreit den Ball nach vorn.",
+      "Das ganze Stadion steht. {v} wird jetzt getragen, und zwar laut.",
+      "Der Trommler von {v} hat sein Fell durchgehauen und nimmt den Klappstuhl. {g} hält sich die Ohren zu."
+    ],
+    pfiffe: [
+      "Pfiffe für {v}, und das im eigenen Stadion. Die Beine werden schwer.",
+      "Die eigene Kurve singt das Lied von {g}. {v} spielt den Ball lieber zurück.",
+      "Bei jedem Rückpass raunt das Stadion. {v} wird sichtlich nervös."
     ]
   };
 
@@ -6731,10 +6797,19 @@ button.breit {
 
   // src/datenbank/vorstand.json
   var vorstand_default = {
+    stufen: [
+      { name: "Koffer gepackt", text: "Es ist deiner. Noch so eine Pleite, dann könnte es das gewesen sein." },
+      { name: "Vollstes Vertrauen", text: "Öffentlich ausgesprochen, also Alarm!" },
+      { name: "Stirnrunzeln", text: "Er fragt jetzt öfter, wie es denn so läuft." },
+      { name: "Wohlwollen", text: "Alles ruhig, der Kaffee ist warm." },
+      { name: "Schulterklopfen", text: "Der Präsident duzt dich." },
+      { name: "Denkmal in Planung", text: "Dein Kopf steht schon als Entwurf in Gips." }
+    ],
     typen: {
       gemuetlich: {
         name: "Der Gemütliche",
         regel: "Verzeiht Niederlagen, jubelt aber auch weniger.",
+        gegner: "Der Gegner ist ihm fast egal. Verlieren kann jeder mal.",
         gut: ["Schön, schön. Noch ein Stück Kuchen?", "Läuft doch. Ich hab in der zweiten Halbzeit geschlafen.", "Wusste ich doch. Also, gehofft."],
         mittel: ["Wird schon.", "Kein Grund zur Eile. Setzen Sie sich erst mal.", "Ist doch nur Fußball. Und Kaffee."],
         mies: ["Wird schon. Glaube ich. Oder?", "Mein Kuchen schmeckt mir nicht mehr. Das ist ernst.", "Ich rege mich nicht auf. Meine Frau regt sich auf."],
@@ -6744,6 +6819,7 @@ button.breit {
       schleudersitz: {
         name: "Der Schleudersitz",
         regel: "Siege und Niederlagen zählen fast doppelt. Heute Held, morgen Parkplatz.",
+        gegner: "Gegen Kleine verlangt er Siege. Schlägst du einen Großen, hängt er dein Bild auf.",
         gut: ["Denkmal! Sofort! In Bronze!", "Ich nenne meinen Sohn nach Ihnen. Den, den ich schon habe.", "Vertrag auf Lebenszeit! Bis Samstag."],
         mittel: ["Ich habe zwei Reden vorbereitet. Mal sehen, welche passt.", "Ihr Parkplatz ist mit Kreide beschriftet. Nur so.", "Ich bin ganz ruhig. Das ist kein gutes Zeichen."],
         mies: ["Ich habe schon mal Umzugskartons bestellt.", "Ihr Nachfolger hat eine nette Stimme am Telefon.", "Der Schlosser war da. Ihr Schlüssel klemmt vielleicht."],
@@ -6753,6 +6829,7 @@ button.breit {
       pfennigfuchser: {
         name: "Der Pfennigfuchser",
         regel: "Das Konto ist wichtiger als die Tabelle. Minus wird richtig teuer, ein Polster macht ihn milde.",
+        gegner: "Wer der Gegner ist, interessiert ihn nicht. Hauptsache, er bezahlt seine Anreise selbst.",
         gut: ["Ein schöner Tag. Die Bank hat gegrüßt.", "Ich habe Ihnen etwas mitgebracht: einen halben Keks.", "Schwarze Zahlen sind auch eine Vereinsfarbe."],
         mittel: ["Brennt da in Ihrem Büro noch Licht?", "Der Kugelschreiber ist geliehen. Ich zähle nach.", "Tore sind schön. Was kostet eins?"],
         mies: ["Ich habe Ihr Gehalt mal laut vorgelesen. Keiner hat gelacht.", "Sie sind der teuerste Posten auf Seite 3.", "Ich rechne gerade. Es geht nicht zu Ihren Gunsten auf."],
@@ -6762,6 +6839,7 @@ button.breit {
       pokalnarr: {
         name: "Der Pokalnarr",
         regel: "Pokalspiele zählen doppelt, die Liga etwas weniger.",
+        gegner: "Gegen Kleine will er weiterkommen, gegen Große träumt er.",
         gut: ["Ich habe schon mal Politur gekauft.", "Die Vitrine ist geputzt. Von mir persönlich.", "Ich träume von Henkeln. Von großen Henkeln."],
         mittel: ["Liga ist, was zwischen den Pokalspielen passiert.", "Wann ist Mittwoch?", "In die Vitrine passt noch was. Eigentlich alles."],
         mies: ["In der Vitrine wohnt jetzt eine Spinne.", "Ich trinke aus dem Pokal von 1958. Allein.", "Mein Neffe hat beim Minigolf gewonnen. Mein Neffe!"],
@@ -6771,6 +6849,7 @@ button.breit {
       fanversteher: {
         name: "Der Fanversteher",
         regel: "Richtet sich nach der Stimmung in der Kurve.",
+        gegner: "Er erwartet, was die Kurve erwartet: gegen Kleine viel, gegen Große wenig.",
         gut: ["Die Kurve singt Ihren Namen. Ich singe mit!", "Ich stand am Samstag im Block. Mir fehlt ein Schuh. Herrlich!", "Drei Schals hab ich schon. Der vierte ist für Sie."],
         mittel: ["Ich hör mich mal am Bierstand um.", "Was sagt die Kurve? Dann sag ich das auch.", "Der Trommler ist unentschlossen. Ich also auch."],
         mies: ["Am Bierstand wurde es still, als Ihr Name fiel.", "Der Trommler trommelt langsamer. Das macht mir Sorgen.", "Ich musste einen Sprechchor übersetzen lassen. Er war über Sie."],
@@ -6883,6 +6962,7 @@ button.breit {
     return l;
   }
   var begrenze = (v, a, b) => Math.max(a, Math.min(b, v));
+  var stufeVon = (v, grenzen) => grenzen.filter((g) => v >= g).length;
 
   // src/kern/eingespieltheit.js
   var LERNEN_SPIEL = 0.04;
@@ -7314,367 +7394,6 @@ button.breit {
   }
   var kurzesEreignis = (sorte, namen, seite) => kurztexte_default.ereignisse[sorte] && fuelle(kurztexte_default.ereignisse[sorte], namen, seite);
 
-  // src/kern/spielweise.js
-  var WERTE = {
-    kurz: { chancen: 0.92, treffer: 1.23, muede: 1, kopf: 0.2, konter: 0.12 },
-    flug: { chancen: 1.06, treffer: 1, muede: 1, kopf: 0.4, konter: 0.08 },
-    konter: { chancen: 1.05, treffer: 1, muede: 1, kopf: 0.15, konter: 0.27 },
-    lang: { chancen: 1, treffer: 0.9, muede: 0.88, kopf: 0.25, konter: 0.12 }
-  };
-  var GUT_GEGEN = 0.05;
-  var HOLPRIG = 3e-3;
-  var KONTER = [0.85, 1, 1.25];
-  var VORN = [0.78, 1, 1.25];
-  var HINTEN = [0.82, 1, 1.22];
-  var STAMMWEISEN = Object.keys(spielweisen_default);
-  var stammspielweise = () => waehle(STAMMWEISEN);
-  var spielweise = (tac) => WERTE[tac.sw];
-  var mittelGegen = (sw) => STAMMWEISEN.find((k) => spielweisen_default[k].schlaegt === sw);
-  var spielweisenwirkung = (x, y) => (y && spielweisen_default[x.tac.sw].schlaegt === y.tac.sw ? 1 + GUT_GEGEN : 1) * (x.tac.sw === "kurz" ? 1 - Math.max(0, 50 - x.eing) * HOLPRIG : 1);
-  var chancenfaktor = (x, y) => VORN[x.tac.aus + 1] * HINTEN[y.tac.aus + 1] * spielweise(x.tac).chancen * (x.tac.sw === "konter" ? KONTER[y.tac.aus + 1] : 1);
-  var UEBERLEGEN = 1.15;
-  var PLATT = 72;
-  var STUDIERT = 0.2;
-  var STUDIERT_MANAGER = 0.4;
-  var fitness = (c) => {
-    const elf = c.pl.filter((p) => c.xi.includes(p.id));
-    return elf.length ? elf.reduce((s, p) => s + p.fit, 0) / elf.length : 100;
-  };
-  function planDesComputers(S, ci, gegner) {
-    const c = S.clubs[ci], g = S.clubs[gegner], q = vereinsstaerke(c) / vereinsstaerke(g), f = systemDesComputers(c), aus = q > UEBERLEGEN ? 1 : q < 1 / UEBERLEGEN ? -1 : 0, manager = S.hum.some((h) => h.club === gegner);
-    let sw = c.tac.sw;
-    if (zufall() < (manager ? STUDIERT_MANAGER : STUDIERT)) sw = mittelGegen(g.tac.sw);
-    else if (aus < 0 && zufall() < 0.35) sw = "konter";
-    else if (fitness(c) < PLATT) sw = "lang";
-    if (sw === "kurz" && c.eing[f] < 45) sw = "flug";
-    return { f, aus, sw };
-  }
-  function reagiere(x, y, d) {
-    x.tac.aus = d < 0 ? 1 : d > 0 ? -1 : x.plan;
-    if (d < 0 && spielweisen_default[y.tac.sw].schlaegt === x.tac.sw) x.tac.sw = mittelGegen(y.tac.sw);
-  }
-  var ABWEICHUNG = 0.2;
-  function ueberrasche(plan) {
-    if (zufall() >= ABWEICHUNG) return plan;
-    return {
-      f: zufall() < 0.5 ? stammsystem() : plan.f,
-      aus: waehle([-1, 0, 1]),
-      sw: waehle(STAMMWEISEN.filter((k) => k !== plan.sw))
-    };
-  }
-  var beschreibeTaktik = ({ sw, aus }) => spielweisen_default[sw].text + (aus > 0 ? " und stürmt mit allen Mann" : aus < 0 ? " und mauert" : "");
-
-  // src/kern/verein.js
-  function neuerVerein(d) {
-    const pl = (spieler_default[d.id] || []).map((p) => spielerAusDatenbank(p, d.staerke)), f = stammsystem();
-    return {
-      n: d.name,
-      s: d.kurz,
-      c1: d.farbe1,
-      c2: d.farbe2,
-      base: d.staerke,
-      land: d.land,
-      cap: d.stadion || 3e4,
-      cash: 1500,
-      price: 15,
-      fan: 60,
-      board: 60,
-      /* Vertrag mit dem Trikotsponsor */
-      sp: null,
-      tr: "ball",
-      pen: 0,
-      schuss: 0,
-      /* Training von Standards und Zweikampf, wirkt wie `pen` und `schuss` genau ein Spiel */
-      std: 0,
-      zwk: 0,
-      tac: {
-        f,
-        aus: 0,
-        ein: 0,
-        sw: stammspielweise()
-      },
-      /* Ausländische Vereine üben nicht mit, deshalb sind sie von Anfang an eingespielt. */
-      eing: neueEingespieltheit(f, pl.length ? zufallszahl(50, 60) : zufallszahl(70, 85)),
-      xi: [],
-      pl,
-      last: null
-    };
-  }
-  function sorgeFuerKader(c) {
-    if (c.pl.length) return;
-    const namen = c.land === "Amateure" ? nachnamen_default : namen_europa_default[c.land] || namen_europa_default[""];
-    c.pl = zufallskader(c.base, namen);
-  }
-  function vereinsstaerke(c) {
-    if (!c.pl.length) return c.base + 0.4;
-    const s = c.pl.map((p) => p.s).sort((a, b) => b - a);
-    return s.slice(0, 11).reduce((q, v) => q + v, 0) / 11;
-  }
-  var aendereAlle = (c, k, v) => c.pl.forEach((p) => p[k] = k === "fit" ? begrenze(p.fit + v, 30, 100) : begrenze(p.form + v, -3, 3));
-  var aendereStimmung = (c, k, v) => c[k] = begrenze(c[k] + v, 0, 100);
-  var gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + gehaltVon(p), 0));
-
-  // src/kern/rufe.js
-  var RUFE_PRO_SPIEL = 3;
-  var MINUTEN = 12;
-  var ABNUTZUNG = 0.5;
-  var TRIBUENE = 0.3;
-  var VERUNSICHERT = -0.04;
-  var RUFE = {
-    auf: (d) => ({ kraft: d < 0 ? 0.13 : d ? 0 : 0.04 }),
-    ruhig: (d) => ({ kraft: d === 1 ? 0.1 : d < 0 ? 0 : 0.03, karten: 0.5 }),
-    schiesst: () => ({ kraft: 0, chancen: 0.35, treffer: -0.15 }),
-    dicht: (d) => ({ kraft: 0, chancen: -0.25, gegner: -0.3, nutzen: d > 0 ? 0.12 : d ? 0 : 0.04 }),
-    lauft: () => ({ kraft: 0.14, danach: { fit: -5, form: -0.3 } }),
-    schiri: (d, s, neutral) => ({ kraft: s && !neutral ? 0.08 : 0.13 })
-  };
-  var ANSPRACHEN = {
-    loben: (d, q) => ({ kraft: d === 1 || !d && q <= 1 ? 0.05 : d < 0 ? -0.02 : 0 }),
-    tee: () => ({ kraft: 0, fit: 2 }),
-    eimer: (d, q) => ({ kraft: d < 0 || !d && q > 1 ? 0.06 : -0.04 })
-  };
-  var vorsprung = (m, x) => {
-    const s = m.s.indexOf(x);
-    return m.g[s] - m.g[1 - s];
-  };
-  var aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
-  function kostet(x, { fit = 0, form = 0 }) {
-    for (const p of aufDemPlatz(x)) {
-      p.fit = begrenze(p.fit + fit, 30, 100);
-      if (form) aendereForm(p, form);
-    }
-  }
-  function ruftexte(k, ton, { d, s, neutral, mal: mal2 }) {
-    const lagen = [
-      "",
-      d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis",
-      neutral ? "neutral" : s ? "gast" : "heim"
-    ], suche = (l) => l.flatMap((lage) => spieltexte_default["ruf" + k + ton + lage] || []), nochmal = mal2 > 1 ? suche(["nochmal"]) : [];
-    return nochmal.length ? nochmal : suche(lagen);
-  }
-  function antwort(m, x, texte) {
-    const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
-    return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
-  }
-  function rufe(m, x, k) {
-    if (!x.rufe) return null;
-    x.rufe--;
-    beendeRuf(x);
-    if (k === "schiri" && zufall() < TRIBUENE) {
-      x.rufe = 0;
-      x.tribuene = true;
-      x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
-      return { ...antwort(m, x, spieltexte_default.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
-    }
-    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, lage = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal: mal2 }, w = RUFE[k](lage.d, lage.s, lage.neutral), rest = ABNUTZUNG ** (mal2 - 1);
-    x.ruf = {
-      rest: MINUTEN,
-      kraft: w.kraft * rest,
-      chancen: 1 + (w.chancen || 0) * rest,
-      treffer: 1 + (w.treffer || 0) * rest,
-      gegner: 1 + (w.gegner || 0) * rest,
-      karten: w.karten,
-      danach: w.danach
-    };
-    const staerke2 = (w.nutzen ?? w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
-    return {
-      ...antwort(m, x, ruftexte(k, ton, lage)),
-      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
-      gut: ton !== "nix"
-    };
-  }
-  function halteAnsprache(m, x, k) {
-    if (x.rede) return null;
-    const s = m.s.indexOf(x), w = ANSPRACHEN[k](vorsprung(m, x), vereinsstaerke(x.c) / vereinsstaerke(m.s[1 - s].c));
-    x.rede = { k, kraft: w.kraft };
-    kostet(x, w);
-    const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
-    return {
-      ...antwort(m, x, spieltexte_default["rede" + k + ton]),
-      kurz: `${rufe_default.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
-      gut: ton !== "schlecht"
-    };
-  }
-  function beendeRuf(x) {
-    if (x.ruf?.danach) kostet(x, x.ruf.danach);
-    x.ruf = null;
-  }
-  function verhalle(x, min) {
-    if (x.ruf && (!--x.ruf.rest || x.ruf.danach && min >= 90 && min < 200)) beendeRuf(x);
-    if (x.rede && min >= 90) x.rede.kraft = 0;
-  }
-  var stimmwirkung = (x) => 1 + (x.ruf?.kraft || 0) + (x.rede?.kraft || 0);
-
-  // src/kern/eigenschaften.js
-  var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
-  var ZWEIKAMPF_GRENZE = 0.8;
-  var BELEBT = { tod: 1.05, wurf: 1.05, zauber: 1.07 };
-  var ABWURF_KONTER = 0.08;
-  var TURBO_KONTER = 0.05;
-  var TURBO_SCHUETZE = 0.5;
-  var ELFMETER = 0.025;
-  var SCHWALBE = 15e-4;
-  var TORWART = { raum: [0.68, 1], katze: [1.2, 0.86], fliege: [1.04, 1.04] };
-  var ELFMETERKILLER = 0.3;
-  var TOD_SCHUSS = 0.7;
-  var TOD_VORLAGE = 1.12;
-  var TOD_LEGT_AUF = 0.5;
-  var KOPFBALL = 1.6;
-  var FLANKE = 1.3;
-  var FREISTOSS = [0.6, 1.8];
-  var KNIPSER = 1.25;
-  var EISKALT = 1.2;
-  var TURBO = 1.4;
-  var mal = (f, p) => 1 + (f - 1) * grad(p);
-  var JOKER = 1.8;
-  var DIVA = 2;
-  var PUBLIKUM = { andrang: 0.06, fan: 1 };
-  function eigenschaftenVon(x) {
-    const da = {};
-    for (const id of x.xi) {
-      const p = id != null && spielerVon(x.c, id);
-      if (p?.t) da[p.t] = p.t in ZWEIKAMPF ? (da[p.t] || 0) + grad(p) : Math.max(da[p.t] || 0, grad(p));
-    }
-    return da;
-  }
-  var spielerMit = (x, t, ausser) => x.xi.map((id) => spielerVon(x.c, id)).find((p) => p && p.t === t && p !== ausser);
-  var zuschlag = (x, p) => p.t === "joker" && x.on.includes(p.id) ? JOKER : p.t === "diva" && x.gross ? DIVA : 0;
-  var eigenschaftenChancen = (da, dort) => Object.entries(BELEBT).reduce((f, [t, w]) => f * (1 + (w - 1) * (da[t] || 0)), 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
-  var elfmeterZuschlag = (da) => ELFMETER * (da.ohr || 0);
-  var flankenfaktor = (p) => p.t === "tod" ? mal(TOD_VORLAGE, p) : p.t === "flanke" ? mal(FLANKE, p) : 1;
-  function trefferfaktor(art, a, b, k) {
-    let f = a.t === "tod" ? mal(TOD_SCHUSS, a) : 1;
-    if (art === "elfer") return a.t === "eis" ? mal(EISKALT, a) : f;
-    const halten = TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
-    f *= k?.t === "katze" && halten > 1 ? halten : k ? mal(halten, k) : 1;
-    if (art === "frei") return f * (a.t === "frei" ? FREISTOSS[0] + (FREISTOSS[1] - FREISTOSS[0]) * grad(a) : FREISTOSS[0]);
-    if (a.t === "knips") f *= mal(KNIPSER, a);
-    if (art === "konter" && a.t === "turbo") f *= mal(TURBO, a);
-    if (b !== a && b.t === "tod") f *= mal(TOD_VORLAGE, b);
-    if (art === "kopf") {
-      if (a.t === "kopf") f *= mal(KOPFBALL, a);
-      if (b !== a && b.t === "flanke") f *= mal(FLANKE, b);
-    }
-    return f;
-  }
-
-  // src/kern/spielzeit.js
-  var VERLAENGERUNG = [200, 230];
-
-  // src/kern/szenen.js
-  var HAEUFIGKEIT = {
-    schuss: {
-      kurz: { kombi: 7, fern: 2, solo: 3, gewuehl: 2, patzer: 2, volley: 2, lang: 0 },
-      flug: { kombi: 3, fern: 2, solo: 4, gewuehl: 3, patzer: 2, volley: 4, lang: 1 },
-      konter: { kombi: 3, fern: 3, solo: 4, gewuehl: 2, patzer: 4, volley: 2, lang: 2 },
-      lang: { kombi: 1, fern: 4, solo: 1, gewuehl: 4, patzer: 2, volley: 2, lang: 6 }
-    },
-    kopf: {
-      kurz: { flanke: 4, ecke: 4, halbfeld: 2, einwurf: 0 },
-      flug: { flanke: 7, ecke: 3, halbfeld: 1, einwurf: 1 },
-      konter: { flanke: 3, ecke: 4, halbfeld: 3, einwurf: 1 },
-      lang: { flanke: 3, ecke: 3, halbfeld: 3, einwurf: 3 }
-    },
-    konter: { alle: { konter: 3, allein: 2 } },
-    frei: { alle: { frei: 1 } },
-    elfer: { alle: { elfer: 1 } }
-  };
-  var EIGENE = 0.6;
-  var LAGE = 0.3;
-  var RUHE = 150;
-  var OFFEN = /* @__PURE__ */ new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
-  var KOPFBALL2 = Object.keys(HAEUFIGKEIT.kopf.lang);
-  function ziehe(gewichte) {
-    let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
-    return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
-  }
-  var waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
-  var waehleWendung = (szene2) => ziehe(
-    Object.fromEntries(
-      Object.entries(szenen_default.wendungen).filter(([k]) => !szenen_default.szenen[szene2].ohne?.includes(k)).map(([k, w]) => [k, w.gewicht])
-    )
-  );
-  function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene: szene2 }) {
-    const d = e - g, verl = min > VERLAENGERUNG[0], kopfball = KOPFBALL2.includes(szene2), ausDemSpiel = !szenen_default.szenen[szene2].standard, leute = (q) => q.xi.filter((id) => id != null).length;
-    return Object.entries({
-      frueh: min <= 6,
-      spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
-      nachspiel: min > 90 && !verl,
-      verlaengerung: verl,
-      nullnull: min >= 60 && !e && !g,
-      zurueck: d < 0 && d > -3,
-      klatsche: d <= -3,
-      deutlich: d >= 3,
-      unterzahl: leute(x) < leute(y),
-      ueberzahl: leute(x) > leute(y),
-      pokal: !!pokal,
-      kurz: x.tac.sw === "kurz",
-      flug: x.tac.sw === "flug",
-      langeweise: x.tac.sw === "lang",
-      vor: x.tac.aus > 0,
-      mauer: x.tac.aus < 0,
-      tod: a?.t === "tod",
-      diva: a?.t === "diva",
-      joker: !!a && x.on.includes(a.id),
-      heiss: a?.t === "heiss",
-      lunge: a?.t === "lunge" && ausDemSpiel,
-      chef: a?.t === "chef",
-      kopfstark: a?.t === "kopf" && kopfball,
-      freistossgott: a?.t === "frei" && szene2 === "frei",
-      platt: a?.fit < 50 && ausDemSpiel,
-      glas: a?.t === "glas",
-      schlitzohr: a?.t === "ohr",
-      urgestein: a?.t === "stein",
-      allrounder: a?.t === "all",
-      zauberfuss: a?.t === "zauber" && ausDemSpiel,
-      knipser: a?.t === "knips",
-      turbo: a?.t === "turbo" && (szene2 === "konter" || szene2 === "allein"),
-      flankengott: b?.t === "flanke" && kopfball,
-      strafraum: k?.t === "raum" && kopfball,
-      katze: k?.t === "katze" && !kopfball,
-      fliege: k?.t === "fliege"
-    }).filter(([, gilt]) => gilt).map(([k2]) => k2);
-  }
-  var ELFMETER2 = { mom: "momelf", nix: "elfnix" };
-  function szenentext(szene2, schritt, lagen, sichtbar) {
-    const s = szenen_default.szenen[szene2], eigene2 = s[schritt] || szene2 === "elfer" && spieltexte_default[ELFMETER2[schritt]] || [], allgemeine = szene2 === "elfer" || s.aus && schritt === "aus" ? [] : szenen_default.alle[schritt] || [];
-    const lageErlaubt = schritt === "auf" ? OFFEN.has(szene2) : szene2 !== "elfer";
-    if (lageErlaubt && zufall() < LAGE) {
-      const passend = lagen.flatMap((k) => szenen_default.lagen[k][schritt] || []).filter((t) => !sichtbar || !neulich(t, RUHE));
-      if (passend.length) return waehleFrisch(passend, sichtbar);
-    }
-    const liste = eigene2.length && (!allgemeine.length || zufall() < EIGENE) ? eigene2 : allgemeine;
-    return waehleFrisch(liste, sichtbar);
-  }
-  function waehleFall(wendung, szene2, trifft2, sichtbar) {
-    const w = szenen_default.wendungen[wendung];
-    if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
-    const moeglich = w.faelle.filter((f) => !(f.abstauber && szene2 === "frei")), quote = (f) => f.torquote ?? 50, fall = moeglich[ziehe(moeglich.map((f) => trifft2 ? quote(f) : 100 - quote(f)))];
-    return {
-      text: fall.text,
-      tor: [...w.tor || [], ...fall.tor || []],
-      nix: [...w.nix || [], ...fall.nix || []]
-    };
-  }
-  var istEigentor = (wendung) => !!szenen_default.wendungen[wendung]?.eigentor;
-  var waehleFehlalarm = (tac) => waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
-  var UMSCHALTEN = 0.35;
-  var LAUERT = 0.25;
-  var ALLE_VOR = 0.25;
-  var kippt = (x, y) => zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
-  function waehleScheinangriff(tac) {
-    const szene2 = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
-    return { szene: szene2, mitChance: !!szenen_default.szenen[szene2].standard || zufall() < 0.5 };
-  }
-  var abwurftext = (sichtbar) => waehleFrisch(szenen_default.umschalten.abwurf, sichtbar);
-  function umschalttext(x, y, mitChance, sichtbar) {
-    const u = szenen_default.umschalten, taktik = [...y.tac.aus > 0 ? u.allevor : [], ...x.tac.sw === "konter" ? u.lauer : []];
-    return waehleFrisch(
-      taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
-      sichtbar
-    );
-  }
-
   // src/kern/vorsaison.js
   var pokalsieger = (eu) => Object.fromEntries(Object.entries(eu || {}).map(([k, e]) => [k, e.sieger]));
   var saisonrueckblick = (season, tab, wechsel, eu, ausland) => ({
@@ -7906,6 +7625,7 @@ button.breit {
   function nimmAuf(c, p) {
     delete p.vk;
     delete p.nu;
+    delete p.eigen;
     if (istUrgestein(p)) p.t = "";
     p.id = neueId();
     c.pl.push(p);
@@ -7934,6 +7654,116 @@ button.breit {
     }
     c.xi = besteElf(c);
   }
+
+  // src/kern/spielweise.js
+  var WERTE = {
+    kurz: { chancen: 0.92, treffer: 1.23, muede: 1, kopf: 0.2, konter: 0.12 },
+    flug: { chancen: 1.06, treffer: 1, muede: 1, kopf: 0.4, konter: 0.08 },
+    konter: { chancen: 1.05, treffer: 1, muede: 1, kopf: 0.15, konter: 0.27 },
+    lang: { chancen: 1, treffer: 0.9, muede: 0.88, kopf: 0.25, konter: 0.12 }
+  };
+  var GUT_GEGEN = 0.05;
+  var HOLPRIG = 3e-3;
+  var KONTER = [0.85, 1, 1.25];
+  var VORN = [0.78, 1, 1.25];
+  var HINTEN = [0.82, 1, 1.22];
+  var STAMMWEISEN = Object.keys(spielweisen_default);
+  var stammspielweise = () => waehle(STAMMWEISEN);
+  var spielweise = (tac) => WERTE[tac.sw];
+  var mittelGegen = (sw) => STAMMWEISEN.find((k) => spielweisen_default[k].schlaegt === sw);
+  var spielweisenwirkung = (x, y) => (y && spielweisen_default[x.tac.sw].schlaegt === y.tac.sw ? 1 + GUT_GEGEN : 1) * (x.tac.sw === "kurz" ? 1 - Math.max(0, 50 - x.eing) * HOLPRIG : 1);
+  var chancenfaktor = (x, y) => VORN[x.tac.aus + 1] * HINTEN[y.tac.aus + 1] * spielweise(x.tac).chancen * (x.tac.sw === "konter" ? KONTER[y.tac.aus + 1] : 1);
+  var UEBERLEGEN = 1.15;
+  var PLATT = 72;
+  var STUDIERT = 0.2;
+  var STUDIERT_MANAGER = 0.4;
+  var fitness = (c) => {
+    const elf = c.pl.filter((p) => c.xi.includes(p.id));
+    return elf.length ? elf.reduce((s, p) => s + p.fit, 0) / elf.length : 100;
+  };
+  function planDesComputers(S, ci, gegner) {
+    const c = S.clubs[ci], g = S.clubs[gegner], q = vereinsstaerke(c) / vereinsstaerke(g), f = systemDesComputers(c), aus = q > UEBERLEGEN ? 1 : q < 1 / UEBERLEGEN ? -1 : 0, manager = S.hum.some((h) => h.club === gegner);
+    let sw = c.tac.sw;
+    if (zufall() < (manager ? STUDIERT_MANAGER : STUDIERT)) sw = mittelGegen(g.tac.sw);
+    else if (aus < 0 && zufall() < 0.35) sw = "konter";
+    else if (fitness(c) < PLATT) sw = "lang";
+    if (sw === "kurz" && c.eing[f] < 45) sw = "flug";
+    return { f, aus, sw };
+  }
+  function reagiere(x, y, d) {
+    x.tac.aus = d < 0 ? 1 : d > 0 ? -1 : x.plan;
+    if (d < 0 && spielweisen_default[y.tac.sw].schlaegt === x.tac.sw) x.tac.sw = mittelGegen(y.tac.sw);
+  }
+  var ABWEICHUNG = 0.2;
+  function ueberrasche(plan) {
+    if (zufall() >= ABWEICHUNG) return plan;
+    return {
+      f: zufall() < 0.5 ? stammsystem() : plan.f,
+      aus: waehle([-1, 0, 1]),
+      sw: waehle(STAMMWEISEN.filter((k) => k !== plan.sw))
+    };
+  }
+  var beschreibeTaktik = ({ sw, aus }) => spielweisen_default[sw].text + (aus > 0 ? " und stürmt mit allen Mann" : aus < 0 ? " und mauert" : "");
+
+  // src/kern/verein.js
+  function neuerVerein(d) {
+    const pl = (spieler_default[d.id] || []).map((p) => spielerAusDatenbank(p, d.staerke)), f = stammsystem();
+    return {
+      n: d.name,
+      s: d.kurz,
+      c1: d.farbe1,
+      c2: d.farbe2,
+      base: d.staerke,
+      land: d.land,
+      cap: d.stadion || 3e4,
+      cash: 1500,
+      price: 15,
+      fan: 60,
+      board: 60,
+      /* Vertrag mit dem Trikotsponsor */
+      sp: null,
+      tr: "ball",
+      pen: 0,
+      schuss: 0,
+      /* Training von Standards und Zweikampf, wirkt wie `pen` und `schuss` genau ein Spiel */
+      std: 0,
+      zwk: 0,
+      tac: {
+        f,
+        aus: 0,
+        ein: 0,
+        sw: stammspielweise()
+      },
+      /* Ausländische Vereine üben nicht mit, deshalb sind sie von Anfang an eingespielt. */
+      eing: neueEingespieltheit(f, pl.length ? zufallszahl(50, 60) : zufallszahl(70, 85)),
+      xi: [],
+      pl,
+      last: null
+    };
+  }
+  function sorgeFuerKader(c) {
+    if (c.pl.length) return;
+    const namen = c.land === "Amateure" ? nachnamen_default : namen_europa_default[c.land] || namen_europa_default[""];
+    c.pl = zufallskader(c.base, namen);
+  }
+  function vereinsstaerke(c) {
+    if (!c.pl.length) return c.base + 0.4;
+    const s = c.pl.map((p) => p.s).sort((a, b) => b - a);
+    return s.slice(0, 11).reduce((q, v) => q + v, 0) / 11;
+  }
+  var aendereAlle = (c, k, v) => c.pl.forEach((p) => p[k] = k === "fit" ? begrenze(p.fit + v, 30, 100) : begrenze(p.form + v, -3, 3));
+  function bucheStimmung(c, k, teile) {
+    c[k] = begrenze(c[k] + teile.reduce((s, [, v]) => s + v, 0), 0, 100);
+    const liste = (c.gruende ??= {})[k] ??= [];
+    for (const [grund, v] of teile) {
+      if (!grund || !v) continue;
+      const alt = liste.find((z) => z[0] === grund);
+      if (alt) alt[1] += v;
+      else liste.push([grund, v]);
+    }
+  }
+  var aendereStimmung = (c, k, v, grund) => bucheStimmung(c, k, [[grund, v]]);
+  var gehaelter = (c) => Math.round(c.pl.reduce((s, p) => s + gehaltVon(p), 0));
 
   // src/kern/finanzen.js
   var ANGEBOTE = 3;
@@ -8031,7 +7861,7 @@ button.breit {
   }
   var fernsehgeld = (S, club, platz) => Math.round((TV_SOCKEL + TV_PLATZ * (ligaVon(S, club).cl.length - platz)) * liga(S, club).tv);
   var pokalfernsehgeld = (k, runde) => pokale_default[k].tv[0] + pokale_default[k].tv[1] * runde;
-  var kioskgeld = (c, zuschauer2) => Math.round(zuschauer2 * (KIOSK + KIOSK_LAUNE * c.fan / 100) / 1e3);
+  var kioskgeld = (c, zuschauer2) => Math.round(zuschauer2 * (KIOSK + KIOSK_LAUNE * c.fan / 100) * kioskfaktor(c) / 1e3);
   function heimspielzeilen(S, h, zuschauer2) {
     const c = S.clubs[h.club];
     waehleBande(S, h, "ort");
@@ -8041,7 +7871,7 @@ button.breit {
       [POSTEN.kiosk, kioskgeld(c, zuschauer2), "kiosk"],
       [POSTEN.betrieb, -betriebskosten(c), "betrieb"]
     ];
-    aendereStimmung(c, "fan", BANDE[art].fan);
+    aendereStimmung(c, "fan", BANDE[art].fan, "Werbebanden");
     return zeilen;
   }
   var betriebskosten = (c) => Math.round(c.cap * BETRIEB / 1e3);
@@ -8050,7 +7880,7 @@ button.breit {
       ["Fernsehen, Platz " + platz, fernsehgeld(S, h.club, platz), "tv"],
       ["Sponsor " + sp.name, sponsorengeld(sp, tore, sieg, c.fan), "sponsor"]
     ];
-    if (sp.fan) aendereStimmung(c, "fan", sp.fan);
+    if (sp.fan) aendereStimmung(c, "fan", sp.fan, "Trikotsponsor");
     if (sp.ziel && S.rd === SPIELTAGE - 1 && zielErreicht)
       zeilen.push(["Erfolgsprämie vom Sponsor", sp.ziel, "sponsor"]);
     zeilen.push([POSTEN.gehalt, -gehaelter(c), "gehalt"]);
@@ -8150,7 +7980,7 @@ button.breit {
     if (zufall() >= MACKE * team.length) return null;
     const p = waehle(team), c = S.clubs[h.club], w = p.macke.wirkung;
     if (w.geld) buche(S, h, "sonst", Math.round(w.geld * ligadaten(ligaVon(S, h.club).id).geld));
-    for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
+    for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k], `Dank ${p.name}`);
     for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
     return p.macke.meldung.replace("{n}", p.name);
   }
@@ -8188,6 +8018,7 @@ button.breit {
     frischeIds(S);
     nimmAuf(c, a.p);
     a.p.lehre = S.season;
+    a.p.eigen = 1;
     ergaenzeElf(c);
     h.jugend[nr] = { done: meldung2("ja", a.p) };
   }
@@ -8339,7 +8170,7 @@ button.breit {
     for (const f of faellig) {
       const { ereignis, faelle } = ereignisse_default[f.i].antworten[f.a - 1].spaeter;
       if (!ereignis) {
-        const fall = waehleFall2(faelle);
+        const fall = waehleFall(faelle);
         h.news.push(fuelle2(S, h, fall.meldung, f.n, fall.wirkung));
         wende(S, h, fall.wirkung, f);
       } else if (h.ev) h.folgen.push({ ...f, rd: S.rd + 1 });
@@ -8356,7 +8187,7 @@ button.breit {
     const handeltVon = (f, k) => f[k] === id && JSON.stringify(ereignisse_default[f.i].antworten[f.a - 1].spaeter).includes(`{${k}}`);
     h.folgen = (h.folgen || []).filter((f) => !handeltVon(f, "p") && !handeltVon(f, "q"));
   }
-  function waehleFall2(faelle) {
+  function waehleFall(faelle) {
     const g = (f) => f.gewicht ?? 1;
     let x = zufall() * faelle.reduce((s, f) => s + g(f), 0);
     return faelle.find((f) => (x -= g(f)) < 0) ?? faelle.at(-1);
@@ -8398,7 +8229,7 @@ button.breit {
     if (!w) return;
     const c = S.clubs[h.club], f = c.tac.f;
     buche(S, h, "sonst", betrag(S, h, w.geld));
-    for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k]);
+    for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k], "Ereignis im Büro");
     for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
     if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);
     if (w.preis) c.price = begrenze(c.price + w.preis, 5, 35);
@@ -8411,7 +8242,7 @@ button.breit {
     const { wirkung: wirkung2, faelle, spaeter } = ereignisse_default[ev.i].antworten[nr - 1];
     wende(S, h, wirkung2, ev);
     if (faelle) {
-      const fall = waehleFall2(faelle);
+      const fall = waehleFall(faelle);
       ev.aus = faelle.indexOf(fall);
       wende(S, h, fall.wirkung, ev);
     }
@@ -8564,7 +8395,7 @@ button.breit {
   var istStar = (c, p) => c.pl.filter((q) => q !== p && q.s >= p.s).length < 3;
   function begruesse(S, h, p) {
     const c = verein(S, h);
-    if (istStar(c, p)) aendereStimmung(c, "fan", 3);
+    if (istStar(c, p)) aendereStimmung(c, "fan", 3, `${p.n} ist da`);
     frischeIds(S);
     nimmAuf(c, p);
     p.seit = fenster(S);
@@ -8574,8 +8405,10 @@ button.breit {
   }
   function verabschiede(S, h, p, nach) {
     const c = verein(S, h);
-    if (istStar(c, p)) aendereStimmung(c, "fan", -4);
-    if (istUrgestein(p)) aendereStimmung(c, "fan", -FANTRAUER);
+    const trauer2 = trauereUmLiebling(c, p);
+    h.news.push(...trauer2);
+    if (!trauer2.length && istStar(c, p)) aendereStimmung(c, "fan", -4, `${p.n} ist weg`);
+    if (istUrgestein(p)) aendereStimmung(c, "fan", -FANTRAUER, `${p.n} ist weg`);
     if (c.xi.includes(p.id)) mischeKader(c, VERLUST_STAMM);
     vergissSpieler(h, p.id);
     h.kauf = (h.kauf || []).filter((a) => a.id !== p.id);
@@ -8812,25 +8645,29 @@ button.breit {
 
   // src/kern/vorstand.js
   var TYPEN = {
-    gemuetlich: { sieg: 3, niederlage: -2, minus: -6, pokal: 1 },
-    schleudersitz: { sieg: 7, niederlage: -7, minus: -6, pokal: 1 },
-    pfennigfuchser: { sieg: 3, niederlage: -4, minus: -12, pokal: 1, polster: -2 },
-    pokalnarr: { sieg: 3, niederlage: -3, minus: -6, pokal: 2 },
-    fanversteher: { sieg: 3, niederlage: -3, minus: -6, pokal: 1, kurve: true }
+    gemuetlich: { erwartung: 1, sieg: 3, niederlage: -2, minus: -6, pokal: 1 },
+    schleudersitz: { erwartung: 4, sieg: 7, niederlage: -8, minus: -6, pokal: 1 },
+    pfennigfuchser: { erwartung: 0, sieg: 3, niederlage: -4, minus: -12, pokal: 1, polster: -2 },
+    pokalnarr: { erwartung: 2, sieg: 3, niederlage: -4, minus: -6, pokal: 2 },
+    fanversteher: { erwartung: 3, sieg: 3, niederlage: -4, minus: -6, pokal: 1, kurve: true }
   };
   var POLSTER = 500;
   var KURVE = 3;
+  var KURVE_MITTE = 65;
   var POKAL = { weiter: 6, sieger: 30, raus: -2, blamage: -6 };
   var EINBESTELLT = 25;
   var VERSPROCHENE_SPIELE = 3;
   var WORT = { gehalten: 10, gebrochen: -10, ausgesessen: -3 };
-  var RUHE2 = 5;
+  var WORTGRUND = { gehalten: "Wort gehalten", gebrochen: "Wort gebrochen", ausgesessen: "Gespräch ausgesessen" };
+  var RUHE = 5;
   function praesident(i) {
-    const [name, typ] = vorstand_default.praesidenten[vereine_default[i].id], { name: titel2, regel } = vorstand_default.typen[typ];
-    return { name, typ, titel: titel2, regel };
+    const [name, typ] = vorstand_default.praesidenten[vereine_default[i].id], { name: titel2, regel, gegner } = vorstand_default.typen[typ];
+    return { name, typ, titel: titel2, regel, gegner };
   }
+  var GRENZEN = [10, EINBESTELLT, 45, 65, 85];
+  var vorstandsstufe = (c) => stufeVon(c.board, GRENZEN);
   function vorstandsspruch(S, h) {
-    const { board } = S.clubs[h.club], laune = board >= 70 ? "gut" : board >= 45 ? "mittel" : board >= EINBESTELLT ? "mies" : "ende", sprueche = vorstand_default.typen[praesident(h.club).typ][laune];
+    const laune = ["ende", "ende", "mies", "mittel", "gut", "gut"][vorstandsstufe(S.clubs[h.club])], sprueche = vorstand_default.typen[praesident(h.club).typ][laune];
     return sprueche[(S.season + S.rd + h.club) % sprueche.length];
   }
   var terminspruch = (h) => vorstand_default.typen[praesident(h.club).typ].termin;
@@ -8838,29 +8675,35 @@ button.breit {
     const p = praesident(i);
     return ` Dein neuer Präsident: ${p.name}, genannt „${p.titel}“.`;
   };
-  function bewerteLigaspiel(S, i, d, zielErreicht) {
+  function gemessen(t, punkte, d, e) {
+    const v = punkte - Math.round(t.erwartung * e);
+    return d > 0 ? Math.max(1, v) : d < 0 ? Math.min(-1, v) : v;
+  }
+  function bewerteLigaspiel(S, i, d, zielErreicht, e = 0) {
     const c = S.clubs[i], t = TYPEN[praesident(i).typ], reich = t.polster && c.cash >= POLSTER * ligadaten(ligaVon(S, i).id).geld;
-    aendereStimmung(
-      c,
-      "board",
-      (d > 0 ? t.sieg : d < 0 ? reich ? t.polster : t.niederlage : 0) + (zielErreicht ? 1 : -1) + (c.cash < 0 ? t.minus : 0) + (t.kurve ? begrenze(Math.round((c.fan - 50) / 10), -KURVE, KURVE) : 0)
-    );
+    bucheStimmung(c, "board", [
+      [ergebnistext(d, e), gemessen(t, d > 0 ? t.sieg : d < 0 ? reich ? t.polster : t.niederlage : 0, d, e)],
+      [zielErreicht ? "Saisonziel in Sicht" : "Saisonziel in Gefahr", zielErreicht ? 1 : -1],
+      ["Konto im Minus", c.cash < 0 ? t.minus : 0],
+      ["Stimmung der Kurve", t.kurve ? begrenze(Math.round((c.fan - KURVE_MITTE) / 10), -KURVE, KURVE) : 0]
+    ]);
   }
   var istBlamage = (S, wb, i, gegner) => wb === "P" && spielklasse(S, gegner) > spielklasse(S, i);
-  function bewertePokal(S, i, ausgang3, blamage) {
-    aendereStimmung(
-      S.clubs[i],
-      "board",
-      (POKAL[ausgang3] + (blamage ? POKAL.blamage : 0)) * TYPEN[praesident(i).typ].pokal
-    );
+  var POKALGRUND = { weiter: "Weiter im Pokal", sieger: "Pokalsieg", raus: "Raus aus dem Pokal" };
+  function bewertePokal(S, i, ausgang3, e = 0, blamage = false) {
+    const t = TYPEN[praesident(i).typ];
+    bucheStimmung(S.clubs[i], "board", [
+      [POKALGRUND[ausgang3], gemessen(t, POKAL[ausgang3], POKAL[ausgang3], e) * t.pokal],
+      ["Blamage gegen einen Kleineren", blamage ? POKAL.blamage * t.pokal : 0]
+    ]);
   }
   function verlangt(S, h) {
     const ziel = saisonziel(S, h.club);
     return ziel <= 5 ? 5 : ziel <= 11 ? 4 : 3;
   }
-  var beende = (h, gespielt) => h.chef = { art: "ruhe", bis: gespielt + RUHE2 };
+  var beende = (h, gespielt) => h.chef = { art: "ruhe", bis: gespielt + RUHE };
   function loeseEin(S, h, was, gespielt, meldung3) {
-    aendereStimmung(S.clubs[h.club], "board", WORT[was]);
+    aendereStimmung(S.clubs[h.club], "board", WORT[was], WORTGRUND[was]);
     beende(h, gespielt);
     h.news.push(meldung3);
   }
@@ -8888,7 +8731,7 @@ button.breit {
     if (h.chef?.art !== "termin") return;
     if (antwort2 === "wort") h.chef = { art: "wort", soll: h.chef.soll, spiele: 0, punkte: 0 };
     else {
-      aendereStimmung(S.clubs[h.club], "board", WORT.ausgesessen);
+      aendereStimmung(S.clubs[h.club], "board", WORT.ausgesessen, WORTGRUND.ausgesessen);
       beende(h, S.rd);
     }
   }
@@ -8900,7 +8743,12 @@ button.breit {
     h.club = neu;
     raeumeMarkt(S, h, alt);
     h.folgen = [];
+    Object.assign(S.clubs[alt], { fan: 60 });
     Object.assign(S.clubs[neu], { board: 55, fan: 55, cash: 900 });
+    for (const i of [alt, neu]) {
+      delete S.clubs[i].lieb;
+      delete S.clubs[i].gruende;
+    }
     neueVertraege(S, h);
     h.buch = neuesKassenbuch(S);
     h.buch.ab++;
@@ -9058,7 +8906,8 @@ button.breit {
     }
     const versorgt = behandle(h, c);
     if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
-    if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
+    delete c.gruende;
+    if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan, "Testspiel");
     buche(S, h, "sonst", geld);
     const zurueck = begruesseRueckkehrer(
       c.pl.filter((p) => !p.nu && p.inj && heileEineWoche(p)),
@@ -9358,6 +9207,7 @@ button.breit {
       h.bill = null;
       h.bericht = null;
       h.folgen = [];
+      delete S.clubs[h.club].gruende;
       delete h.chef;
       if (gefeuert(h)) delete h.vorbuch;
       else {
@@ -9464,6 +9314,342 @@ button.breit {
       if (S.rd < 1) neuePokalsaison(S);
       else S.eu = null;
     }
+  }
+
+  // src/kern/fans.js
+  var HEIM = 0.35;
+  var JE_PLATZ = 0.05;
+  var TABELLE_AB2 = 5;
+  var KLAR = 0.3;
+  function erwartung(S, i, gegner, wo, tag = S.rd) {
+    let d = vereinsstaerke(S.clubs[i]) - vereinsstaerke(S.clubs[gegner]) + wo * HEIM;
+    const l = ligaVon(S, i);
+    if (tag >= TABELLE_AB2 && l?.cl.includes(gegner)) {
+      const t = berechneTabelle(S, l, tag).map((z) => z.i);
+      d += (t.indexOf(gegner) - t.indexOf(i)) * JE_PLATZ;
+    }
+    return Math.tanh(d / 1.5);
+  }
+  var rolle = (e) => e > KLAR ? "sieg" : e < -KLAR ? "punkt" : "offen";
+  var erwartungstext = (e) => fans_default.erwartung[rolle(e)];
+  function ergebnistext(d, e) {
+    const r = rolle(e);
+    if (d > 0) return r === "sieg" ? "Pflichtsieg" : r === "punkt" ? "Sieg gegen einen Stärkeren" : "Sieg";
+    if (d < 0)
+      return r === "sieg" ? "Pleite gegen einen Schwächeren" : r === "punkt" ? "Niederlage gegen einen Stärkeren" : "Niederlage";
+    return r === "sieg" ? "Nur ein Punkt gegen einen Schwächeren" : r === "punkt" ? "Punkt gegen einen Stärkeren" : "Unentschieden";
+  }
+  var LIGA = { ergebnis: 4, erwartung: 3 };
+  var POKAL2 = { ergebnis: 3, erwartung: 2 };
+  var FEST = 2;
+  var SERIE2 = 1;
+  var SERIE_AB = 3;
+  var VERWOEHNT = 70;
+  function bewerteErgebnis(c, d, e, { pokal, serie = 0 } = {}) {
+    const w = pokal ? POKAL2 : LIGA, v = Math.round(Math.sign(d) * w.ergebnis - w.erwartung * e);
+    bucheStimmung(c, "fan", [
+      [ergebnistext(d, e), v > 0 && c.fan >= VERWOEHNT ? Math.ceil(v / 2) : v],
+      [d > 0 ? "Torfestival" : "Debakel", Math.abs(d) >= 3 ? Math.sign(d) * FEST : 0],
+      ["Siegesserie", serie >= SERIE_AB ? SERIE2 : 0]
+    ]);
+  }
+  var GRENZEN2 = [15, 35, 55, 88];
+  var BOYKOTT = 0;
+  var PFIFFE = 1;
+  var EKSTASE = 4;
+  var fanstufe = (c) => stufeVon(c.fan, GRENZEN2);
+  var andrangsfaktor = (c) => fanstufe(c) === BOYKOTT ? 0.75 : 1;
+  var kioskfaktor = (c) => fanstufe(c) === EKSTASE ? 1.25 : 1;
+  var SCHLUSSPHASE = 76;
+  var HEIMSPIEL = { [BOYKOTT]: [0.95, 0.88], [PFIFFE]: [0.97, 0.91], [EKSTASE]: [1.03, 1.14] };
+  var heimwirkung = (c, min) => HEIMSPIEL[fanstufe(c)]?.[min >= SCHLUSSPHASE ? 1 : 0] ?? 1;
+  var schlussphasentext = (c) => ({ [BOYKOTT]: "pfiffe", [PFIFFE]: "pfiffe", [EKSTASE]: "hexenkessel" })[fanstufe(c)];
+  var WAHL = [5, 22];
+  var LIEBE = { stein: 5, eigen: 4, treue: 3 };
+  var SPIELT = 1;
+  var VERKAUFT = -10;
+  var liebling = (c) => c.lieb ? spielerVon(c, c.lieb) : void 0;
+  function waehleLiebling(c, gespielt) {
+    const alt = liebling(c);
+    if (gespielt < WAHL[0] || gespielt !== WAHL[0] && (alt || c.lieb === 0 && gespielt !== WAHL[1])) return [];
+    const schnitt = vereinsstaerke(c), wert = (p2) => p2.g + (p2.s - schnitt) + (p2.t === "stein" ? LIEBE.stein : 0) + (p2.eigen ? LIEBE.eigen : 0) + (p2 === alt ? LIEBE.treue : 0), p = c.pl.reduce((a, b) => wert(b) > wert(a) ? b : a);
+    if (p === alt) return [];
+    c.lieb = p.id;
+    const warum = p.t === "stein" ? "stein" : p.eigen ? "eigen" : p.g >= 2 ? "tore" : "star";
+    return [fans_default.gewaehlt[warum].replace("{n}", p.n)];
+  }
+  function feiereLiebling(c, played, fehlte) {
+    const p = liebling(c);
+    if (!p || fehlte === p.id) return;
+    if (played.has(p.id)) aendereStimmung(c, "fan", SPIELT, `${p.n} hat gespielt`);
+    else aendereStimmung(c, "fan", -SPIELT, `${p.n} saß nur auf der Bank`);
+  }
+  function trauereUmLiebling(c, p) {
+    if (c.lieb !== p.id) return [];
+    c.lieb = 0;
+    aendereStimmung(c, "fan", VERKAUFT, `${p.n} ist weg`);
+    return [fans_default.verkauft.replace("{n}", p.n)];
+  }
+
+  // src/kern/rufe.js
+  var RUFE_PRO_SPIEL = 3;
+  var MINUTEN = 12;
+  var ABNUTZUNG = 0.5;
+  var TRIBUENE = 0.3;
+  var VERUNSICHERT = -0.04;
+  var RUFE = {
+    auf: (d) => ({ kraft: d < 0 ? 0.13 : d ? 0 : 0.04 }),
+    ruhig: (d) => ({ kraft: d === 1 ? 0.1 : d < 0 ? 0 : 0.03, karten: 0.5 }),
+    schiesst: () => ({ kraft: 0, chancen: 0.35, treffer: -0.15 }),
+    dicht: (d) => ({ kraft: 0, chancen: -0.25, gegner: -0.3, nutzen: d > 0 ? 0.12 : d ? 0 : 0.04 }),
+    lauft: () => ({ kraft: 0.14, danach: { fit: -5, form: -0.3 } }),
+    schiri: (d, s, neutral) => ({ kraft: s && !neutral ? 0.08 : 0.13 })
+  };
+  var ANSPRACHEN = {
+    loben: (d, q) => ({ kraft: d === 1 || !d && q <= 1 ? 0.05 : d < 0 ? -0.02 : 0 }),
+    tee: () => ({ kraft: 0, fit: 2 }),
+    eimer: (d, q) => ({ kraft: d < 0 || !d && q > 1 ? 0.06 : -0.04 })
+  };
+  var vorsprung = (m, x) => {
+    const s = m.s.indexOf(x);
+    return m.g[s] - m.g[1 - s];
+  };
+  var aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
+  function kostet(x, { fit = 0, form = 0 }) {
+    for (const p of aufDemPlatz(x)) {
+      p.fit = begrenze(p.fit + fit, 30, 100);
+      if (form) aendereForm(p, form);
+    }
+  }
+  function ruftexte(k, ton, { d, s, neutral, mal: mal2 }) {
+    const lagen = [
+      "",
+      d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis",
+      neutral ? "neutral" : s ? "gast" : "heim"
+    ], suche = (l) => l.flatMap((lage) => spieltexte_default["ruf" + k + ton + lage] || []), nochmal = mal2 > 1 ? suche(["nochmal"]) : [];
+    return nochmal.length ? nochmal : suche(lagen);
+  }
+  function antwort(m, x, texte) {
+    const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
+    return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
+  }
+  function rufe(m, x, k) {
+    if (!x.rufe) return null;
+    x.rufe--;
+    beendeRuf(x);
+    if (k === "schiri" && zufall() < TRIBUENE) {
+      x.rufe = 0;
+      x.tribuene = true;
+      x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
+      return { ...antwort(m, x, spieltexte_default.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
+    }
+    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, lage = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal: mal2 }, w = RUFE[k](lage.d, lage.s, lage.neutral), rest = ABNUTZUNG ** (mal2 - 1);
+    x.ruf = {
+      rest: MINUTEN,
+      kraft: w.kraft * rest,
+      chancen: 1 + (w.chancen || 0) * rest,
+      treffer: 1 + (w.treffer || 0) * rest,
+      gegner: 1 + (w.gegner || 0) * rest,
+      karten: w.karten,
+      danach: w.danach
+    };
+    const staerke2 = (w.nutzen ?? w.kraft + (w.chancen || 0) / 5) * rest, ton = staerke2 > 0.055 ? "gut" : staerke2 > 0.02 ? "matt" : "nix";
+    return {
+      ...antwort(m, x, ruftexte(k, ton, lage)),
+      kurz: `„${rufe_default.rufe[k].name}“ ${{ gut: "wirkt", matt: "hilft", nix: "verpufft" }[ton]}`,
+      gut: ton !== "nix"
+    };
+  }
+  function halteAnsprache(m, x, k) {
+    if (x.rede) return null;
+    const s = m.s.indexOf(x), w = ANSPRACHEN[k](vorsprung(m, x), vereinsstaerke(x.c) / vereinsstaerke(m.s[1 - s].c));
+    x.rede = { k, kraft: w.kraft };
+    kostet(x, w);
+    const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
+    return {
+      ...antwort(m, x, spieltexte_default["rede" + k + ton]),
+      kurz: `${rufe_default.ansprachen[k].name} ${{ gut: "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
+      gut: ton !== "schlecht"
+    };
+  }
+  function beendeRuf(x) {
+    if (x.ruf?.danach) kostet(x, x.ruf.danach);
+    x.ruf = null;
+  }
+  function verhalle(x, min) {
+    if (x.ruf && (!--x.ruf.rest || x.ruf.danach && min >= 90 && min < 200)) beendeRuf(x);
+    if (x.rede && min >= 90) x.rede.kraft = 0;
+  }
+  var stimmwirkung = (x) => 1 + (x.ruf?.kraft || 0) + (x.rede?.kraft || 0);
+
+  // src/kern/eigenschaften.js
+  var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
+  var ZWEIKAMPF_GRENZE = 0.8;
+  var BELEBT = { tod: 1.05, wurf: 1.05, zauber: 1.07 };
+  var ABWURF_KONTER = 0.08;
+  var TURBO_KONTER = 0.05;
+  var TURBO_SCHUETZE = 0.5;
+  var ELFMETER = 0.025;
+  var SCHWALBE = 15e-4;
+  var TORWART = { raum: [0.68, 1], katze: [1.2, 0.86], fliege: [1.04, 1.04] };
+  var ELFMETERKILLER = 0.3;
+  var TOD_SCHUSS = 0.7;
+  var TOD_VORLAGE = 1.12;
+  var TOD_LEGT_AUF = 0.5;
+  var KOPFBALL = 1.6;
+  var FLANKE = 1.3;
+  var FREISTOSS = [0.6, 1.8];
+  var KNIPSER = 1.25;
+  var EISKALT = 1.2;
+  var TURBO = 1.4;
+  var mal = (f, p) => 1 + (f - 1) * grad(p);
+  var JOKER = 1.8;
+  var DIVA = 2;
+  var PUBLIKUM = { andrang: 0.06, fan: 1 };
+  function eigenschaftenVon(x) {
+    const da = {};
+    for (const id of x.xi) {
+      const p = id != null && spielerVon(x.c, id);
+      if (p?.t) da[p.t] = p.t in ZWEIKAMPF ? (da[p.t] || 0) + grad(p) : Math.max(da[p.t] || 0, grad(p));
+    }
+    return da;
+  }
+  var spielerMit = (x, t, ausser) => x.xi.map((id) => spielerVon(x.c, id)).find((p) => p && p.t === t && p !== ausser);
+  var zuschlag = (x, p) => p.t === "joker" && x.on.includes(p.id) ? JOKER : p.t === "diva" && x.gross ? DIVA : 0;
+  var eigenschaftenChancen = (da, dort) => Object.entries(BELEBT).reduce((f, [t, w]) => f * (1 + (w - 1) * (da[t] || 0)), 1) * Math.max(ZWEIKAMPF_GRENZE, ZWEIKAMPF.heiss ** (dort.heiss || 0) * ZWEIKAMPF.abr ** (dort.abr || 0));
+  var elfmeterZuschlag = (da) => ELFMETER * (da.ohr || 0);
+  var flankenfaktor = (p) => p.t === "tod" ? mal(TOD_VORLAGE, p) : p.t === "flanke" ? mal(FLANKE, p) : 1;
+  function trefferfaktor(art, a, b, k) {
+    let f = a.t === "tod" ? mal(TOD_SCHUSS, a) : 1;
+    if (art === "elfer") return a.t === "eis" ? mal(EISKALT, a) : f;
+    const halten = TORWART[k?.t]?.[art === "kopf" ? 0 : 1] || 1;
+    f *= k?.t === "katze" && halten > 1 ? halten : k ? mal(halten, k) : 1;
+    if (art === "frei") return f * (a.t === "frei" ? FREISTOSS[0] + (FREISTOSS[1] - FREISTOSS[0]) * grad(a) : FREISTOSS[0]);
+    if (a.t === "knips") f *= mal(KNIPSER, a);
+    if (art === "konter" && a.t === "turbo") f *= mal(TURBO, a);
+    if (b !== a && b.t === "tod") f *= mal(TOD_VORLAGE, b);
+    if (art === "kopf") {
+      if (a.t === "kopf") f *= mal(KOPFBALL, a);
+      if (b !== a && b.t === "flanke") f *= mal(FLANKE, b);
+    }
+    return f;
+  }
+
+  // src/kern/spielzeit.js
+  var VERLAENGERUNG = [200, 230];
+
+  // src/kern/szenen.js
+  var HAEUFIGKEIT = {
+    schuss: {
+      kurz: { kombi: 7, fern: 2, solo: 3, gewuehl: 2, patzer: 2, volley: 2, lang: 0 },
+      flug: { kombi: 3, fern: 2, solo: 4, gewuehl: 3, patzer: 2, volley: 4, lang: 1 },
+      konter: { kombi: 3, fern: 3, solo: 4, gewuehl: 2, patzer: 4, volley: 2, lang: 2 },
+      lang: { kombi: 1, fern: 4, solo: 1, gewuehl: 4, patzer: 2, volley: 2, lang: 6 }
+    },
+    kopf: {
+      kurz: { flanke: 4, ecke: 4, halbfeld: 2, einwurf: 0 },
+      flug: { flanke: 7, ecke: 3, halbfeld: 1, einwurf: 1 },
+      konter: { flanke: 3, ecke: 4, halbfeld: 3, einwurf: 1 },
+      lang: { flanke: 3, ecke: 3, halbfeld: 3, einwurf: 3 }
+    },
+    konter: { alle: { konter: 3, allein: 2 } },
+    frei: { alle: { frei: 1 } },
+    elfer: { alle: { elfer: 1 } }
+  };
+  var EIGENE = 0.6;
+  var LAGE = 0.3;
+  var RUHE2 = 150;
+  var OFFEN = /* @__PURE__ */ new Set(["kombi", "fern", "solo", "gewuehl", "volley", "lang", "flanke"]);
+  var KOPFBALL2 = Object.keys(HAEUFIGKEIT.kopf.lang);
+  function ziehe(gewichte) {
+    let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
+    return Object.keys(gewichte).find((k) => (z -= gewichte[k]) < 0);
+  }
+  var waehleSzene = (art, sw) => ziehe(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle);
+  var waehleWendung = (szene2) => ziehe(
+    Object.fromEntries(
+      Object.entries(szenen_default.wendungen).filter(([k]) => !szenen_default.szenen[szene2].ohne?.includes(k)).map(([k, w]) => [k, w.gewicht])
+    )
+  );
+  function lagenVon({ x, y, stand: [e, g], min, pokal, a, b, k, szene: szene2 }) {
+    const d = e - g, verl = min > VERLAENGERUNG[0], kopfball = KOPFBALL2.includes(szene2), ausDemSpiel = !szenen_default.szenen[szene2].standard, leute = (q) => q.xi.filter((id) => id != null).length;
+    return Object.entries({
+      frueh: min <= 6,
+      spaet: min >= 83 && min <= 90 && Math.abs(d) < 2,
+      nachspiel: min > 90 && !verl,
+      verlaengerung: verl,
+      nullnull: min >= 60 && !e && !g,
+      zurueck: d < 0 && d > -3,
+      klatsche: d <= -3,
+      deutlich: d >= 3,
+      unterzahl: leute(x) < leute(y),
+      ueberzahl: leute(x) > leute(y),
+      pokal: !!pokal,
+      kurz: x.tac.sw === "kurz",
+      flug: x.tac.sw === "flug",
+      langeweise: x.tac.sw === "lang",
+      vor: x.tac.aus > 0,
+      mauer: x.tac.aus < 0,
+      tod: a?.t === "tod",
+      diva: a?.t === "diva",
+      joker: !!a && x.on.includes(a.id),
+      heiss: a?.t === "heiss",
+      lunge: a?.t === "lunge" && ausDemSpiel,
+      chef: a?.t === "chef",
+      kopfstark: a?.t === "kopf" && kopfball,
+      freistossgott: a?.t === "frei" && szene2 === "frei",
+      platt: a?.fit < 50 && ausDemSpiel,
+      glas: a?.t === "glas",
+      schlitzohr: a?.t === "ohr",
+      urgestein: a?.t === "stein",
+      allrounder: a?.t === "all",
+      zauberfuss: a?.t === "zauber" && ausDemSpiel,
+      knipser: a?.t === "knips",
+      turbo: a?.t === "turbo" && (szene2 === "konter" || szene2 === "allein"),
+      flankengott: b?.t === "flanke" && kopfball,
+      strafraum: k?.t === "raum" && kopfball,
+      katze: k?.t === "katze" && !kopfball,
+      fliege: k?.t === "fliege"
+    }).filter(([, gilt]) => gilt).map(([k2]) => k2);
+  }
+  var ELFMETER2 = { mom: "momelf", nix: "elfnix" };
+  function szenentext(szene2, schritt, lagen, sichtbar) {
+    const s = szenen_default.szenen[szene2], eigene2 = s[schritt] || szene2 === "elfer" && spieltexte_default[ELFMETER2[schritt]] || [], allgemeine = szene2 === "elfer" || s.aus && schritt === "aus" ? [] : szenen_default.alle[schritt] || [];
+    const lageErlaubt = schritt === "auf" ? OFFEN.has(szene2) : szene2 !== "elfer";
+    if (lageErlaubt && zufall() < LAGE) {
+      const passend = lagen.flatMap((k) => szenen_default.lagen[k][schritt] || []).filter((t) => !sichtbar || !neulich(t, RUHE2));
+      if (passend.length) return waehleFrisch(passend, sichtbar);
+    }
+    const liste = eigene2.length && (!allgemeine.length || zufall() < EIGENE) ? eigene2 : allgemeine;
+    return waehleFrisch(liste, sichtbar);
+  }
+  function waehleFall2(wendung, szene2, trifft2, sichtbar) {
+    const w = szenen_default.wendungen[wendung];
+    if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
+    const moeglich = w.faelle.filter((f) => !(f.abstauber && szene2 === "frei")), quote = (f) => f.torquote ?? 50, fall = moeglich[ziehe(moeglich.map((f) => trifft2 ? quote(f) : 100 - quote(f)))];
+    return {
+      text: fall.text,
+      tor: [...w.tor || [], ...fall.tor || []],
+      nix: [...w.nix || [], ...fall.nix || []]
+    };
+  }
+  var istEigentor = (wendung) => !!szenen_default.wendungen[wendung]?.eigentor;
+  var waehleFehlalarm = (tac) => waehleSzene(ziehe({ schuss: 11, kopf: 5, konter: 2, frei: 1, elfer: 1 }), tac.sw);
+  var UMSCHALTEN = 0.35;
+  var LAUERT = 0.25;
+  var ALLE_VOR = 0.25;
+  var kippt = (x, y) => zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
+  function waehleScheinangriff(tac) {
+    const szene2 = waehleSzene(zufall() < 0.7 ? "schuss" : "kopf", tac.sw);
+    return { szene: szene2, mitChance: !!szenen_default.szenen[szene2].standard || zufall() < 0.5 };
+  }
+  var abwurftext = (sichtbar) => waehleFrisch(szenen_default.umschalten.abwurf, sichtbar);
+  function umschalttext(x, y, mitChance, sichtbar) {
+    const u = szenen_default.umschalten, taktik = [...y.tac.aus > 0 ? u.allevor : [], ...x.tac.sw === "konter" ? u.lauer : []];
+    return waehleFrisch(
+      taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
+      sichtbar
+    );
   }
 
   // src/kern/standards.js
@@ -9747,7 +9933,8 @@ button.breit {
         reagiere(x, y, m.g[i] - m.g[1 - i]);
         wechsleAutomatisch(x);
       }
-      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18);
+      if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
+      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
       if (zufall() < pc) {
         m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
         const pool = angreifer(x);
@@ -9805,7 +9992,7 @@ button.breit {
             konter: gekippt
           })
         );
-        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, trifft2 = zufall() < begrenze(pg, 0.04, 0.92), fall = wendung && waehleFall(wendung, szene2, trifft2, sichtbar), ausgang3 = (schritt) => fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt);
+        const wendung = !el && zufall() < 0.24 ? waehleWendung(szene2) : null, trifft2 = zufall() < begrenze(pg, 0.04, 0.92), fall = wendung && waehleFall2(wendung, szene2, trifft2, sichtbar), ausgang3 = (schritt) => fall ? waehleFrisch(fall[schritt], sichtbar) : text(schritt);
         if (fall)
           zeige(
             fall.text,
@@ -10373,7 +10560,17 @@ button.breit {
       return false;
     });
   }
-  var zuschauer = (c, andrang) => Math.round(c.cap * begrenze(andrang, 0.06, 1) / 100) * 100;
+  var zuschauer = (c, andrang) => Math.round(c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1) / 100) * 100;
+  var fehlendeLieblinge = (S) => new Map(
+    S.hum.map((h) => {
+      const p = liebling(S.clubs[h.club]);
+      return [h.club, p && !einsatzbereit(p, "L") ? p.id : null];
+    })
+  );
+  function siegesserie(S, club) {
+    const d = letzteSpiele(S, club, SPIELTAGE).reverse(), ende = d.findIndex((x) => x <= 0);
+    return ende < 0 ? d.length : ende;
+  }
   var schlagzeile2 = (d, c, o, h) => waehle(
     schlagzeilen_default[d > 2 ? "hoherSieg" : d > 0 ? "sieg" : !d ? "remis" : d < -2 ? "debakel" : "niederlage"]
   ).replace("{c}", c.s).replace("{o}", o.s).replace("{m}", h.n);
@@ -10406,6 +10603,8 @@ button.breit {
       if (partien.length) l.res.push(partien.map((m) => [...m.g]));
       else spieleHintergrund(S, l);
     }
+    const fehlten = fehlendeLieblinge(S);
+    for (const h of S.hum) delete S.clubs[h.club].gruende;
     const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
     const gesund = new Map(S.clubs.map((c) => [c, heile(c)]));
     for (const c of S.clubs) for (const p of c.pl) verbucheKarten(p, "L");
@@ -10423,13 +10622,13 @@ button.breit {
         if (!chef) return;
         arbeite(chef, c);
         delete chef.geuebt;
-        const tb = tabellen[m.wb], h = chef, rk = tb.findIndex((q) => q.i === x.ci) + 1, zielErreicht = rk <= saisonziel(S, x.ci), b = [];
+        const tb = tabellen[m.wb], h = chef, rk = tb.findIndex((q) => q.i === x.ci) + 1, zielErreicht = rk <= saisonziel(S, x.ci), e = erwartung(S, x.ci, m.s[1 - i].ci, i ? -1 : 1), b = [];
         if (!i) {
-          const liebling = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
-          aendereStimmung(c, "fan", PUBLIKUM.fan * liebling);
+          const show = Math.max(0, ...c.pl.filter((p) => p.t === "fliege" && x.played.has(p.id)).map(grad));
+          aendereStimmung(c, "fan", PUBLIKUM.fan * show, "Show im Tor");
           const z = zuschauer(
             c,
-            (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * liebling) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
+            (0.35 + c.fan / 140 + (19 - rk) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
           );
           b.push(...heimspielzeilen(S, h, z));
         }
@@ -10437,11 +10636,12 @@ button.breit {
         const personal2 = personalkosten(S, h);
         if (personal2) b.push(["Mitarbeiter", -personal2, "personal"]);
         bucheAbrechnung(S, h, b);
-        aendereStimmung(c, "fan", d > 0 ? 4 : d < 0 ? -4 : 0);
-        if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price);
-        bewerteLigaspiel(S, x.ci, d, zielErreicht);
+        bewerteErgebnis(c, d, e, { serie: siegesserie(S, x.ci) });
+        if (!i) feiereLiebling(c, x.played, fehlten.get(x.ci));
+        if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price, "Karten zu teuer");
+        bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
         h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
-        h.news = [schlagzeile2(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt];
+        h.news = [schlagzeile2(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
         const panne = macke(S, h);
         if (panne) h.news.push(panne);
         if (c.cash < 0)
@@ -10485,6 +10685,7 @@ button.breit {
   }
   function schliesseEuropawocheAb(S, d) {
     const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])), beteiligt = d.flatMap((m) => m.s.map((x) => x.c)), sieger = trageEuropaEin(S, d);
+    for (const x of d.flatMap((m) => m.s)) if (x.hu) delete x.c.gruende;
     const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
     for (const m of d)
       for (const { c } of m.s) {
@@ -10501,7 +10702,7 @@ button.breit {
       m.s.forEach((x, i) => {
         const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
         if (!x.hu) return;
-        const c = x.c, h = S.hum.find((q) => q.club === x.ci), o = m.s[1 - i].c, tore = m.g[i] - m.g[1 - i], b = [];
+        const c = x.c, h = S.hum.find((q) => q.club === x.ci), o = m.s[1 - i].c, tore = m.g[i] - m.g[1 - i], chancen = erwartung(S, x.ci, m.s[1 - i].ci, 0), b = [];
         geuebt.unshift(...versorgt.get(x.ci), ...h.geuebt || []);
         delete h.geuebt;
         if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
@@ -10524,17 +10725,17 @@ button.breit {
           ].filter(Boolean).join(" · ")
         );
         h.news = [schlagzeile2(tore, c, o, h), ...geuebt];
-        aendereStimmung(c, "fan", tore > 0 ? 3 : tore < 0 ? -2 : 0);
+        bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
         if (w === i) {
           b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
-          bewertePokal(S, x.ci, finale ? "sieger" : "weiter");
-          aendereStimmung(c, "fan", finale ? 30 : 4);
+          bewertePokal(S, x.ci, finale ? "sieger" : "weiter", chancen);
+          aendereStimmung(c, "fan", finale ? 30 : 4, finale ? "Pokalsieg" : "Weiter im Pokal");
           h.news.push(
             finale ? `POKALSIEGER! Der „${pokal.name}“ steht in deiner Vitrine. Jemand muss noch eine Vitrine kaufen.` : `Weiter! Nächste Station: ${rundenname(m.wb, nr + 1)}. ${national ? "Der Platzwart kreidet schon mal nach." : "Der Busfahrer übt schon Vokabeln."}`
           );
         } else if (w != null) {
           const blamage = istBlamage(S, m.wb, x.ci, m.s[1 - i].ci);
-          bewertePokal(S, x.ci, "raus", blamage);
+          bewertePokal(S, x.ci, "raus", chancen, blamage);
           h.news.push(
             finale ? "Finale verloren. Silber glänzt auch, wenn man lange genug hinschaut." : !national ? "Ausgeschieden. Europa war schön, das Buffet am Flughafen auch." : o.land === "Amateure" ? `Raus gegen Amateure! Bei ${o.n} bekommt der Platzwart ein Denkmal.` : blamage ? `Raus gegen einen Kleineren! ${o.n} feiert, der Vorstand hat Redebedarf.` : `Raus aus dem ${pokal.name}. Jetzt könnt ihr euch voll auf die Liga konzentrieren, sagt man.`
           );
@@ -10773,6 +10974,14 @@ button.breit {
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
   var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
+  var stufenanzeige = (titel2, stufen, nr) => `<p>${titel2}: <span class="${["r", "r", "y"][nr] || "g"}">${stufen[nr].name}</span></p><div class="stufen laune${Math.min(nr, 3)}" aria-hidden="true">${stufen.map((_, i) => `<b class="${i <= nr ? "an" : ""}"></b>`).join("")}</div><p class="dim">${stufen[nr].text}</p>`;
+  function launegruende(gruende = []) {
+    const liste = gruende.filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4).map(([grund, v]) => {
+      const n = Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1;
+      return `<li><span class="${v > 0 ? "g" : "r"}" role="img" aria-label="${v > 0 ? "besser" : "schlechter"}">${(v > 0 ? "▲" : "▼").repeat(n)}</span> ${sicher(grund)}</li>`;
+    });
+    return liste.length ? `<p>Zuletzt:</p><ul class="gruende">${liste.join("")}</ul>` : "";
+  }
   function uebungsangabe(p) {
     if (!uebbar(p)) return "";
     const v = Math.max(1, Math.round(uebungsstand(p)));
@@ -10805,6 +11014,7 @@ button.breit {
   function spielerzeile(p, slot, { dis, passt: passt2 } = {}) {
     const hinweise = [
       slot && slot !== p.pos ? kannPosition(p, slot) ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>` : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
+      (zustand.partie?.bench?.c ?? aktuellerVerein()).lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "",
       spielerangaben(p, gezeigtesKonto())
     ].filter(Boolean).join(" ");
     const talent = zustand.partie ? "" : talentsterne(p, "co"), verwarnt = zustand.partie?.bench?.yel.includes(p.id);
@@ -10986,8 +11196,8 @@ button.breit {
         mauer: x.tac.aus < 0,
         unterzahl: leute.length < feld(y).length,
         platt: min >= 60 && leute.reduce((s, p) => s + p.fit, 0) < 60 * leute.length,
-        heimvoll: !i && !m.neutral && x.c.fan >= 75,
-        heimmies: !i && !m.neutral && x.c.fan <= 35,
+        heimvoll: !i && !m.neutral && fanstufe(x.c) === 4,
+        heimmies: !i && !m.neutral && fanstufe(x.c) <= 1,
         auswaerts: !!i && !m.neutral,
         amateur: x.c.land === "Amateure" && y.c.land !== "Amateure"
       }).filter(([, gilt]) => gilt).map(([k]) => [k, i]);
@@ -11609,7 +11819,7 @@ button.breit {
     const q = fremd && istUrgestein(p) ? { ...p, t: "" } : p;
     return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
   };
-  var trauer = (p) => istUrgestein(p) ? absatz("Ein Vereinsurgestein! Geht er, sind die Fans schwer enttäuscht.", "r") : "";
+  var trauer = (p) => (aktuellerVerein().lieb === p.id ? absatz("Der Liebling der Kurve! Geht er, brennt der Baum.", "r") : "") + (istUrgestein(p) ? absatz("Ein Vereinsurgestein! Geht er, sind die Fans schwer enttäuscht.", "r") : "");
   function vergleich(p) {
     const eigene2 = aktuellerVerein().pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
     return absatz(
@@ -11818,7 +12028,7 @@ button.breit {
   // src/bereiche/buero.js
   function naechstesSpiel() {
     const i = aktuellerManager().club, g = naechstePartie(zustand.spiel, i), hm = g.h === i, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga3 = ligaVon(zustand.spiel, o), fremd = liga3 !== ligaVon(zustand.spiel, i), wo = liga3 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga3.id).name}${DEUTSCHE_LIGEN.includes(liga3.id) ? "" : ` (${ligadaten(liga3.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
-    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p>`;
+    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
   }
   function testspielwahl() {
     const h = aktuellerManager();
@@ -11897,8 +12107,8 @@ button.breit {
     return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
   }
   function stimmung(h, c) {
-    const S = zustand.spiel, p = praesident(h.club), w = versprechen(h);
-    return `<div class="box"><h2>Stimmung</h2>${balken("Vorstand", c.board)}<div class="akte"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}</div>${balken("Fans", c.fan)}<p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Unter ${EINBESTELLT} % bestellt dich der Präsident ein. Steht der Vorstand nach einem Spiel bei 0 %, bist du weg, in der Liga wie im Pokal.</p></div>`;
+    const S = zustand.spiel, p = praesident(h.club), w = versprechen(h), star = liebling(c), kurve = fanstufe(c);
+    return `<div class="box"><h2>Stimmung</h2>${stufenanzeige("Vorstand", vorstand_default.stufen, vorstandsstufe(c))}<div class="akte" style="margin-top:8px"><p>Präsident <span class="y">${sicher(p.name)}</span></p><p class="c">${p.titel}</p><p class="spruch">„${sicher(vorstandsspruch(S, h))}“</p><p class="dim">${p.regel} ${p.gegner}</p>${w ? `<p class="y">Dein Wort: ${w.soll} Punkte. Bisher ${w.punkte}, noch ${w.rest === 1 ? "ein Ligaspiel" : `${w.rest} Ligaspiele`}.</p>` : ""}${launegruende(c.gruende?.board)}</div><p class="dim">Ziel: Platz ${saisonziel(S, h.club)}${S.rd ? `, aktuell Platz ${tabellenplatz(S, h.club)}` : ""}. Spricht er dir das „vollste Vertrauen“ aus, bestellt er dich ein. Ist seine Geduld nach einem Spiel ganz aufgebraucht, bist du weg, in der Liga wie im Pokal.</p><div class="fans">${stufenanzeige("Fans", fans_default.stufen, kurve)}<div class="akte" style="margin-top:8px"><p>${fans_default.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span>. Zu Hause wollen sie ihn sehen.</p>` : ""}${launegruende(c.gruende?.fan)}</div></div></div>`;
   }
   function ansicht2() {
     const h = aktuellerManager(), c = aktuellerVerein(), e = h.ev;
@@ -12562,7 +12772,7 @@ button.breit {
   // src/bereiche/auslosung.js
   var DREHEN = 1500;
   var MISCHEN = 110;
-  var KLAR = 1;
+  var KLAR2 = 1;
   var TROMMEL = [
     ["    .-", 0, "-.    "],
     ["  .'", 15, "'.  "],
@@ -12604,7 +12814,7 @@ button.breit {
     return waehle(auslosung_default.eigener[neutral ? "neutral" : (heim ? "heim" : "gast") + (einzeln ? "" : "hin")]);
   }
   function spruchZumGegner(k, p) {
-    const S = zustand.spiel, v = eigener(p), g = p.a === v ? p.b : p.a, d = vereinsstaerke(S.clubs[g]) - vereinsstaerke(S.clubs[v]), lage = S.hum.some((h) => h.club === g) ? "manager" : k === "P" && !ligaVon(S, g) ? "amateur" : d > KLAR ? "stark" : d < -KLAR ? "schwach" : k === "P" ? "gleich" : "europa";
+    const S = zustand.spiel, v = eigener(p), g = p.a === v ? p.b : p.a, d = vereinsstaerke(S.clubs[g]) - vereinsstaerke(S.clubs[v]), lage = S.hum.some((h) => h.club === g) ? "manager" : k === "P" && !ligaVon(S, g) ? "amateur" : d > KLAR2 ? "stark" : d < -KLAR2 ? "schwach" : k === "P" ? "gleich" : "europa";
     return waehle(auslosung_default.gegner[lage]).replace("{v}", S.clubs[v].s).replace("{g}", S.clubs[g].s);
   }
   var mischt = 0;

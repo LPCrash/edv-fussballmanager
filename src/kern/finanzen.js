@@ -1,6 +1,7 @@
 /* Finanzen: Trikotsponsor, Bandenwerbung, Fernsehgeld, laufende Kosten und die Saisonübersicht.
    Alle Beträge in Tausend Mark und für die 1. Liga; `geld` und `tv` in `ligen.json` rechnen sie um. */
 import { BANDEN, POKALE, SPONSOREN } from "../datenbank/index.js";
+import { kioskfaktor } from "./fans.js";
 import { begrenze, mische, zufall } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon } from "./liga.js";
 import { aendereStimmung, gehaelter } from "./verein.js";
@@ -169,7 +170,7 @@ export const fernsehgeld = (S, club, platz) =>
 export const pokalfernsehgeld = (k, runde) => POKALE[k].tv[0] + POKALE[k].tv[1] * runde;
 
 const kioskgeld = (c, zuschauer) =>
-  Math.round((zuschauer * (KIOSK + (KIOSK_LAUNE * c.fan) / 100)) / 1000);
+  Math.round((zuschauer * (KIOSK + (KIOSK_LAUNE * c.fan) / 100) * kioskfaktor(c)) / 1000);
 
 /** Heimspiel: Eintritt, Banden und Kiosk gegen Stadionbetrieb. */
 export function heimspielzeilen(S, h, zuschauer) {
@@ -183,7 +184,7 @@ export function heimspielzeilen(S, h, zuschauer) {
       [POSTEN.kiosk, kioskgeld(c, zuschauer), "kiosk"],
       [POSTEN.betrieb, -betriebskosten(c), "betrieb"],
     ];
-  aendereStimmung(c, "fan", BANDE[art].fan);
+  aendereStimmung(c, "fan", BANDE[art].fan, "Werbebanden");
   return zeilen;
 }
 
@@ -198,7 +199,7 @@ export function spieltagszeilen(S, h, { platz, tore, sieg, zielErreicht }) {
       ["Fernsehen, Platz " + platz, fernsehgeld(S, h.club, platz), "tv"],
       ["Sponsor " + sp.name, sponsorengeld(sp, tore, sieg, c.fan), "sponsor"],
     ];
-  if (sp.fan) aendereStimmung(c, "fan", sp.fan);
+  if (sp.fan) aendereStimmung(c, "fan", sp.fan, "Trikotsponsor");
   if (sp.ziel && S.rd === SPIELTAGE - 1 && zielErreicht)
     zeilen.push(["Erfolgsprämie vom Sponsor", sp.ziel, "sponsor"]);
   zeilen.push([POSTEN.gehalt, -gehaelter(c), "gehalt"]);
