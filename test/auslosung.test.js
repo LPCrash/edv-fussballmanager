@@ -91,7 +91,9 @@ test("In der ersten Vorbereitungswoche verrät niemand die Paarungen, danach wir
     };
   assert.ok(vorErsterAuslosung(S));
   for (const k of Object.keys(POKALE)) assert.match(gruppe(k), /Ausgelost wird nach der ersten Woche/);
-  assert.doesNotMatch(gruppe("spiele"), /-Pokal, /);
+  const vorher = gruppe("spiele");
+  assert.match(vorher, /Kommende Spiele[^]*?Mi., 21\. August[^]*?DAU-Pokal, 1\. Runde[^]*?Gegner wird ausgelost[^]*?1\. Spieltag/);
+  assert.doesNotMatch(vorher.replace(/<[^>]+>/g, ""), /undefined|null/);
   spieleVorbereitungswoche(S);
   assert.match(ansichtTestspiele(), /Weiter zur Auslosung/);
   naechsteVorbereitungswoche(S);

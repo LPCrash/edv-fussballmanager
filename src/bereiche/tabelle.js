@@ -12,14 +12,14 @@ import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
-/** Pokale ohne die Runden, die noch in der Lostrommel liegen. */
+/** Pokale ohne die Runden, die noch in der Lostrommel liegen. Die stehen in `verdeckt`, für Termine ohne Gegner. */
 function gezogenePokale(S) {
   if (!S.eu) return S.eu;
   const offen = vorErsterAuslosung(S) ? Object.keys(S.eu) : offeneAuslosungen(S);
   return Object.fromEntries(
     Object.entries(S.eu).map(([k, e]) => [
       k,
-      offen.includes(k) ? { ...e, runden: e.runden.slice(0, -1) } : e,
+      offen.includes(k) ? { ...e, runden: e.runden.slice(0, -1), verdeckt: e.runden.at(-1) } : e,
     ]),
   );
 }
@@ -419,7 +419,7 @@ const AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] },
 /** Ein Spiel in zwei Zeilen: Datum und Wettbewerb, darunter Ort, Gegner und Ergebnis. */
 function spielzeile(s) {
   const [farbe, wort] = AUSGANG[s.ausgang] || ["", ""];
-  return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort]}">${s.ort}</i>${vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b></div>`;
+  return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b></div>`;
 }
 
 function ansichtSpiele() {
@@ -441,7 +441,7 @@ function ansichtSpiele() {
   const spiele = saisonspiele(blatt, club),
     gespielt = spiele.filter((s) => s.erg),
     offen = spiele.filter((s) => !s.erg);
-  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet die nächste Runde hier gleich nach der Auslosung." : ""}</p>`;
+  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
 }
 
 /* ---------- Ehrentafel ---------- */

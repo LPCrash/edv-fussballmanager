@@ -33,10 +33,12 @@ function ligaspiele(liga, club) {
 const gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
 
 function pokalspiele(k, e, club) {
-  return e.runden.flatMap((runde, nr) => {
+  const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
+  return runden.flatMap((runde, nr) => {
     const p = runde.find((q) => q.a === club || q.b === club);
     if (!p) return [];
-    const { tage, einzeln, neutral } = pokaltermine(k, nr, e);
+    const offen = runde === e.verdeckt,
+      { tage, einzeln, neutral } = pokaltermine(k, nr, e);
     return tage.map((tag, i) => {
       const erg = (i ? p.rueck : p.hin) || null,
         /* Im Rückspiel hat der andere Heimrecht */
@@ -48,8 +50,8 @@ function pokalspiele(k, e, club) {
         datum: pokaldatum(tag),
         wb: k,
         titel: `${POKALE[k].kurz}, ${rundenname(k, nr)}${einzeln ? "" : i ? ", Rückspiel" : ", Hinspiel"}`,
-        ort: neutral ? "F" : heim ? "H" : "A",
-        gegner: p.a === club ? p.b : p.a,
+        ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
+        gegner: offen ? null : p.a === club ? p.b : p.a,
         erg,
         zusatz: erg && (einzeln || i) ? (i ? gedreht(p.zus) : p.zus) : "",
         ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null),
@@ -58,7 +60,8 @@ function pokalspiele(k, e, club) {
   });
 }
 
-/** Alle Spiele, deren Gegner feststeht, nach Datum. `erg` steht wie überall als Heim:Gast und ist null,
+/** Alle Spiele, deren Termin feststeht, nach Datum. Liegt eine Pokalrunde noch in der Lostrommel (`verdeckt`),
+    ist `gegner` null und `ort` ein Fragezeichen. `erg` steht wie überall als Heim:Gast und ist null,
     solange nicht gespielt wurde. `ort` ist H, A oder F für ein Finale auf neutralem Platz. `saison` braucht `ligen` und
     `eu` wie im Spielstand. */
 export function saisonspiele(saison, club) {

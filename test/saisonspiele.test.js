@@ -200,3 +200,14 @@ test("Tabelle zeigt hinter jedem Gegner einen Punkt in der Farbe des Managers", 
   }
   zustand.spieltag = null;
 });
+
+test("Eine verdeckte Pokalrunde steht mit Datum da, verrät aber weder Gegner noch Heimrecht", () => {
+  const p = { a: 1, b: 2, hin: null, rueck: null, w: null, zus: "" },
+    liste = (k, club) => saisonspiele({ ligen: [], eu: { [k]: { spaet: 1, frueh: 1, runden: [], verdeckt: [p] } } }, club);
+  assert.deepEqual(liste("P", 2).map((s) => [s.datum, s.ort, s.gegner, s.erg]), [["Mi., 21. August", "?", null, null]]);
+  assert.deepEqual(liste("L", 1).map((s) => [s.datum, s.ort, s.gegner]), [
+    ["Mi., 16. Oktober", "?", null],
+    ["Mi., 30. Oktober", "?", null],
+  ]);
+  assert.deepEqual(liste("P", 3), []);
+});

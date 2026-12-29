@@ -67,6 +67,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Endspiele nach dem letzten Spieltag:** Erst die Meisterfeier, dann vier Finalabende: IDE am 21. Mai, DAU am 24. Mai, EPS am 28. Mai und zum Schluss ESC am 31. Mai. Vor deinem Endspiel bist du noch einmal im Büro. Endspiele ohne euch stehen zusammen auf einer Seite
 - **Das IDE-Finale** ist jetzt ein einziges Spiel auf neutralem Platz, wie in den anderen Pokalen
 - **Neue Pokaltermine:** Die Viertelfinals in Europa liegen im Februar und März, die Halbfinals im April, das Achtelfinale im DAU-Pokal am 4. Dezember
+- **Stats:** Unter „Spiele“ steht die nächste Pokalrunde schon vor der Auslosung mit Datum da, nur der Gegner fehlt noch
 - **Vorstand:** Stehst du noch in einem Finale, wird über deine Entlassung erst danach entschieden. Ein Pokalsieg kann dich retten
 
 Laufende Spielstände gehen weiter. Eine angefangene Saison behält ihre alten Pokaltermine, die neuen gelten ab der nächsten.

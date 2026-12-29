@@ -41,7 +41,7 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 - **Wann:** nach der ersten Woche der Sommervorbereitung und nach jeder Runde, bevor das Büro öffnet, aber nur für Pokale, in denen noch ein Manager dabei ist. `losaus` in `europa.js` lost sofort aus und merkt den Pokal in `S.lose` vor. `src/bereiche/auslosung.js` zeigt nur, was feststeht, und ändert nichts an den Paarungen.
 - **Ablauf:** je Paarung eines Managers erst der eigene Verein, dann der Gegner, zuletzt alle Paarungen. Treffen zwei Manager aufeinander, ist es ein Los. Nach dem Neuladen beginnt der laufende Pokal von vorn, mit denselben Paarungen.
-- **Nichts verraten:** Solange ein Los verdeckt ist, lässt „Stats“ die neue Runde weg (`gezogenePokale` in `tabelle.js`). In der ersten Woche (`vorErsterAuslosung`) steht dort bei allen Pokalen nur ein Hinweis.
+- **Nichts verraten:** Solange ein Los verdeckt ist, lässt „Stats“ die neue Runde bei den Pokalen weg (`gezogenePokale` in `tabelle.js`), unter „Spiele“ fehlt nur der Gegner. In der ersten Woche (`vorErsterAuslosung`) steht dort bei allen Pokalen nur ein Hinweis.
 - **Weiter-Knöpfe** nennen überall die Seite, die wirklich als Nächstes kommt: „Weiter zur Auslosung“, „Zum Büro“, „Zu den Ergebnissen“, „Zum Saisonende“, „Zum Spieltag“. Den Pokal nennt erst der Knopf im Büro.
 - **Doppeltipp:** Nach einem Seitenwechsel ignoriert `main.js` eine halbe Sekunde lang einen zweiten Tipp an derselben Stelle. Sonst überspringt er zum Beispiel das Testspielergebnis vor der Auslosung.
 - **Texte** (`auslosung.json`): Losfeen, Sprüche zum Heimrecht (`eigener`) und zum Gegner (`gegner`). `{v}` ist der eigene Verein, `{g}` der Gegner.
@@ -59,7 +59,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, die Endspiele mittwochs und samstags bis 31. Mai, Winterpause nach dem 17. Spieltag, Wintervorbereitung vom 6. bis 19. Januar, 18. Spieltag am 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend und vor einem Finale am Samstag donnerstags. Testspiele haben kein eigenes Datum.
 - **Anzeigetafel** (`unterzeile` in `spieltag.js`): Unter dem Vereinsnamen steht im Ligaspiel der Platz vor dem Anpfiff (am 1. Spieltag nichts), im deutschen Pokal die Liga oder „Amateure“, in Europa das Land.
-- **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden, deren Gegner feststeht. Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv. „Stats“ öffnet mit diesem Reiter, die Seiten nach dem Spieltag und am Saisonende mit Liga oder Pokal.
+- **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden. Liegt eine Pokalrunde noch in der Lostrommel, steht sie mit Datum da, aber ohne Gegner und Heimrecht (`verdeckt`). Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv. „Stats“ öffnet mit diesem Reiter, die Seiten nach dem Spieltag und am Saisonende mit Liga oder Pokal.
 
 ## Aufstellung
 
