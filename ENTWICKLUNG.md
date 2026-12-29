@@ -146,6 +146,11 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Halbzeitansprache:** einmal pro Spiel und Manager, wirkt bis Minute 90. Antworten der Mannschaft stehen als `ruf…` und `rede…` in `spieltexte.json`. Hinter Ruf und Ton steht die Lage, zu der sie passen (`fuehrung`, `remis`, `rueckstand`, `heim`, `gast`, `neutral`, `nochmal`), ohne Zusatz passen sie immer. Ein Test prüft jede Lage.
 - Beim Ändern der Werte die Balance in Simulationen prüfen: Keine Spielweise und kein Ruf soll immer die beste Wahl sein.
 
+## Stärkeunterschied und Kantersiege
+
+- **`GEWICHT`** in `spielberechnung.js` sagt, wie stark der Unterschied zwischen zwei Mannschaften durchschlägt: `chancen` und `treffer` in ausführlichen Partien, `schnell` in denen im Hintergrund. Alle drei gemeinsam ändern und danach die Tore pro Spiel über die Grundwerte (0,0588 und 0,014) wieder angleichen. Dieselben Gewichte benutzt `ordnung`.
+- **`SCHONGANG`:** Ab drei Toren Vorsprung hat eine Mannschaft ein Drittel weniger Chancen, auch die eines Managers.
+- **Balance (0.2.14.4):** Simuliert mit je 96 Saisons, Werte der 1. Liga vorher und nachher: beste Tordifferenz +64 und +52, schlechteste −60 und −50, Siege mit vier oder mehr Toren Unterschied 11,9 und 7,9 %, Tore pro Spiel 3,34 und 3,31. Heimsiege und Remis bleiben gleich, Entlassungen im Rahmen der Schwankung. Der Vorsprung des Meisters auf den Zweiten ändert sich nicht (7 Punkte). Bessere Spieler und passende Taktik zählen etwas weniger als vorher, lohnen sich aber weiter deutlich.
 ## Mitarbeiter, Gegnerbeobachtung, Vorbereitung
 
 - **Mitarbeiter** (`mitarbeiter.json`): Co-Trainer, Physio, Jugendleiter und Scout, je mit ein bis drei Sternen, Wochengehalt (in der 2. und 3. Liga weniger) und Macke. Sie gehören zum Manager und ziehen bei einer Entlassung mit um. Die Wirkung steht in `src/kern/mitarbeiter.js`.

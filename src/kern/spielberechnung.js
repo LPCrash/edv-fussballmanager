@@ -155,13 +155,26 @@ export const schnellePartie = (S, wb, h, a, neutral) => ({
   tore: schnelleTore(S, h, a, neutral, 1, 90),
 });
 
+/** Wie stark der Unterschied zwischen zwei Mannschaften durchschlägt, als Exponent auf das Verhältnis
+    ihrer Werte: Mittelfeld bei den Chancen, Angriff gegen Abwehr und Tor bei den Treffern, Vereinsstärke bei
+    Partien im Hintergrund. Alle drei gemeinsam ändern, sonst fallen die Tabellen im Ausland anders aus. */
+const GEWICHT = { chancen: 0.62, treffer: 1.1, schnell: 1.93 };
+
+/** Ab so vielen Toren Vorsprung schaltet eine Mannschaft einen Gang zurück: Faktor auf ihre Chancen. */
+const KLARE_FUEHRUNG = 3,
+  SCHONGANG = 0.67;
+const schongang = (vorsprung) => (vorsprung >= KLARE_FUEHRUNG ? SCHONGANG : 1);
+
 /** Tore als [Minute, Seite], ohne einzelne Spieler. */
 export function schnelleTore(S, h, a, neutral, von, bis) {
-  const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2,
+  const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** GEWICHT.schnell,
+    stand = [0, 0],
     tore = [];
   for (let min = von; min <= bis; min++)
     [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
-      if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
+      if (zufall() >= Math.min(0.05, 0.014 * k) * schongang(stand[i] - stand[1 - i])) return;
+      stand[i]++;
+      tore.push([min, i]);
     });
   return tore;
 }
@@ -367,8 +380,9 @@ export function spieleMinute(S, m, min) {
     /* Zu Hause entscheidet die Laune der Fans über die Schlussphase mit */
     if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
     const pc =
-      0.057 *
-      (r[i].M / r[1 - i].M) ** 0.7 *
+      0.0588 *
+      (r[i].M / r[1 - i].M) ** GEWICHT.chancen *
+      schongang(m.g[i] - m.g[1 - i]) *
       chancenfaktor(x, y) *
       eigenschaftenChancen(eig[i], eig[1 - i]) *
       trainiert("zweikampf", y.c.zwk) *
@@ -418,7 +432,7 @@ export function spieleMinute(S, m, min) {
         0.223 *
         weise.treffer *
         (ruf?.treffer || 1) *
-        (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 *
+        (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** GEWICHT.treffer *
         schusskraft(x, a);
       if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
       pg *= trefferfaktor(ty, a, b, k);
@@ -670,7 +684,7 @@ const WECHSEL_LOHNT = 0.03;
     `spieleMinute`. Nur zum Vergleich zweier Aufstellungen. */
 function ordnung(x, y) {
   const w = mannschaftswerte(x, y);
-  return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
+  return 2 * GEWICHT.chancen * Math.log(w.M) + GEWICHT.treffer * (Math.log(w.A) + Math.log((w.D + w.T) / 2));
 }
 
 /** Computervereine schieben die neue Lücke auf Platz `i` dorthin, wo sie am wenigsten wehtut.

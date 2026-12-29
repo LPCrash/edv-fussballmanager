@@ -11805,11 +11805,17 @@ button.breit {
     sc: [],
     tore: schnelleTore(S, h, a, neutral, 1, 90)
   });
+  var GEWICHT = { chancen: 0.62, treffer: 1.1, schnell: 1.93 };
+  var KLARE_FUEHRUNG = 3;
+  var SCHONGANG = 0.67;
+  var schongang = (vorsprung3) => vorsprung3 >= KLARE_FUEHRUNG ? SCHONGANG : 1;
   function schnelleTore(S, h, a, neutral, von, bis) {
-    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** 2.2, tore = [];
+    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** GEWICHT.schnell, stand = [0, 0], tore = [];
     for (let min = von; min <= bis; min++)
       [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
-        if (zufall() < Math.min(0.05, 0.0133 * k)) tore.push([min, i]);
+        if (zufall() >= Math.min(0.05, 0.014 * k) * schongang(stand[i] - stand[1 - i])) return;
+        stand[i]++;
+        tore.push([min, i]);
       });
     return tore;
   }
@@ -11943,7 +11949,7 @@ button.breit {
         wechsleAutomatisch(x);
       }
       if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
-      const pc = 0.057 * (r[i].M / r[1 - i].M) ** 0.7 * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * dorfchancen(m, i, min) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
+      const pc = 0.0588 * (r[i].M / r[1 - i].M) ** GEWICHT.chancen * schongang(m.g[i] - m.g[1 - i]) * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * dorfchancen(m, i, min) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
       if (zufall() < pc) {
         m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
         const pool = angreifer(x);
@@ -11963,7 +11969,7 @@ button.breit {
           if (helfer) b = helfer;
           else if (ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
         }
-        let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** 1.25 * schusskraft(x, a);
+        let pg = 0.223 * weise.treffer * (ruf?.treffer || 1) * (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** GEWICHT.treffer * schusskraft(x, a);
         if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
         pg *= trefferfaktor(ty, a, b, k);
         if (ty === "konter") pg *= 1.25;
@@ -12170,7 +12176,7 @@ button.breit {
   var WECHSEL_LOHNT = 0.03;
   function ordnung(x, y) {
     const w = mannschaftswerte(x, y);
-    return 1.4 * Math.log(w.M) + 1.25 * Math.log(w.A) + 1.25 * Math.log((w.D + w.T) / 2);
+    return 2 * GEWICHT.chancen * Math.log(w.M) + GEWICHT.treffer * (Math.log(w.A) + Math.log((w.D + w.T) / 2));
   }
   function ordneNachRot(x, y, i) {
     const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
@@ -15178,7 +15184,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.14.3"
+    version: "0.2.14.4"
   };
 
   // src/version.js
