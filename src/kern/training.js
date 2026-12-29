@@ -37,12 +37,19 @@ export function trainiere(c, t, kraft = 1) {
 
 export const vergissTraining = (c) => Object.assign(c, { pen: 0, schuss: 0, std: 0, zwk: 0 });
 
+/** Rückkehrer nach einer längeren Verletzung (`praxis`) finden in ihren ersten Einsätzen schneller zur Form. */
+const PRAXIS_FORM = 0.3;
+
 /** Die Tage nach einem Ligaspiel: Beine erholen sich, die Form pendelt zurück. `gespielt` und
     `ausgang` (1, 0, -1) beschreiben das Spiel. */
 export function erhole(c, gespielt = null, ausgang = 0) {
   for (const p of c.pl) {
     let f = p.form * 0.75 + (zufall() - 0.5) * (p.t === "diva" ? 2.6 : 1.3);
     if (gespielt) f += gespielt.has(p.id) ? ausgang * 0.35 : -0.1;
+    if (p.praxis && gespielt?.has(p.id)) {
+      f += PRAXIS_FORM;
+      if (!--p.praxis) delete p.praxis;
+    }
     p.form = begrenze(f, -3, 3);
     p.fit = begrenze(p.fit + 13, 30, 100);
   }

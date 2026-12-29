@@ -2,6 +2,7 @@
 import { LIGEN, POKALE, SZENEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
+import { gibGelb, kontoVon, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { planwirkung } from "./beobachtung.js";
@@ -41,23 +42,24 @@ import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
 
 /** `geplant` und `ziel` stammen aus der Gegnerplanung: Was der Computer spielt und welche
-    Schwachstelle der Gegner dieser Mannschaft hat. */
-export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel) {
+    Schwachstelle der Gegner dieser Mannschaft hat. `konto` entscheidet, wer gesperrt ist. */
+export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
   const c = S.clubs[ci],
     hu = S.hum.some((h) => h.club === ci);
   let plan = null;
   sorgeFuerKader(c);
-  if (hu) ergaenzeElf(c);
+  if (hu) ergaenzeElf(c, konto);
   else {
     plan = geplant || planDesComputers(S, ci, gegner);
     c.tac.f = plan.f;
     c.tac.aus = 0;
-    c.xi = besteElf(c);
+    c.xi = besteElf(c, konto);
   }
   return {
     ci,
     c,
     hu,
+    konto,
     xi: [...c.xi],
     sl: positionenIn(c.tac.f),
     tac: {
@@ -114,7 +116,8 @@ export function neuePartie(S, wb, h, a) {
     },
     ph = plan(h, a),
     pa = plan(a, h);
-  const s = [mannschaftAmSpieltag(S, h, a, pa, ph?.s), mannschaftAmSpieltag(S, a, h, ph, pa?.s)];
+  const konto = kontoVon(wb),
+    s = [mannschaftAmSpieltag(S, h, a, pa, ph?.s, konto), mannschaftAmSpieltag(S, a, h, ph, pa?.s, konto)];
   s[0].gross = istGross(S, wb, a);
   s[1].gross = istGross(S, wb, h);
   return {
@@ -525,7 +528,7 @@ export function spieleMinute(S, m, min) {
     const ohr = eig[i].ohr && zufall() < SCHWALBE && spielerMit(x, "ohr");
     if (ohr && !x.yel.includes(ohr.id)) {
       x.yel.push(ohr.id);
-      ohr.yel++;
+      gibGelb(ohr, x.konto);
       say("schwalbe", { a: ohr.n }, "y");
     }
     if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
@@ -533,14 +536,15 @@ export function spieleMinute(S, m, min) {
         h = pool.find((p) => p.t === "heiss"),
         a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
       if (a) {
-        if (zufall() < 0.07 || (x.yel.includes(a.id) && zufall() < 0.5)) {
+        const glatt = zufall() < 0.07;
+        if (glatt || (x.yel.includes(a.id) && zufall() < 0.5)) {
           const frei = x.xi.indexOf(a.id);
           x.xi[frei] = null;
           x.off.push(a.id);
-          a.red = 1;
+          a.red = glatt ? waehleVergehen(a) : "gelbrot";
           merke(x, a, "rot");
           say(
-            "rot",
+            "rot" + a.red,
             {
               a: a.n,
             },
@@ -550,7 +554,7 @@ export function spieleMinute(S, m, min) {
           if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
         } else if (!x.yel.includes(a.id)) {
           x.yel.push(a.id);
-          a.yel++;
+          gibGelb(a, x.konto);
           merke(x, a, "gelb");
           say(
             "gelb",
@@ -602,7 +606,7 @@ export function spieleMinute(S, m, min) {
 }
 
 export function bankspieler(x) {
-  return x.c.pl.filter((p) => einsatzbereit(p) && !x.xi.includes(p.id) && !x.off.includes(p.id));
+  return x.c.pl.filter((p) => einsatzbereit(p, x.konto) && !x.xi.includes(p.id) && !x.off.includes(p.id));
 }
 
 export function wechsle(x, i, id) {

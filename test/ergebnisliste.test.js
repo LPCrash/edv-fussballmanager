@@ -48,8 +48,10 @@ test("Tabelle, Spieltag, Torjäger, Pokal und Ehre markieren die Vereine von dam
     Object.assign(zustand, { wettbewerb, tabellenteil, saison: 1 });
     return ansicht();
   };
-  const marke = (html, club) =>
-    new RegExp(`--mf:(#\\w+)"(?:(?!<span)[^]){0,60}?>${S.clubs[club].s}\\b`).exec(html)?.[1];
+  /* Platzpfeile stehen zwischen Zeilenanfang und Name und stören nur beim Suchen */
+  const ohnePfeile = (html) => html.replace(/<td>(<span [^>]*role="img"[^>]*>[▲▼]\d+<\/span>)?<\/td>/g, ""),
+    marke = (html, club) =>
+      new RegExp(`--mf:(#\\w+)"(?:(?!<span)[^]){0,60}?>${S.clubs[club].s}\\b`).exec(ohnePfeile(html))?.[1];
   for (const teil of ["tabelle", "spieltag"]) {
     const html = zeige("d1", teil);
     assert.equal(marke(html, 0), GELB, teil);

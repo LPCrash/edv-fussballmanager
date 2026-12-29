@@ -1,6 +1,7 @@
 /* Ein einzelner Spieler: anlegen, finden, Stärke berechnen */
 import { EIGENSCHAFTEN, NACHNAMEN } from "../datenbank/index.js";
 import { begrenze, neueId, waehle, zufall, zufallszahl } from "./helfer.js";
+import { sperreVon } from "./karten.js";
 import { gibTalent, lernzuwachs } from "./talent.js";
 
 export const POSITIONEN = {
@@ -88,7 +89,8 @@ export const zufallskader = (base, namen) =>
 
 export const spielerVon = (c, id) => c.pl.find((p) => p.id === id);
 
-export const einsatzbereit = (p) => p && !p.inj && !p.sus;
+/** Gesund und in diesem Wettbewerb nicht gesperrt? `konto` siehe karten.js. */
+export const einsatzbereit = (p, konto) => p && !p.inj && !sperreVon(p, konto);
 
 /** Vereinsurgestein ist man nur beim eigenen Verein, ein Wechsel beendet es. */
 export const istUrgestein = (p) => p.t === "stein";

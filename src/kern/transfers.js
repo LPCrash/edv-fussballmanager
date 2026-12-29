@@ -2,6 +2,7 @@
    Geld geht immer durch `buche`, Spieler wechseln immer über `kader.js`. */
 import { NAMEN_EUROPA, TRANSFERS } from "../datenbank/index.js";
 import { besteElf, ergaenzeElf } from "./aufstellung.js";
+import { naechstesKonto } from "./europa.js";
 import { VERLUST_STAMM, VERLUST_ZUGANG, mischeKader } from "./eingespieltheit.js";
 import { buche } from "./finanzen.js";
 import { begrenze, mische, waehle, zufall, zufallszahl } from "./helfer.js";
@@ -258,7 +259,7 @@ function begruesse(S, h, p) {
   p.seit = fenster(S);
   mischeKader(c, VERLUST_ZUGANG);
   h.zug = { f: fenster(S), n: zugaenge(S, h) + 1 };
-  ergaenzeElf(c);
+  ergaenzeElf(c, naechstesKonto(S, h.club));
 }
 
 /** `nach` ist der neue Verein, leer bei einem Abgang ohne Ziel. */
@@ -273,7 +274,7 @@ function verabschiede(S, h, p, nach) {
   S.markt.gebote = S.markt.gebote.filter((g) => g.id !== p.id || g.club !== h.club);
   lasseToreDa(S, h.club, p, nach);
   entferne(c, p);
-  ergaenzeElf(c);
+  ergaenzeElf(c, naechstesKonto(S, h.club));
 }
 
 /** Handgeld zahlen, unterschreiben, fertig. */

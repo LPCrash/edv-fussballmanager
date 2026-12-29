@@ -21,7 +21,10 @@
   "ereignisse": {
     "gelb": "Gelb {a}",
     "schwalbe": "Gelb {a}, Schwalbe",
-    "rot": "ROT {a}",
+    "rotgelbrot": "GELB-ROT {a}",
+    "rotnotbremse": "ROT {a}, Notbremse",
+    "rotfoul": "ROT {a}, grobes Foul",
+    "rottaetlich": "ROT {a}, Tätlichkeit",
     "verl": "Verletzt: {a}",
     "rotwechsel": "Neu: {b} für {a}",
     "rotruecken": "{a} rückt um",

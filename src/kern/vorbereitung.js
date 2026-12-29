@@ -16,11 +16,12 @@ import { fehlendeSpieler, frischeIds } from "./kader.js";
 import { DEUTSCHE_LIGEN, deutscheVereine, ligadaten, ligaVon } from "./liga.js";
 import { zieheEreignis } from "./ereignisse.js";
 import { schliesseJugend } from "./jugend.js";
-import { arbeite, behandle } from "./mitarbeiter.js";
+import { arbeite, behandle, milderung } from "./mitarbeiter.js";
 import { MANNSCHAFTSTEILE, neuerSpieler, zufallskader } from "./spieler.js";
 import { neueMarktwoche } from "./transfers.js";
 import { neuePartie, spieleMinute } from "./spielberechnung.js";
 import { aendereAlle, aendereStimmung, sorgeFuerKader, vereinsstaerke } from "./verein.js";
+import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, uebeFaehigkeiten } from "./uebung.js";
 import { erhole, trainiere, vergissTraining } from "./training.js";
 
@@ -129,10 +130,12 @@ function wocheEinesManagers(S, h) {
   if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
   if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan);
   buche(S, h, "sonst", geld);
-  for (const p of c.pl) {
-    if (p.nu) delete p.nu;
-    else if (p.inj) p.inj--;
-  }
+  const zurueck = begruesseRueckkehrer(
+    c.pl.filter((p) => !p.nu && p.inj && heileEineWoche(p)),
+    milderung(h),
+    versorgt,
+  );
+  for (const p of c.pl) delete p.nu;
   h.ev = null;
   h.testergebnis = {
     gegner: testgegner(S, h, art),
@@ -145,7 +148,7 @@ function wocheEinesManagers(S, h) {
     fit: [vor.fit, fitness(c)],
   };
   h.bericht = m && spielbericht(m, "Testspiel");
-  h.news = [schlagzeile(c, h.testergebnis, art, d), ...versorgt, ...geuebt];
+  h.news = [schlagzeile(c, h.testergebnis, art, d), ...versorgt, ...zurueck, ...geuebt];
 }
 
 function schlagzeile(c, e, art, d) {

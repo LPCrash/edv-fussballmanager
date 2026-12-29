@@ -17,10 +17,11 @@ const CO_LERNEN = [0, 0.03, 0.05, 0.08],
   CO_FORM = [0, 0.03, 0.06, 0.1],
   CO_BLICK = [0, 0.02, 0.05, 0.1];
 /** Physio: Chance, eine frische Verletzung sofort zu lindern, dann jede Woche auf eine Woche weniger,
-    dazu zusätzliche Fitness pro Woche. */
+    dazu zusätzliche Fitness pro Woche und der Anteil, um den er den Einbruch nach einer Verletzung mildert. */
 const PHYSIO_FRISCH = [0, 0.1, 0.2, 0.3],
   PHYSIO_HEILUNG = [0, 0.3, 0.5, 0.75],
-  PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8];
+  PHYSIO_FITNESS = [0, 0.3, 0.5, 0.8],
+  PHYSIO_MILDERT = [0, 0.2, 0.35, 0.5];
 /** Wöchentliche Chance auf +0,1 Stärke für Spieler unter 24 und Zuschlag für Nachrücker. */
 const JUGEND_TALENT = [0, 0.05, 0.08, 0.12],
   JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
@@ -78,6 +79,9 @@ export const blickDesCoTrainers = (h) => CO_BLICK[koennen(h, "co")];
 
 export const verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
 
+/** Anteil, um den Form und Fitness nach einer Verletzung weniger einbrechen, siehe verletzung.js. */
+export const milderung = (h) => PHYSIO_MILDERT[koennen(h, "physio")];
+
 export const nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
 
 /** Wie gut man die Spieler kennt, die dieser Posten einschätzt, von 0 (geraten) bis 4 (sehr gut).
@@ -112,7 +116,7 @@ export function behandle(h, c, nurFrisch) {
     if (!p.inj || (!p.nu && (nurFrisch || p.inj === 1)) || zufall() >= (p.nu ? PHYSIO_FRISCH : PHYSIO_HEILUNG)[physio.koennen]) continue;
     p.inj--;
     if (p.nu) news.push(fuelleMeldung(p.inj ? "gelindert" : "sofort", physio, p));
-    /* In dieser Woche heilt ohnehin eine Woche ab, siehe `pflegePersonal` */
+    /* In dieser Woche heilt ohnehin eine Woche ab, siehe `heile` in woche.js */
     else if (p.inj === 1) news.push(fuelleMeldung("frueher", physio, p));
   }
   return news;

@@ -49,7 +49,7 @@ test("Rot nach der fünften Gelben: zwei Spiele Pause, zurück auf vier Gelbe", 
   Object.assign(b, { yel: 5 });
   Object.assign(c, { yel: 2, red: 1 });
   schliesseSpieltagAb(S, starteSpieltag(S));
-  assert.deepEqual([a.sus, a.yel, b.sus, b.yel, c.sus, c.yel], [2, 4, 1, 0, 2, 2]);
+  assert.deepEqual([a.sus, a.yel, b.sus, b.yel, c.sus, c.yel], [2, 4, 1, 0, 2, 2], "Rot ohne Grund stammt aus älteren Spielständen");
 });
 
 test("Ein Physio lindert ab und zu frische Verletzungen, ohne ihn heilt frisch nichts", () => {

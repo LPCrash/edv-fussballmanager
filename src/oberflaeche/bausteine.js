@@ -2,7 +2,7 @@
 import { EIGENSCHAFTEN, SPIELWEISEN, TRAINING, VEREINE } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
-import { GELBSPERRE, hoertAuf } from "../kern/woche.js";
+import { hoertAuf } from "../kern/woche.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
 import {
   MANNSCHAFTSTEILE,
@@ -16,6 +16,8 @@ import { geschaetztesTalent, kenntnis } from "../kern/mitarbeiter.js";
 import { WACKELT, uebbar } from "../kern/uebung.js";
 import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
 import { wechsle } from "../kern/spielberechnung.js";
+import { gelbeVon, istVorbelastet, kontoname, sperreVon } from "../kern/karten.js";
+import { naechstesKonto } from "../kern/europa.js";
 import { reinerText } from "../kern/spieltexte.js";
 import { markierer } from "./markierung.js";
 import { trikotfarben } from "./trikot.js";
@@ -105,20 +107,21 @@ export function talentsterne(p, posten) {
   return `<span class="sterne kennt${k}" role="img" aria-label="Talent etwa ${String(n).replace(".", ",")} von 3 Sternen, ${SICHERHEIT[k]}">★★★<b style="width:${Math.round((n / 3) * 100)}%">★★★</b></span>`;
 }
 
-/** Ab dieser Zahl von Gelben Karten droht mit der nächsten die Sperre. */
-const VORBELASTET = GELBSPERRE - 1;
-
-/** Zeile unter Name und Alter: Ausfall, Karriereende, Gelbe Karten und Tore. */
-export function spielerangaben(p) {
+/** Zeile unter Name und Alter: Ausfall, Karriereende, Gelbe Karten und Tore. Karten und Sperren gelten für
+    den Wettbewerb `konto`, siehe karten.js. */
+export function spielerangaben(p, konto = "L") {
+  const gelbe = gelbeVon(p, konto),
+    gesperrt = sperreVon(p, konto),
+    wo = kontoname(konto) && ` ${kontoname(konto)}`;
   const ausfall = p.inj
     ? `<span class="r">verletzt${p.nu ? "" : ", " + p.inj + " Wo."}</span>`
-    : p.sus
-      ? `<span class="r">gesperrt, ${p.sus} Sp.</span>`
+    : gesperrt
+      ? `<span class="r">gesperrt, ${gesperrt} Sp.${wo}</span>`
       : "";
   return [
     ausfall,
     hoertAuf(zustand.spiel, p) ? "hört im Sommer auf" : "",
-    p.yel ? `<span class="${p.yel >= VORBELASTET ? "r" : ""}">${p.yel} Gelbe</span>` : "",
+    gelbe ? `<span class="${istVorbelastet(p, konto) ? "r" : ""}">${gelbe} Gelbe${wo}</span>` : "",
     p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : "",
   ]
     .filter(Boolean)
@@ -137,6 +140,10 @@ export const kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}
 /** Kleine Gelbe Karte für alle, die im laufenden Spiel schon verwarnt sind. */
 const GELBE_KARTE = '<span class="karte" role="img" aria-label="hat Gelb" title="In diesem Spiel verwarnt"></span>';
 
+/** Während des Spiels zählt dessen Wettbewerb, im Büro der des nächsten Spiels. */
+const gezeigtesKonto = () =>
+  zustand.partie?.bench?.konto ?? naechstesKonto(zustand.spiel, aktuellerManager().club);
+
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
 export function spielerzeile(p, slot, { dis, passt } = {}) {
   const hinweise = [
@@ -145,7 +152,7 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
         ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
         : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
       : "",
-    spielerangaben(p),
+    spielerangaben(p, gezeigtesKonto()),
   ]
     .filter(Boolean)
     .join(" ");
@@ -162,7 +169,7 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Bei der fünften Gelben ist ein Spiel Pause, deshalb wird die vierte <span class="r">rot</span>. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im PUH-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, eine Notbremse zwei, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {
@@ -189,7 +196,7 @@ export function tauschhinweis(xi, sl, c, bn, dis) {
     passt = passendZu(xi, sl, c),
     da = [
       ...xi.map((_, i) => kennungAnPlatz(xi, i)),
-      ...(dis ? [] : bn.filter(einsatzbereit).map((p) => p.id)),
+      ...(dis ? [] : bn.filter((p) => einsatzbereit(p, gezeigtesKonto())).map((p) => p.id)),
     ].some(passt);
   return `${wirkung}${slot ? `Gesucht: ${kuerzel(slot)}` : `${sicher(spielerVon(c, k).n)} spielt ${kuerzel(spielerVon(c, k).pos)}`}. ${da ? `Passende ${slot ? "Spieler" : "Plätze"} sind markiert.` : "Gerade passt keiner genau."}`;
 }
@@ -218,7 +225,7 @@ export function aufstellungsliste(xi, sl, c, bn, dis) {
     bank = [...bn]
       .sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos))
       .map((p) => {
-        const aus = dis || !einsatzbereit(p);
+        const aus = dis || !einsatzbereit(p, gezeigtesKonto());
         return spielerzeile(p, "", { dis: aus, passt: !aus && passt(p.id) });
       })
       .join("");

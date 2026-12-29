@@ -12,14 +12,14 @@ export const positionenIn = (f) => [
 /** Stellt die stärkste einsatzbereite Elf auf, verglichen als Ganzes: Platz für Platz schnappten sich
     sonst Stürmer die freien Plätze im Mittelfeld, und vorn stünde ein Verteidiger.
     Spieler für Spieler merkt sich `stand` zu jeder Belegung (wie viele T, A, M, S) die beste Elf. */
-export function besteElf(c) {
+export function besteElf(c, konto) {
   const sl = positionenIn(c.tac.f),
     teile = [...new Set(sl)],
     platz = teile.map((s) => sl.filter((x) => x === s).length),
     /* Schritt je Mannschaftsteil, damit jede Belegung eine eigene Nummer hat */
     schritt = platz.map((_, k) => platz.slice(0, k).reduce((q, n) => q * (n + 1), 1));
   let stand = new Map([[0, { wert: 0 }]]);
-  for (const p of c.pl.filter(einsatzbereit)) {
+  for (const p of c.pl.filter((q) => einsatzbereit(q, konto))) {
     const e = teile.map((s) => effektiveStaerke(p, s)),
       neu = new Map(stand);
     for (const [nr, elf] of stand)
@@ -39,17 +39,17 @@ export function besteElf(c) {
   });
 }
 
-/** Ersetzt Verletzte und Gesperrte in der Elf. */
-export function ergaenzeElf(c) {
-  if (c.xi.length !== 11) return (c.xi = besteElf(c));
+/** Ersetzt Verletzte und Gesperrte in der Elf. `konto` ist der Wettbewerb des Spiels, siehe karten.js. */
+export function ergaenzeElf(c, konto) {
+  if (c.xi.length !== 11) return (c.xi = besteElf(c, konto));
   const sl = positionenIn(c.tac.f);
   /* Ältere Spielstände können einen Spieler doppelt enthalten, dann zählt nur sein erster Platz */
-  const xi = c.xi.map((id, i) => (einsatzbereit(spielerVon(c, id)) && c.xi.indexOf(id) === i ? id : null));
+  const xi = c.xi.map((id, i) => (einsatzbereit(spielerVon(c, id), konto) && c.xi.indexOf(id) === i ? id : null));
   /* Platz für Platz, damit derselbe Ersatzmann nicht zwei Lücken füllt */
   xi.forEach((id, i) => {
     if (id != null) return;
     const q = c.pl
-      .filter((p) => einsatzbereit(p) && !xi.includes(p.id))
+      .filter((p) => einsatzbereit(p, konto) && !xi.includes(p.id))
       .sort((a, b) => effektiveStaerke(b, sl[i]) - effektiveStaerke(a, sl[i]))[0];
     if (q) xi[i] = q.id;
   });

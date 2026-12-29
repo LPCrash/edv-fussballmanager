@@ -6,7 +6,7 @@
     },
     "physio": {
       "name": "Physio",
-      "nutzen": "Verletzte werden oft eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
+      "nutzen": "Verletzte werden oft eine Woche früher gesund, ab und zu lindert er sogar eine frische Verletzung. Wer lange fehlt, kommt mit ihm weniger außer Form zurück. Alle erholen sich etwas besser. Je mehr Sterne, desto öfter."
     },
     "jugend": {
       "name": "Jugendleiter",
@@ -16,6 +16,19 @@
       "name": "Scout",
       "nutzen": "Beobachtet, was der nächste Gegner meistens spielt und wo er schwach ist. Am Spieltag kann der es sich anders überlegen. Schätzt am Markt das Talent fremder Spieler. Je mehr Sterne, desto seltener falsch."
     }
+  },
+  "rueckkehr": {
+    "leicht": ["als wäre nichts gewesen.", "die Krücken gehen zurück an den Platzwart."],
+    "mittel": [
+      "sucht aber noch den Ball.",
+      "trifft im Training aber vor allem den Platzwart.",
+      "läuft aber noch wie nach dem Sonntagsbraten."
+    ],
+    "schwer": [
+      "muss aber erst wieder lernen, welches Tor das eigene ist.",
+      "schnauft aber schon beim Schuhebinden. Das Formtief lässt grüßen.",
+      "hat Form und Kondition aber im Wartezimmer vergessen."
+    ]
   },
   "behandlung": {
     "sofort": [

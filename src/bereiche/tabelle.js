@@ -1,7 +1,7 @@
 /* Stats: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger, dazu die
    Ehrentafel */
 import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../kern/archiv.js";
-import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten } from "../kern/liga.js";
+import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten, platzwechsel } from "../kern/liga.js";
 import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { ligadatum } from "../kern/kalender.js";
@@ -158,8 +158,8 @@ const ERFOLGE = {
   L: pokalzeichen("L", ""),
   C: pokalzeichen("C", "o"),
   U: pokalzeichen("U", "p"),
-  auf: ["▲", "g", "Aufsteiger"],
-  ab: ["▼", "r", "Absteiger"],
+  auf: ["A", "g", "Aufsteiger"],
+  ab: ["Ab", "r", "Absteiger"],
 };
 
 /** Mehr Zeichen passen auf dem Handy nicht neben den Vereinsnamen. */
@@ -214,18 +214,27 @@ function hilfeLiga(id, tabelle, farben) {
           .map((k) => `<span>${zeichen(k)} ${ERFOLGE[k][2]}</span>`)
           .join(" ")}</p>`
       : ""
-  }<p class="dim">${text.join(" ")}</p></div>`;
+  }<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p><p class="dim">${text.join(" ")}</p></div>`;
 }
 
 /* ---------- Ligen ---------- */
 
-function vereinstabelle(tabelle, farben) {
+/** Grüner oder roter Pfeil mit der Zahl der Plätze, leer ohne Veränderung. */
+function platzpfeil(d) {
+  if (!d) return "";
+  const n = Math.abs(d),
+    text = `${n} ${n > 1 ? "Plätze" : "Platz"} ${d > 0 ? "rauf" : "runter"}`;
+  return `<span class="${d > 0 ? "g" : "r"}" role="img" title="${text}" aria-label="${text}">${d > 0 ? "▲" : "▼"}${n}</span>`;
+}
+
+/** `wechsel` sind die Platzwechsel seit dem Spieltag davor, null ohne Vergleich. */
+function vereinstabelle(tabelle, farben, wechsel) {
   const S = zustand.spiel,
     marke = markierer(eigeneVereine());
-  return `<table><thead><tr><th></th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
+  return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
     .map(
       (r, i) =>
-        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td><td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
+        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
     )
     .join("")}</tbody></table>`;
 }
@@ -279,7 +288,7 @@ function ansichtLiga(id) {
   if (teil === "spieltag") inhalt = spieltag(liga, tag);
   else if (teil === "tore") inhalt = torjaegerliste(id);
   else
-    inhalt = `${zuletzt ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben)}${
+    inhalt = `${zuletzt ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben, liga && platzwechsel(S, liga, tag))}${
       zuletzt && !istDeutsch(id) && blatt.pokal?.[id] ? `<div class="unten">${pokalsieger(blatt.pokal[id])}</div>` : ""
     }${liga ? "" : '<p class="dim unten">Von dieser Saison ist nur die Abschlusstabelle erhalten.</p>'}`;
   return `${zeitwahl(tag, tage)}${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;

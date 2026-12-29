@@ -11,7 +11,11 @@ import {
   tippeSpielerAn,
 } from "../oberflaeche/bausteine.js";
 import { eingespieltheit, wirkung } from "../kern/eingespieltheit.js";
+import { naechstesKonto } from "../kern/europa.js";
 import { besteElf, elfStaerke, ergaenzeElf, positionenIn } from "../kern/aufstellung.js";
+
+/** Wer gesperrt ist, hängt vom Wettbewerb des nächsten Spiels ab. */
+const konto = () => naechstesKonto(zustand.spiel, aktuellerManager().club);
 
 /** Was die Eingespieltheit im Spiel ausmacht, zum Beispiel „+2,4 % Stärke“. */
 function wirkungstext(wert) {
@@ -23,7 +27,7 @@ export function ansicht() {
   const c = aktuellerVerein(),
     sl = positionenIn(c.tac.f),
     notiz = scoutbericht(aktuellerManager());
-  ergaenzeElf(c);
+  ergaenzeElf(c, konto());
   const bank = c.pl.filter((p) => !c.xi.includes(p.id));
   return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${knopfleiste(
     "form",
@@ -42,12 +46,12 @@ export const aktionen = {
   form(v) {
     const c = aktuellerVerein();
     c.tac.f = v;
-    c.xi = besteElf(c);
+    c.xi = besteElf(c, konto());
     zustand.markiert = null;
   },
   auto() {
     const c = aktuellerVerein();
-    c.xi = besteElf(c);
+    c.xi = besteElf(c, konto());
     zustand.markiert = null;
   },
   aus(v) {

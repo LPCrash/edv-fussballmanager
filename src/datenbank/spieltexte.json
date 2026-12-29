@@ -70,13 +70,28 @@
     "{a} kommt mit Anlauf und bekommt Gelb. Bremsweg unterschätzt.",
     "Gelb für {a}. Der Ball war da schon in der anderen Hälfte."
   ],
-  "rot": [
-    "ROT für {a}! Die Grätsche begann in der eigenen Hälfte.",
-    "ROT! {a} darf früher duschen.",
-    "ROT für {a}! Das war mehr Ringen als Fußball.",
-    "ROT! {a} geht. Der Wasserkasten geht auch, und zwar kaputt.",
-    "ROT für {a}! Der Schiri musste nicht lange suchen.",
-    "Platzverweis! {a} hat jetzt Zeit für die erste Bratwurst."
+  "rotgelbrot": [
+    "GELB-ROT für {a}! Die erste Karte war wohl nicht deutlich genug.",
+    "GELB-ROT! {a} sammelt Karten und darf mit dem Pärchen nach Hause.",
+    "GELB-ROT für {a}! Der Schiri kann bis zwei zählen.",
+    "Zweimal Gelb macht GELB-ROT! {a} darf früher duschen."
+  ],
+  "rotnotbremse": [
+    "ROT für {a}! Notbremse. Der Zug hatte noch gar nicht angehalten.",
+    "ROT! {a} zieht als letzter Mann die Notbremse und steigt gleich aus.",
+    "Notbremse! {a} hält den Gegner am Trikot fest. ROT, und das Trikot ist hin.",
+    "ROT für {a} nach einer Notbremse! Der Schiri musste nicht lange suchen."
+  ],
+  "rotfoul": [
+    "ROT für {a}! Grobes Foul. Die Grätsche begann in der eigenen Hälfte.",
+    "ROT für {a}! Das grobe Foul war mehr Ringen als Fußball.",
+    "Grobes Foul, ROT! {a} traf alles außer dem Ball.",
+    "ROT! {a} mäht den Rasen und den Gegner gleich mit. Grobes Foul."
+  ],
+  "rottaetlich": [
+    "ROT für {a}! Tätlichkeit. Der Klaps war bis zur Würstchenbude zu hören.",
+    "ROT! {a} verwechselt Fußball mit Boxen. Eine Tätlichkeit, sagt der Schiri.",
+    "Tätlichkeit, ROT! {a} schubst erst den Gegner, dann den Wasserkasten."
   ],
   "verl": [
     "{a} humpelt und kann eigentlich nicht mehr weiter.",

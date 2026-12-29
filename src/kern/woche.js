@@ -1,8 +1,10 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Erholung, Stimmung, Ereignisse */
 import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
 import { uebernimmVerein, umzug } from "./amt.js";
-import { arbeite, behandle, macke, personalkosten, verlernfaktor } from "./mitarbeiter.js";
+import { arbeite, behandle, macke, milderung, personalkosten, verlernfaktor } from "./mitarbeiter.js";
 import { grad } from "./spieler.js";
+import { kontoVon, verbucheKarten } from "./karten.js";
+import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
 import { PUBLIKUM } from "./eigenschaften.js";
 import { aendereStimmung } from "./verein.js";
@@ -32,33 +34,20 @@ import {
   spieleHintergrund,
 } from "./liga.js";
 
-/** Bei so vielen Gelben Karten ist ein Spiel Pause. */
-export const GELBSPERRE = 5;
 /** Spieler hören mit 36 auf, die mit 35 kündigen es zur Winterpause an. */
 const LETZTE_SAISON = 35;
 
 /** Hat dieser Spieler sein Karriereende schon angekündigt? */
 export const hoertAuf = (S, p) => p.age >= LETZTE_SAISON && !S.vorb && S.rd >= SPIELTAGE / 2;
 
-/** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, Sperren gelten für das nächste Spiel.
-    Rot sperrt für zwei Spiele, die fünfte Gelbe für eins. Kommt beides zusammen, zählt nur Rot, und
-    der Spieler steht wieder bei vier Gelben. */
-function pflegePersonal(vereine, europa) {
-  for (const c of vereine)
-    for (const p of c.pl) {
-      if (p.nu) delete p.nu;
-      else if (p.inj && !europa) p.inj--;
-      if (p.sus) p.sus--;
-      if (p.red) {
-        p.sus = 2;
-        p.yel = Math.min(p.yel, GELBSPERRE - 1);
-        delete p.red;
-      }
-      if (p.yel >= GELBSPERRE) {
-        p.yel = 0;
-        p.sus = 1;
-      }
-    }
+/** Verletzungen heilen von Liga-Spieltag zu Liga-Spieltag, frische noch nicht. In Pokalwochen heilt
+    nichts. Liefert, wer wieder gesund ist. */
+function heile(c, europa) {
+  return c.pl.filter((p) => {
+    if (p.nu) delete p.nu;
+    else if (p.inj && !europa) return heileEineWoche(p);
+    return false;
+  });
 }
 
 const zuschauer = (c, andrang) => Math.round((c.cap * begrenze(andrang, 0.06, 1)) / 100) * 100;
@@ -114,7 +103,8 @@ export function schliesseSpieltagAb(S, day) {
     else spieleHintergrund(S, l);
   }
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
-  pflegePersonal(S.clubs);
+  const gesund = new Map(S.clubs.map((c) => [c, heile(c)]));
+  for (const c of S.clubs) for (const p of c.pl) verbucheKarten(p, "L");
   const tabellen = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)]));
   day.forEach((m) =>
     m.s.forEach((x, i) => {
@@ -126,6 +116,8 @@ export function schliesseSpieltagAb(S, day) {
       uebeImSpiel(c, f);
       vergissTraining(c);
       erhole(c, x.played, Math.sign(d));
+      /* Nach der Erholung, damit der Einbruch bis zum nächsten Spiel anhält */
+      const zurueck = begruesseRueckkehrer(gesund.get(c), chef && milderung(chef), versorgt.get(x.ci));
       const geuebt = [...(chef?.geuebt || []), ...verarbeiteErlebnisse(x, d, m.g[1 - i])];
       if (!chef) pendleUebung(c);
       vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
@@ -158,7 +150,7 @@ export function schliesseSpieltagAb(S, day) {
         (d > 0 ? 4 : d < 0 ? -4 : 0) + (zielErreicht ? 1 : -1) - (c.cash < 0 ? 6 : 0),
       );
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
-      h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...geuebt];
+      h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt];
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
       if (c.cash < 0)
@@ -202,7 +194,11 @@ export function schliesseEuropawocheAb(S, d) {
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
     sieger = trageEuropaEin(S, d);
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
-  pflegePersonal(beteiligt, true);
+  for (const m of d)
+    for (const { c } of m.s) {
+      heile(c, true);
+      for (const p of c.pl) verbucheKarten(p, kontoVon(m.wb));
+    }
   for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
   for (const x of d.flatMap((m) => m.s)) {
     vergissTraining(x.c);

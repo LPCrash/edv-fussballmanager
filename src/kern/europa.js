@@ -8,6 +8,7 @@ import { begrenze, mische, zufall } from "./helfer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
+import { kontoVon, verbucheKarten } from "./karten.js";
 import { kurzesEreignis } from "./kurztexte.js";
 import { spieltext } from "./spieltexte.js";
 import { VERLAENGERUNG } from "./spielzeit.js";
@@ -172,6 +173,10 @@ export function pokalpartien(S, rd = S.rd) {
 export const istPuhWoche = (S) => pokalpartien(S)[0]?.k === "P";
 
 const partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
+
+/** Welches Kartenkonto (siehe karten.js) im nächsten Spiel dieses Vereins zählt. */
+export const naechstesKonto = (S, club) =>
+  S.europawoche ? kontoVon(partieVon(S, club)?.k) : "L";
 
 /** Muss dieser Manager jetzt ins Büro? In der Europawoche nur, wer auch spielt. */
 export const istDran = (S, h) => !S.europawoche || !!partieVon(S, h.club);
@@ -418,5 +423,9 @@ export function pruefeEuropawoche(S) {
         }
     return [];
   }
-  return partien.length ? trageEuropaEin(S, spieleDurch(S, starteEuropa(S))) : [];
+  if (!partien.length) return [];
+  const d = spieleDurch(S, starteEuropa(S));
+  /* Auch ohne Manager sitzt ein Spieler hier seine Sperre ab */
+  for (const m of d) for (const { c } of m.s) for (const p of c.pl) verbucheKarten(p, kontoVon(m.wb));
+  return trageEuropaEin(S, d);
 }

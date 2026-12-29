@@ -2,10 +2,13 @@
    Texte, Bedingungen und Wirkungen stehen in `ereignisse.json`. */
 import { EREIGNISSE } from "../datenbank/index.js";
 import { buche } from "./finanzen.js";
+import { naechstesKonto } from "./europa.js";
+import { sperre } from "./karten.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon, tabellenplatz } from "./liga.js";
-import { mitarbeiterAuf } from "./mitarbeiter.js";
+import { milderung, mitarbeiterAuf } from "./mitarbeiter.js";
 import { aendereForm, einsatzbereit, spielerVon, uebungsstand } from "./spieler.js";
+import { begruesseRueckkehrer } from "./verletzung.js";
 import { aendereUebung, lerneFaehigkeit, uebbar, verlerneFaehigkeit } from "./uebung.js";
 import { aendereAlle, aendereStimmung } from "./verein.js";
 
@@ -227,13 +230,17 @@ export function ereignistexte(S, h) {
 /** So viel Übung lassen Ereignisse mindestens übrig. */
 const REST = 5;
 
-function wendeAufSpielerAn(p, w) {
+function wendeAufSpielerAn(S, h, p, w) {
   if (!p || !w) return;
   if (w.form) aendereForm(p, w.form);
   if (w.fit) p.fit = begrenze(p.fit + w.fit, 30, 100);
   if (w.s) p.s = +begrenze(p.s + w.s, 1.5, 9.9).toFixed(1);
-  if (w.inj) p.inj = w.inj > 0 ? Math.max(p.inj, w.inj) : Math.max(0, p.inj + w.inj);
-  if (w.sus) p.sus = Math.max(p.sus, w.sus);
+  if (w.inj) {
+    const verletzt = p.inj > 0;
+    p.inj = w.inj > 0 ? Math.max(p.inj, w.inj) : Math.max(0, p.inj + w.inj);
+    if (verletzt && !p.inj) h.news.push(...begruesseRueckkehrer([p], milderung(h)));
+  }
+  if (w.sus) sperre(p, naechstesKonto(S, h.club), w.sus);
   if (w.gelb) p.yel = Math.max(0, p.yel + w.gelb);
   /* Ganz weg ist eine Fähigkeit nur, wenn der Text es sagt, sonst bleibt ein Rest */
   if (w.ks && uebbar(p)) aendereUebung(p, Math.max(w.ks, Math.min(0, REST - uebungsstand(p))));
@@ -251,8 +258,8 @@ function wende(S, h, w, wer) {
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);
   if (w.preis) c.price = begrenze(c.price + w.preis, 5, 35);
-  wendeAufSpielerAn(spielerVon(c, wer.p), w.p);
-  wendeAufSpielerAn(spielerVon(c, wer.q), w.q);
+  wendeAufSpielerAn(S, h, spielerVon(c, wer.p), w.p);
+  wendeAufSpielerAn(S, h, spielerVon(c, wer.q), w.q);
 }
 
 /** Der Manager wählt Antwort 1 oder 2. */

@@ -4,6 +4,7 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
 import { besteElf } from "./aufstellung.js";
 import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
+import { loescheKarten } from "./karten.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
 import { ausDreiStufen, gibTalent, talentSpaeter } from "./talent.js";
@@ -136,6 +137,14 @@ export function berechneTabelle(S, liga, bis = liga.res.length) {
   );
 }
 
+/** Plätze, die jeder Verein am Spieltag `tag` gutgemacht (positiv) oder verloren hat. Nach dem ersten
+    Spieltag gibt es nichts zu vergleichen, dann null. */
+export function platzwechsel(S, liga, tag) {
+  if (tag < 2) return null;
+  const vorher = new Map(berechneTabelle(S, liga, tag - 1).map((z, k) => [z.i, k]));
+  return new Map(berechneTabelle(S, liga, tag).map((z, k) => [z.i, vorher.get(z.i) - k]));
+}
+
 export const tabellenplatz = (S, i) => berechneTabelle(S, ligaVon(S, i)).findIndex((t) => t.i === i) + 1;
 
 /** Spielt den nächsten Spieltag einer Liga im Hintergrund. */
@@ -216,10 +225,11 @@ function altereKader(c, manager) {
       form: zufallszahl(-1, 1),
       fit: zufallszahl(88, 100),
       inj: 0,
-      sus: 0,
-      yel: 0,
       g: 0,
     });
+    loescheKarten(p);
+    delete p.ausfall;
+    delete p.praxis;
     return p;
   });
   if (manager) return news;

@@ -1,0 +1,177 @@
+/* Prüft Karten und Sperren je Wettbewerb, Platzpfeile und die Form nach Verletzungen */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { KURZTEXTE, MITARBEITER, SPIELTEXTE } from "../src/datenbank/index.js";
+import { besteElf, ergaenzeElf } from "../src/kern/aufstellung.js";
+import { naechstesKonto, spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { SPERREN, gelbeVon, kontoVon, sperreVon, verbucheKarten, waehleVergehen } from "../src/kern/karten.js";
+import { berechneTabelle, neueSaison, neuesSpiel, platzwechsel, spieleHintergrund } from "../src/kern/liga.js";
+import { bankspieler, neuePartie, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
+import { entpackePartie, packePartie } from "../src/kern/unterbrechung.js";
+import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
+
+const spiel = () => {
+  const S = neuesSpiel([{ n: "Anna", club: 0 }]);
+  S.vorb = 0;
+  return S;
+};
+
+/** Spielt Ligaspieltage ohne Verletzungen und Karten, bis der Verein im PUH-Pokal dran ist. */
+function bisZumPokal(S) {
+  while (!S.europawoche) schliesseSpieltagAb(S, starteSpieltag(S));
+  S.phase = "office";
+}
+
+test("Jeder Wettbewerb hat sein eigenes Konto", () => {
+  assert.deepEqual(["d1", "d3", "P", "L", "C", "U", "test"].map(kontoVon), ["L", "L", "P", "E", "E", "E", "L"]);
+  for (const [konto, grenze] of [["L", 5], ["P", 2], ["E", 3]]) {
+    const p = { [{ L: "yel", P: "yelP", E: "yelE" }[konto]]: grenze - 1 };
+    verbucheKarten(p, konto);
+    assert.equal(sperreVon(p, konto), 0);
+    p[{ L: "yel", P: "yelP", E: "yelE" }[konto]]++;
+    verbucheKarten(p, konto);
+    assert.deepEqual([gelbeVon(p, konto), sperreVon(p, konto)], [0, 1]);
+    for (const andere of ["L", "P", "E"].filter((k) => k !== konto)) {
+      verbucheKarten(p, andere);
+      assert.equal(sperreVon(p, andere), 0);
+    }
+    assert.equal(sperreVon(p, konto), 1, "Andere Wettbewerbe sitzen die Sperre nicht ab");
+    verbucheKarten(p, konto);
+    assert.equal(sperreVon(p, konto), 0);
+  }
+});
+
+test("Rot sperrt je nach Vergehen, eine Tätlichkeit ist selten", () => {
+  for (const [grund, n] of Object.entries({ gelbrot: 1, notbremse: 2, foul: 3, taetlich: 4 })) {
+    const p = { red: grund, yelP: 2 };
+    verbucheKarten(p, "P");
+    assert.deepEqual([p.susP, p.yelP, p.red, p.sus], [n, 1, undefined, undefined]);
+    assert.ok(SPIELTEXTE["rot" + grund].length && KURZTEXTE.ereignisse["rot" + grund]);
+  }
+  const n = { notbremse: 0, foul: 0, taetlich: 0 };
+  for (let i = 0; i < 4000; i++) n[waehleVergehen({ pos: "A" })]++;
+  assert.ok(n.taetlich > 200 && n.taetlich < 1000 && n.taetlich < n.foul && n.taetlich < n.notbremse);
+});
+
+test("Wer in der Liga gesperrt ist, darf im Pokal spielen und umgekehrt", () => {
+  const S = spiel(),
+    c = S.clubs[0],
+    [liga, pokal] = besteElf(c).slice(3, 5).map((id) => c.pl.find((p) => p.id === id));
+  liga.sus = 1;
+  pokal.susP = 1;
+  assert.ok(!besteElf(c).includes(liga.id) && besteElf(c).includes(pokal.id));
+  assert.ok(besteElf(c, "P").includes(liga.id) && !besteElf(c, "P").includes(pokal.id));
+  c.xi = besteElf(c, "P");
+  ergaenzeElf(c, "P");
+  assert.ok(c.xi.includes(liga.id));
+  const x = neuePartie(S, "P", 0, 1).s[0];
+  assert.ok(x.xi.includes(liga.id) && ![...x.xi, ...bankspieler(x).map((p) => p.id)].includes(pokal.id));
+});
+
+test("Eine Pokalwoche verbucht nur das Konto des Pokals", () => {
+  const S = spiel();
+  bisZumPokal(S);
+  assert.equal(naechstesKonto(S, 0), "P");
+  const d = spieleDurch(S, starteEuropa(S)),
+    [a, b] = S.clubs[0].pl;
+  delete a.red;
+  Object.assign(a, { sus: 2, yel: 3, susP: 1, yelP: 0, inj: 0 });
+  Object.assign(b, { sus: 0, yel: 4, susP: 0, yelP: 1, red: "foul", inj: 0 });
+  schliesseEuropawocheAb(S, d);
+  assert.deepEqual([a.sus, a.yel, a.susP], [2, 3, 0]);
+  assert.deepEqual([b.sus, b.yel, b.susP, b.yelP], [0, 4, 3, 1]);
+  assert.equal(naechstesKonto(S, 0), "L");
+});
+
+test("Karten im Spiel landen auf dem richtigen Konto, jeder Platzverweis hat einen Grund", () => {
+  const gruende = new Set();
+  for (let n = 0; n < 60 || gruende.size < 4; n++) {
+    assert.ok(n < 400, [...gruende].join());
+    const S = n % 20 ? spiel.S : (spiel.S = spiel());
+    for (const c of S.clubs) for (const p of c.pl) Object.assign(p, { yel: 0, yelP: 0, sus: 0, inj: 0, fit: 100 }), delete p.red;
+    const m = neuePartie(S, "P", 0, 1);
+    for (const x of m.s) x.tac.ein = 1;
+    const zeilen = [];
+    for (let min = 1; min <= 90; min++) zeilen.push(...spieleMinute(S, m, min));
+    for (const x of m.s)
+      for (const p of x.c.pl) {
+        assert.equal(p.yel, 0);
+        assert.equal(p.yelP, +x.yel.includes(p.id));
+        if (!p.red) continue;
+        assert.ok(SPERREN[p.red]);
+        assert.ok(p.red !== "gelbrot" || x.yel.includes(p.id));
+        gruende.add(p.red);
+      }
+  }
+});
+
+test("Unterbrochene Pokalspiele aus 0.2.11.1 laufen mit dem richtigen Konto weiter", () => {
+  const S = spiel();
+  bisZumPokal(S);
+  const d = starteEuropa(S);
+  for (const m of d) for (const x of m.s) delete x.konto;
+  S.live = packePartie(S, { d, q: [], leer: {} });
+  const P = entpackePartie(JSON.parse(JSON.stringify(S)));
+  assert.ok(P.d.every((m) => m.s.every((x) => x.konto === "P")));
+});
+
+test("Im Sommer verfallen alle Karten und Sperren", () => {
+  const S = spiel(),
+    p = S.clubs[0].pl.find((q) => q.age < 30);
+  Object.assign(p, { yel: 2, sus: 1, yelP: 1, susP: 3, yelE: 2, susE: 1, inj: 3, ausfall: 2, praxis: 2 });
+  for (const l of S.ligen) while (l.res.length < 34) spieleHintergrund(S, l);
+  neueSaison(S);
+  assert.deepEqual(["L", "P", "E"].map((k) => gelbeVon(p, k) + sperreVon(p, k)), [0, 0, 0]);
+  assert.ok(!("ausfall" in p) && !("praxis" in p));
+});
+
+test("Platzwechsel gelten gegenüber dem Spieltag davor", () => {
+  const S = spiel(),
+    l = S.ligen[0];
+  for (let k = 0; k < 6; k++) spieleHintergrund(S, l);
+  assert.equal(platzwechsel(S, l, 0), null);
+  assert.equal(platzwechsel(S, l, 1), null);
+  for (let tag = 2; tag <= 6; tag++) {
+    const platz = (t, i) => berechneTabelle(S, l, t).findIndex((z) => z.i === i),
+      w = platzwechsel(S, l, tag);
+    for (const i of l.cl) assert.equal(w.get(i), platz(tag - 1, i) - platz(tag, i));
+    assert.equal([...w.values()].reduce((a, b) => a + b, 0), 0);
+  }
+});
+
+/** Durchschnittliche Form und Fitness gleich nach der Rückkehr und die Meldungen in der Zeitung. */
+function rueckkehr(wochen, physio) {
+  const S = spiel(),
+    [h] = S.hum,
+    c = S.clubs[0],
+    p = c.pl[8];
+  h.mit = physio ? { physio } : {};
+  let form = 0,
+    fit = 0,
+    gemeldet = 0;
+  const N = 40;
+  for (let n = 0; n < N; n++) {
+    S.rd = 0;
+    c.board = 60;
+    for (const l of S.ligen) l.res.length = 0;
+    for (const q of c.pl) Object.assign(q, { inj: 0, form: 0 });
+    Object.assign(p, { inj: 1, ausfall: wochen - 1, form: 0, fit: 100 });
+    schliesseSpieltagAb(S, starteSpieltag(S));
+    assert.ok(!p.inj && !("ausfall" in p));
+    form += p.form / N;
+    fit += p.fit / N;
+    gemeldet += h.news.some((t) => t.startsWith(p.n + " ist wieder fit, "));
+  }
+  assert.equal(gemeldet, N);
+  return { form, fit };
+}
+
+test("Je länger die Verletzung, desto schlechter die Form, ein Physio mildert das", () => {
+  const eins = rueckkehr(1),
+    drei = rueckkehr(3),
+    fuenf = rueckkehr(5),
+    gut = rueckkehr(5, MITARBEITER.personen.find((p) => p.posten === "physio" && p.koennen === 3).id);
+  assert.ok(eins.form > -0.8 && drei.form < -1.1 && fuenf.form < -2, JSON.stringify([eins, drei, fuenf]));
+  assert.ok(drei.fit > 99 && fuenf.fit < 80);
+  assert.ok(gut.form > fuenf.form + 0.7 && gut.fit > fuenf.fit + 8, JSON.stringify(gut));
+});

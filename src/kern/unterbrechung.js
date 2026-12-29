@@ -1,6 +1,8 @@
 /* Laufendes Spiel im Spielstand: `S.live` enthält die Partien so, dass sie als JSON gespeichert und
    nach dem Neuladen der Seite an derselben Stelle fortgesetzt werden können. */
 
+import { kontoVon } from "./karten.js";
+
 /** Erhöhen, wenn alte unterbrochene Spiele nicht mehr fortgesetzt werden können. Sie beginnen dann
     wieder im Büro. */
 const FORMAT = 1;
@@ -36,6 +38,8 @@ export function entpackePartie(S) {
   for (const m of P.d)
     for (const x of m.s) {
       x.c = S.clubs[x.ci];
+      /* Fehlt in Spielen, die mit 0.2.11.1 oder früher begonnen haben */
+      x.konto ??= kontoVon(m.wb);
       if (x.played) x.played = new Set(x.played);
     }
   const mannschaft = (ci) => P.d.flatMap((m) => m.s).find((x) => x.ci === ci),

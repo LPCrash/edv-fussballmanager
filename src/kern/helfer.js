@@ -13,6 +13,13 @@ export const zufallszahl = (a, b) => a + Math.floor(zufall() * (b - a + 1));
 
 export const waehle = (a) => a[Math.floor(zufall() * a.length)];
 
+/** Wählt einen Schlüssel; der Wert ist sein Gewicht. */
+export function waehleNachGewicht(gewichte) {
+  const alle = Object.entries(gewichte);
+  let x = zufall() * alle.reduce((s, [, g]) => s + g, 0);
+  return (alle.find(([, g]) => (x -= g) < 0) ?? alle.at(-1))[0];
+}
+
 /** Neue Liste mit denselben Einträgen in zufälliger Reihenfolge. */
 export function mische(a) {
   const l = [...a];
