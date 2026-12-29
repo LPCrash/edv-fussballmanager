@@ -876,11 +876,13 @@ p .me {
 }
 .gm.klasse span {
   display: flex;
+  text-align: left;
   align-items: baseline;
   gap: 3px;
 }
 .gm.klasse span:first-child {
   justify-content: flex-end;
+  text-align: right;
 }
 .gm i {
   font-style: normal;
