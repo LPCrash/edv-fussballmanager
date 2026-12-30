@@ -586,6 +586,16 @@ p .me {
   line-height: 1;
   overflow-wrap: anywhere;
 }
+/* Bricht nur ein Vereinsname um, stehen Platz oder Liga trotzdem auf gleicher Höhe */
+.score > span {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.score > span > small:last-child {
+  margin-top: auto;
+  padding-top: 4px;
+}
 .score small {
   display: block;
   margin-top: 4px;
