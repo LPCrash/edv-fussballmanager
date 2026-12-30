@@ -38,22 +38,32 @@ test("Uhr unter dem Spielstand, Torschüsse im Kopf des Tickers", () => {
   }
 });
 
-test("In der Liga lässt sich die Konferenz auf die Live-Tabelle umschalten, im Pokal nicht", () => {
+test("Ticker, Konferenz und in der Liga die Live-Tabelle lassen sich umschalten", () => {
   zustand.spiel = neuesSpiel([{ n: "M", club: 0 }]);
   delete zustand.spiel.vorb;
   anpfiff();
   const P = zustand.partie,
-    zeilen = () => (app.innerHTML.match(/<tr/g) || []).length;
+    zeilen = () => (app.innerHTML.match(/<tr/g) || []).length,
+    /* Reiter am Handy, der gewählte mit Stern */
+    reiter = () =>
+      [...app.innerHTML.split('class="schmal">')[1].split("</div>")[0].matchAll(/aria-selected="(\w+)"[^>]*>([^<]+)/g)]
+        .map(([, an, n]) => (an === "true" ? "*" : "") + n)
+        .join(" ");
   clearTimeout(P.tm);
   P.sz = null;
   zeichneSpieltag();
   assert.equal(zeilen(), 0);
+  assert.equal(reiter(), "*Ticker Konferenz Live-Tabelle", "Zuerst ist der Ticker zu sehen");
+  assert.match(app.innerHTML, /zeigt-ticker/);
   aktionen.nebenan("tabelle");
   zeichneSpieltag();
   assert.equal(zeilen(), 19);
+  assert.equal(reiter(), "Ticker Konferenz *Live-Tabelle");
+  assert.doesNotMatch(app.innerHTML, /zeigt-ticker/);
   P.d[P.show] = { ...P.d[P.show], wb: "P", pokal: { einzeln: true } };
   zeichneSpieltag();
   assert.equal(zeilen(), 0);
   assert.match(app.innerHTML, /<h2>Konferenz<\/h2>/);
-  aktionen.nebenan("konferenz");
+  assert.equal(reiter(), "Ticker *Konferenz");
+  aktionen.nebenan("ticker");
 });

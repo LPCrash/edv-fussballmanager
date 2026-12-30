@@ -676,19 +676,23 @@ function uhr() {
   return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
 }
 
-/** Neben dem Ticker, am Handy darunter: die Konferenz und in der Liga zum Umschalten die Live-Tabelle. */
-function nebenan(m, live) {
+/** Unter den Knöpfen: Ticker, Konferenz und in der Liga die Live-Tabelle. Am Handy schaltet man zwischen allen
+    um. Auf breiten Schirmen steht der Ticker immer links, umgeschaltet wird nur rechts daneben. Welche Teile zu
+    sehen sind, regelt `.unten` in stil.css. */
+function unten(m, live) {
   const { d, sc, nw } = zustand.partie,
-    teil = live ? zustand.nebenan : "konferenz";
-  return `<div class="box">${live ? reiter("nebenan", teil, [["konferenz", "Konferenz"], ["tabelle", "Live-Tabelle"]]) : "<h2>Konferenz</h2>"}${
-    teil === "tabelle"
+    teile = [["konferenz", "Konferenz"], ...(live ? [["tabelle", "Live-Tabelle"]] : [])],
+    teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan,
+    rechts = teil === "ticker" ? "konferenz" : teil;
+  return `<div class="cols unten ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile])}</div>${ticker()}<div class="box daneben"><div class="breit">${live ? reiter("nebenan", rechts, teile) : "<h2>Konferenz</h2>"}</div>${
+    rechts === "tabelle"
       ? liveansicht(m.wb, live)
       : ergebnisliste(
           d
             .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g }))
             .filter((z) => z.wb === m.wb),
         )
-  }</div>`;
+  }</div></div>`;
 }
 
 export function zeichneSpieltag() {
@@ -730,7 +734,7 @@ export function zeichneSpieltag() {
       (inDerKabine() ? ansprachen(hs, nm) : "") +
       (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") +
       `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
- <div class="cols">${ticker()}${nebenan(m, live)}</div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+ ${unten(m, live)}${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const { a: fa, v: fv } = document.activeElement?.dataset || {};
   const ball = ballstelle();
   app.innerHTML = h;
@@ -739,7 +743,8 @@ export function zeichneSpieltag() {
   if (zustand.partie.fresh) tippeText();
   zustand.partie.fresh = false;
   if (fa)
-    (app.querySelector(`[data-a="${fa}"][data-v="${fv}"]`) || app.querySelector(`[data-a="${fa}"]`))?.focus({
+    /* Die Reiter gibt es für schmale und breite Schirme, nur einer davon ist zu sehen */
+    ([...app.querySelectorAll(`[data-a="${fa}"][data-v="${fv}"]`)].find((e) => e.offsetParent) || app.querySelector(`[data-a="${fa}"]`))?.focus({
       preventScroll: true,
     });
 }
