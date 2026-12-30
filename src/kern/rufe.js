@@ -1,5 +1,5 @@
 /* Rufe von der Trainerbank und die Ansprache in der Halbzeit */
-import { RUFE as TEXTE, SPIELTEXTE } from "../datenbank/index.js";
+import { RUFE as TEXTE, SPIELTEXTE, SPIELWEISEN, SYSTEME } from "../datenbank/index.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
 import { aendereForm, spielerVon } from "./spieler.js";
 import { fanstufe } from "./fans.js";
@@ -26,6 +26,8 @@ const VERUNSICHERT = -0.04;
 
 /** So viele Minuten nach Gegentor, Karte, Elfmeter oder Verletzung kocht die Stimmung noch. */
 const FRISCH = 5,
+  /** … und nach einer Fehlentscheidung. Wer davon profitiert hat, hält besser den Mund. */
+  SKANDAL = 10,
   /** So lange ohne eigenen Schuss, dann muss mal einer kommen. */
   TROCKEN = 15,
   /** Fitness der Elf: ab hier sind die Beine frisch, darunter läuft niemand mehr schneller. */
@@ -86,16 +88,44 @@ const RUFE = {
     karten: 0.6,
     beleidigt: 1.6,
     tribuene: { [FALSCH]: 0.5, 1: 0.3, 2: 0.1, 3: 0.1 },
-    passt: ({ zuHause, neutral, fans, mal, aerger }) =>
-      mal > 1 || (!aerger && !zuHause && !neutral) ? FALSCH : aerger ? 2 + (fans >= 3) : 1,
+    passt: ({ zuHause, neutral, fans, mal, aerger, betrogen, geschenkt }) =>
+      betrogen ? (mal > 1 ? 2 : 3) : geschenkt || mal > 1 || (!aerger && !zuHause && !neutral) ? FALSCH : aerger ? 2 + (fans >= 3) : 1,
   },
 };
 
-/** Ansprachen wirken die ganze zweite Halbzeit. `q` ist das Verhältnis der Vereinsstärken. */
+/** Halbzeitansprachen. `passt` rechnet wie bei den Rufen, `q` ist das Verhältnis der Vereinsstärken und
+    `ratlos`, dass Spielweise oder System des Gegners die eigenen schlagen. `kraft` gilt die ganze zweite
+    Halbzeit, `fit` und `form` sofort. `falsch` ist die Kraft, wenn die Ansprache nach hinten losgeht. */
 const ANSPRACHEN = {
-  loben: (d, q) => ({ kraft: d === 1 || (!d && q <= 1) ? 0.05 : d < 0 ? -0.02 : 0 }),
-  tee: () => ({ kraft: 0, fit: 2 }),
-  eimer: (d, q) => ({ kraft: d < 0 || (!d && q > 1) ? 0.06 : -0.04 }),
+  loben: {
+    kraft: 0.05,
+    falsch: -0.035,
+    passt: ({ d, q }) =>
+      d < 0 ? (d === -1 && q < 0.9 ? 1 : FALSCH) : d === 0 ? (q < 0.9 ? 3 : q <= 1 ? 2 : 0) : d === 1 ? 2 + (q < 0.9) : d === 2 ? 1 : 0,
+  },
+  tee: { fit: 2.5, passt: ({ fit }) => (fit >= 92 ? 0 : fit >= 84 ? 1 : fit >= 74 ? 2 : 3) },
+  eimer: {
+    kraft: 0.055,
+    falsch: -0.045,
+    passt: ({ d, q }) => (d > 0 ? FALSCH : d < 0 ? 2 + (q > 1) : q > 1.05 ? 2 : q < 0.95 ? FALSCH : 0),
+  },
+  tafel: {
+    kraft: 0.05,
+    falsch: -0.035,
+    passt: ({ d, ratlos, umgestellt }) => (d > 1 ? FALSCH : Math.max(0, 2 * ratlos + 2 * umgestellt + (d < 0) - (d > 0))),
+  },
+  warnen: {
+    kraft: 0.05,
+    falsch: -0.045,
+    passt: ({ d, q }) => (d < 0 ? FALSCH : d === 0 ? 0 : d === 1 ? 1 + (q > 1.1) : d === 2 ? 2 : 3),
+  },
+  /* Reine Glückssache, bei Rückstand mit den besseren Karten */
+  schweigen: {
+    kraft: 0.075,
+    falsch: -0.05,
+    glueck: ({ d }) => (d < 0 ? 0.6 : d ? 0.3 : 0.45),
+    passt: () => 2,
+  },
 };
 
 const vorsprung = (m, x, stand = m.g) => {
@@ -112,18 +142,26 @@ function kostet(x, { fit = 0, form = 0 }) {
   }
 }
 
+const EIGENE = 0.6;
+/** Kurzes Bild für den Ticker, wie es angekommen ist. */
+const bild = (ton) => waehleFrisch(SPIELTEXTE["kurz" + ton]);
+
 /** Texte für einen Ruf. Hinter Ruf und Ton steht im Schlüssel die Lage, zu der sie passen: `fuehrung`,
     `remis`, `rueckstand`, `heim`, `gast`, `neutral` oder nichts, dann passen sie immer. Beim zweiten Mal
-    im selben Spiel gelten nur die mit `nochmal`. */
-export function ruftexte(k, ton, { d, s, neutral, mal }) {
+    im selben Spiel gelten nur die mit `nochmal`. Mit `art` „rede“ dasselbe für die Halbzeitansprache. */
+export function ruftexte(k, ton, { d, s, neutral, mal }, art = "ruf") {
   const lagen = [
       "",
       d > 0 ? "fuehrung" : d < 0 ? "rueckstand" : "remis",
       neutral ? "neutral" : s ? "gast" : "heim",
     ],
-    suche = (l) => l.flatMap((lage) => SPIELTEXTE["ruf" + k + ton + lage] || []),
+    suche = (l) => l.flatMap((lage) => SPIELTEXTE[art + k + ton + lage] || []),
+    fuerAlle = SPIELTEXTE[art + ton] || [],
     nochmal = mal > 1 ? suche(["nochmal"]) : [];
-  return nochmal.length ? nochmal : suche(lagen);
+  if (nochmal.length) return nochmal;
+  /* Meistens ein Text zu genau diesem Ruf, sonst einer, der immer stimmt */
+  const eigene = suche(lagen);
+  return eigene.length && zufall() < EIGENE ? eigene : fuerAlle;
 }
 
 /** Antwort der Mannschaft als Tickerzeile ohne Minute. */
@@ -133,12 +171,13 @@ function antwort(m, x, texte) {
   return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld) || { n: "Der Zeugwart" }).n }, s);
 }
 
-/** Merkt sich aus einer gezeigten Tickerzeile, was für Rufe zählt: { gegentor, aerger, schuss } mit der Minute.
+/** Merkt sich aus einer gezeigten Tickerzeile, was für Rufe zählt: { gegentor, aerger, schuss, betrogen, geschenkt } mit der Minute.
     Erst wenn die Zeile zu sehen war, sonst verriete ein Ruf, was gleich kommt. */
 export function merkeAnlass(x, l) {
   if (l.ci == null) return;
   const A = (x.anlass ??= {}),
     eigene = l.ci === x.ci;
+  if (l.fehler != null) A[l.fehler === x.ci ? "betrogen" : "geschenkt"] = l.min;
   if (l.sc && !eigene) A.gegentor = l.min;
   if (l.st === 2 && eigene) A.schuss = l.min;
   /* Karte gegen uns, Verletzung eines eigenen Spielers oder Elfmeter für den Gegner */
@@ -167,6 +206,8 @@ function lageVon(m, x, k, stand, min) {
     fans: zuHause ? fanstufe(x.c) : null,
     gegentor: seit("gegentor") <= FRISCH,
     aerger: seit("aerger") <= FRISCH,
+    betrogen: seit("betrogen") <= SKANDAL,
+    geschenkt: seit("geschenkt") <= SKANDAL,
     trocken: min - (A.schuss ?? 0) >= TROCKEN,
   };
 }
@@ -208,23 +249,40 @@ export function rufe(m, x, k, stand = m.g, min = 45) {
   const ton = falsch ? "schlecht" : erwartet > 0.6 ? "gut" : erwartet > 0.2 ? "matt" : "nix";
   return {
     ...antwort(m, x, ruftexte(k, ton, lage)),
-    kurz: `„${TEXTE.rufe[k].name}“ ${{ gut: passt > 2 ? "zündet" : "wirkt", matt: "hilft", nix: "verpufft", schlecht: "geht nach hinten los" }[ton]}`,
+    kurz: `„${TEXTE.rufe[k].name}“ ${bild(ton)}`,
     gut: ton === "gut" || ton === "matt",
   };
 }
 
+/** Was für die Halbzeitansprache zählt, zusätzlich zur Lage der Rufe. */
+function kabinenlage(m, x) {
+  const y = m.s.find((q) => q !== x),
+    heute = { ...x.tac, f: x.vor?.findLast((v) => v.f)?.f ?? x.tac.f };
+  return {
+    ...lageVon(m, x, "", m.g, 45),
+    q: vereinsstaerke(x.c) / vereinsstaerke(y.c),
+    ratlos: SPIELWEISEN[y.tac.sw].schlaegt === x.tac.sw || SYSTEME[y.tac.f].schlaegt.includes(heute.f),
+    umgestellt: x.hu && ["f", "sw", "aus", "ein"].some((k) => (heute[k] ?? 0) !== (x.c.tac[k] ?? 0)),
+  };
+}
+
+/** Wäre diese Ansprache jetzt komplett falsch? */
+export const waereRedeFalsch = (m, x, k) => ANSPRACHEN[k].passt(kabinenlage(m, x)) === FALSCH;
+
 /** Die Ansprache in der Halbzeit, einmal pro Spiel. */
 export function halteAnsprache(m, x, k) {
   if (x.rede) return null;
-  const s = m.s.indexOf(x),
-    w = ANSPRACHEN[k](vorsprung(m, x), vereinsstaerke(x.c) / vereinsstaerke(m.s[1 - s].c));
-  x.rede = { k, kraft: w.kraft };
-  kostet(x, w);
-  const ton = k === "tee" || w.kraft > 0 ? "gut" : k === "loben" && !w.kraft ? "matt" : "schlecht";
+  const w = ANSPRACHEN[k],
+    lage = kabinenlage(m, x),
+    passt = w.glueck && zufall() >= w.glueck(lage) ? (zufall() < 0.3 ? 0 : FALSCH) : Math.min(3, w.passt(lage)),
+    wirkt = (WIRKT[passt] ?? 0) * schwanke();
+  x.rede = { k, kraft: passt === FALSCH ? w.falsch * schwanke() : (w.kraft || 0) * wirkt };
+  if (w.fit) kostet(x, { fit: Math.round(w.fit * wirkt) });
+  const ton = { [FALSCH]: "schlecht", 0: "nix", 1: "matt" }[passt] || "gut";
   return {
-    ...antwort(m, x, SPIELTEXTE["rede" + k + ton]),
-    kurz: `${TEXTE.ansprachen[k].name} ${{ gut: passt > 2 ? "zündet" : "wirkt", matt: "bringt wenig", schlecht: "geht schief" }[ton]}`,
-    gut: ton !== "schlecht",
+    ...antwort(m, x, ruftexte(k, ton, lage, "rede")),
+    kurz: `${TEXTE.ansprachen[k].name}: ${bild(ton)}`,
+    gut: ton === "gut" || ton === "matt",
   };
 }
 

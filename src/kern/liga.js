@@ -5,6 +5,7 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
 import { ergaenzeTitel } from "./schrank.js";
 import { besteElf } from "./aufstellung.js";
+import { altereSchiris, neueSchiris } from "./schiri.js";
 import { ergaenzeSysteme, neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { kartenImSommer } from "./karten.js";
 import { neueJugend } from "./jugend.js";
@@ -85,6 +86,7 @@ export function neuesSpiel(hum) {
     phase: "office",
     ev: null,
     log: [],
+    schiris: neueSchiris(),
   };
   S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
   const { vor, damals } = erfindeVorsaison(S);
@@ -307,6 +309,7 @@ export function neueSaison(S) {
   beginneTorzaehler(S);
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
+  const pfeifen = altereSchiris(S);
   S.hum.forEach((h) => {
     h.bill = null;
     h.bericht = null;
@@ -329,6 +332,7 @@ export function neueSaison(S) {
         saisonziel(S, h.club) +
         ".",
       ...wirkeRede(S, h),
+      ...pfeifen,
       ...(sommer.get(h.club) || []),
     ];
     delete h.gefeuert;
@@ -382,6 +386,7 @@ export function aktualisiereSpielstand(S) {
   if (S.v < 12) aufVersion12(S);
   S.v = Math.max(S.v, 12);
   S.clubs.forEach(ergaenzeSysteme);
+  S.schiris ??= neueSchiris();
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);
   return S;

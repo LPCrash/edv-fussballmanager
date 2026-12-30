@@ -59,7 +59,7 @@ test("Jede Szene und jede Wendung kommt vor und ist vollständig", () => {
     for (const sw of Object.keys(SPIELWEISEN))
       for (const art of ["schuss", "kopf", "konter", "frei", "elfer"]) {
         assert.ok(!SZENEN.szenen[waehleSzene(art, sw)].nur, "Szenen zu einem Anlass nur dann");
-        const s = waehleSzene(art, sw, ["pokal", "finale", "dorf", "europa"]),
+        const s = waehleSzene(art, sw, [...new Set(Object.values(SZENEN.szenen).flatMap((q) => q.nur || []))]),
           w = waehleWendung(s);
         szenen.add(s);
         wendungen.add(w);
@@ -139,7 +139,7 @@ test("Der Ticker bekommt je Ereignis eine kurze Zeile, die zur Szene passt", () 
     for (let min = 1; min <= 90; min++)
       for (const l of spieleMinute(spiel, m, min)) {
         if (l.sc) assert.ok(l.kurz, "Jedes Tor steht im Ticker");
-        if (l.schuesse && !l.konter) assert.ok(!l.kurz, "Die Zeile verrät den Ausgang nicht vorher");
+        if (l.schuesse && !l.konter && l.fehler == null) assert.ok(!l.kurz, "Die Zeile verrät den Ausgang nicht vorher");
         if (!l.kurz) continue;
         assert.ok(l.kurz.t.length <= 36, l.kurz.t);
         assert.doesNotMatch(l.kurz.t, /[{}?]|undefined/, l.kurz.t);
@@ -162,7 +162,7 @@ test("Schusszähler und Ticker erzählen dasselbe", () => {
       chancen = [0, 0];
     for (let min = 1; min <= 90; min++)
       for (const l of spieleMinute(spiel, m, min))
-        if (l.kurz && (l.sc || l.end || l.kurz.ci != null))
+        if (l.kurz && (l.sc || (l.end && l.fehler == null) || l.kurz.ci != null))
           chancen[m.s.findIndex((x) => x.ci === (l.kurz.ci ?? l.ci))]++;
     assert.deepEqual(chancen, m.s.map((x) => x.shots));
   }

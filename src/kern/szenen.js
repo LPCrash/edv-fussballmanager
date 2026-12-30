@@ -1,7 +1,7 @@
 /* Torszenen: welche Szene gespielt wird und welche Texte dazu passen.
    Ob ein Tor fällt, entscheidet allein die Spielberechnung. */
 import { ABGEZOCKT, ALLE_VOR, MAUERN, PRESSING } from "./spielweise.js";
-import { SPIELTEXTE, SZENEN } from "../datenbank/index.js";
+import { FORMATIONEN, SPIELTEXTE, SZENEN } from "../datenbank/index.js";
 import { waehle, zufall } from "./helfer.js";
 import { neulich, waehleFrisch } from "./spieltexte.js";
 import { VERLAENGERUNG } from "./spielzeit.js";
@@ -42,6 +42,8 @@ const KOPFBALL = [
   ...Object.keys(SZENEN.szenen).filter((k) => SZENEN.szenen[k].art === "kopf"),
 ];
 
+const FREISTOSS = Object.keys(SZENEN.szenen).filter((k) => k === "frei" || SZENEN.szenen[k].art === "frei");
+
 /** Zieht einen Schlüssel aus { schluessel: gewicht }, bei einer Liste von Gewichten den Index. */
 function ziehe(gewichte) {
   let z = zufall() * Object.values(gewichte).reduce((s, n) => s + n, 0);
@@ -51,6 +53,26 @@ function ziehe(gewichte) {
 /** Anlässe, zu denen es eigene Szenen gibt. `europa` heißt: zwei Vereine aus verschiedenen Ländern. */
 export const anlaesseVon = (m) =>
   Object.entries({ pokal: m.pokal, finale: m.finale, dorf: m.dorf, europa: istInternational(m) })
+    .filter(([, ja]) => ja)
+    .map(([k]) => k);
+
+/** Dasselbe für die Taktik, aus Sicht des Angreifers `x`. */
+export const taktikanlaesse = (x, y) =>
+  Object.entries({
+    pressing: x.tac.aus === PRESSING,
+    ueberspielt: y.tac.aus === PRESSING,
+    allevor: x.tac.aus === ALLE_VOR,
+    beton: y.tac.aus === MAUERN,
+    abgezockt: x.tac.ein === ABGEZOCKT,
+    viererangriff: x.tac.f === "4-2-4",
+    dreierangriff: FORMATIONEN[x.tac.f][2] === 3,
+    einzelgaenger: FORMATIONEN[x.tac.f][2] === 1,
+    mittelfeld: FORMATIONEN[x.tac.f][1] === 5,
+    fuenferkette: FORMATIONEN[x.tac.f][0] === 5,
+    kurz: x.tac.sw === "kurz",
+    flug: x.tac.sw === "flug",
+    lang: x.tac.sw === "lang",
+  })
     .filter(([, ja]) => ja)
     .map(([k]) => k);
 
@@ -114,7 +136,7 @@ export function lagenVon({ x, y, stand: [e, g], min, pokal, finale, europa, reis
     lunge: a?.t === "lunge" && ausDemSpiel,
     chef: a?.t === "chef",
     kopfstark: a?.t === "kopf" && kopfball,
-    freistossgott: a?.t === "frei" && szene === "frei",
+    freistossgott: a?.t === "frei" && FREISTOSS.includes(szene),
     platt: a?.fit < 50 && ausDemSpiel,
     glas: a?.t === "glas",
     schlitzohr: a?.t === "ohr",
@@ -160,7 +182,7 @@ export function waehleFall(wendung, szene, trifft, sichtbar) {
   const w = SZENEN.wendungen[wendung];
   if (!w.faelle) return { ...w, text: waehleFrisch(w.text, sichtbar) };
   /* Beim direkten Freistoß darf der Schütze den Abpraller vom Aluminium nicht selbst verwerten */
-  const moeglich = w.faelle.filter((f) => !(f.abstauber && szene === "frei")),
+  const moeglich = w.faelle.filter((f) => !(f.abstauber && FREISTOSS.includes(szene))),
     quote = (f) => f.torquote ?? 50,
     fall = moeglich[ziehe(moeglich.map((f) => (trifft ? quote(f) : 100 - quote(f))))];
   return {

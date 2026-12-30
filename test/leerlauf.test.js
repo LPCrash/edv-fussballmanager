@@ -34,7 +34,7 @@ test("Lagen passen zu Spielstand, Minute und Wettbewerb, und jede hat Texte", ()
   assert.ok(!lagen([0, 0], 50, { pokal: {} }).includes("liga"));
   const bekannt = new Set();
   for (const sw of ["kurz", "flug", "konter", "lang"])
-    for (const aus of [-1, 0, 1])
+    for (const aus of [-1, 1, 2])
       for (const fan of [20, 50, 90])
         for (const [min, rd] of [[5, 0], [40, 31], [50, 5], [70, 5], [85, 5], [225, 5]])
           for (const stand of [[0, 0], [1, 1], [1, 0], [4, 1]])
@@ -45,7 +45,7 @@ test("Lagen passen zu Spielstand, Minute und Wettbewerb, und jede hat Texte", ()
                   pokal,
                   wb: pokal && !dorf ? "U" : "d3",
                   dorf,
-                  s: [{ ...x, c: { ...x.c, fan, land: "Amateure" }, xi: x.xi.slice(0, 10), tac: { ...x.tac, sw, aus } }, y],
+                  s: [{ ...x, c: { ...x.c, fan, land: "Amateure" }, xi: x.xi.slice(0, 10), tac: { ...x.tac, sw, aus, ein: aus } }, y],
                 };
               for (const p of x.c.pl) p.fit = 40;
               for (const [k] of leerlauflagen({ m: fall, stand, min, rd, finale: !!pokal })) bekannt.add(k);

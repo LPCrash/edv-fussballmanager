@@ -35,6 +35,7 @@ import {
 import { eingespieltImSpiel } from "../kern/eingespieltheit.js";
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { bankansicht, enthuelle, enthuelleAlles, fuehreAus, gezeigt, merkeStand } from "../kern/bank.js";
+import { schiriansage } from "../kern/schiri.js";
 import { platzansage } from "../kern/dorfplatz.js";
 import { einlauf } from "../kern/finale.js";
 import { aktionen as ehrung, bild, endspiele, zeigeEhrung } from "./siegerehrung.js";
@@ -51,7 +52,7 @@ import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { VERLAENGERUNG } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
-import { halteAnsprache, merkeAnlass, rufe, waereFalsch } from "../kern/rufe.js";
+import { halteAnsprache, merkeAnlass, rufe, waereFalsch, waereRedeFalsch } from "../kern/rufe.js";
 import { zufallszahl } from "../kern/helfer.js";
 import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
 import { kopfzuschauer, zuschauerspruch } from "../kern/zuschauer.js";
@@ -103,7 +104,7 @@ export function anpfiff() {
   zustand.partie.q = zustand.partie.hg.flatMap((g) => {
     const m = d[g];
     /* Auf dem Dorfplatz kommt die Macke des Platzes dazu, im Finale der Einlauf */
-    return [{ t: zuschauerspruch(m) }, ...(m.dorf ? [platzansage(m)] : []), ...(m.finale ? einlauf(m) : [])].map((l) => ({
+    return [{ t: zuschauerspruch(m) }, ...(m.schiri ? [{ t: schiriansage(m) }] : []), ...(m.dorf ? [platzansage(m)] : []), ...(m.finale ? einlauf(m) : [])].map((l) => ({
       ...l,
       g,
       hu: true,
@@ -574,7 +575,7 @@ function rufwahl(x) {
       !x.rufe,
     ]),
     "rufe",
-  )}<p class="dim erklaerung">Passt ein Ruf zu Spielstand, Minute und Taktik, gibt er Schub für etwa 7 bis 15 Minuten, mal mehr, mal weniger. Sonst bringt er wenig, und ganz falsch gerufen schadet er. Ein neuer ersetzt ihn.</p>`;
+  )}<p class="dim erklaerung">Passt ein Ruf zu Spielstand, Minute und Taktik, gibt er Schub für etwa 7 bis 15 Minuten, mal mehr, mal weniger. Sonst bringt er wenig, und ganz falsch gerufen schadet er. Ein neuer ersetzt ihn.${m.schiri ? ` Heute pfeift ${sicher(m.schiri.n)}.` : ""}</p>`;
 }
 
 /** Auf der Trainerbank: was vorgemerkt ist und wann es gilt. */
@@ -633,9 +634,13 @@ const ansprachen = (hs, nm) =>
             : kachelleiste(
                 "rede",
                 null,
-                Object.entries(RUFE.ansprachen).map(([k, r]) => [`${x.ci}/${k}`, r.name, r.wirkung]),
-                "drei",
-              )
+                Object.entries(RUFE.ansprachen).map(([k, r]) => [
+                  `${x.ci}/${k}`,
+                  r.name,
+                  r.wirkung + (waereRedeFalsch(partieMit(x), x, k) ? '. <span class="gerufen">Jetzt ganz falsch!</span>' : ""),
+                ]),
+                "rufe",
+              ) + '<p class="dim erklaerung">Eine Ansprache pro Spiel. Passt sie, hilft sie die ganze zweite Halbzeit, mal mehr, mal weniger. Sonst verpufft sie oder schadet. Wer umstellen will, macht das besser vorher auf der Trainerbank.</p>'
         }</div>`,
     )
     .join("");

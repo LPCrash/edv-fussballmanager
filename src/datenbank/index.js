@@ -22,6 +22,7 @@ import RUFE from "./rufe.json" with { type: "json" };
 import SCHLAGZEILEN from "./schlagzeilen.json" with { type: "json" };
 import SCHWACHSTELLEN from "./schwachstellen.json" with { type: "json" };
 import SAISON from "./saison.json" with { type: "json" };
+import SCHIRIS from "./schiris.json" with { type: "json" };
 import SENSATION from "./sensation.json" with { type: "json" };
 import SPIELTEXTE from "./spieltexte.json" with { type: "json" };
 import SPIELWEISEN from "./spielweisen.json" with { type: "json" };
@@ -58,6 +59,7 @@ export {
   POKALE,
   RUFE,
   SAISON,
+  SCHIRIS,
   SCHLAGZEILEN,
   SCHWACHSTELLEN,
   SENSATION,

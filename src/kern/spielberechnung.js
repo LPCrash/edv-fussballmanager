@@ -33,6 +33,7 @@ import {
   kippt,
   lagenVon,
   szenentext,
+  taktikanlaesse,
   umschalttext,
   waehleFall,
   waehleFehlalarm,
@@ -45,7 +46,8 @@ import {
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
-import { zaehleTor } from "./torzaehler.js";
+import { fehlentscheidung, schirilaune, teileEin } from "./schiri.js";
+import { torbedeutung, zaehleTor } from "./torzaehler.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
 import { ligazuschauer } from "./zuschauer.js";
@@ -142,6 +144,7 @@ export function neuePartie(S, wb, h, a) {
   return {
     wb,
     s,
+    schiri: s.some((x) => x.hu) ? teileEin(S, wb, s) : undefined,
     g: [0, 0],
     ball: 50,
     sc: [],
@@ -320,7 +323,8 @@ export function spieleMinute(S, m, min) {
   const out = [],
     r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])),
     eig = m.s.map(eigenschaftenVon),
-    anlaesse = anlaesseVon(m),
+    /* Je Seite: was die Partie besonders macht und was die Taktiken hergeben */
+    anlaesse = m.s.map((x, i) => [...anlaesseVon(m), ...taktikanlaesse(x, m.s[1 - i])]),
     fremd = istInternational(m),
     sichtbar = m.s.some((x) => x.hu),
     /* Vorab, denn ein Ruf verhallt mitten in der Minute und soll für beide Seiten gleich lang gelten */
@@ -342,7 +346,7 @@ export function spieleMinute(S, m, min) {
       let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a));
       if (!b) return false;
-      const { szene, mitChance } = waehleScheinangriff(y.tac, anlaesse);
+      const { szene, mitChance } = waehleScheinangriff(y.tac, anlaesse[1 - i]);
       [a, b] = besetze(y, szene, a, b, pool);
       const h = verteidiger(x, [o.a, o.b]),
         t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
@@ -430,7 +434,7 @@ export function spieleMinute(S, m, min) {
       }
       if (ty === "kopf" && x.tac.sw === "flug" && zufall() < 0.35)
         a = pool.find((p) => p !== b && p.t === "kopf") || a;
-      const szene = waehleSzene(ty, x.tac.sw, anlaesse),
+      const szene = waehleSzene(ty, x.tac.sw, anlaesse[i]),
         standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard,
         /* Freistoßflanke oder Ecke: `b` ist der Schütze, den Manager oder Co-Trainer bestimmt haben */
         getreten = szene === "halbfeld" || szene === "ecke";
@@ -478,10 +482,10 @@ export function spieleMinute(S, m, min) {
           ty === "konter" && eig[i].wurf && zufall() < 0.5 ? abwurftext(sichtbar) : text("auf"),
           "",
           0,
-          z1(1, 1700, { elfer: el }),
+          z1(1, 1700),
         );
       x.shots++;
-      zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
+      zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse(), elfer: el }));
       zeige(
         text("mom"),
         "",
@@ -511,7 +515,6 @@ export function spieleMinute(S, m, min) {
         if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
         m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
         const zaehler = eigentor ? "" : zaehleTor(S, m, x, a, m.sc.filter((t) => t[1] === i && t[2] === wer).length, sichtbar);
-        const df = m.g[i] - m.g[1 - i];
         zeige(
           ausgang("tor"),
           "tor",
@@ -522,19 +525,7 @@ export function spieleMinute(S, m, min) {
             zaehler,
             eigentor,
             kurz: kurzesTor(szene, eigentor, o, i),
-            lab:
-              (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") +
-              (!df
-                ? "Der Ausgleich"
-                : df === 1
-                  ? "Die Führung"
-                  : df === -1
-                    ? "Der Anschluss"
-                    : df < 0
-                      ? "Ergebniskosmetik"
-                      : df === 2
-                        ? "Zwei Tore Vorsprung"
-                        : "Jetzt wird es ein Torfestival"),
+            lab: torbedeutung(min, m.g[i] - m.g[1 - i]),
           }),
         );
         say(
@@ -570,7 +561,7 @@ export function spieleMinute(S, m, min) {
         if (f.length > 1) {
           let b = waehle(f),
             a = waehle(f.filter((p) => p !== b));
-          const szene = waehleFehlalarm(x.tac, anlaesse);
+          const szene = waehleFehlalarm(x.tac, anlaesse[i]);
           [a, b] = besetze(x, szene, a, b, f);
           const o = {
             a: a.n,
@@ -601,7 +592,7 @@ export function spieleMinute(S, m, min) {
       gibGelb(ohr, x.konto);
       say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
     }
-    if (zufall() < 0.016 * einsatz(x.tac).karten * (ruf?.karten || 1)) {
+    if (zufall() < 0.016 * einsatz(x.tac).karten * (ruf?.karten || 1) * schirilaune(m, i)) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),
         h = pool.find((p) => p.t === "heiss"),
         a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
@@ -678,6 +669,7 @@ export function spieleMinute(S, m, min) {
         );
     }
   }
+  if (!out.length && sichtbar) out.push(...fehlentscheidung(S, m, min));
   const vorfall = !out.length && zwischenfall(m, min);
   if (vorfall) out.push(vorfall);
   if (!out.length)

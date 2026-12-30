@@ -17,6 +17,18 @@ function partie() {
   return { S, m, i, x: m.s[i], y: m.s[1 - i] };
 }
 
+/** Wie `partie`, aber immer aus demselben Spiel kopiert. Für Tests mit vielen Wiederholungen. */
+let muster;
+function kopie() {
+  muster ??= partie();
+  const s = muster.m.s.map((x) => ({
+    ...structuredClone({ ...x, c: null, played: null }),
+    played: new Set(x.played),
+    c: { ...x.c, pl: x.c.pl.map((p) => ({ ...p })) },
+  }));
+  return { ...muster, m: { ...muster.m, s, g: [0, 0], sc: [] }, x: s[muster.i], y: s[1 - muster.i] };
+}
+
 test("Jede Spielweise schlägt genau eine andere und wird von einer geschlagen", () => {
   const alle = Object.keys(SPIELWEISEN),
     { x, y } = partie();
@@ -72,7 +84,7 @@ test("Der Scout meldet das Übliche, meistens spielt der Gegner auch so", () => 
     wieGemeldet += b.sw === gegner.tac.sw && b.system === gegner.tac.f;
     /* Bericht und Wahrheit passen jeweils in sich zusammen */
     for (const q of [h.geg, h.geg.meld, h.geg.irrtum]) {
-      if (q.s === "konter") assert.equal(q.aus, 1);
+      if (q.s === "konter") assert.ok([1, 2].includes(q.aus));
       if (q.s === "spitzen") assert.ok(["4-4-2", "3-5-2", "5-3-2"].includes(q.f), q.f);
     }
   }
@@ -120,7 +132,7 @@ test("Der Co-Trainer erkennt die Taktik irgendwann, der bessere früher", () => 
 });
 
 test("„Hinten dicht!“ senkt die Chancen beider Seiten, die des Gegners stärker", () => {
-  const { m, i, x } = partie();
+  const { m, i, x } = kopie();
   m.g[i] = 1;
   x.tac.aus = 0;
   for (const rest of [1, 0.5]) {
@@ -132,7 +144,7 @@ test("„Hinten dicht!“ senkt die Chancen beider Seiten, die des Gegners stär
   const schuesse = (gegner) => {
     let summe = 0;
     for (let n = 0; n < 100; n++) {
-      const { S, m, i, x } = partie();
+      const { S, m, i, x } = kopie();
       for (let min = 1; min <= 40; min++) {
         x.ruf = { rest: 9, kraft: 0, gegner };
         spieleMinute(S, m, min);
@@ -150,13 +162,14 @@ test("Für jede Lage gibt es passende Antworten auf Rufe", () => {
   for (const k of Object.keys(RUFE.rufe))
     for (const d of [-2, -1, 0, 1, 2])
       for (const [s, neutral] of [[0], [1], [0, true]])
-        for (let n = 0; n < 20; n++) {
-          const { m, x } = partie();
-          x.tac.aus = [-1, 0, 1, 2][n % 4];
-          x.tac.sw = n % 3 ? "flug" : "kurz";
-          for (const p of x.c.pl) p.fit = n % 5 ? 90 : 50;
+        for (let n = 0; n < 150; n++) {
+          const { m, x } = kopie(),
+            eins = (liste) => liste[Math.floor(Math.random() * liste.length)];
+          x.tac.aus = eins([-1, 0, 1, 2]);
+          x.tac.sw = eins(["flug", "kurz"]);
+          for (const p of x.c.pl) p.fit = eins([50, 75, 90]);
           x.c.fan = [10, 60, 90][n % 3];
-          x.anlass = n % 2 ? { aerger: 79, gegentor: 78 } : { schuss: 29 };
+          x.anlass = eins([{}, { aerger: 79, gegentor: 78 }, { aerger: 29, schuss: 29 }, { betrogen: 25 }]);
           m.s = s === m.s.indexOf(x) ? m.s : [...m.s].reverse();
           m.g = s ? [2, 2 + d] : [2 + d, 2];
           m.neutral = neutral;
@@ -166,7 +179,7 @@ test("Für jede Lage gibt es passende Antworten auf Rufe", () => {
             assert.ok(a.t && !/undefined/.test(a.t), `${k} ${d} ${s}`);
             const schluessel = Object.keys(SPIELTEXTE).filter(
               (q) =>
-                q.startsWith("ruf" + k) &&
+                (q.startsWith("ruf" + k) || /^ruf(gut|matt|nix|schlecht)$/.test(q)) &&
                 SPIELTEXTE[q].some((t) => t.split(/{\w}/).every((stueck) => a.t.includes(stueck))),
             );
             for (const q of schluessel) erreicht.add(q);
@@ -188,7 +201,7 @@ test("Ein Ruf wirkt nicht jedes Mal gleich stark und gleich lang", () => {
   const kraft = new Set(),
     dauer = new Set();
   for (let n = 0; n < 60; n++) {
-    const { m, i, x } = partie();
+    const { m, i, x } = kopie();
     m.g[1 - i] = 1;
     x.tac.aus = 0;
     rufe(m, x, "auf");
@@ -204,7 +217,7 @@ test("Rufe müssen zu Spielstand, Minute und Taktik passen", () => {
   const schnitt = (k, d, tac, min) => {
     let summe = 0;
     for (let n = 0; n < 40; n++) {
-      const { m, i, x } = partie();
+      const { m, i, x } = kopie();
       m.g[i] = 3 + d;
       m.g[1 - i] = 3;
       Object.assign(x.tac, { aus: 0, sw: "flug" }, tac);
@@ -226,7 +239,7 @@ test("Rufe müssen zu Spielstand, Minute und Taktik passen", () => {
 
 test("Rufe hängen von der Lage ab, nutzen sich ab und sind begrenzt", () => {
   const wirkung = (k, eigene, gegner) => {
-    const { m, i, x } = partie();
+    const { m, i, x } = kopie();
     m.g[i] = eigene;
     m.g[1 - i] = gegner;
     const erst = (rufe(m, x, k), stimmwirkung(x)),
@@ -257,7 +270,7 @@ test("„Schiri, Brille!“ braucht einen Anlass", () => {
       karten = 0,
       da = 0;
     for (let n = 0; n < 150; n++) {
-      const { m, x } = partie();
+      const { m, x } = kopie();
       m.s = [x, m.s.find((q) => q !== x)];
       if (gast) m.s.reverse();
       x.gerufen.schiri = mal;
@@ -285,7 +298,7 @@ test("„Schiri, Brille!“ braucht einen Anlass", () => {
 
 test("Auf der Tribüne sind alle Rufe weg", () => {
   for (let n = 0; n < 200; n++) {
-    const { m, x } = n ? { ...partie.letzte } : (partie.letzte = partie());
+    const { m, x } = n ? { ...partie.letzte } : (partie.letzte = kopie());
     Object.assign(x, { rufe: RUFE_PRO_SPIEL, gerufen: {}, tribuene: false });
     rufe(m, x, "schiri");
     if (!x.tribuene) continue;
@@ -295,17 +308,40 @@ test("Auf der Tribüne sind alle Rufe weg", () => {
   assert.fail("Der Schiri war 200-mal schwerhörig");
 });
 
-test("Ansprache wirkt einmal, nach Spielstand, und alle Antworten haben Texte", () => {
-  const lage = (k, d) => {
-    const { m, i, x } = partie();
-    m.g[i] = 2 + d;
-    m.g[1 - i] = 2;
-    assert.ok(halteAnsprache(m, x, k).t);
+test("Ansprachen: passend hilft, unpassend verpufft oder schadet, nie fest", () => {
+  const rede = (k, d, vorbereiten = () => {}) => {
+    const { m, i, x, y } = kopie();
+    m.g[i] = 3 + d;
+    m.g[1 - i] = 3;
+    vorbereiten(x, y);
+    const a = halteAnsprache(m, x, k);
+    assert.ok(a.t && !/undefined|[{}]/.test(a.t + a.kurz), a.t);
+    assert.ok(a.kurz.length <= 36, a.kurz);
     assert.equal(halteAnsprache(m, x, k), null);
-    return stimmwirkung(x);
+    return stimmwirkung(x) - 1;
   };
-  assert.ok(lage("loben", 1) > 1 && lage("loben", -1) < 1);
-  assert.ok(lage("eimer", -1) > 1 && lage("eimer", 1) < 1);
+  for (let n = 0; n < 40; n++) {
+    assert.ok(rede("loben", 1) > 0 && rede("loben", -2) < 0);
+    assert.ok(rede("eimer", -1) > 0 && rede("eimer", 1) < 0);
+    assert.ok(rede("warnen", 3) > 0 && rede("warnen", -1) < 0);
+    assert.equal(rede("warnen", 0), 0);
+    assert.ok(rede("tafel", 0, (x) => (x.tac.sw = x.c.tac.sw === "kurz" ? "lang" : "kurz")) > 0);
+    assert.ok(rede("tafel", 3) < 0);
+    rede("tee", 0, (x) => x.c.pl.forEach((p) => (p.fit = [60, 78, 88, 99][n % 4])));
+  }
+  const schweigen = Array.from({ length: 200 }, () => rede("schweigen", 0));
+  assert.ok(schweigen.some((k) => k > 0.03) && schweigen.some((k) => k < -0.02) && schweigen.includes(0));
+  assert.ok(new Set(schweigen).size > 50, "Jedes Mal anders stark");
+});
+
+test("Jeder Text für Ansprachen kann vorkommen", () => {
+  const toene = ["gut", "matt", "nix", "schlecht"],
+    lagen = ["", "fuehrung", "remis", "rueckstand"];
+  for (const q of Object.keys(SPIELTEXTE).filter((k) => k.startsWith("rede")))
+    assert.ok(
+      Object.keys(RUFE.ansprachen).some((k) => toene.some((t) => lagen.some((l) => q === "rede" + k + t + l || q === "rede" + t))),
+      q,
+    );
 });
 
 test("Spielstand ohne Spielweisen bekommt welche", () => {

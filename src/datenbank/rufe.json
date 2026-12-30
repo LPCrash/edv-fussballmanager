@@ -1,15 +1,54 @@
 {
   "rufe": {
-    "auf": { "name": "Auf geht’s!", "wirkung": "Bei Rückstand, am besten gleich nach einem Gegentor" },
-    "ruhig": { "name": "Ruhig, Männer!", "wirkung": "Bei knapper Führung oder vielen Verwarnten" },
-    "schiesst": { "name": "Schießt doch mal!", "wirkung": "Wenn lange nichts aufs Tor kam. Mehr, aber schlechtere Schüsse" },
-    "dicht": { "name": "Hinten dicht!", "wirkung": "Bei Führung, vor allem spät und mit „Mauern“" },
-    "lauft": { "name": "Lauft, ihr Graupen!", "wirkung": "Mit frischen Beinen, am besten mit „Pressing“. Kostet danach Kraft" },
-    "schiri": { "name": "Schiri, Brille!", "wirkung": "Kurz nach einer Karte oder einem Elfmeter gegen dich. Tribünengefahr!" }
+    "auf": {
+      "name": "Auf geht’s!",
+      "wirkung": "Bei Rückstand, am besten gleich nach einem Gegentor"
+    },
+    "ruhig": {
+      "name": "Ruhig, Männer!",
+      "wirkung": "Bei knapper Führung oder vielen Verwarnten"
+    },
+    "schiesst": {
+      "name": "Schießt doch mal!",
+      "wirkung": "Wenn lange nichts aufs Tor kam. Mehr, aber schlechtere Schüsse"
+    },
+    "dicht": {
+      "name": "Hinten dicht!",
+      "wirkung": "Bei Führung, vor allem spät und mit „Mauern“"
+    },
+    "lauft": {
+      "name": "Lauft, ihr Graupen!",
+      "wirkung": "Mit frischen Beinen, am besten mit „Pressing“. Kostet danach Kraft"
+    },
+    "schiri": {
+      "name": "Schiri, Brille!",
+      "wirkung": "Kurz nach Karte, Elfer oder Fehlpfiff gegen dich. Tribünengefahr!"
+    }
   },
   "ansprachen": {
-    "loben": { "name": "Loben", "wirkung": "Für knappe Führungen und tapfere Außenseiter" },
-    "tee": { "name": "Tee trinken", "wirkung": "Frische Beine, nie verkehrt" },
-    "eimer": { "name": "Eimer treten", "wirkung": "Für Rückstände und müde Favoriten" }
+    "loben": {
+      "name": "Loben",
+      "wirkung": "Für knappe Führungen und tapfere Außenseiter"
+    },
+    "tee": {
+      "name": "Tee trinken",
+      "wirkung": "Für müde Beine, nie verkehrt"
+    },
+    "eimer": {
+      "name": "Eimer treten",
+      "wirkung": "Bei Rückstand und für müde Favoriten"
+    },
+    "tafel": {
+      "name": "Taktiktafel",
+      "wirkung": "Wenn der Gegner dich ausgerechnet hat oder du umstellst"
+    },
+    "warnen": {
+      "name": "Warnen",
+      "wirkung": "Gegen Leichtsinn, vor allem bei hoher Führung"
+    },
+    "schweigen": {
+      "name": "Kabine verlassen",
+      "wirkung": "Nichts sagen und gehen. Sie raufen sich zusammen, oder die Stimmung kippt"
+    }
   }
 }

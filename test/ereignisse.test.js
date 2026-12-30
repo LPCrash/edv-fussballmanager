@@ -22,11 +22,11 @@ function klopfe(S, h, i) {
 }
 
 test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => {
-  const namen = ["p", "q", "m", "r", "v", "sponsor", "platz", "alter", "tore", "gelb", "geld"],
-    felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q"],
+  const namen = ["p", "q", "m", "r", "v", "sponsor", "platz", "alter", "tore", "gelb", "geld", "s", "g", "f", "taktik"],
+    felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q", "system", "schiri", "zettel"],
     spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb", "ks", "neu", "weg"],
     bedingungen =
-      "rd vorb winter folge platz kasse serie liga pokal finale fan heim preis mehrere sponsor person posten spieler".split(" "),
+      "rd vorb winter folge platz kasse serie liga pokal finale fan heim preis mehrere sponsor person posten spieler taktik schiri fehler gegner".split(" "),
     texte = new Set();
   for (const e of EREIGNISSE) {
     assert.ok(!texte.has(e.text), e.text);
@@ -51,7 +51,11 @@ test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => 
     assert.equal(alles.includes("{m}"), !!(w.person || w.posten), e.text);
     assert.ok(!alles.includes("{r}") || w.mehrere, e.text);
     assert.ok(!alles.includes("{sponsor}") || w.sponsor, e.text);
+    assert.ok(!alles.includes("{s}") || w.schiri, e.text);
+    assert.ok(!alles.includes("{g}") || w.gegner, e.text);
     for (const a of e.antworten) {
+      const ab = a.spaeter?.faelle;
+      if (ab) assert.ok(ab.some((f) => !f.wenn) || ab.length > 1, e.text);
       assert.ok(a.knopf.length <= 32, a.knopf);
       assert.ok(a.ergebnis || a.faelle.every((f) => f.ergebnis), e.text);
       const s = a.spaeter;
@@ -78,7 +82,7 @@ test("Jede Antwort lässt sich geben, kein Platzhalter bleibt übrig", () => {
   for (let i = 0; i < EREIGNISSE.length; i++)
     for (const nr of [1, 2]) {
       klopfe(S, h, i);
-      Object.assign(h.ev.n, { sponsor: "S", platz: 1, alter: 30, tore: 9, gelb: 3 });
+      Object.assign(h.ev.n, { s: "Schiri", g: "G", f: "4-2-4", taktik: "X", sponsor: "S", platz: 1, alter: 30, tore: 9, gelb: 3 });
       beantworte(S, h, nr);
       const t = ereignistexte(S, h);
       assert.doesNotMatch(

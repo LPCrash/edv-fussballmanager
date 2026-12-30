@@ -12,6 +12,21 @@ export const beginneTorzaehler = (S) => {
   S.torzaehler = S.season;
 };
 
+/** Was ein Tor in Minute `min` bedeutet; `df` ist der Vorsprung danach. */
+export const torbedeutung = (min, df) =>
+  (min > 84 && Math.abs(df) < 2 ? "Spät! " : "") +
+  (!df
+    ? "Der Ausgleich"
+    : df === 1
+      ? "Die Führung"
+      : df === -1
+        ? "Der Anschluss"
+        : df < 0
+          ? "Ergebniskosmetik"
+          : df === 2
+            ? "Zwei Tore Vorsprung"
+            : "Jetzt wird es ein Torfestival");
+
 /** Verbucht ein Tor von `p` aus der Mannschaft `x`. Liefert seine laufende Nummer im Wettbewerb oder
     null, wenn sie nicht sicher ist. */
 function verbuche(S, m, x, p) {

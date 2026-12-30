@@ -1,6 +1,8 @@
 /* „Es klopft“: Ereignisse im Büro passend zur Lage auswählen, Antworten buchen, Spätfolgen auslösen.
    Texte, Bedingungen und Wirkungen stehen in `ereignisse.json`. */
-import { EREIGNISSE } from "../datenbank/index.js";
+import { EREIGNISSE, FORMATIONEN } from "../datenbank/index.js";
+import { beschreibeTaktik } from "./spielweise.js";
+import { irgendeinSchiri, schiriname } from "./schiri.js";
 import { buche } from "./finanzen.js";
 import { istFinalwoche, naechstesKonto } from "./europa.js";
 import { sperre } from "./karten.js";
@@ -43,6 +45,11 @@ const imPokal = (S, k, club) => {
   return !!e && e.sieger == null && e.runden.at(-1).some((p) => p.a === club || p.b === club);
 };
 
+function ligagegner(S, h) {
+  const p = ligaVon(S, h.club).fx[S.rd]?.find((q) => q.includes(h.club));
+  return p?.find((ci) => ci !== h.club);
+}
+
 /** Jede Bedingung aus `wenn`; alle angegebenen müssen erfüllt sein. */
 const BEDINGUNGEN = {
   rd: (S, h, [von, bis]) => S.rd >= von && S.rd <= bis,
@@ -76,6 +83,17 @@ const BEDINGUNGEN = {
   sponsor: (S, h) => S.clubs[h.club].sp != null,
   person: (S, h, w) => Object.values(h.mit || {}).includes(w),
   posten: (S, h, w) => !!mitarbeiterAuf(h, w),
+  /* Übliche Taktik des Vereins, zum Beispiel { aus: [1, 2] } */
+  taktik: (S, h, w) => Object.entries(w).every(([k, werte]) => werte.includes(S.clubs[h.club].tac[k] ?? 0)),
+  /* Ein Schiri fürs nächste Ligaspiel */
+  schiri: (S) => !!S.schiris?.length && S.rd < SPIELTAGE,
+  /* Im letzten Spiel gab es eine Fehlentscheidung: „opfer“ oder „nutzen“ */
+  fehler: (S, h, w) => h.fehler === w,
+  /* Der nächste Gegner in der Liga ist ein Computerverein */
+  gegner: (S, h) => {
+    const ci = ligagegner(S, h);
+    return ci != null && !S.hum.some((x) => x.club === ci);
+  },
   spieler: (S, h, w) => passendeSpieler(S.clubs[h.club], w).length > 0,
 };
 
@@ -99,10 +117,12 @@ const passendeSpieler = (c, w = {}) =>
 const zeitFuerFolgen = (S, e) =>
   e.antworten.every((a) => !a.spaeter || S.rd + a.spaeter.wochen[1] < SPIELTAGE);
 
+const gilt = (S, h, wenn) => Object.entries(wenn || {}).every(([k, w]) => BEDINGUNGEN[k](S, h, w));
+
 const passt = (S, h, e) =>
   /* In der Vorbereitung nur, was dorthin gehört */
   (!S.vorb || !!(e.wenn?.vorb || e.wenn?.winter)) &&
-  Object.entries(e.wenn || {}).every(([k, w]) => BEDINGUNGEN[k](S, h, w)) &&
+  gilt(S, h, e.wenn) &&
   zeitFuerFolgen(S, e);
 
 /* ---------- Auswahl ---------- */
@@ -135,6 +155,10 @@ function richteEin(S, h, i) {
       .map((k) => mitarbeiterAuf(h, k))
       .find((x) => x && (x.id === e.wenn?.person || x.posten === e.wenn?.posten)),
     r = waehle(S.hum.filter((x) => x !== h));
+  if (e.wenn?.schiri) h.schiri = { i: irgendeinSchiri(S), rd: S.rd, saison: S.season, laune: 0 };
+  const gegner = S.clubs[ligagegner(S, h)],
+    /* Ein System, das die Mannschaft gerade nicht spielt */
+    f = waehle(Object.keys(FORMATIONEN).filter((k) => k !== c.tac.f));
   return {
     i,
     p: p.id,
@@ -144,6 +168,9 @@ function richteEin(S, h, i) {
       q: q.n,
       m: m?.name,
       r: r?.n,
+      s: e.wenn?.schiri && schiriname(h.schiri.i),
+      g: gegner?.n,
+      f,
       v: c.n,
       sponsor: c.sp?.name,
       platz: tabellenplatz(S, h.club),
@@ -175,7 +202,7 @@ export function neueEreigniswoche(S, h) {
   for (const f of faellig) {
     const { ereignis, faelle } = EREIGNISSE[f.i].antworten[f.a - 1].spaeter;
     if (!ereignis) {
-      const fall = waehleFall(faelle);
+      const fall = waehleFall(faelle.filter((x) => gilt(S, h, x.wenn)));
       h.news.push(fuelle(S, h, fall.meldung, f.n, fall.wirkung));
       wende(S, h, fall.wirkung, f);
     } else if (h.ev) h.folgen.push({ ...f, rd: S.rd + 1 });
@@ -253,7 +280,8 @@ function wendeAufSpielerAn(S, h, p, w) {
   if (w.neu) lerneFaehigkeit(p, w.neu);
 }
 
-/** Bucht eine Wirkung: Geld, Stimmung, Mannschaft, Eingespieltheit, Eintritt und die Spieler p und q. */
+/** Bucht eine Wirkung: Geld, Stimmung, Mannschaft, Eingespieltheit (`system` im System {f}), Laune des Schiris,
+    Eintritt und die Spieler p und q. `zettel` verrät, was der nächste Gegner spielt. */
 function wende(S, h, w, wer) {
   if (!w) return;
   const c = S.clubs[h.club],
@@ -262,6 +290,9 @@ function wende(S, h, w, wer) {
   for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k], "Ereignis im Büro");
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);
+  if (w.system) c.eing[wer.n.f] = +begrenze(c.eing[wer.n.f] + w.system, 20, 100).toFixed(1);
+  if (w.schiri && h.schiri) h.schiri.laune = w.schiri;
+  if (w.zettel && h.geg) wer.n.taktik = `${h.geg.f} ${beschreibeTaktik({ ...h.geg, ein: 0 })}`;
   if (w.preis) c.price = begrenze(c.price + w.preis, 5, 35);
   wendeAufSpielerAn(S, h, spielerVon(c, wer.p), w.p);
   wendeAufSpielerAn(S, h, spielerVon(c, wer.q), w.q);

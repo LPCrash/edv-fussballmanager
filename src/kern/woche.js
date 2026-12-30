@@ -19,6 +19,7 @@ import {
   spieltagszeilen,
 } from "./finanzen.js";
 import { letzteSpiele, neueEreigniswoche, zieheEreignis } from "./ereignisse.js";
+import { fehlerbericht } from "./schiri.js";
 import { spielanteile, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
@@ -194,7 +195,7 @@ export function schliesseSpieltagAb(S, day) {
       if (rk === 1 && S.rd === SPIELTAGE - 1) stelleInSchrank(S, h, m.wb);
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
-      h.news = [schlagzeile(d, c, o, h), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
+      h.news = [schlagzeile(d, c, o, h), ...fehlerbericht(m, i), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
       if (c.cash < 0)
@@ -344,6 +345,7 @@ export function schliesseEuropawocheAb(S, d) {
       );
       h.news = [
         ...(sensation || (finale ? finalbericht(m, { gewonnen: w === i, c, o, h, pokal: pokal.name }) : [schlagzeile(tore, c, o, h)])),
+        ...fehlerbericht(m, i),
         ...geuebt,
       ];
       bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
