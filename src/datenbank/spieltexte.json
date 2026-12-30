@@ -444,6 +444,13 @@
     "{n} dreht die Tafel um und fängt neu an: {g} jetzt {x}.",
     "{n} zählt nach, zählt noch mal nach: Jetzt spielt {g} {x}."
   ],
+  "coduell": [
+    "{n} hat etwas entdeckt. Laut sagen? Lieber nicht, {g} hört mit.",
+    "{n} legt dir einen gefalteten Zettel auf die Trainerbank. {g} schielt schon.",
+    "{n} zwinkert auffällig unauffällig Richtung Trainerbank.",
+    "{n} hustet ein Codewort. Die Lösung liegt auf der Trainerbank.",
+    "{n} hält sich beim Reden die Hand vor den Mund. Mehr auf der Trainerbank."
+  ],
   "coratlos": [
     "{n} kratzt sich am Kopf. Entweder ist das ein Geheimplan oder gar keiner.",
     "{n} murmelt: „Die spielen Fußball. Mehr weiß ich noch nicht.“",

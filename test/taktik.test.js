@@ -7,7 +7,7 @@ import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { denkeNach } from "../src/kern/gegnertrainer.js";
 import { RUFE_PRO_SPIEL, halteAnsprache, merkeAnlass, rufe, stimmwirkung, verhalle, waereFalsch } from "../src/kern/rufe.js";
 import { mannschaftswerte, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
-import { chancenfaktor, mittelGegen, planDesComputers } from "../src/kern/spielweise.js";
+import { beschreibeTaktik, chancenfaktor, mittelGegen, planDesComputers } from "../src/kern/spielweise.js";
 
 function partie() {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]);
@@ -90,6 +90,21 @@ test("Der Scout meldet das Übliche, meistens spielt der Gegner auch so", () => 
     }
   }
   assert.ok(wieGemeldet > N * 0.7 && wieGemeldet < N * 0.9, `${wieGemeldet} von ${N}`);
+});
+
+test("Im Duell zweier Manager verrät der Co-Trainer auf dem Schirm nichts", () => {
+  const { S, m, x, y } = partie();
+  y.hu = true;
+  S.hum[0].mit = { co: MITARBEITER.personen.find((p) => p.posten === "co" && p.koennen === 3).id };
+  for (let n = 0; n < 30; n++) {
+    x.erkannt = undefined;
+    let zeilen = [];
+    while (!zeilen.length) zeilen = beobachte(S, m, 1);
+    const alles = zeilen[0].t + zeilen[0].kurz.t;
+    assert.ok(!alles.includes(y.tac.f) && !alles.includes(beschreibeTaktik(y.tac)), alles);
+    assert.ok(!/[{}]/.test(alles), alles);
+    assert.equal(x.hinweise.at(-1).f, y.tac.f, "steht auf der Trainerbank");
+  }
 });
 
 test("Der Co-Trainer erkennt die Taktik irgendwann, der bessere früher", () => {

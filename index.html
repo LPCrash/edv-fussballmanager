@@ -5423,7 +5423,7 @@ button.breit {
       ],
       "4-2-4": [
         "Zwei Mann im Mittelfeld von {v}. Beide winken um Hilfe.",
-        "{v} mit vier Spitzen. Der Co-Trainer betet leise.",
+        "{v} mit vier Spitzen. Der Torwart betet leise.",
         "Zwischen Abwehr und Angriff von {v} wächst Klee."
       ]
     },
@@ -7339,6 +7339,13 @@ button.breit {
       "{n} verschluckt sich am Tee: {g} hat umgestellt auf {x}!",
       "{n} dreht die Tafel um und fängt neu an: {g} jetzt {x}.",
       "{n} zählt nach, zählt noch mal nach: Jetzt spielt {g} {x}."
+    ],
+    coduell: [
+      "{n} hat etwas entdeckt. Laut sagen? Lieber nicht, {g} hört mit.",
+      "{n} legt dir einen gefalteten Zettel auf die Trainerbank. {g} schielt schon.",
+      "{n} zwinkert auffällig unauffällig Richtung Trainerbank.",
+      "{n} hustet ein Codewort. Die Lösung liegt auf der Trainerbank.",
+      "{n} hält sich beim Reden die Hand vor den Mund. Mehr auf der Trainerbank."
     ],
     coratlos: [
       "{n} kratzt sich am Kopf. Entweder ist das ein Geheimplan oder gar keiner.",
@@ -15960,7 +15967,7 @@ button.breit {
     return m.s.flatMap((x, i) => {
       const h = x.hu && S.hum.find((q) => q.club === x.ci), y = m.s[1 - i];
       if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
-      const neu = !!x.erkannt;
+      const duell = y.hu, neu = !!x.erkannt;
       x.erkannt = { f: y.tac.f, sw: y.tac.sw, aus: y.tac.aus, ein: y.tac.ein };
       (x.hinweise ??= []).push({ min, ...x.erkannt });
       return [
@@ -15971,8 +15978,8 @@ button.breit {
           w: 2600,
           dauer: 2,
           hinweis: true,
-          ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
-          kurz: { t: `Co-Trainer: ${y.tac.f} ${beschreibeTaktik(y.tac)}`, teile: null }
+          ...spruch(duell ? "coduell" : neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
+          kurz: { t: duell ? "Co-Trainer: Zettel liegt auf der Bank" : `Co-Trainer: ${y.tac.f} ${beschreibeTaktik(y.tac)}`, teile: null }
         }
       ];
     });
@@ -18471,7 +18478,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.15.7"
+    version: "0.2.15.8"
   };
 
   // src/version.js

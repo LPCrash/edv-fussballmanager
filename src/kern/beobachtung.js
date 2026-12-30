@@ -91,14 +91,16 @@ function spruch(sorte, name, x, y, seite, sichtbar) {
 }
 
 /** Jede Minute schaut der Co-Trainer jedes Managers hin. Erkennt er etwas Neues, merkt er es sich in
-    `x.erkannt` und sagt Bescheid. Nach jeder Umstellung des Gegners fängt er von vorn an.
+    `x.erkannt` und sagt Bescheid. Spielen zwei Manager gegeneinander, schauen beide auf denselben Schirm:
+    Dann verrät die Zeile nichts, die Taktik steht nur auf der Trainerbank. Nach jeder Umstellung des Gegners fängt er von vorn an.
     Liefert Tickerzeilen. */
 export function beobachte(S, m, min) {
   return m.s.flatMap((x, i) => {
     const h = x.hu && S.hum.find((q) => q.club === x.ci),
       y = m.s[1 - i];
     if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
-    const neu = !!x.erkannt;
+    const duell = y.hu,
+      neu = !!x.erkannt;
     x.erkannt = { f: y.tac.f, sw: y.tac.sw, aus: y.tac.aus, ein: y.tac.ein };
     (x.hinweise ??= []).push({ min, ...x.erkannt });
     return [
@@ -109,8 +111,8 @@ export function beobachte(S, m, min) {
         w: 2600,
         dauer: 2,
         hinweis: true,
-        ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
-        kurz: { t: `Co-Trainer: ${y.tac.f} ${beschreibeTaktik(y.tac)}`, teile: null },
+        ...spruch(duell ? "coduell" : neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
+        kurz: { t: duell ? "Co-Trainer: Zettel liegt auf der Bank" : `Co-Trainer: ${y.tac.f} ${beschreibeTaktik(y.tac)}`, teile: null },
       },
     ];
   });
