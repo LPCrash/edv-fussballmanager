@@ -16,7 +16,7 @@ const { neueSaison, neuesSpiel } = await import("../src/kern/liga.js"),
   { spieleMinute, starteSpieltag } = await import("../src/kern/spielberechnung.js"),
   { schliesseEuropawocheAb, schliesseSpieltagAb } = await import("../src/kern/woche.js"),
   { packePartie, entpackePartie } = await import("../src/kern/unterbrechung.js"),
-  { vergissPokaltore, zaehleTor } = await import("../src/kern/torzaehler.js"),
+  { vergissPokaltore, zaehleTor, zaehleTorflaute } = await import("../src/kern/torzaehler.js"),
   { zuschauerspruch } = await import("../src/kern/zuschauer.js");
 
 const eintritt = (h) => h.bill?.find((z) => z[2] === "eintritt");
@@ -142,4 +142,30 @@ test("Im Pokal steht die Runde oben beim Pokalnamen", async () => {
   assert.equal(titel("L", { einzeln: false, hin: null }), "ESC-Pokal, Achtelfinale, Hinspiel");
   assert.equal(titel("L", { einzeln: false, hin: [1, 2] }), "ESC-Pokal, Achtelfinale, Rückspiel");
   assert.equal(wettbewerb({ wb: "d1" }), `1. Liga, ${S.rd + 1}. Spieltag`);
+});
+
+test("Der Knoten platzt nur bei Mittelfeld und Sturm nach einer Torflaute", () => {
+  const S = { season: 2, torzaehler: 2 },
+    knoten = /Knoten ist geplatzt/,
+    fall = (pos, spiele) => {
+      const p = { id: 7, pos, g: 0 },
+        x = { hu: true, played: new Set([7]), c: { pl: [p, { id: 8, pos }] } },
+        tor = (n = 1) => zaehleTor(S, { wb: "d1" }, x, p, n, true);
+      for (let i = 0; i < spiele; i++) zaehleTorflaute(x);
+      return { p, x, tor };
+    };
+  for (let i = 0; i < 20; i++) assert.doesNotMatch(fall("S", 0).tor(), knoten, "Erster Spieltag");
+  assert.doesNotMatch(fall("S", 4).tor(), knoten);
+  assert.doesNotMatch(fall("M", 7).tor(), knoten);
+  assert.match(fall("M", 8).tor(), knoten);
+  for (const pos of "TA") assert.doesNotMatch(fall(pos, 30).tor(), knoten);
+
+  const { p, x, tor } = fall("S", 5);
+  assert.equal(x.c.pl[1].ot, undefined, "Wer nicht spielt, hat keine Torflaute");
+  assert.equal(tor(), "Sein 1. Saisontor in der Liga. Der Knoten ist geplatzt!");
+  assert.equal(tor(2), "Sein 2. Saisontor in der Liga");
+  zaehleTorflaute(x);
+  assert.equal(p.ot, 0);
+  for (let i = 0; i < 5; i++) zaehleTorflaute(x);
+  assert.equal(tor(), "Sein 3. Saisontor in der Liga. Der Knoten ist geplatzt!", "Auch später in der Saison");
 });

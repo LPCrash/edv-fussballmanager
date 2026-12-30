@@ -8306,11 +8306,11 @@ button.breit {
     liga: "Sein {n}. Saisontor in der Liga",
     pokal: "Sein {n}. Tor im {p}",
     erstes: [
-      "Der Knoten ist geplatzt!",
       "Das Konto ist eröffnet.",
       "Seine Oma ist stolz.",
       "Das Jubeln übt er noch."
     ],
+    knoten: ["Der Knoten ist geplatzt!"],
     rund: {
       "10": ["Nummer 10! Der Zeugwart bestellt größere Schuhe."],
       "20": ["Nummer 20! Das Tornetz verlangt Schmerzensgeld."],
@@ -9646,12 +9646,18 @@ button.breit {
       if (m.g[i]) for (const p of c.pl) (p.gp ??= {})[m.wb] = null;
     });
   }
+  var TORFLAUTE = { M: 8, S: 5 };
+  function zaehleTorflaute(x) {
+    for (const p of x.c.pl) if (TORFLAUTE[p.pos] && x.played?.has(p.id)) p.ot = (p.ot ?? 0) + 1;
+  }
   function zaehleTor(S, m, x, p, imSpiel, sichtbar) {
-    const n = verbuche(S, m, x, p);
+    const n = verbuche(S, m, x, p), knoten = p.ot >= TORFLAUTE[p.pos];
+    if (TORFLAUTE[p.pos]) p.ot = -1;
     if (!sichtbar) return "";
     const satz = n && torzaehler_default[m.pokal ? "pokal" : "liga"].replace("{n}", n).replace("{p}", pokale_default[m.wb]?.name), extra = torzaehler_default.imSpiel[imSpiel] || torzaehler_default.rund[n];
     if (extra) return waehleFrisch(extra);
-    return n === 1 ? `${satz}. ${waehleFrisch(torzaehler_default.erstes)}` : satz || "";
+    const spruch3 = knoten ? torzaehler_default.knoten : n === 1 && torzaehler_default.erstes;
+    return [satz, spruch3 && waehleFrisch(spruch3)].filter(Boolean).join(". ");
   }
 
   // src/kern/vorsaison.js
@@ -12677,6 +12683,7 @@ button.breit {
       });
       kartenImSommer(p);
       delete p.gp;
+      delete p.ot;
       delete p.ausfall;
       delete p.praxis;
       return p;
@@ -13391,6 +13398,7 @@ button.breit {
         vergissTraining(c);
         erhole(c, x.played, Math.sign(d));
         const zurueck = begruesseRueckkehrer(gesund.get(c), chef && milderung(chef), versorgt.get(x.ci));
+        zaehleTorflaute(x);
         const geuebt = [...chef?.geuebt || [], ...verarbeiteErlebnisse(x, d, m.g[1 - i])];
         if (!chef) pendleUebung(c);
         vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
@@ -13504,6 +13512,7 @@ button.breit {
       const w = siegerVon(m), pokal = pokale_default[m.wb], nr = runden[m.wb], finale = S.eu[m.wb].sieger != null, national = m.wb === "P";
       if (m.s.some((x) => x.hu)) m.zu ??= pokalzuschauer(m, nr);
       m.s.forEach((x, i) => {
+        zaehleTorflaute(x);
         const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
         if (!x.hu) return;
         const c = x.c, h = S.hum.find((q) => q.club === x.ci), o = m.s[1 - i].c, tore = m.g[i] - m.g[1 - i], chancen = erwartung(S, x.ci, m.s[1 - i].ci, 0), b = [], sensation = w != null && !finale && istSensation(S, m.wb, m.s[w].ci, m.s[1 - w].ci) && sensationsbericht(S, m, w, h, w === i);

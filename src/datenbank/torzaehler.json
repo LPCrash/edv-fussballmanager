@@ -2,11 +2,11 @@
   "liga": "Sein {n}. Saisontor in der Liga",
   "pokal": "Sein {n}. Tor im {p}",
   "erstes": [
-    "Der Knoten ist geplatzt!",
     "Das Konto ist eröffnet.",
     "Seine Oma ist stolz.",
     "Das Jubeln übt er noch."
   ],
+  "knoten": ["Der Knoten ist geplatzt!"],
   "rund": {
     "10": ["Nummer 10! Der Zeugwart bestellt größere Schuhe."],
     "20": ["Nummer 20! Das Tornetz verlangt Schmerzensgeld."],

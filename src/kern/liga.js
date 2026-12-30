@@ -236,6 +236,7 @@ function altereKader(c, manager) {
     });
     kartenImSommer(p);
     delete p.gp;
+    delete p.ot;
     delete p.ausfall;
     delete p.praxis;
     return p;

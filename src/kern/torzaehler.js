@@ -33,13 +33,26 @@ export function vergissPokaltore(S, m) {
   });
 }
 
+/** Nach so vielen Pflichtspielen ohne Tor platzt beim nächsten der Knoten. Von Torwart und Abwehr erwartet
+    niemand Tore. */
+const TORFLAUTE = { M: 8, S: 5 };
+
+/** Nach dem Abpfiff: Wer gespielt und nicht getroffen hat, ist wieder ein Spiel länger ohne Tor.
+    `p.ot` zählt diese Spiele, -1 heißt: hat in diesem Spiel getroffen. */
+export function zaehleTorflaute(x) {
+  for (const p of x.c.pl) if (TORFLAUTE[p.pos] && x.played?.has(p.id)) p.ot = (p.ot ?? 0) + 1;
+}
+
 /** Zählt ein Tor und liefert die Zeile für die Torszene, manchmal leer. `imSpiel` ist die Zahl seiner Tore
     in dieser Partie, dieses eingeschlossen. Ohne Zuschauer am Bildschirm (`sichtbar` falsch) wird nur gezählt. */
 export function zaehleTor(S, m, x, p, imSpiel, sichtbar) {
-  const n = verbuche(S, m, x, p);
+  const n = verbuche(S, m, x, p),
+    knoten = p.ot >= TORFLAUTE[p.pos];
+  if (TORFLAUTE[p.pos]) p.ot = -1;
   if (!sichtbar) return "";
   const satz = n && TORZAEHLER[m.pokal ? "pokal" : "liga"].replace("{n}", n).replace("{p}", POKALE[m.wb]?.name),
     extra = TORZAEHLER.imSpiel[imSpiel] || TORZAEHLER.rund[n];
   if (extra) return waehleFrisch(extra);
-  return n === 1 ? `${satz}. ${waehleFrisch(TORZAEHLER.erstes)}` : satz || "";
+  const spruch = knoten ? TORZAEHLER.knoten : n === 1 && TORZAEHLER.erstes;
+  return [satz, spruch && waehleFrisch(spruch)].filter(Boolean).join(". ");
 }
