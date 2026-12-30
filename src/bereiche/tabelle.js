@@ -6,6 +6,7 @@ import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
 import { LIGEN, POKALE } from "../datenbank/index.js";
 import { ligadatum } from "../kern/kalender.js";
 import { saisonspiele } from "../kern/saisonspiele.js";
+import { besuchstext } from "../kern/zuschauer.js";
 import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
@@ -37,6 +38,7 @@ function gezeigteSaison() {
       laufend: true,
       ligen: S.ligen,
       eu: gezogenePokale(S),
+      besuch: S.besuch,
       hum,
       davor: S.vor,
     };
@@ -435,7 +437,7 @@ const AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] },
 /** Ein Spiel in zwei Zeilen: Datum und Wettbewerb, darunter Ort, Gegner und Ergebnis. */
 function spielzeile(s) {
   const [farbe, wort] = AUSGANG[s.ausgang] || ["", ""];
-  return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b></div>`;
+  return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b>${s.besuch ? `<small class="besuch">Zuschauer: ${besuchstext(...s.besuch)}</small>` : ""}</div>`;
 }
 
 function ansichtSpiele() {
@@ -457,7 +459,7 @@ function ansichtSpiele() {
   const spiele = saisonspiele(blatt, club),
     gespielt = spiele.filter((s) => s.erg),
     offen = spiele.filter((s) => !s.erg);
-  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
+  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
 }
 
 /* ---------- Ehrentafel ---------- */

@@ -81,6 +81,8 @@ export function packeSaison(S, { tab, ...vor }) {
     hum: S.hum.map((h) => [h.club, h.n]),
     ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
     eu: packePokale(S.eu),
+    /* Zuschauer und Plätze der Partien mit Manager, siehe `merkeBesuch` */
+    ...(S.besuch && { besuch: S.besuch }),
     /* Termine der 1. Runde im deutschen Pokal und der Endspiele, siehe `pokaltermine` */
     ...(S.eu?.P?.frueh && { frueh: 1 }),
     ...(S.eu?.P?.spaet && { spaet: 1 }),

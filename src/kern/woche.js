@@ -43,7 +43,7 @@ import { finalbericht } from "./finale.js";
 import { stelleInSchrank } from "./schrank.js";
 import { bereiteFeiernVor } from "./saisonfeier.js";
 import { istSensation, sensationsbericht } from "./sensation.js";
-import { ligazuschauer, pokalzuschauer, zuschauertext } from "./zuschauer.js";
+import { ligazuschauer, merkeBesuch, pokalzuschauer, zuschauertext } from "./zuschauer.js";
 import { planeGegner } from "./beobachtung.js";
 import { beginneWinter } from "./vorbereitung.js";
 import {
@@ -147,6 +147,7 @@ export function schliesseSpieltagAb(S, day) {
   }
   /* Fehlt in Spielen, die vor 0.2.14 begonnen haben */
   for (const m of day) if (m.s.some((x) => x.hu)) m.zu ??= ligazuschauer(S, m);
+  for (const m of day) merkeBesuch(S, m);
   const fehlten = fehlendeLieblinge(S);
   for (const h of S.hum) delete S.clubs[h.club].gruende;
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
@@ -300,6 +301,7 @@ export function schliesseEuropawocheAb(S, d) {
       finale = S.eu[m.wb].sieger != null,
       national = m.wb === "P";
     if (m.s.some((x) => x.hu)) m.zu ??= pokalzuschauer(m, nr);
+    merkeBesuch(S, m);
     m.s.forEach((x, i) => {
       zaehleTorflaute(x);
       const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);

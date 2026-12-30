@@ -69,7 +69,7 @@ test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
     if (!m.neutral) assert.equal(naechstes.ort, heim ? "H" : "A");
     assert.equal(naechstes.datum, S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1));
     kommend++;
-    gespielt.push([m.wb, [...m.g]]);
+    gespielt.push([m.wb, [...m.g], [m.zu, m.neutral ? 70000 : m.s[0].c.cap]]);
     if (S.europawoche) schliesseEuropawocheAb(S, d);
     else schliesseSpieltagAb(S, d);
     zumEndspiel(S);
@@ -78,9 +78,17 @@ test("Saisonspiele stimmen mit allen gespielten Partien überein", () => {
   const fertig = saisonspiele(S, S.hum[0].club);
   assert.ok(kommend >= 35);
   assert.deepEqual(
-    fertig.map((s) => [s.wb, s.erg]),
+    fertig.map((s) => [s.wb, s.erg, s.besuch]),
     gespielt,
   );
+  /* Im Archiv bleiben die Zahlen stehen, die neue Saison beginnt leer */
+  const { club } = S.hum[0];
+  neueSaison(S);
+  assert.deepEqual(
+    saisonspiele(beendeteSaison(S, 1), club).map((s) => s.besuch),
+    gespielt.map((g) => g[2]),
+  );
+  assert.ok(saisonspiele(S, club).every((s) => !s.besuch));
 });
 
 test("Pokalspiele: Sieger, Rückspiel und Elfmeterschießen aus Sicht des Vereins", () => {

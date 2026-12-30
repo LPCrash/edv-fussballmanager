@@ -3,12 +3,13 @@ import { POKALE } from "../datenbank/index.js";
 import { pokaltermine, rundenname } from "./europa.js";
 import { ligadatum, pokaldatum } from "./kalender.js";
 import { ligaVon, ligadaten } from "./liga.js";
+import { besuchsname } from "./zuschauer.js";
 
 /** S, U oder N für den Verein, der `eigene` Tore schoss. `weiter` entscheidet nach Elfmeterschießen. */
 const ausgang = (eigene, fremde, weiter) =>
   eigene > fremde ? "S" : eigene < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
 
-function ligaspiele(liga, club) {
+function ligaspiele(liga, club, besuch) {
   const { name } = ligadaten(liga.id);
   return liga.fx.map((partien, k) => {
     const nr = partien.findIndex((p) => p.includes(club)),
@@ -23,6 +24,7 @@ function ligaspiele(liga, club) {
       ort: heim ? "H" : "A",
       gegner: heim ? a : h,
       erg,
+      besuch: besuch[besuchsname(liga.id, h, a)],
       zusatz: "",
       ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0]),
     };
@@ -32,7 +34,7 @@ function ligaspiele(liga, club) {
 /** `zus` nennt das Elfmeterschießen aus Sicht des Heimvereins im Hinspiel. */
 const gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
 
-function pokalspiele(k, e, club) {
+function pokalspiele(k, e, club, besuch) {
   const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
   return runden.flatMap((runde, nr) => {
     const p = runde.find((q) => q.a === club || q.b === club);
@@ -53,6 +55,7 @@ function pokalspiele(k, e, club) {
         ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
         gegner: offen ? null : p.a === club ? p.b : p.a,
         erg,
+        besuch: besuch[i ? besuchsname(k, p.b, p.a) : besuchsname(k, p.a, p.b)],
         zusatz: erg && (einzeln || i) ? (i ? gedreht(p.zus) : p.zus) : "",
         ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null),
       };
@@ -63,11 +66,13 @@ function pokalspiele(k, e, club) {
 /** Alle Spiele, deren Termin feststeht, nach Datum. Liegt eine Pokalrunde noch in der Lostrommel (`verdeckt`),
     ist `gegner` null und `ort` ein Fragezeichen. `erg` steht wie überall als Heim:Gast und ist null,
     solange nicht gespielt wurde. `ort` ist H, A oder F für ein Finale auf neutralem Platz. `saison` braucht `ligen` und
-    `eu` wie im Spielstand. */
+    `eu` wie im Spielstand. `besuch` ist [Zuschauer, Plätze] und fehlt, wenn die Partie ohne Manager lief oder vor 0.2.14.9
+    gespielt wurde. */
 export function saisonspiele(saison, club) {
-  const liga = ligaVon(saison, club);
+  const liga = ligaVon(saison, club),
+    besuch = saison.besuch || {};
   return [
-    ...(liga ? ligaspiele(liga, club) : []),
-    ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club)),
+    ...(liga ? ligaspiele(liga, club, besuch) : []),
+    ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club, besuch)),
   ].sort((a, b) => a.folge - b.folge);
 }

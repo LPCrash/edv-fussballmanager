@@ -152,7 +152,7 @@ canvas {
 }
 /* Manager, Datum und Woche: auf dem Handy drei Zeilen, deshalb ohne Abstand dazwischen */
 .head.woche {
-  row-gap: 0;
+  gap: 0 6px;
   padding-block: 6px;
 }
 .tabs {
@@ -456,6 +456,11 @@ p .me {
   column-gap: 8px;
   font-size: 16px;
   color: var(--dim);
+}
+/* Zuschauer unter dem Gegner */
+.spiel > .besuch {
+  grid-column: 2 / -1;
+  padding: 0 3px;
 }
 .spiel > span {
   justify-self: start;

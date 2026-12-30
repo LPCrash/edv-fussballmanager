@@ -158,7 +158,7 @@ canvas {
 }
 /* Manager, Datum und Woche: auf dem Handy drei Zeilen, deshalb ohne Abstand dazwischen */
 .head.woche {
-  row-gap: 0;
+  gap: 0 6px;
   padding-block: 6px;
 }
 .tabs {
@@ -462,6 +462,11 @@ p .me {
   column-gap: 8px;
   font-size: 16px;
   color: var(--dim);
+}
+/* Zuschauer unter dem Gegner */
+.spiel > .besuch {
+  grid-column: 2 / -1;
+  padding: 0 3px;
 }
 .spiel > span {
   justify-self: start;
@@ -9800,6 +9805,8 @@ button.breit {
       hum: S.hum.map((h) => [h.club, h.n]),
       ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
       eu: packePokale(S.eu),
+      /* Zuschauer und Plätze der Partien mit Manager, siehe `merkeBesuch` */
+      ...S.besuch && { besuch: S.besuch },
       /* Termine der 1. Runde im deutschen Pokal und der Endspiele, siehe `pokaltermine` */
       ...S.eu?.P?.frueh && { frueh: 1 },
       ...S.eu?.P?.spaet && { spaet: 1 },
@@ -10246,7 +10253,7 @@ button.breit {
     const arten = Object.keys(banden_default.arten), namen2 = zieheFirmen(S, banden_default.firmen, 2 * arten.length);
     return Object.fromEntries(arten.map((k, i) => [k, namen2.slice(2 * i, 2 * i + 2)]));
   };
-  var bandengeld = (S, club, art, auslastung = 1) => Math.round(runde5(BANDE[art].geld * liga(S, club).geld) * (art === "huette" ? auslastung ** 2 : 1));
+  var bandengeld = (S, club, art, auslastung2 = 1) => Math.round(runde5(BANDE[art].geld * liga(S, club).geld) * (art === "huette" ? auslastung2 ** 2 : 1));
   function waehleBande(S, h, art) {
     const c = S.clubs[h.club];
     if (c.bande || !h.banden?.[art]) return;
@@ -11800,6 +11807,15 @@ button.breit {
     const { c } = m.s[0];
     return anzahl2(c, 0.5 + c.fan / 160 + runde * 0.05 - (c.price - 16) * 0.03);
   }
+  var plaetze = (m) => m.neutral ? FINALE : m.s[0].c.cap;
+  var ausverkauft = (zu, cap) => zu > cap - 100;
+  var auslastung = (zu, cap) => ausverkauft(zu, cap) ? 100 : Math.min(99, Math.round(zu / cap * 100));
+  var besuchstext = (zu, cap) => `${zu.toLocaleString("de")} (${auslastung(zu, cap)} %)`;
+  var kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Fans ");
+  var besuchsname = (wb, h, a) => `${wb}.${h}.${a}`;
+  function merkeBesuch(S, m) {
+    if (m.zu) (S.besuch ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = [m.zu, plaetze(m)];
+  }
   var zuschauertext = (m) => `${m.zu.toLocaleString("de")} Zuschauer`;
   var GUT = 0.6;
   var MAU = 0.3;
@@ -11807,7 +11823,7 @@ button.breit {
     const { c } = m.s[0], voll = m.zu / c.cap;
     if (m.neutral) return "finale";
     if (m.dorf) return "dorf";
-    if (m.zu > c.cap - 100) return "voll";
+    if (ausverkauft(m.zu, c.cap)) return "voll";
     if (voll >= GUT) return fanstufe(c) <= 1 ? "gutmies" : "gut";
     return voll >= MAU ? "mau" : "leer";
   }
@@ -12732,6 +12748,7 @@ button.breit {
     const wechsel = aufUndAbstieg(S), neu = /* @__PURE__ */ new Map(), archiv = archivVon(S);
     S.vor = rueckblick(S);
     archiv.push(packeSaison(S, S.vor));
+    delete S.besuch;
     delete S.auslandspokal;
     delete S.rauf;
     delete S.feiern;
@@ -13416,6 +13433,7 @@ button.breit {
       else spieleHintergrund(S, l);
     }
     for (const m of day) if (m.s.some((x) => x.hu)) m.zu ??= ligazuschauer(S, m);
+    for (const m of day) merkeBesuch(S, m);
     const fehlten = fehlendeLieblinge(S);
     for (const h of S.hum) delete S.clubs[h.club].gruende;
     const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
@@ -13542,6 +13560,7 @@ button.breit {
     for (const m of d) {
       const w = siegerVon(m), pokal = pokale_default[m.wb], nr = runden[m.wb], finale = S.eu[m.wb].sieger != null, national = m.wb === "P";
       if (m.s.some((x) => x.hu)) m.zu ??= pokalzuschauer(m, nr);
+      merkeBesuch(S, m);
       m.s.forEach((x, i) => {
         zaehleTorflaute(x);
         const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
@@ -14625,7 +14644,7 @@ __(_)______(_)___(_)_(_)__
 
   // src/kern/saisonspiele.js
   var ausgang2 = (eigene2, fremde, weiter) => eigene2 > fremde ? "S" : eigene2 < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
-  function ligaspiele(liga3, club) {
+  function ligaspiele(liga3, club, besuch) {
     const { name } = ligadaten(liga3.id);
     return liga3.fx.map((partien, k) => {
       const nr = partien.findIndex((p) => p.includes(club)), [h, a] = partien[nr], erg = liga3.res[k]?.[nr] || null, heim = h === club;
@@ -14637,13 +14656,14 @@ __(_)______(_)___(_)_(_)__
         ort: heim ? "H" : "A",
         gegner: heim ? a : h,
         erg,
+        besuch: besuch[besuchsname(liga3.id, h, a)],
         zusatz: "",
         ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0])
       };
     });
   }
   var gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
-  function pokalspiele(k, e, club) {
+  function pokalspiele(k, e, club, besuch) {
     const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
     return runden.flatMap((runde, nr) => {
       const p = runde.find((q) => q.a === club || q.b === club);
@@ -14660,6 +14680,7 @@ __(_)______(_)___(_)_(_)__
           ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
           gegner: offen ? null : p.a === club ? p.b : p.a,
           erg,
+          besuch: besuch[i ? besuchsname(k, p.b, p.a) : besuchsname(k, p.a, p.b)],
           zusatz: erg && (einzeln || i) ? i ? gedreht(p.zus) : p.zus : "",
           ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null)
         };
@@ -14667,10 +14688,10 @@ __(_)______(_)___(_)_(_)__
     });
   }
   function saisonspiele(saison, club) {
-    const liga3 = ligaVon(saison, club);
+    const liga3 = ligaVon(saison, club), besuch = saison.besuch || {};
     return [
-      ...liga3 ? ligaspiele(liga3, club) : [],
-      ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club))
+      ...liga3 ? ligaspiele(liga3, club, besuch) : [],
+      ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club, besuch))
     ].sort((a, b) => a.folge - b.folge);
   }
 
@@ -14694,6 +14715,7 @@ __(_)______(_)___(_)_(_)__
         laufend: true,
         ligen: S.ligen,
         eu: gezogenePokale(S),
+        besuch: S.besuch,
         hum,
         davor: S.vor
       };
@@ -14904,7 +14926,7 @@ __(_)______(_)___(_)_(_)__
   var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
   function spielzeile(s) {
     const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""];
-    return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${pokale_default[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe2}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe2}" title="${wort}">${s.ausgang || ""}</b></div>`;
+    return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${pokale_default[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe2}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe2}" title="${wort}">${s.ausgang || ""}</b>${s.besuch ? `<small class="besuch">Zuschauer: ${besuchstext(...s.besuch)}</small>` : ""}</div>`;
   }
   function ansichtSpiele() {
     const S = zustand.spiel, nr = gezeigterManager(), wahl = S.hum.length > 1 ? `<div class="row wer" role="group" aria-label="Manager">${S.hum.map(
@@ -14913,7 +14935,7 @@ __(_)______(_)___(_)_(_)__
     if (club == null) return `${kopf3}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
     if (!blatt.ligen) return `${kopf3}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
     const spiele = saisonspiele(blatt, club), gespielt = spiele.filter((s) => s.erg), offen = spiele.filter((s) => !s.erg);
-    return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
+    return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
   }
   function ansichtEhrentafel(k) {
     const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger, bild2]) => {
@@ -15562,7 +15584,7 @@ __(_)______(_)___(_)_(_)__
       return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
     const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
-    const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}</div>${board}`;
+    const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${kopfzuschauer(m)}</span>` : ""}</div>${board}`;
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench, v = bankansicht(x);

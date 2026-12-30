@@ -17,7 +17,7 @@ const { neueSaison, neuesSpiel } = await import("../src/kern/liga.js"),
   { schliesseEuropawocheAb, schliesseSpieltagAb } = await import("../src/kern/woche.js"),
   { packePartie, entpackePartie } = await import("../src/kern/unterbrechung.js"),
   { vergissPokaltore, zaehleTor, zaehleTorflaute } = await import("../src/kern/torzaehler.js"),
-  { zuschauerspruch } = await import("../src/kern/zuschauer.js");
+  { besuchstext, kopfzuschauer, zuschauerspruch } = await import("../src/kern/zuschauer.js");
 
 const eintritt = (h) => h.bill?.find((z) => z[2] === "eintritt");
 
@@ -100,6 +100,17 @@ test("Der Spruch passt zu Andrang und Laune", () => {
   assert.equal(art(12000, 60), "mau");
   assert.equal(art(3000, 60), "leer");
   assert.equal(art(70000, 60, true), "finale");
+});
+
+test("Auslastung in Prozent, 100 nur bei ausverkauftem Haus", () => {
+  assert.equal(besuchstext(24300, 30000), "24.300 (81\u00a0%)");
+  assert.equal(besuchstext(79700, 80000), "79.700 (99\u00a0%)");
+  assert.equal(besuchstext(30000, 30000), "30.000 (100\u00a0%)");
+  /* Gezählt wird in Hundertern, mehr geht in dieses Stadion nicht hinein */
+  assert.equal(besuchstext(30000, 30050), "30.000 (100\u00a0%)");
+  const s = [{ c: { cap: 40000 } }];
+  assert.equal(kopfzuschauer({ zu: 10000, s }), "10.000 Fans (25\u00a0%)");
+  assert.equal(kopfzuschauer({ zu: 70000, neutral: true, s }), "70.000 Fans (100\u00a0%)");
 });
 
 test("Torzähler: Texte, unbekannte Pokaltore, alte Spielstände", () => {
