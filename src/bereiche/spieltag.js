@@ -514,11 +514,7 @@ function ticker() {
         `<p class="${s ? "gast" : "heim"} gleich" style="${trikotfarben(P.trikots[P.show][s])}"><span class="min">…</span> <span class="was">Gleich: ${wechseltext(w, P.show, s)}</span></p>`,
     )
     .join("");
-  /* Oben die Partie von der Anzeigetafel, dazwischen ihre Torschüsse */
-  const [heim, gast] = [0, 1].map(
-    (s) => `<span><span class="schild" style="${trikotfarben(P.trikots[P.show][s])}">${trennbar(name(P.show, s))}</span></span>`,
-  );
-  return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${gleich}${zeilen}</div></div>`;
+  return `<div class="ticker"><div id="tick" role="log">${gleich}${zeilen}</div></div>`;
 }
 
 /** Lässt den Ballbalken von der alten zur neuen Stelle gleiten, obwohl die Seite neu gezeichnet wird. */
@@ -676,22 +672,36 @@ function uhr() {
   return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
 }
 
-/** Unter den Knöpfen: Ticker, Konferenz und in der Liga die Live-Tabelle. Am Handy schaltet man zwischen allen
-    um. Auf breiten Schirmen steht der Ticker immer links, umgeschaltet wird nur rechts daneben. Welche Teile zu
-    sehen sind, regelt `.spielteile` in stil.css. */
+/** Eine Zeile der Statistik: links der Wert der Heimelf, rechts der Gäste, darunter ein Balken in ihren Farben. */
+function vergleich(name, [a, b], [ta, tb]) {
+  const anteil = a + b ? (100 * a) / (a + b) : 50;
+  return `<div class="vergleich"><p><b>${a}</b><span>${name}</span><b>${b}</b></p><div class="${a + b ? "" : "leer"}" style="--anteil:${anteil}%;--heim:${ta.flaeche};--gast:${tb.flaeche}" aria-hidden="true"><i></i></div></div>`;
+}
+
+/** Zahlen zur Partie auf der Anzeigetafel, nur was schon zu sehen war. Neue Werte kommen als weitere Zeile dazu. */
+function statistik() {
+  const { schuesse, show, trikots: t } = zustand.partie;
+  return vergleich("Torschüsse", schuesse[show], t[show]);
+}
+
+/** Unter den Knöpfen: Ticker, Konferenz, in der Liga die Live-Tabelle und die Statistik. Am Handy schaltet man
+    zwischen allen um. Auf breiten Schirmen steht der Ticker immer links, umgeschaltet wird nur rechts daneben.
+    Welche Teile zu sehen sind, regelt `.spielteile` in stil.css. */
 function unten(m, live) {
   const { d, sc, nw } = zustand.partie,
-    teile = [["konferenz", "Konferenz"], ...(live ? [["tabelle", "Live-Tabelle"]] : [])],
+    teile = (tabelle) => [["konferenz", "Konferenz"], ...(live ? [["tabelle", tabelle]] : []), ["statistik", "Statistik"]],
     teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan,
     rechts = teil === "ticker" ? "konferenz" : teil;
-  return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ["konferenz", "Konferenz"], ...(live ? [["tabelle", "Tabelle"]] : [])])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${live ? reiter("nebenan", rechts, teile) : "<h2>Konferenz</h2>"}</div>${
+  return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${
     rechts === "tabelle"
       ? liveansicht(m.wb, live)
-      : ergebnisliste(
-          d
-            .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g }))
-            .filter((z) => z.wb === m.wb),
-        )
+      : rechts === "statistik"
+        ? statistik()
+        : ergebnisliste(
+            d
+              .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g }))
+              .filter((z) => z.wb === m.wb),
+          )
   }</div></div>`;
 }
 

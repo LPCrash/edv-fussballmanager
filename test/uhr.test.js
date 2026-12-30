@@ -13,7 +13,7 @@ const { zustand } = await import("../src/oberflaeche/zustand.js"),
 
 const text = (von, bis) => app.innerHTML.split(von)[1].split(bis)[0].replace(/<[^>]*>/g, " ");
 
-test("Uhr unter dem Spielstand, Torschüsse im Kopf des Tickers", () => {
+test("Uhr unter dem Spielstand, Torschüsse in der Statistik", () => {
   for (const manager of [[0], [0, 1]]) {
     zustand.spiel = neuesSpiel(manager.map((club) => ({ n: "M" + club, club })));
     delete zustand.spiel.vorb;
@@ -21,6 +21,7 @@ test("Uhr unter dem Spielstand, Torschüsse im Kopf des Tickers", () => {
     const P = zustand.partie;
     clearTimeout(P.tm);
     P.sz = null;
+    aktionen.nebenan("statistik");
     P.schuesse[P.show] = [7, 4];
     for (const [stand, uhr] of [
       [{ min: 67 }, "67. Min."],
@@ -32,9 +33,13 @@ test("Uhr unter dem Spielstand, Torschüsse im Kopf des Tickers", () => {
       Object.assign(P, stand);
       zeichneSpieltag();
       assert.equal(text('class="uhr">', "</small>"), uhr);
-      assert.match(text('class="schuesse">', "</div>"), /Schüsse\s+7:4/);
+      assert.match(text('class="vergleich">', "</div>"), /7\s+Torschüsse\s+4/);
       assert.doesNotMatch(text('class="head woche">', "</div>"), /Schüsse|Min/);
     }
+    P.schuesse[P.show] = [0, 0];
+    zeichneSpieltag();
+    assert.match(app.innerHTML, /class="leer" style="--anteil:50%/);
+    aktionen.nebenan("ticker");
   }
 });
 
@@ -53,17 +58,16 @@ test("Ticker, Konferenz und in der Liga die Live-Tabelle lassen sich umschalten"
   P.sz = null;
   zeichneSpieltag();
   assert.equal(zeilen(), 0);
-  assert.equal(reiter(), "*Ticker Konferenz Tabelle", "Zuerst ist der Ticker zu sehen");
+  assert.equal(reiter(), "*Ticker Konferenz Tabelle Statistik", "Zuerst ist der Ticker zu sehen");
   assert.match(app.innerHTML, /zeigt-ticker/);
   aktionen.nebenan("tabelle");
   zeichneSpieltag();
   assert.equal(zeilen(), 19);
-  assert.equal(reiter(), "Ticker Konferenz *Tabelle");
+  assert.equal(reiter(), "Ticker Konferenz *Tabelle Statistik");
   assert.doesNotMatch(app.innerHTML, /zeigt-ticker/);
   P.d[P.show] = { ...P.d[P.show], wb: "P", pokal: { einzeln: true } };
   zeichneSpieltag();
   assert.equal(zeilen(), 0);
-  assert.match(app.innerHTML, /<h2>Konferenz<\/h2>/);
-  assert.equal(reiter(), "Ticker *Konferenz");
+  assert.equal(reiter(), "Ticker *Konferenz Statistik");
   aktionen.nebenan("ticker");
 });

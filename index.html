@@ -901,9 +901,9 @@ p .me {
 .ticker {
   margin-top: 14px;
 }
-/* Handy: Reiter für Ticker, Konferenz und Live-Tabelle. Breite Schirme: Ticker links, der Rest rechts. */
+/* Handy: Reiter für Ticker, Konferenz, Tabelle und Statistik. Breite Schirme: Ticker links, der Rest rechts. */
 .reiter-schmal .reiter {
-  gap: 8px;
+  gap: 6px;
   margin: 8px 0 0;
 }
 /* Flacher als die Knöpfe darüber, alle gleich breit */
@@ -912,7 +912,16 @@ p .me {
   min-width: 0;
   min-height: 34px;
   padding: 4px 0;
-  font-size: 18px;
+  font-size: 17px;
+}
+/* Vier Reiter in einer Zeile, auch mit großer Handyschrift */
+@media (max-width: 370px) {
+  .reiter-schmal .reiter {
+    gap: 4px;
+  }
+  .reiter-schmal .reiter button {
+    font-size: 16px;
+  }
 }
 .reiter-schmal ~ :is(.ticker, .box) {
   margin-top: 8px;
@@ -949,31 +958,37 @@ p .me {
     margin-top: 14px;
   }
 }
-.seiten {
+/* Statistik: Werte links und rechts, darunter der Balken in den Trikotfarben */
+.vergleich p {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  font-size: 18px;
-  line-height: 1;
-  padding: 6px;
-  background: var(--blue);
+  grid-template-columns: 1fr auto 1fr;
 }
-.seiten > :last-child {
-  text-align: right;
-}
-.seiten .schild {
-  overflow-wrap: anywhere;
-}
-/* Zweizeilig, damit daneben auch lange Vereinsnamen Platz haben */
-.schuesse {
-  line-height: 1;
-  text-align: center;
-}
-.schuesse b {
-  display: block;
+.vergleich b {
   color: var(--yel);
   font-weight: 400;
+}
+.vergleich b:last-child {
+  text-align: right;
+}
+.vergleich > div {
+  height: 14px;
+  margin-top: 4px;
+  background: var(--gast);
+  border: 2px solid #fff;
+}
+.vergleich i {
+  display: block;
+  width: var(--anteil);
+  height: 100%;
+  background: var(--heim);
+  border-right: 2px solid #fff;
+}
+.vergleich .leer,
+.vergleich .leer i {
+  background: #000;
+}
+.vergleich + .vergleich {
+  margin-top: 12px;
 }
 #tick p {
   padding: 2px 6px;
@@ -16244,7 +16259,7 @@ button.breit {
     los: null,
     bereit: false,
     einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15], farben: [0, 1, 2, 3] },
-    /** Unten am Spieltag: "ticker", "konferenz" oder "tabelle" */
+    /** Unten am Spieltag: "ticker", "konferenz", "tabelle" oder "statistik" */
     nebenan: "ticker",
     hinweis: "",
     /** Inhalt der Speicherplätze, null für einen freien */
@@ -17142,7 +17157,7 @@ __(_)______(_)___(_)_(_)__
   function schrank(h) {
     const { hum, clubs, season } = zustand.spiel, titel2 = h.titel || [], andere = hum.filter((x) => x !== h), leer = schrank_default.leer[(season + hum.indexOf(h)) % schrank_default.leer.length], inhalt = titel2.length ? regal(titel2) : `${SPINNE}<span>${leer}</span>`, liste = titel2.map(
       ([id, saison, club]) => `<li>${trophaee(id)}<div>${trophaeenname(id)}<small>Saison ${saison}, ${pokale_default[id]?.name || ligadaten(id).name}, ${sicher(clubs[club].s)}</small></div></li>`
-    ).reverse().join(""), vergleich2 = andere.map((x) => `<div class="nebenan"><span class="c">${sicher(x.n)}:</span> ${x.titel?.length ? regal(x.titel) : `${SPINNE} <span class="dim">leer</span>`}</div>`).join(""), mehr = `${titel2.length ? `<ul class="titel">${liste}</ul>` : ""}${titel2.length === 1 ? `<p class="dim">${schrank_default.erster}</p>` : ""}${vergleich2 ? `<p class="y">Bei den anderen</p>${vergleich2}` : ""}`;
+    ).reverse().join(""), vergleich3 = andere.map((x) => `<div class="nebenan"><span class="c">${sicher(x.n)}:</span> ${x.titel?.length ? regal(x.titel) : `${SPINNE} <span class="dim">leer</span>`}</div>`).join(""), mehr = `${titel2.length ? `<ul class="titel">${liste}</ul>` : ""}${titel2.length === 1 ? `<p class="dim">${schrank_default.erster}</p>` : ""}${vergleich3 ? `<p class="y">Bei den anderen</p>${vergleich3}` : ""}`;
     return `<div class="box"><h2>Trophäenschrank</h2>${mehr ? `<button data-a="schrank" aria-expanded="${zustand.schrank}" class="schrank">${inhalt}</button>${zustand.schrank ? `<div class="akte">${mehr}</div>` : ""}` : `<p class="schrank">${inhalt}</p>`}</div>`;
   }
   function ansicht2() {
@@ -18047,10 +18062,7 @@ __(_)______(_)___(_)_(_)__
     const gleich = P.d[P.show].s.flatMap((x, s) => x.hu && x.vor ? bankansicht(x).geplant.map((w) => ({ s, w })) : []).map(
       ({ s, w }) => `<p class="${s ? "gast" : "heim"} gleich" style="${trikotfarben(P.trikots[P.show][s])}"><span class="min">…</span> <span class="was">Gleich: ${wechseltext(w, P.show, s)}</span></p>`
     ).join("");
-    const [heim, gast] = [0, 1].map(
-      (s) => `<span><span class="schild" style="${trikotfarben(P.trikots[P.show][s])}">${trennbar(name(P.show, s))}</span></span>`
-    );
-    return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${gleich}${zeilen}</div></div>`;
+    return `<div class="ticker"><div id="tick" role="log">${gleich}${zeilen}</div></div>`;
   }
   function bewegeBall(vorher) {
     const f = $(".field");
@@ -18144,9 +18156,17 @@ __(_)______(_)___(_)_(_)__
     const { end, abschnitt, min } = zustand.partie;
     return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
   }
+  function vergleich2(name, [a, b], [ta, tb]) {
+    const anteil = a + b ? 100 * a / (a + b) : 50;
+    return `<div class="vergleich"><p><b>${a}</b><span>${name}</span><b>${b}</b></p><div class="${a + b ? "" : "leer"}" style="--anteil:${anteil}%;--heim:${ta.flaeche};--gast:${tb.flaeche}" aria-hidden="true"><i></i></div></div>`;
+  }
+  function statistik() {
+    const { schuesse, show, trikots: t } = zustand.partie;
+    return vergleich2("Torschüsse", schuesse[show], t[show]);
+  }
   function unten(m, live) {
-    const { d, sc, nw } = zustand.partie, teile = [["konferenz", "Konferenz"], ...live ? [["tabelle", "Live-Tabelle"]] : []], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
-    return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ["konferenz", "Konferenz"], ...live ? [["tabelle", "Tabelle"]] : []])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${live ? reiter("nebenan", rechts, teile) : "<h2>Konferenz</h2>"}</div>${rechts === "tabelle" ? liveansicht(m.wb, live) : ergebnisliste(
+    const { d, sc, nw } = zustand.partie, teile = (tabelle) => [["konferenz", "Konferenz"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
+    return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${rechts === "tabelle" ? liveansicht(m.wb, live) : rechts === "statistik" ? statistik() : ergebnisliste(
       d.map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g })).filter((z) => z.wb === m.wb)
     )}</div></div>`;
   }
