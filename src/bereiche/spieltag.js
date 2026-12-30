@@ -37,9 +37,11 @@ import { platzansage } from "../kern/dorfplatz.js";
 import { einlauf } from "../kern/finale.js";
 import { aktionen as ehrung, bild, endspiele, zeigeEhrung } from "./siegerehrung.js";
 import { platzbericht } from "./buero.js";
+import { liveansicht, platzpfeil, reiter } from "./tabelle.js";
 import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
 import { naechstesDatum } from "../kern/kalender.js";
-import { SPIELTAGE, berechneTabelle, ligadaten, ligaVon } from "../kern/liga.js";
+import { SPIELTAGE, ligadaten, ligaVon } from "../kern/liga.js";
+import { livetabelle } from "../kern/livetabelle.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
@@ -641,18 +643,36 @@ const schuetzenwahl = (nm) =>
     })
     .join("");
 
-/** Klein unter dem Vereinsnamen: im Ligaspiel der Platz vor dem Anpfiff (ab dem 2. Spieltag), im deutschen
-    Pokal die Liga, in Europa das Land. */
-export function unterzeile(S, m, i) {
+/** Klein unter dem Vereinsnamen: im Ligaspiel der Platz, der sich mit jedem Tor ändert, und ein Pfeil mit den
+    Plätzen seit dem Anpfiff. Vor dem Anpfiff am 1. Spieltag gibt es keinen. Im deutschen Pokal die Liga, in
+    Europa das Land. `live` kommt aus livetabelle.js. */
+export function unterzeile(S, m, i, live) {
   const l = ligaVon(S, i);
-  if (m.pokal) return l ? ligadaten(l.id)[m.wb === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
-  return S.rd ? `${berechneTabelle(S, l, S.rd).findIndex((t) => t.i === i) + 1}. Platz` : "";
+  if (m.pokal) return sicher(l ? ligadaten(l.id)[m.wb === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure");
+  if (!S.rd && !zustand.partie?.min) return "";
+  const pfeil = platzpfeil(live.wechsel?.get(i));
+  return `${live.tabelle.findIndex((t) => t.i === i) + 1}. Platz${pfeil && " " + pfeil}`;
 }
 
 /** Die Uhr unter dem Spielstand. Kurz gehalten, damit sie den Vereinsnamen keinen Platz wegnimmt. */
 function uhr() {
   const { end, abschnitt, min } = zustand.partie;
   return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
+}
+
+/** Neben dem Ticker, am Handy darunter: die Konferenz und in der Liga zum Umschalten die Live-Tabelle. */
+function nebenan(m, live) {
+  const { d, sc, nw } = zustand.partie,
+    teil = live ? zustand.nebenan : "konferenz";
+  return `<div class="box">${live ? reiter("nebenan", teil, [["konferenz", "Konferenz"], ["tabelle", "Live-Tabelle"]]) : "<h2>Konferenz</h2>"}${
+    teil === "tabelle"
+      ? liveansicht(m.wb, live)
+      : ergebnisliste(
+          d
+            .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g }))
+            .filter((z) => z.wb === m.wb),
+        )
+  }</div>`;
 }
 
 export function zeichneSpieltag() {
@@ -669,9 +689,10 @@ export function zeichneSpieltag() {
     hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)),
     nm = (x) => sicher(zustand.spiel.hum.find((h) => h.club === x.ci).n),
     l = zustand.partie.sz,
+    live = m.pokal ? null : livetabelle(zustand.spiel, zustand.partie, m.wb),
     seite = (x, t) => {
-      const u = unterzeile(zustand.spiel, m, x.ci);
-      return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${sicher(u)}</small>` : ""}</span>`;
+      const u = unterzeile(zustand.spiel, m, x.ci, live);
+      return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
   const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
@@ -693,18 +714,8 @@ export function zeichneSpieltag() {
       (inDerKabine() ? ansprachen(hs, nm) : "") +
       (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") +
       `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
- <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
-   zustand.partie.d
-     .map((q, g) => ({
-       wb: q.wb,
-       h: q.s[0].ci,
-       a: q.s[1].ci,
-       erg: zustand.partie.sc[g],
-       neu: zustand.partie.nw === g,
-     }))
-     .filter((z) => z.wb === m.wb),
- )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
-  const fa = document.activeElement?.dataset?.a;
+ <div class="cols">${ticker()}${nebenan(m, live)}</div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
+  const { a: fa, v: fv } = document.activeElement?.dataset || {};
   const ball = ballstelle();
   app.innerHTML = h;
   bewegeBall(ball);
@@ -712,7 +723,7 @@ export function zeichneSpieltag() {
   if (zustand.partie.fresh) tippeText();
   zustand.partie.fresh = false;
   if (fa)
-    app.querySelector(`[data-a="${fa}"]`)?.focus({
+    (app.querySelector(`[data-a="${fa}"][data-v="${fv}"]`) || app.querySelector(`[data-a="${fa}"]`))?.focus({
       preventScroll: true,
     });
 }
@@ -815,6 +826,9 @@ export const aktionen = {
   fast() {
     zustand.partie.fast = !zustand.partie.fast;
     taktgeber();
+  },
+  nebenan(teil) {
+    zustand.nebenan = teil;
   },
   skip() {
     springeZumAbpfiff();

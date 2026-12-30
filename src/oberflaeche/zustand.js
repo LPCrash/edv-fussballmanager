@@ -38,6 +38,8 @@ export const zustand = {
   los: null,
   bereit: false,
   einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15], farben: [0, 1, 2, 3] },
+  /** Neben dem Ticker: "konferenz" oder "tabelle" */
+  nebenan: "konferenz",
   hinweis: "",
   /** Inhalt der Speicherplätze, null für einen freien */
   gespeichert: [],

@@ -368,6 +368,24 @@ tr.me td:nth-child(2) > :is(.g, .r) {
   background: #000;
   padding: 0 2px;
 }
+/* Laufendes Spiel in der Live-Tabelle, nach einem Tor kurz hervorgehoben wie in der Konferenz */
+.live {
+  padding: 0 3px;
+}
+tr.me .live {
+  background: #000;
+}
+tr.me td .live.y {
+  color: var(--yel);
+}
+tr .live.neu {
+  background: var(--yel);
+  color: #000;
+}
+tr.me td .live.neu {
+  background: #fff;
+  color: #000;
+}
 /* Verein eines Managers in seiner Farbe, siehe markierung.js */
 .me,
 tr.me td {
@@ -573,6 +591,9 @@ p .me {
   margin-top: 4px;
   font-size: 17px;
   color: var(--dim);
+}
+.score small span {
+  font-size: inherit;
 }
 /* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
 .score .uhr {
