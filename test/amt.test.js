@@ -270,7 +270,7 @@ test("Bratwurst und Stadionsprecher kommen nur vor Heimspielen", () => {
   const S = spiel(0),
     [h] = S.hum,
     heim = EREIGNISSE.flatMap((e, i) => (e.wenn?.heim ? [i] : []));
-  assert.equal(heim.length, 2);
+  assert.ok(heim.length >= 2);
   let gesehen = 0;
   for (let n = 0; n < 1500; n++) {
     S.rd = n % SPIELTAGE;

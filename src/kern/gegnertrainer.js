@@ -1,6 +1,6 @@
 /* Der Trainer eines Computervereins im laufenden Spiel: Er schaut alle paar Minuten hin und reagiert auf
    Spielstand, Platzverweise und die Taktik des Gegners. */
-import { FORMATIONEN, SPIELWEISEN } from "../datenbank/index.js";
+import { SPIELWEISEN } from "../datenbank/index.js";
 import { stelleUmAuf } from "./aufstellung.js";
 import { eingespieltImSpiel } from "./eingespieltheit.js";
 import { zufall } from "./helfer.js";
@@ -66,11 +66,16 @@ export function plane(x, y, d, min) {
   return normal;
 }
 
+/** Welche Systeme er bei Rückstand, bei Führung oder Gleichstand überhaupt in Betracht zieht. */
+const OFFENSIV = ["4-3-3", "3-4-3", "4-2-4", "3-5-2"],
+  DEFENSIV = ["5-3-2", "4-5-1", "5-4-1"];
+const kandidaten = (drang, gegen) => (drang > 0 ? OFFENSIV : drang < 0 ? DEFENSIV : schlecht(gegen));
+
 /** Das beste andere System, wenn es sich lohnt. `ordnung` bewertet eine Aufstellung (spielberechnung.js). */
 function besseresSystem(x, y, drang, ordnung) {
   const wert = (q) => ordnung(q, y, drang * DRANG);
   let best = { wert: wert(x) + LOHNT };
-  for (const f of Object.keys(FORMATIONEN)) {
+  for (const f of kandidaten(drang, y.tac.f)) {
     if (f === x.tac.f) continue;
     const q = { ...x };
     stelleSystemUm(q, f);
@@ -96,6 +101,10 @@ export function denkeNach(x, y, d, min, ordnung) {
   if (u.mal >= WECHSEL || min - u.min < ABSTAND) return false;
   /* Ohne Not bleibt er bei dem, was sitzt */
   if (!drang && !(d <= 0 && schlecht(x.tac.f).includes(y.tac.f))) return false;
+  /* Dieselbe Lage durchdenkt er nur einmal, die Rechnung ist teuer */
+  const lage = [x.tac.f, y.tac.f, Math.sign(drang), aufDemPlatz(x)].join("/");
+  if (x.durchdacht === lage) return false;
+  x.durchdacht = lage;
   const f = besseresSystem(x, y, drang, ordnung);
   if (!f) return false;
   stelleSystemUm(x, f);

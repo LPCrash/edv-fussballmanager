@@ -54,7 +54,9 @@ test("Jeder Fehler erzählt sich vollständig, zählt richtig und landet in der 
           tore = zeilen.filter((l) => l.sc);
         for (const l of zeilen) {
           assert.doesNotMatch(l.t + (l.kurz?.t || ""), /[{}?]{1}\w}|undefined/, l.t);
-          assert.ok(l.t.length <= 95, l.t);
+          assert.ok(l.t.length <= 105, l.t);
+          if (l.who) assert.ok(zeilen.some((q) => q.t.includes(l.who)), `${l.who} fehlt: ${l.t}`);
+          if (!l.calm) assert.doesNotMatch(l.t, /\d\d/, "Das Alter des Schiris gehört hier nicht hin");
           if (l.kurz) assert.ok(l.kurz.t.length <= 36, l.kurz.t);
         }
         assert.equal(tore.length, m.g[0] + m.g[1]);

@@ -52,8 +52,9 @@ test("Konter lebt von „Alle vor“, Kurzpass von Eingespieltheit", () => {
     chancen(1) / normal(1) > chancen(0) / normal(0) && chancen(0) / normal(0) > chancen(-1) / normal(-1),
   );
   const verhaeltnis = (eing) =>
-    mannschaftswerte({ ...x, eing, tac: { ...x.tac, sw: "kurz" } }).M /
-    mannschaftswerte({ ...x, eing, tac: { ...x.tac, sw: "flug" } }).M;
+    /* 5-3-2 passt zu keiner von beiden */
+    mannschaftswerte({ ...x, eing, tac: { ...x.tac, f: "5-3-2", sw: "kurz" } }).M /
+    mannschaftswerte({ ...x, eing, tac: { ...x.tac, f: "5-3-2", sw: "flug" } }).M;
   assert.ok(verhaeltnis(30) < 1 && verhaeltnis(50) === 1);
 });
 

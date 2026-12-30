@@ -294,6 +294,10 @@ const TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0
 /** Faktor nach Training mit `kraft` 1, in Pokalwochen weniger, ohne dieses Training 0. */
 const trainiert = (art, kraft = 0) => 1 + (TRAINIERT[art] - 1) * kraft;
 
+/** Wie oft eine Karte gleich Rot ist und wie oft ein Verwarnter die zweite Gelbe wirklich bekommt. */
+const GLATT_ROT = 0.058,
+  GELB_ROT = 0.4;
+
 /** Angriffe im Sande je Minute. Auf dem Dorfplatz sind es mehr, weil der Ball verspringt. */
 const FEHLALARM = 0.03,
   FEHLALARM_DORF = 0.05;
@@ -597,8 +601,8 @@ export function spieleMinute(S, m, min) {
         h = pool.find((p) => p.t === "heiss"),
         a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
       if (a) {
-        const glatt = zufall() < 0.07;
-        if (glatt || (x.yel.includes(a.id) && zufall() < 0.5)) {
+        const glatt = zufall() < GLATT_ROT;
+        if (glatt || (x.yel.includes(a.id) && zufall() < GELB_ROT)) {
           const frei = x.xi.indexOf(a.id);
           x.xi[frei] = null;
           x.off.push(a.id);

@@ -119,7 +119,7 @@ export function irrt(S, m, min, art, i) {
   if (!zeilen.length || zufall() >= VIDEOBEWEIS) return zeilen;
   const { immer, [art]: eigene } = SCHIRIS.videobeweis,
     letzte = zeilen.at(-1),
-    t = mitName(waehleFrisch(zufall() < 0.3 ? eigene : immer, m.s.some((q) => q.hu)), { n: m.schiri.n, a: m.schiri.a });
+    t = mitName(waehleFrisch(zufall() < 0.3 ? eigene : immer, m.s.some((q) => q.hu)), m.schiri);
   return [...zeilen, { min, ci: letzte.ci, k: "", sc: 0, t, teile: [t], st: letzte.st, w: 2600, ball: letzte.ball, calm: 1 }];
 }
 
@@ -146,7 +146,7 @@ function spieleFehler(S, m, min, art, i) {
       ci: x.ci,
       k: "",
       sc: 0,
-      ...fuelle(mitName(waehleFrisch(texte, sichtbar), { n: m.schiri.n, a: m.schiri.a }), namen, i),
+      ...fuelle(waehleFrisch(texte, sichtbar).replaceAll("{r}", m.schiri.n), namen, i),
       st,
       w,
       ball: (i ? [42, 26, 14, 7] : [58, 74, 86, 93])[st - 1],

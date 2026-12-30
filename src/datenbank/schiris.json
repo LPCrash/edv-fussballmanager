@@ -61,7 +61,7 @@
       "koennen": 4
     },
     {
-      "name": "Kai Nebelbank",
+      "name": "Kai Nebelhorn",
       "alter": 27
     },
     {
@@ -69,7 +69,7 @@
       "alter": 28
     },
     {
-      "name": "Norbert Maulwurfshügel",
+      "name": "Norbert Grashalm",
       "alter": 26
     },
     {
@@ -85,7 +85,7 @@
       "alter": 27
     },
     {
-      "name": "Bernd Nachspielzeit",
+      "name": "Bernd Spätschicht",
       "alter": 30
     },
     {
@@ -206,7 +206,7 @@
         "{r} zeigt auf den Punkt! ELFMETER! {g} fasst es nicht …",
         "ELFMETER! {r} hat etwas gesehen, das es nicht gab …",
         "Pfiff! {r} gibt ELFMETER. Selbst {b} schaut überrascht …",
-        "ELFMETER für {v}, sagt {r}. Wofür, sagt {r} nicht …"
+        "ELFMETER für {v}, sagt {r}. Ein Grund wird nachgereicht …"
       ]
     },
     "abseits": {
@@ -253,7 +253,7 @@
         "TOR für {v}! Der Ball war nie drin, aber {r} gibt es!",
         "TOR für {v}! {r} hat den Ball hinter der Linie gesehen. Als Einziger.",
         "TOR für {v}, sagt {r}. Kreide am Ball reicht heute offenbar.",
-        "TOR für {v}! {a} jubelt erst nach einem Blick in die Runde. Drin war der nie."
+        "TOR für {v}! {a} jubelt vorsichtshalber leise. Drin war der nie."
       ]
     },
     "gelb": {

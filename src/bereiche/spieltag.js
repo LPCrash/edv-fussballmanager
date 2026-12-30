@@ -554,6 +554,8 @@ function hoereAntwort(x, a) {
   });
 }
 
+const GANZ_FALSCH = '<span class="gerufen">Jetzt ganz falsch!</span>';
+
 /** Die Rufe, solange der Schiri den Trainer auf der Bank duldet. */
 function rufwahl(x) {
   if (x.tribuene)
@@ -567,11 +569,7 @@ function rufwahl(x) {
     Object.entries(RUFE.rufe).map(([k, r]) => [
       k,
       r.name,
-      r.wirkung + (falsch(k)
-          ? '. <span class="gerufen">Jetzt ganz falsch!</span>'
-          : x.gerufen[k]
-            ? '. <span class="gerufen">Zieht nicht mehr so</span>'
-            : ""),
+      r.wirkung + (falsch(k) ? GANZ_FALSCH : x.gerufen[k] ? '<span class="gerufen">Zieht nicht mehr so</span>' : ""),
       !x.rufe,
     ]),
     "rufe",
@@ -637,7 +635,7 @@ const ansprachen = (hs, nm) =>
                 Object.entries(RUFE.ansprachen).map(([k, r]) => [
                   `${x.ci}/${k}`,
                   r.name,
-                  r.wirkung + (waereRedeFalsch(partieMit(x), x, k) ? '. <span class="gerufen">Jetzt ganz falsch!</span>' : ""),
+                  r.wirkung + (waereRedeFalsch(partieMit(x), x, k) ? GANZ_FALSCH : ""),
                 ]),
                 "rufe",
               ) + '<p class="dim erklaerung">Eine Ansprache pro Spiel. Passt sie, hilft sie die ganze zweite Halbzeit, mal mehr, mal weniger. Sonst verpufft sie oder schadet. Wer umstellen will, macht das besser vorher auf der Trainerbank.</p>'

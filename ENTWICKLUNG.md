@@ -146,12 +146,21 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Spielweisen, Rufe, Halbzeitansprache
 
-- **Spielweise** (`spielweisen.json`, Werte in `src/kern/spielweise.js`): Kurzpass, Flügel, Konter, Lang und weit. Jede schlägt genau eine andere (`schlaegt`) und bringt dann 5 % Stärke. Dazu hat jede eigene Vor- und Nachteile bei Zahl und Güte der Chancen, Fitness und Art der Szenen.
-- **Ausrichtung:** „Alle vor“ bringt dem Gegner anteilig fast so viel wie einem selbst. Es lohnt sich bei Rückstand oder gegen Schwächere, „Mauern“ bei Führung oder gegen Stärkere.
-- **Computervereine** haben eine Stammspielweise (`tac.sw`), planen Ausrichtung und Spielweise vor dem Spiel (`planDesComputers`) und reagieren in Minute 70. Auf Manager stellen sie sich häufiger ein, wenn die immer dasselbe spielen. Was davon der Manager erfährt, steht unter „Gegnerbeobachtung“.
-- **Rufe** (`rufe.json`, Werte in `src/kern/rufe.js`): drei pro Spiel, je zwölf Minuten. Derselbe Ruf wirkt jedes weitere Mal halb so stark, im Guten wie im Schlechten. „Schiri, Brille!“ führt mit 30 % auf die Tribüne, dann sind alle Rufe weg. „Hinten dicht!“ senkt die eigenen Chancen um 25 % und die des Gegners um 30 %. In der Simulation hilft er bei Führung etwa so viel wie „Ruhig, Männer!“, bei Gleichstand bringt er nichts und bei Rückstand schadet er.
-- **Halbzeitansprache:** einmal pro Spiel und Manager, wirkt bis Minute 90. Antworten der Mannschaft stehen als `ruf…` und `rede…` in `spieltexte.json`. Hinter Ruf und Ton steht die Lage, zu der sie passen (`fuehrung`, `remis`, `rueckstand`, `heim`, `gast`, `neutral`, `nochmal`), ohne Zusatz passen sie immer. Ein Test prüft jede Lage.
-- Beim Ändern der Werte die Balance in Simulationen prüfen: Keine Spielweise und kein Ruf soll immer die beste Wahl sein.
+- **Spielsysteme** (`formationen.json`, `systeme.json`, Werte in `src/kern/system.js`): acht Stück. `CHARAKTER` gewichtet Abwehr, Mittelfeld und Angriff so, dass alle im Schnitt gleich viele Punkte holen. Jedes schlägt zwei andere (`schlaegt`) und bringt dann 4 % Stärke. Gerechnet wird mit dem Durchschnitt je Mannschaftsteil, die Zahl der Spieler steckt im Charakter.
+- **Umstellen im Spiel** kostet keinen Wechsel und wird wie ein Wechsel vorgemerkt (`merkeSystemVor`). Die Mannschaft nimmt die Hälfte ihrer Eingespieltheit mit (`eingespieltImSpiel`). `x.zeit` zählt die Minuten je System, danach wird geübt und verlernt.
+- **Spielweise** (`spielweisen.json`, Werte in `src/kern/spielweise.js`): Kurzpass, Flügel, Konter, Lang und weit. Jede schlägt genau eine andere (`schlaegt`) und bringt dann 5 % Stärke, passt sie zum System, noch einmal 3 %. Dazu hat jede eigene Vor- und Nachteile bei Zahl und Güte der Chancen, Fitness und Art der Szenen.
+- **Ausrichtung** (`tac.aus`: Mauern −1, Normal 0, Alle vor 1, Pressing 2) und **Einsatz** (`tac.ein`: Brav −1, Normal 0, Eisenhart 1, Abgezockt 2): Die Zahlen sind keine Reihenfolge, immer mit den Konstanten vergleichen. Pressing bringt mehr Chancen, kostet Kraft, lässt Platz dahinter, stört Kurzpass und wird von langen Bällen überspielt. Abgezockt bringt Freistöße, Elfmeter und Karten und schindet Zeit.
+- **Computervereine** planen System, Ausrichtung, Spielweise und Einsatz vor dem Spiel (`planDesComputers`). Im Spiel schaut ihr Trainer etwa alle acht Minuten hin (`src/kern/gegnertrainer.js`): Er reagiert auf Spielstand, Überzahl, müde Beine, Spielweise und System des Gegners und stellt höchstens zweimal das System um. Was davon der Manager erfährt, steht unter „Gegnerbeobachtung“.
+- **Rufe** (`rufe.json`, Werte in `src/kern/rufe.js`): drei pro Spiel. `passt` rechnet aus Spielstand, Minute, Taktik, Fitness und dem, was gerade zu sehen war (`merkeAnlass`), eine Passung von −1 bis 3 aus. Passend wirkt ein Ruf 7 bis 15 Minuten, sonst 5 bis 9, jede Wirkung schwankt um ±30 %. Bei −1 schadet er, die Trainerbank warnt mit „Jetzt ganz falsch!“. Derselbe Ruf wirkt jedes weitere Mal halb so stark. „Schiri, Brille!“ führt je nach Anlass mit rund 10, 30 oder 50 % auf die Tribüne.
+- **Halbzeitansprache:** sechs zur Wahl, einmal pro Spiel und Manager, gleiche Passung und Schwankung wie bei den Rufen, wirkt bis Minute 90. „Kabine verlassen“ ist Glückssache (`glueck`).
+- **Antworten** stehen als `ruf…` und `rede…` in `spieltexte.json`: Ruf, Ton (`gut`, `matt`, `nix`, `schlecht`) und Lage (`fuehrung`, `remis`, `rueckstand`, `heim`, `gast`, `neutral`, `nochmal`), ohne Zusatz passen sie immer. `rufgut`, `redegut` usw. passen zu jedem Ruf und jeder Ansprache, `kurzgut` usw. stehen im Ticker. Keine festen Wörter wie „wirkt“ oder „verpufft“, sondern Bilder. Ein Test prüft jede Lage.
+- Beim Ändern der Werte `node werkzeug/balance.js --taktik` laufen lassen: Kein System, keine Spielweise, keine Ausrichtung und kein Einsatz soll mehr als etwa 3 Punkte pro Saison über den anderen liegen.
+
+## Schiedsrichter und Fehlentscheidungen
+
+- **`S.schiris`** sind zwölf aktive aus `schiris.json`: Nummer, Alter, Können von 1 bis 10. Das Können steht nirgends, die Zeile vor dem Anpfiff deutet es nur an (`schiriansage`), manchmal gar nicht. Einen Schiri haben nur Partien mit Manager, Testspiele keinen.
+- **Sommer** (`altereSchiris`): Alle werden ein Jahr älter, Junge lernen dazu, ab 42 lassen sie nach, spätestens mit 47 ist Schluss. Der Nächste aus der Datenbank rückt nach. Die Zeitung meldet beides.
+- **Fehler** (`irrt`): Elfmeter verweigert oder geschenkt, Tor zu Unrecht aberkannt, Wembley-Tor, Gelb für den Falschen. Im Schnitt alle drei bis vier Spiele einer, für beide Seiten gleich oft, bei schwachen Schiris viel häufiger. Sie passieren nur in ruhigen Minuten. Die Zeile mit `fehler` nennt den Verein, dem Unrecht geschieht: Ihm hilft „Schiri, Brille!“ zehn Minuten lang besonders, dem anderen schadet der Ruf. Danach ruft manchmal jemand nach dem Videobeweis, und die Zeitung berichtet.
 
 ## Stärkeunterschied und Kantersiege
 
@@ -161,7 +170,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Mitarbeiter, Gegnerbeobachtung, Vorbereitung
 
 - **Mitarbeiter** (`mitarbeiter.json`): Co-Trainer, Physio, Jugendleiter und Scout, je mit ein bis drei Sternen, Wochengehalt (in der 2. und 3. Liga weniger) und Macke. Sie gehören zum Manager und ziehen bei einer Entlassung mit um. Die Wirkung steht in `src/kern/mitarbeiter.js`.
-- **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Schwachstelle und Taktik passen zusammen: „konter“ nur gegen „Alle vor“, „spitzen“ nur gegen zwei Stürmer. Regeln in `src/kern/beobachtung.js`.
+- **Gegnerbeobachtung** (`schwachstellen.json`): Jeder Gegner eines Managers hat pro Spiel eine Schwachstelle. Die passende Ausrichtung oder der passende Einsatz bringt 6 %, das passende Spielsystem 12 %. Das gilt auch ohne Scout, nur weiß man es dann nicht. Computervereine nutzen keine Schwachstellen. Schwachstelle und Taktik passen zusammen: „konter“ nur gegen „Alle vor“ und Pressing, „spitzen“ nur gegen zwei Stürmer. Regeln in `src/kern/beobachtung.js`.
 - **Scout:** meldet, was der Gegner üblicherweise spielt, und irrt sich je nach Können in 30, 15 oder 0 % der Fälle. In jedem fünften Spiel weicht der Gegner davon ab (`ueberrasche`), das weiß auch der beste nicht.
 - **Co-Trainer:** erkennt im Spiel die wirkliche Taktik mit 2, 5 oder 10 % je Minute (`beobachte`). Nach jeder Umstellung beginnt er von vorn, bis dahin gilt sein alter Stand. Ohne Co-Trainer erfährt man nichts. Alle Hinweise eines Spiels stehen in `x.hinweise` und mit Minute auf der Trainerbank, die Meldung im Spiel bleibt doppelt so lange stehen wie andere Texte (`dauer`).
 - **Physio:** lindert eine frische Verletzung mit 5, 10 oder 20 % sofort um eine Woche, später jede Woche mit 15, 30 oder 45 %. Es steht dann in der Zeitung. „Erholung“ verkürzt nur ältere Verletzungen.
@@ -232,7 +241,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **`alle`:** Texte, die zu jeder Szene außer dem Elfmeter passen.
 - **Abwechslung:** `waehleFrisch` nimmt einen Text, der lange nicht zu sehen war. Das Gedächtnis gilt bis zum Neuladen und steht nicht im Spielstand.
 - **Neue Texte:** Vereinsnamen ohne Artikel und ohne Genitiv verwenden, Längen prüft `test/szenen.test.js`.
-- **Szenen zu einem Anlass:** Trägt eine Szene in `szenen.json` ein `nur` (`pokal`, `finale`, `dorf`, `europa`), kommt sie nur dann vor, mit `gewicht` neben den anderen ihrer `art`. `europa` heißt: zwei Vereine aus verschiedenen Ländern. Lagen: `europa` für beide, `reise` nur für den, der nicht zu Hause spielt.
+- **Szenen zu einem Anlass:** Trägt eine Szene in `szenen.json` ein `nur` (`pokal`, `finale`, `dorf`, `europa`), kommt sie nur dann vor, mit `gewicht` neben den anderen ihrer `art`. Dasselbe gibt es für die Taktik des Angreifers oder seines Gegners (`taktikanlaesse`), etwa `pressing`, `beton` oder `viererangriff`. `europa` heißt: zwei Vereine aus verschiedenen Ländern. Lagen: `europa` für beide, `reise` nur für den, der nicht zu Hause spielt.
 
 ## Dorfplatz, Finale, Pokalsensation
 
@@ -256,11 +265,11 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Ereignisse im Büro
 
 - **Ablauf:** Nach jedem Liga-Spieltag klopft es mit 75 %, ebenso vor beiden Wochen der Vorbereitung ab der zweiten Saison und vor der zweiten Woche in der ersten. Regeln in `src/kern/ereignisse.js`, Inhalte in `ereignisse.json`.
-- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`), `heim` heißt: Das nächste Ligaspiel ist zu Hause. Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`, in der Winterpause nur solche mit `winter`.
+- **`wenn`:** Bedingungen zur Lage, alle müssen erfüllt sein (`BEDINGUNGEN`), `heim` heißt: Das nächste Ligaspiel ist zu Hause. `taktik` prüft die übliche Taktik des Vereins, `schiri` kündigt einen für das nächste Ligaspiel an, `fehler` heißt: Fehlentscheidung im letzten Ligaspiel, `gegner`: Der nächste ist ein Computerverein. Passende Ereignisse kommen 2,5-mal so oft wie allgemeine. In der Vorbereitung gibt es nur solche mit `vorb`, in der Winterpause nur solche mit `winter`.
 - **Antworten:** immer zwei, beide mit Vor- und Nachteil. `wirkung` gilt sofort, `faelle` lost einen Ausgang aus (`gewicht`, sonst 1).
-- **Wirkung:** `geld` in Tausend Mark der 1. Liga (darunter weniger), `fan`, `board`, `form`, `fit`, `eing`, `preis` sowie `p` und `q` für einzelne Spieler. Geld aus `wirkung` steht automatisch auf dem Knopf, bei `faelle` und Spätfolgen muss `{geld}` im Text stehen.
-- **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
-- **Platzhalter:** `{p}` und `{q}` Spieler, `{m}` Mitarbeiter, `{r}` anderer Manager, `{v}` Verein, `{sponsor}`, `{platz}`, `{alter}`, `{tore}`, `{gelb}`, `{geld}`. Namen ohne Genitiv verwenden, bei `{m}` und `{r}` kein „er“ oder „sie“.
+- **Wirkung:** `geld` in Tausend Mark der 1. Liga (darunter weniger), `fan`, `board`, `form`, `fit`, `eing`, `preis` sowie `p` und `q` für einzelne Spieler. `system` übt das System `{f}`, `schiri` ändert die Laune des angekündigten Schiris (−1 bis 1: Karten und Fehler), `zettel` füllt `{taktik}` mit dem, was der nächste Gegner spielt. Geld aus `wirkung` steht automatisch auf dem Knopf, bei `faelle` und Spätfolgen muss `{geld}` im Text stehen.
+- **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Fälle mit `wenn` gelten nur, wenn die Bedingung dann zutrifft, zum Beispiel ob die versprochene Offensive kam. Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
+- **Platzhalter:** `{p}` und `{q}` Spieler, `{m}` Mitarbeiter, `{r}` anderer Manager, `{v}` Verein, `{sponsor}`, `{platz}`, `{alter}`, `{tore}`, `{gelb}`, `{geld}`, `{f}` ein anderes System, `{s}` Schiri, `{g}` nächster Gegner, `{taktik}`. Namen ohne Genitiv verwenden, bei `{m}` und `{r}` kein „er“ oder „sie“.
 - **Abwechslung:** `evh` im Spielstand merkt sich für alle Manager, was schon da war. Wiederholt wird erst, wenn nichts Neues mehr passt.
 
 ## Archiv
@@ -290,7 +299,8 @@ Einmalig `npm install`, danach:
 ```
 npm run build   # erzeugt index.html (und dist/artefakt.html für das Claude-Artefakt)
 npm test
-node werkzeug/balance.js # Balance-Simulation, gut eine Minute
+node werkzeug/balance.js # Balance-Simulation, ein bis vier Minuten
+node werkzeug/balance.js --taktik # Taktiken im Vergleich, ein bis zwei Minuten
 ```
 
 ## Balance-Simulation
@@ -299,6 +309,7 @@ Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel no
 
 - **`node werkzeug/balance.js`** spielt 18 Spielstände mit je drei Saisons ohne Oberfläche und vergleicht die Kennzahlen mit `werkzeug/balance-rahmen.json`: Tore, Heimsiege, Kantersiege, Tordifferenzen, Verletzte, Platzverweise, Entlassungen und Kasse. Liegt ein Wert außerhalb, steht „ZU HOCH“ oder „ZU NIEDRIG“ dabei, und der Befehl endet mit einem Fehler. Kein Eintrag in `package.json`, denn die steckt samt Skripten in `index.html`.
 - **`node werkzeug/balance.js --gegen 0.2.14.3`** misst zusätzlich eine andere Version, einen Branch oder einen Commit mit denselben Vereinen und zeigt den Unterschied. „Deutlich“ heißt: größer als drei Standardfehler, also kaum Zufall. Dauert doppelt so lang und braucht die ganze Historie (`git fetch --unshallow`). Geht zurück bis 0.2.13, davor war der Ablauf einer Saison anders.
+- **`--taktik`** lässt zwei gleich starke Mannschaften jede Wahl gegen jede andere spielen und zeigt Punkte pro Saison, Tore, Müdigkeit und Karten.
 - **`--spiele 36`** macht die Zahlen genauer, `--saisons` ändert die Länge. Bei Vielfachen von 18 kommt jeder Verein gleich oft dran. Der Rahmen passt zu drei Saisons.
 - **Der Manager in der Simulation** (`arbeiteImBuero` in `balance-spiel.js`) macht das Nötigste: Sponsor, Jugend, Ersatz für Abgänge, beste Elf, Erholung bei müden Beinen. Kein Personal, kein Stadionausbau, keine Taktik. In jeder der drei Ligen sitzt einer. Wer sein Verhalten ändert, macht alte Messwerte unvergleichbar. Werte aus früheren Einzelsimulationen in diesem Dokument hatten teils andere Manager.
 - **Fester Zufall:** Dieselbe Fassung liefert immer dieselben Zahlen, auf jedem Rechner. Eine kleine Änderung am Spiel würfelt aber alles neu, deshalb zählt immer auch der Fehler hinter dem Wert.

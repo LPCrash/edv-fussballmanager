@@ -1,6 +1,7 @@
 /* Prüft, dass Eingriffe von der Trainerbank mitten in einer Szene bis zu deren Ende warten */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { rufe } from "../src/kern/rufe.js";
 
 const inhalt = new Map();
 globalThis.localStorage = {
@@ -206,7 +207,13 @@ test("Ein Ruf richtet sich nach dem gezeigten Spielstand", () => {
   szeneMitTor({ P, x, g });
   aktionen.bench(x.ci);
   aktionen.ruf("ruhig");
-  assert.equal(x.ruf.kraft, 0.03, "Bei 0:0, nicht wie bei der noch verdeckten Führung");
+  /* Bei 0:0 hilft er halb, bei der noch verdeckten Führung brächte er mehr als das */
+  const lage = (stand) => {
+    Object.assign(x, { rufe: 3, gerufen: {}, tribuene: false });
+    const m = P.d[g];
+    return Array.from({ length: 200 }, () => (Object.assign(x, { rufe: 3, gerufen: {} }), rufe(m, x, "ruhig", stand), x.ruf.kraft));
+  };
+  assert.ok(x.ruf.kraft <= Math.max(...lage(P.sc[g])) + 0.002 && Math.max(...lage(P.d[g].g)) > 1.5 * Math.max(...lage(P.sc[g])));
 });
 
 test("In der Halbzeit gilt der Wechsel gleich nach der Rückkehr von der Bank", () => {

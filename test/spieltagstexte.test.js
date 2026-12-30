@@ -47,6 +47,8 @@ test("Nach einem Tor jubelt die richtige Seite des Stadions", () => {
     for (const neutral of [false, true]) {
       const m = starteSpieltag(spiel).find((q) => q.s.some((x) => x.hu));
       m.neutral = neutral;
+      /* Nach Fehlentscheidungen ruft jemand nach dem Videobeweis, das ist kein Jubel */
+      m.schiri = undefined;
       for (let min = 1; min <= 90; min++)
         for (const l of spieleMinute(spiel, m, min).filter((q) => q.calm)) {
           const sorte = neutral ? "jubelneutral" : l.ci === m.s[1].ci ? "jubelgast" : "jubelheim",

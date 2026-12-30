@@ -317,7 +317,7 @@ export const taktikwahl = (t, eing) =>
     t.sw === "kurz" && eing < 50
       ? `<p class="r erklaerung">Das ${t.f} sitzt erst zu ${Math.round(eing)} %. Das wird holprig.</p>`
       : ""
-  }<p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
+  }<div class="vierer"><p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
     [-1, "Mauern"],
     [0, "Normal"],
     [2, "Pressing"],
@@ -327,7 +327,7 @@ export const taktikwahl = (t, eing) =>
     [0, "Normal"],
     [2, "Abgezockt"],
     [1, "Eisenhart"],
-  ])}${erklaerung(EINSATZ[t.ein])}`;
+  ])}${erklaerung(EINSATZ[t.ein])}</div>`;
 
 /** Was der Scout über den nächsten Gegner glaubt; leer ohne Scout. */
 export function scoutbericht(h) {
