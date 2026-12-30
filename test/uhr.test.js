@@ -71,3 +71,17 @@ test("Ticker, Spieltag und in der Liga die Live-Tabelle lassen sich umschalten",
   assert.equal(reiter(), "Ticker *Spieltag Statistik");
   aktionen.nebenan("ticker");
 });
+
+test("Allein steht die Trainerbank rechts neben Abpfiff und Schneller, zu mehreren darüber", () => {
+  const knoepfe = (...clubs) => {
+    zustand.spiel = neuesSpiel(clubs.map((club) => ({ n: "M" + club, club })));
+    delete zustand.spiel.vorb;
+    anpfiff();
+    clearTimeout(zustand.partie.tm);
+    zustand.partie.sz = null;
+    zeichneSpieltag();
+    return [...app.innerHTML.split('class="spielknoepfe')[1].split("</div>")[0].matchAll(/data-a="(\w+)"/g)].map((t) => t[1]).join(" ");
+  };
+  assert.equal(knoepfe(0), "skip fast bench");
+  assert.equal(knoepfe(0, 1), "bench bench skip fast");
+});

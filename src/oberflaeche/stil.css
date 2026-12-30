@@ -539,13 +539,29 @@ p .me {
   gap: 8px;
   margin-top: 14px;
 }
+.spielknoepfe.eine-zeile {
+  grid-template-columns: 1fr 1fr 1.3fr;
+}
+.spielknoepfe.eine-zeile > button {
+  padding-inline: 0;
+}
+@media (max-width: 370px) {
+  .spielknoepfe.eine-zeile {
+    gap: 4px;
+  }
+}
+@media (max-width: 430px) {
+  .spielknoepfe.eine-zeile > button {
+    font-size: 18px;
+  }
+}
 .spielknoepfe:empty {
   display: none;
 }
 .spielknoepfe > button {
   padding-inline: 4px;
 }
-.spielknoepfe > .bank:nth-child(odd):not(:has(+ .bank)) {
+.spielknoepfe:not(.eine-zeile) > .bank:nth-child(odd):not(:has(+ .bank)) {
   grid-column: 1 / -1;
 }
 .bank > span,

@@ -672,6 +672,25 @@ function uhr() {
   return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
 }
 
+/** Abpfiff, Schneller und Trainerbank. Ein einzelner Manager hat alles in einer Zeile, die Bank rechts am
+    Daumen. Bei mehreren stehen die Bänke darüber. */
+function spielknoepfe(hs, nm) {
+  const { end, abschnitt, fast } = zustand.partie,
+    baenke =
+      end || abschnitt === 2
+        ? []
+        : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus),
+    bank = baenke
+      .map(
+        (x) =>
+          `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`,
+      )
+      .join(""),
+    tempo = end ? "" : `<button data-a="skip">Abpfiff</button><button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`,
+    eine = baenke.length === 1 && hs.length === 1;
+  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""}">${eine ? tempo + bank : bank + tempo}</div>`;
+}
+
 /** Eine Zeile der Statistik: links der Wert der Heimelf, rechts der Gäste, darunter ein Balken in ihren Farben. */
 function vergleich(name, [a, b], [ta, tb]) {
   const anteil = a + b ? (100 * a) / (a + b) : 50;
@@ -743,7 +762,7 @@ export function zeichneSpieltag() {
         : "") +
       (inDerKabine() ? ansprachen(hs, nm) : "") +
       (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") +
-      `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
+      `${spielknoepfe(hs, nm)}
  ${unten(m, live)}${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const { a: fa, v: fv } = document.activeElement?.dataset || {};
   const ball = ballstelle();

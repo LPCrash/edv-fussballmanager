@@ -545,13 +545,29 @@ p .me {
   gap: 8px;
   margin-top: 14px;
 }
+.spielknoepfe.eine-zeile {
+  grid-template-columns: 1fr 1fr 1.3fr;
+}
+.spielknoepfe.eine-zeile > button {
+  padding-inline: 0;
+}
+@media (max-width: 370px) {
+  .spielknoepfe.eine-zeile {
+    gap: 4px;
+  }
+}
+@media (max-width: 430px) {
+  .spielknoepfe.eine-zeile > button {
+    font-size: 18px;
+  }
+}
 .spielknoepfe:empty {
   display: none;
 }
 .spielknoepfe > button {
   padding-inline: 4px;
 }
-.spielknoepfe > .bank:nth-child(odd):not(:has(+ .bank)) {
+.spielknoepfe:not(.eine-zeile) > .bank:nth-child(odd):not(:has(+ .bank)) {
   grid-column: 1 / -1;
 }
 .bank > span,
@@ -18156,6 +18172,12 @@ __(_)______(_)___(_)_(_)__
     const { end, abschnitt, min } = zustand.partie;
     return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
   }
+  function spielknoepfe(hs, nm) {
+    const { end, abschnitt, fast } = zustand.partie, baenke = end || abschnitt === 2 ? [] : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus), bank = baenke.map(
+      (x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`
+    ).join(""), tempo = end ? "" : `<button data-a="skip">Abpfiff</button><button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`, eine = baenke.length === 1 && hs.length === 1;
+    return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""}">${eine ? tempo + bank : bank + tempo}</div>`;
+  }
   function vergleich2(name, [a, b], [ta, tb]) {
     const anteil = a + b ? 100 * a / (a + b) : 50;
     return `<div class="vergleich"><p><b>${a}</b><span>${name}</span><b>${b}</b></p><div class="${a + b ? "" : "leer"}" style="--anteil:${anteil}%;--heim:${ta.flaeche};--gast:${tb.flaeche}" aria-hidden="true"><i></i></div></div>`;
@@ -18187,7 +18209,7 @@ __(_)______(_)___(_)_(_)__
       const x = zustand.partie.bench, v = bankansicht(x);
       h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl(x.tac)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
-      h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h2) => hs.find((x) => x.ci === h2.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
+      h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `${spielknoepfe(hs, nm)}
  ${unten(m, live)}${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
     const { a: fa, v: fv } = document.activeElement?.dataset || {};
     const ball = ballstelle();
