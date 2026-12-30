@@ -2,53 +2,53 @@
   "rufe": {
     "auf": {
       "name": "Auf geht’s!",
-      "wirkung": "Bei Rückstand, am besten gleich nach einem Gegentor"
+      "wirkung": "Weckt müde Geister"
     },
     "ruhig": {
       "name": "Ruhig, Männer!",
-      "wirkung": "Bei knapper Führung oder vielen Verwarnten"
+      "wirkung": "Nimmt Tempo raus"
     },
     "schiesst": {
       "name": "Schießt doch mal!",
-      "wirkung": "Wenn lange nichts aufs Tor kam. Mehr, aber schlechtere Schüsse"
+      "wirkung": "Öfter, aber wilder"
     },
     "dicht": {
       "name": "Hinten dicht!",
-      "wirkung": "Bei Führung, vor allem spät und mit „Mauern“"
+      "wirkung": "Alle Mann zurück"
     },
     "lauft": {
       "name": "Lauft, ihr Graupen!",
-      "wirkung": "Mit frischen Beinen, am besten mit „Pressing“. Kostet danach Kraft"
+      "wirkung": "Kostet Kraft"
     },
     "schiri": {
       "name": "Schiri, Brille!",
-      "wirkung": "Kurz nach Karte, Elfer oder Fehlpfiff gegen dich. Tribünengefahr!"
+      "wirkung": "Tribünengefahr!"
     }
   },
   "ansprachen": {
     "loben": {
       "name": "Loben",
-      "wirkung": "Für knappe Führungen und tapfere Außenseiter"
+      "wirkung": "Balsam für die Seele"
     },
     "tee": {
       "name": "Tee trinken",
-      "wirkung": "Für müde Beine, nie verkehrt"
+      "wirkung": "Gut für die Beine"
     },
     "eimer": {
       "name": "Eimer treten",
-      "wirkung": "Bei Rückstand und für müde Favoriten"
+      "wirkung": "Es wird laut"
     },
     "tafel": {
       "name": "Taktiktafel",
-      "wirkung": "Wenn der Gegner dich ausgerechnet hat oder du umstellst"
+      "wirkung": "Kreise, Kreuze, Kreide"
     },
     "warnen": {
       "name": "Warnen",
-      "wirkung": "Gegen Leichtsinn, vor allem bei hoher Führung"
+      "wirkung": "Zeigefinger hoch"
     },
     "schweigen": {
       "name": "Kabine verlassen",
-      "wirkung": "Nichts sagen und gehen. Sie raufen sich zusammen, oder die Stimmung kippt"
+      "wirkung": "Nichts sagen. Riskant!"
     }
   }
 }

@@ -30,7 +30,7 @@ export function ansicht() {
     notiz = scoutbericht(aktuellerManager());
   ergaenzeElf(c, konto());
   const bank = c.pl.filter((p) => !c.xi.includes(p.id));
-  return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+  return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext(eingespieltheit(c))}. Was nicht geübt wird, rostet ein.</p>${taktikwahl(c.tac)}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
    c.xi,
    sl,

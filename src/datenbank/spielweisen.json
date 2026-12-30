@@ -3,7 +3,7 @@
     "name": "Kurzpass",
     "text": "mit Kurzpässen",
     "schlaegt": "lang",
-    "wirkung": "Weniger, aber bessere Chancen. Pressing stört das. Sitzt das System unter 50 %, geht viel daneben.",
+    "wirkung": "Fein gespielt, wenn sich alle kennen.",
     "systeme": [
       "3-5-2",
       "4-5-1"
@@ -13,7 +13,7 @@
     "name": "Flügel",
     "text": "über die Flügel",
     "schlaegt": "kurz",
-    "wirkung": "Mehr Chancen und viele Kopfbälle. Kopfballungeheuer lieben das.",
+    "wirkung": "Viele Flanken, viele Köpfe.",
     "systeme": [
       "4-3-3",
       "3-4-3"
@@ -23,7 +23,7 @@
     "name": "Konter",
     "text": "auf Konter",
     "schlaegt": "flug",
-    "wirkung": "Stark, wenn der Gegner „Alle vor“ spielt oder presst. Gegen „Mauern“ gibt es nichts zu kontern.",
+    "wirkung": "Warten, klauen, rennen.",
     "systeme": [
       "5-3-2",
       "5-4-1"
@@ -33,7 +33,7 @@
     "name": "Lang und weit",
     "text": "lang und weit",
     "schlaegt": "konter",
-    "wirkung": "Schont die Beine und überspielt Pressing, trifft aber schlechter. Der Ball sieht mehr vom Himmel als vom Rasen.",
+    "wirkung": "Schont die Beine, nicht den Ball.",
     "systeme": [
       "4-4-2",
       "4-2-4"

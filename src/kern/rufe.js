@@ -214,7 +214,7 @@ function lageVon(m, x, k, stand, min) {
 
 const passung = (k, lage) => Math.min(3, RUFE[k].passt(lage));
 
-/** Wäre dieser Ruf jetzt komplett falsch? Dann warnt die Trainerbank. */
+/** Wäre dieser Ruf jetzt komplett falsch? Nur für Tests, die Trainerbank verrät es nicht. */
 export const waereFalsch = (m, x, k, stand, min) => passung(k, lageVon(m, x, k, stand, min)) === FALSCH;
 
 /** Ruft etwas aufs Feld. `stand` ist der gezeigte Spielstand: Mitten in einer Szene kann das nächste Tor schon
@@ -265,9 +265,6 @@ function kabinenlage(m, x) {
     umgestellt: x.hu && ["f", "sw", "aus", "ein"].some((k) => (heute[k] ?? 0) !== (x.c.tac[k] ?? 0)),
   };
 }
-
-/** Wäre diese Ansprache jetzt komplett falsch? */
-export const waereRedeFalsch = (m, x, k) => ANSPRACHEN[k].passt(kabinenlage(m, x)) === FALSCH;
 
 /** Die Ansprache in der Halbzeit, einmal pro Spiel. */
 export function halteAnsprache(m, x, k) {

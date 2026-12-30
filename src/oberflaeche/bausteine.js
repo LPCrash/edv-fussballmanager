@@ -2,7 +2,6 @@
 import { EIGENSCHAFTEN, FORMATIONEN, SPIELWEISEN, SYSTEME, TRAINING, VEREINE } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
-import { schlecht } from "../kern/system.js";
 import { hoertAuf } from "../kern/woche.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
 import {
@@ -277,47 +276,36 @@ export const knopfleiste = (a, cur, o) =>
 export const kachelleiste = (a, cur, o, klasse = "") =>
   `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
 
+/* Nur Stimmung und Preis. Was wogegen hilft, sollen die Spieler selbst herausfinden. */
 const AUSRICHTUNG = {
-  "-1": "Deutlich weniger Tore auf beiden Seiten, und die Beine bleiben frisch. Gut bei Führung.",
+  "-1": "Wenig los, vorn wie hinten.",
   0: "Von allem etwas, von nichts zu viel.",
-  2: "Früh stören: mehr Chancen für dich, stark gegen Kurzpass. Kostet viel Kraft, hinten ist Platz, und lange Bälle fliegen drüber weg.",
-  1: "Viel mehr Chancen für dich, aber auch für den Gegner. Kostet Kraft. Gut bei Rückstand und gegen Schwächere.",
+  2: "Früh stören, kostet viel Kraft.",
+  1: "Volles Risiko.",
 };
 const EINSATZ = {
-  "-1": "Frische Beine, kaum Karten. Der Gegner kommt dafür öfter durch.",
+  "-1": "Saubere Hosen, frische Beine.",
   0: "Hart, aber herzlich.",
-  2: "Schindet Zeit und Freistöße. Bei Führung passiert auf beiden Seiten weniger. Der Schiri zückt schneller Gelb.",
-  1: "Der Gegner bekommt weniger Chancen, aber mehr Freistöße und Elfmeter. Dazu viele Karten und müde Beine.",
+  2: "Fallen, rollen, Zeit gewinnen. Der Schiri schaut zu.",
+  1: "Es wird gegrätscht. Der Schiri zählt mit.",
 };
 const erklaerung = (t) => `<p class="dim erklaerung">${t}</p>`;
 
-const undListe = (l) => l.join(" und ");
-
-/** Die Spielsysteme mit der Eingespieltheit `wert(f)`, darunter Charakter, Stärken und Schwächen des gewählten. */
+/** Die Spielsysteme mit der Eingespieltheit `wert(f)`, darunter der Charakter des gewählten. */
 export const systemwahl = (f, wert) =>
   `<div class="systeme">${knopfleiste(
     "form",
     f,
     Object.keys(FORMATIONEN).map((k) => [k, `${k}<br><small>${Math.round(wert(k))} %</small>`]),
-  )}</div>${erklaerung(
-    `${SYSTEME[f].wirkung}<br><span class="g">Stark gegen ${undListe(SYSTEME[f].schlaegt)}.</span> <span class="o">Schwach gegen ${undListe(schlecht(f))}.</span>`,
-  )}`;
+  )}</div>${erklaerung(SYSTEME[f].wirkung)}`;
 
-/** Spielweise, Ausrichtung und Einsatz. `eing` ist die Eingespieltheit des Systems `t.f`. */
-export const taktikwahl = (t, eing) =>
-  `<p>Spielweise</p>${kachelleiste(
+/** Spielweise, Ausrichtung und Einsatz. */
+export const taktikwahl = (t) =>
+  `<div class="vierer"><p>Spielweise</p>${knopfleiste(
     "sw",
     t.sw,
-    Object.entries(SPIELWEISEN).map(([k, w]) => [
-      k,
-      w.name,
-      `schlägt ${SPIELWEISEN[w.schlaegt].name}${w.systeme.includes(t.f) ? `<br><span class="passend">passt zum ${t.f}</span>` : ""}`,
-    ]),
-  )}${erklaerung(SPIELWEISEN[t.sw].wirkung)}${
-    t.sw === "kurz" && eing < 50
-      ? `<p class="r erklaerung">Das ${t.f} sitzt erst zu ${Math.round(eing)} %. Das wird holprig.</p>`
-      : ""
-  }<div class="vierer"><p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
+    Object.entries(SPIELWEISEN).map(([k, w]) => [k, w.name]),
+  )}${erklaerung(SPIELWEISEN[t.sw].wirkung)}<p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
     [-1, "Mauern"],
     [0, "Normal"],
     [2, "Pressing"],
