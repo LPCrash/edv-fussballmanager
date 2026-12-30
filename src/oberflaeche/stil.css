@@ -540,19 +540,32 @@ p .me {
   margin-top: 14px;
 }
 .spielknoepfe.eine-zeile {
-  grid-template-columns: 1fr 1fr 1.3fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .spielknoepfe.eine-zeile > button {
   padding-inline: 0;
 }
-@media (max-width: 370px) {
-  .spielknoepfe.eine-zeile {
-    gap: 4px;
+/* Am Handy dasselbe Raster wie die Reiter darunter, siehe .reiter-schmal */
+@media (max-width: 699px) {
+  .spielknoepfe {
+    gap: 8px 6px;
   }
-}
-@media (max-width: 430px) {
   .spielknoepfe.eine-zeile > button {
     font-size: 18px;
+  }
+  .spielknoepfe.eine-zeile.liga {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .spielknoepfe.eine-zeile.liga > .bank {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 400px) {
+  .spielknoepfe {
+    gap: 8px 4px;
+  }
+  .spielknoepfe.eine-zeile > button {
+    font-size: 16px;
   }
 }
 .spielknoepfe:empty {
@@ -925,7 +938,7 @@ p .me {
   font-size: 17px;
 }
 /* Vier Reiter in einer Zeile, auch mit großer Handyschrift */
-@media (max-width: 370px) {
+@media (max-width: 400px) {
   .reiter-schmal .reiter {
     gap: 4px;
   }

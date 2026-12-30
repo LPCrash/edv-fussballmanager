@@ -673,8 +673,9 @@ function uhr() {
 }
 
 /** Abpfiff, Schneller und Trainerbank. Ein einzelner Manager hat alles in einer Zeile, die Bank rechts am
-    Daumen. Bei mehreren stehen die Bänke darüber. */
-function spielknoepfe(hs, nm) {
+    Daumen. Bei mehreren stehen die Bänke darüber. Am Handy liegt alles auf dem Raster der Reiter darunter: im Pokal
+    drei gleich breite Spalten, in der Liga vier, von denen die Bank zwei bekommt. */
+function spielknoepfe(hs, nm, live) {
   const { end, abschnitt, fast } = zustand.partie,
     baenke =
       end || abschnitt === 2
@@ -688,7 +689,7 @@ function spielknoepfe(hs, nm) {
       .join(""),
     tempo = end ? "" : `<button data-a="skip">Abpfiff</button><button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`,
     eine = baenke.length === 1 && hs.length === 1;
-  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""}">${eine ? tempo + bank : bank + tempo}</div>`;
+  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${eine ? tempo + bank : bank + tempo}</div>`;
 }
 
 /** Eine Zeile der Statistik: links der Wert der Heimelf, rechts der Gäste, darunter ein Balken in ihren Farben. */
@@ -762,7 +763,7 @@ export function zeichneSpieltag() {
         : "") +
       (inDerKabine() ? ansprachen(hs, nm) : "") +
       (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") +
-      `${spielknoepfe(hs, nm)}
+      `${spielknoepfe(hs, nm, live)}
  ${unten(m, live)}${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const { a: fa, v: fv } = document.activeElement?.dataset || {};
   const ball = ballstelle();
