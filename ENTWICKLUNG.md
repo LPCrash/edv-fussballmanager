@@ -289,7 +289,20 @@ Einmalig `npm install`, danach:
 ```
 npm run build   # erzeugt index.html (und dist/artefakt.html für das Claude-Artefakt)
 npm test
+node werkzeug/balance.js # Balance-Simulation, gut eine Minute
 ```
+
+## Balance-Simulation
+
+Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel noch richtig anfühlt.
+
+- **`node werkzeug/balance.js`** spielt 18 Spielstände mit je drei Saisons ohne Oberfläche und vergleicht die Kennzahlen mit `werkzeug/balance-rahmen.json`: Tore, Heimsiege, Kantersiege, Tordifferenzen, Verletzte, Platzverweise, Entlassungen und Kasse. Liegt ein Wert außerhalb, steht „ZU HOCH“ oder „ZU NIEDRIG“ dabei, und der Befehl endet mit einem Fehler. Kein Eintrag in `package.json`, denn die steckt samt Skripten in `index.html`.
+- **`node werkzeug/balance.js --gegen 0.2.14.3`** misst zusätzlich eine andere Version, einen Branch oder einen Commit mit denselben Vereinen und zeigt den Unterschied. „Deutlich“ heißt: größer als drei Standardfehler, also kaum Zufall. Dauert doppelt so lang und braucht die ganze Historie (`git fetch --unshallow`). Geht zurück bis 0.2.13, davor war der Ablauf einer Saison anders.
+- **`--spiele 36`** macht die Zahlen genauer, `--saisons` ändert die Länge. Bei Vielfachen von 18 kommt jeder Verein gleich oft dran. Der Rahmen passt zu drei Saisons.
+- **Der Manager in der Simulation** (`arbeiteImBuero` in `balance-spiel.js`) macht das Nötigste: Sponsor, Jugend, Ersatz für Abgänge, beste Elf, Erholung bei müden Beinen. Kein Personal, kein Stadionausbau, keine Taktik. In jeder der drei Ligen sitzt einer. Wer sein Verhalten ändert, macht alte Messwerte unvergleichbar. Werte aus früheren Einzelsimulationen in diesem Dokument hatten teils andere Manager.
+- **Fester Zufall:** Dieselbe Fassung liefert immer dieselben Zahlen, auf jedem Rechner. Eine kleine Änderung am Spiel würfelt aber alles neu, deshalb zählt immer auch der Fehler hinter dem Wert.
+- **Rahmen ändern** nur, wenn sich die Balance absichtlich verschiebt, zusammen mit der Änderung und einer Begründung hier. Er ist um die Werte von 0.2.14.6 gelegt und so breit, dass Zufall allein ihn kaum verlässt.
+- **Gegenprobe (36 Spielstände):** Gegen 0.2.14.3 erkennt die Simulation die Abmilderung der Kantersiege: 12,3 auf 8,1 % Siege mit vier oder mehr Toren, beste Tordifferenz 66 auf 53, Tore pro Spiel unverändert.
 
 ## Datenbank pflegen
 
@@ -305,6 +318,6 @@ npm test
 
 - Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`.
 - Das Spiel ist eine Beta, die Nummern lauten `0.x.y`. Neue Funktionen erhöhen `y`, ein großer Umbau `x`. Reine Fehlerkorrekturen hängen eine vierte Zahl an, zum Beispiel `0.2.7.1`. 1.0.0 gibt es erst, wenn die Beta ausdrücklich beendet wird.
-- Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, alles zusammen committen. Die Tests prüfen, ob die README die aktuelle Version nennt.
+- Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, `node werkzeug/balance.js`, alles zusammen committen. Meldet die Simulation einen Wert außerhalb des Rahmens, erst klären, dann veröffentlichen. Die Tests prüfen, ob die README die aktuelle Version nennt.
 - GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
 - Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.
