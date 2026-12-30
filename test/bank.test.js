@@ -204,6 +204,8 @@ test("Verletzung: keine Frage, wenn der Mann ohnehin raus soll, sonst schon", ()
 
 test("Ein Ruf richtet sich nach dem gezeigten Spielstand", () => {
   const { P, x, g } = beginne();
+  /* Mit Kurzpass passt „Ruhig, Männer!“ schon bei 0:0 */
+  x.tac.sw = "lang";
   szeneMitTor({ P, x, g });
   aktionen.bench(x.ci);
   aktionen.ruf("ruhig");
