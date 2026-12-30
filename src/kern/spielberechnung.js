@@ -46,7 +46,7 @@ import {
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
-import { fehlentscheidung, schirilaune, teileEin } from "./schiri.js";
+import { fehlentscheidung, schirilaune, schirilinie, teileEin } from "./schiri.js";
 import { torbedeutung, zaehleTor } from "./torzaehler.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
@@ -416,12 +416,14 @@ export function spieleMinute(S, m, min) {
         k = spielerVon(y.c, y.xi[0]),
         fouls = einsatz(y.tac),
         { holt } = einsatz(x.tac),
-        frei = fouls.frei + holt.frei,
-        elfer = fouls.elfer + holt.elfer * (1 + (eig[i].ohr || 0)),
-        z = zufall() - 0.14 - elfmeterZuschlag(eig[i]) - frei - elfer,
+        /* Wie kleinlich der Schiri pfeift */
+        linie = schirilinie(m),
+        frei = linie * (0.09 + fouls.frei + holt.frei),
+        elfer = linie * (0.05 + elfmeterZuschlag(eig[i]) + fouls.elfer + holt.elfer * (1 + (eig[i].ohr || 0))),
+        z = zufall() - frei - elfer,
         konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0),
         ty =
-          z < -0.09 - frei
+          z < -frei
             ? "elfer"
             : z < 0
               ? "frei"

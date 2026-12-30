@@ -35,7 +35,7 @@ import {
 import { eingespieltImSpiel } from "../kern/eingespieltheit.js";
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { bankansicht, enthuelle, enthuelleAlles, fuehreAus, gezeigt, merkeStand } from "../kern/bank.js";
-import { schiriansage } from "../kern/schiri.js";
+import { mitHerkunft, schiriansage } from "../kern/schiri.js";
 import { platzansage } from "../kern/dorfplatz.js";
 import { einlauf } from "../kern/finale.js";
 import { aktionen as ehrung, bild, endspiele, zeigeEhrung } from "./siegerehrung.js";
@@ -569,7 +569,7 @@ function rufwahl(x) {
       !x.rufe,
     ]),
     "rufe",
-  )}<p class="dim erklaerung">Der richtige Ruf zur richtigen Zeit hilft, der falsche schadet.${m.schiri ? ` Heute pfeift ${sicher(m.schiri.n)}.` : ""}</p>`;
+  )}<p class="dim erklaerung">Der richtige Ruf zur richtigen Zeit hilft, der falsche schadet.${m.schiri ? ` Heute pfeift ${sicher(mitHerkunft(m.schiri))}.` : ""}</p>`;
 }
 
 /** Auf der Trainerbank: was vorgemerkt ist und wann es gilt. */

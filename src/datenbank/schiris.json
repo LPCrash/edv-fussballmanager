@@ -133,7 +133,78 @@
       "alter": 26
     }
   ],
+  "aus": {
+    "England": "England",
+    "Spanien": "Spanien",
+    "Italien": "Italien",
+    "Frankreich": "Frankreich",
+    "Niederlande": "den Niederlanden",
+    "Portugal": "Portugal",
+    "Belgien": "Belgien",
+    "Türkei": "der Türkei",
+    "Schottland": "Schottland"
+  },
+  "europa": [
+    { "name": "Nigel Blindspot", "land": "England", "alter": 38, "koennen": 6, "linie": 0.7, "stark": "gelb", "schwach": "abseits" },
+    { "name": "Winston Whistleby", "land": "England", "alter": 43, "koennen": 4, "linie": 1.05, "stark": "verweigert", "schwach": "gelb" },
+    { "name": "Prudence Offsideworth", "land": "England", "alter": 27, "linie": 0.85, "stark": "abseits", "schwach": "geschenkt" },
+    { "name": "Barry Fogbottom", "land": "England", "alter": 29, "linie": 0.6, "stark": "geschenkt", "schwach": "wembley" },
+    { "name": "Paco Silbato", "land": "Spanien", "alter": 36, "koennen": 3, "linie": 1.15, "stark": "verweigert", "schwach": "geschenkt" },
+    { "name": "Dolores Tarjeta", "land": "Spanien", "alter": 32, "koennen": 7, "linie": 1.1, "stark": "wembley", "schwach": "gelb" },
+    { "name": "Ramón Despistado", "land": "Spanien", "alter": 28, "linie": 0.75, "stark": "gelb", "schwach": "verweigert" },
+    { "name": "Inés Ventaja", "land": "Spanien", "alter": 26, "linie": 0.6, "stark": "geschenkt", "schwach": "abseits" },
+    { "name": "Fausto Fischietto", "land": "Italien", "alter": 40, "koennen": 8, "linie": 0.8, "stark": "abseits", "schwach": "geschenkt" },
+    { "name": "Gina Cartellino", "land": "Italien", "alter": 34, "koennen": 5, "linie": 1.05, "stark": "geschenkt", "schwach": "gelb" },
+    { "name": "Ugo Occhiali", "land": "Italien", "alter": 27, "linie": 0.75, "stark": "verweigert", "schwach": "wembley" },
+    { "name": "Renata Moviola", "land": "Italien", "alter": 30, "linie": 0.8, "stark": "wembley", "schwach": "abseits" },
+    { "name": "Gaston Brouillard", "land": "Frankreich", "alter": 41, "koennen": 3, "linie": 0.65, "stark": "gelb", "schwach": "wembley" },
+    { "name": "Odette Cartonrouge", "land": "Frankreich", "alter": 35, "koennen": 6, "linie": 1.1, "stark": "abseits", "schwach": "gelb" },
+    { "name": "Marcel Sifflet", "land": "Frankreich", "alter": 26, "linie": 0.9, "stark": "verweigert", "schwach": "geschenkt" },
+    { "name": "Yvette Lunettes", "land": "Frankreich", "alter": 28, "linie": 0.7, "stark": "wembley", "schwach": "verweigert" },
+    { "name": "Joop Fluitketel", "land": "Niederlande", "alter": 39, "koennen": 7, "linie": 0.75, "stark": "geschenkt", "schwach": "verweigert" },
+    { "name": "Truus Buitenspel", "land": "Niederlande", "alter": 33, "koennen": 5, "linie": 0.8, "stark": "verweigert", "schwach": "abseits" },
+    { "name": "Kees Klompenpaal", "land": "Niederlande", "alter": 29, "linie": 0.6, "stark": "gelb", "schwach": "wembley" },
+    { "name": "Wilma Strafschop", "land": "Niederlande", "alter": 27, "linie": 0.95, "stark": "abseits", "schwach": "geschenkt" },
+    { "name": "Zeferino Apito", "land": "Portugal", "alter": 37, "koennen": 5, "linie": 0.95, "stark": "gelb", "schwach": "geschenkt" },
+    { "name": "Graça Vantagem", "land": "Portugal", "alter": 31, "koennen": 6, "linie": 0.6, "stark": "geschenkt", "schwach": "verweigert" },
+    { "name": "Tomé Cartolina", "land": "Portugal", "alter": 28, "linie": 1.0, "stark": "wembley", "schwach": "gelb" },
+    { "name": "Amália Nevoeiro", "land": "Portugal", "alter": 26, "linie": 0.75, "stark": "verweigert", "schwach": "abseits" },
+    { "name": "Gustaaf Frietfluit", "land": "Belgien", "alter": 44, "koennen": 4, "linie": 0.65, "stark": "geschenkt", "schwach": "wembley" },
+    { "name": "Mathilde Pralinepunt", "land": "Belgien", "alter": 36, "koennen": 9, "linie": 0.8, "stark": "gelb", "schwach": "abseits" },
+    { "name": "Odilon Brouwbril", "land": "Belgien", "alter": 27, "linie": 0.7, "stark": "abseits", "schwach": "verweigert" },
+    { "name": "Lieve Strafpunt", "land": "Belgien", "alter": 30, "linie": 0.95, "stark": "wembley", "schwach": "geschenkt" },
+    { "name": "Orhan Gözlükçü", "land": "Türkei", "alter": 35, "koennen": 4, "linie": 0.85, "stark": "verweigert", "schwach": "wembley" },
+    { "name": "Nermin Sarıkart", "land": "Türkei", "alter": 30, "koennen": 6, "linie": 1.05, "stark": "abseits", "schwach": "gelb" },
+    { "name": "Cemal Islıkçı", "land": "Türkei", "alter": 29, "linie": 0.9, "stark": "gelb", "schwach": "geschenkt" },
+    { "name": "Sevgi Ofsayt", "land": "Türkei", "alter": 26, "linie": 0.7, "stark": "wembley", "schwach": "abseits" },
+    { "name": "Hamish McBlind", "land": "Schottland", "alter": 42, "koennen": 2, "linie": 0.55, "stark": "gelb", "schwach": "verweigert" },
+    { "name": "Morag McPenalty", "land": "Schottland", "alter": 34, "koennen": 8, "linie": 0.85, "stark": "wembley", "schwach": "geschenkt" },
+    { "name": "Fergus McFoggy", "land": "Schottland", "alter": 28, "linie": 0.6, "stark": "geschenkt", "schwach": "abseits" },
+    { "name": "Isla McWhistle", "land": "Schottland", "alter": 27, "linie": 0.8, "stark": "abseits", "schwach": "verweigert" }
+  ],
   "ansage": {
+    "locker": [
+      "Es pfeift {r}. Wer fällt, darf auch wieder aufstehen.",
+      "Es pfeift {r}. Die Karten sind heute eher Lesezeichen.",
+      "Es pfeift {r}. Die Pfeife wird gern geschont.",
+      "Es pfeift {r}. Laufen lassen gilt dort als Kunstform.",
+      "Es pfeift {r}. Ein Schienbein ist schließlich auch nur ein Bein."
+    ],
+    "streng": [
+      "Es pfeift {r}. Die Ersatzpfeife hat eine Ersatzpfeife.",
+      "Es pfeift {r}. Schon der Einlauf war fast eine Verwarnung wert.",
+      "Es pfeift {r}. Der Kugelschreiber ist frisch gefüllt.",
+      "Es pfeift {r}. Selbst der Platzwart steht vorsichtshalber gerade."
+    ],
+    "europa": [
+      "Es pfeift {r}. Gemeckert wird heute mit dem Wörterbuch.",
+      "Es pfeift {r}. Beleidigungen bitte vorher übersetzen lassen.",
+      "Es pfeift {r}. Neutral, aber nicht gleichgültig.",
+      "Es pfeift {r}. Die Pfeife kam mit der Fähre, der Koffer noch nicht.",
+      "Es pfeift {r}. Der Dolmetscher kennt nur „Abseits“ und „Bratwurst“.",
+      "Es pfeift {r}. Beide Seiten verstehen kein Wort. Das ist nur gerecht.",
+      "Es pfeift {r}. Zeichensprache genügt, sagt die Kurve und übt schon."
+    ],
     "schwach": [
       "Es pfeift {r}. Die Kurve bringt vorsorglich Lupen mit.",
       "Es pfeift {r}. Der Optiker im Ort hat heute länger auf.",

@@ -1,6 +1,8 @@
 /* Schiedsrichter und ihre Fehlentscheidungen. Namen und Texte stehen in `schiris.json`.
-   `S.schiris` sind die aktiven: { i Nummer in der Datenbank, a Alter, k Können von 1 bis 10 }. Das Können
-   steht nirgends, es wird vor dem Anpfiff nur angedeutet. */
+   `S.schiris` sind die aktiven deutschen, `S.euschiris` die aus dem Ausland für den Europapokal:
+   { i Nummer in der Datenbank, a Alter, k Können von 1 bis 10 }. Das Können
+   steht nirgends, es wird vor dem Anpfiff nur angedeutet. Im Ausland hat jeder dazu eine `linie` (Faktor auf Karten,
+   Freistöße und Elfmeter, meist unter 1) sowie eine Art Fehler, die `stark` selten und eine, die `schwach` oft passiert. */
 import { SCHIRIS, SPIELTEXTE, SZENEN } from "../datenbank/index.js";
 import { begrenze, waehle, waehleNachGewicht, zufall, zufallszahl } from "./helfer.js";
 import { gibGelb } from "./karten.js";
@@ -9,11 +11,13 @@ import { fuelle, waehleFrisch } from "./spieltexte.js";
 import { elfmeterquote, schuetzeFuer } from "./standards.js";
 import { torbedeutung, zaehleTor } from "./torzaehler.js";
 
-const PERSONEN = SCHIRIS.personen;
+const PERSONEN = SCHIRIS.personen,
+  EUROPA = SCHIRIS.europa;
 
 /** Wer mit einem Können in der Datenbank steht, pfeift von Anfang an. Die Übrigen rücken nach. */
-export const neueSchiris = () =>
-  PERSONEN.flatMap(({ alter, koennen }, i) => (koennen ? [{ i, a: alter, k: koennen }] : []));
+export const neueSchiris = (personen = PERSONEN) =>
+  personen.flatMap(({ alter, koennen }, i) => (koennen ? [{ i, a: alter, k: koennen }] : []));
+export const neueEuroschiris = () => neueSchiris(EUROPA);
 
 /** Fehler pro Spiel je nach Können: beim schlechtesten in drei von vier Spielen, beim besten fast nie. */
 const FEHLER = 0.9,
@@ -30,11 +34,28 @@ export const schiriname = (i) => PERSONEN[i].name;
 /** Irgendein aktiver Schiri fürs nächste Ligaspiel, damit das Büro über ihn reden kann. */
 export const irgendeinSchiri = (S) => S.schiris?.length && waehle(S.schiris).i;
 
+const EUROPAPOKALE = ["L", "C", "U"];
+
+/** So weit weicht jemand an einem Abend höchstens von der eigenen Linie ab. */
+const TAGESFORM = 0.25;
+
+/** Im Europapokal pfeift jemand aus einem Drittland, also aus keinem der beiden Länder. */
+function ausDrittland(S, s) {
+  const laender = s.map((x) => x.c.land),
+    zuletzt = (S.eugepfiffen ??= []),
+    q = waehle(S.euschiris.filter(({ i }) => !zuletzt.includes(i) && !laender.includes(EUROPA[i].land)));
+  zuletzt.push(q.i);
+  if (zuletzt.length > PAUSE) zuletzt.shift();
+  const { name, land, linie, stark, schwach } = EUROPA[q.i];
+  return { n: name, land, k: q.k, a: q.a, linie: +(linie * (1 - TAGESFORM + 2 * TAGESFORM * zufall())).toFixed(2), stark, schwach };
+}
+
 /** Teilt einer Partie einen Schiri zu, sofern der Spielstand welche hat (Testspiele haben keinen). Hat ein
     Ereignis im Büro für dieses Ligaspiel schon einen angekündigt (`h.schiri`), kommt der. Seine `laune` je Seite
     reicht von -1 bis 1: Sie macht Karten seltener und Fehler zum eigenen Nachteil auch. */
 export function teileEin(S, wb, s = []) {
   if (!S.schiris?.length) return undefined;
+  if (S.euschiris && EUROPAPOKALE.includes(wb)) return ausDrittland(S, s);
   const angekuendigt = s.map((x) => {
       const w = S.ligen?.some((l) => l.id === wb) && S.hum.find((h) => h.club === x.ci)?.schiri;
       return w && w.rd === S.rd && w.saison === S.season && schiriMit(S, w.i) ? w : null;
@@ -51,17 +72,31 @@ export function teileEin(S, wb, s = []) {
   return { n: PERSONEN[q.i].name, k: q.k, a: q.a };
 }
 
+/** Faktor auf Karten und Pfiffe. In Deutschland immer 1. */
+export const schirilinie = (m) => m.schiri?.linie ?? 1;
+
 /** Faktor auf die Karten der Seite `i`. */
-export const schirilaune = (m, i) => 1 - 0.3 * (m.schiri?.laune?.[i] || 0);
+export const schirilaune = (m, i) => schirilinie(m) * (1 - 0.3 * (m.schiri?.laune?.[i] || 0));
 
 const mitName = (vorlage, { n, a }) => vorlage.replaceAll("{r}", n).replaceAll("{a}", a);
+
+/** Name, im Europapokal mit Land: „Joop Fluitketel aus den Niederlanden“. */
+export const mitHerkunft = ({ n, land }) => (land ? `${n} aus ${SCHIRIS.aus[land]}` : n);
+
+/** Wie oft es vor dem Anpfiff darum geht, dass er von weit her kommt, und wie oft um eine auffällige Linie. */
+const FREMD = 0.4,
+  LINIE = 0.4;
 
 /** Zeile vor dem Anpfiff. Sie deutet das Können an, aber nicht immer. */
 export function schiriansage({ schiri }) {
   const { k, a } = schiri,
     w = zufall(),
     art = a >= RENTE - 1 && w < 0.4 ? "abschied" : w > 0.75 ? "egal" : k < 4 ? "schwach" : k < 7 ? "mittel" : "stark";
-  return mitName(waehleFrisch(SCHIRIS.ansage[art]), schiri);
+  if (!schiri.land) return mitName(waehleFrisch(SCHIRIS.ansage[art]), schiri);
+  const { linie = 1 } = schiri,
+    auffaellig = linie < 0.7 ? "locker" : linie > 1.05 ? "streng" : "",
+    thema = auffaellig && zufall() < LINIE ? auffaellig : zufall() < FREMD ? "europa" : art;
+  return mitName(waehleFrisch(SCHIRIS.ansage[thema]), { ...schiri, n: mitHerkunft(schiri) });
 }
 
 /* ---------- Sommer ---------- */
@@ -71,19 +106,41 @@ const RENTE = 47,
   FRUEHER = 45,
   LUST = 0.3;
 
+/** Der Schiri ein Jahr später oder null, wenn er aufhört. */
+function altere(q) {
+  const a = q.a + 1,
+    k = q.k + (a < 35 ? 0.2 + zufall() * 0.7 : a < 42 ? zufall() * 0.5 - 0.2 : -0.1 - zufall() * 0.7);
+  return a < RENTE && (a < FRUEHER || zufall() >= LUST) ? { ...q, a, k: +begrenze(k, 1, 10).toFixed(1) } : null;
+}
+const neuling = (i) => ({ i, a: zufallszahl(26, 30), k: +(2 + zufall() * 3.5).toFixed(1) });
+
+/** Dasselbe im Ausland, ohne Zeitung: Auf jeden folgt jemand aus demselben Land, reihum. */
+export function altereEuroschiris(S) {
+  const aktiv = S.euschiris.map((q) => q.i);
+  S.euschiris = S.euschiris.map((q) => {
+    const alt = altere(q);
+    if (alt) return alt;
+    const landsleute = EUROPA.flatMap((p, i) => (p.land === EUROPA[q.i].land ? [i] : [])),
+      ab = landsleute.indexOf(q.i),
+      naechster = [...landsleute.slice(ab + 1), ...landsleute.slice(0, ab)].find((i) => !aktiv.includes(i));
+    aktiv.push(naechster);
+    return neuling(naechster);
+  });
+}
+
 /** Alle werden ein Jahr älter: Junge lernen dazu, Ältere lassen nach. Wer aufhört, wird ersetzt.
     Liefert Zeilen für die Zeitung. */
 export function altereSchiris(S) {
   const news = [],
     aktiv = S.schiris.map((s) => s.i);
   S.schiris = S.schiris.map((q) => {
+    const alt = altere(q);
+    if (alt) return alt;
     const a = q.a + 1,
-      k = q.k + (a < 35 ? 0.2 + zufall() * 0.7 : a < 42 ? zufall() * 0.5 - 0.2 : -0.1 - zufall() * 0.7);
-    if (a < RENTE && (a < FRUEHER || zufall() >= LUST)) return { ...q, a, k: +begrenze(k, 1, 10).toFixed(1) };
-    const /* Der Reihe nach; sind alle durch, kommt ein Namensvetter von vorn */
+      /* Der Reihe nach; sind alle durch, kommt ein Namensvetter von vorn */
       naechster = (S.schirinr = Math.max(S.schirinr ?? 0, ...aktiv) + 1),
       frei = PERSONEN[naechster] ? naechster : waehle(PERSONEN.map((_, i) => i).filter((i) => !aktiv.includes(i))),
-      neu = { i: frei, a: zufallszahl(26, 30), k: +(2 + zufall() * 3.5).toFixed(1) };
+      neu = neuling(frei);
     aktiv.push(frei);
     news.push(
       `${mitName(waehleFrisch(SCHIRIS.sommer.abschied), { n: PERSONEN[q.i].name, a })} ${mitName(waehleFrisch(SCHIRIS.sommer.neu), { n: PERSONEN[frei].name, a: neu.a })}`,
@@ -97,6 +154,10 @@ export function altereSchiris(S) {
 
 const GEWICHTE = Object.fromEntries(Object.entries(SCHIRIS.fehler).map(([art, f]) => [art, f.gewicht]));
 
+/** Was jemandem liegt, geht selten schief, die eigene Schwäche umso öfter. */
+export const fehlergewichte = ({ stark, schwach }) =>
+  stark ? { ...GEWICHTE, [stark]: GEWICHTE[stark] * 0.25, [schwach]: GEWICHTE[schwach] * 3 } : GEWICHTE;
+
 /** Bei diesen Fehlern ist die Mannschaft, die gerade angreift, der Gewinner. */
 const NUTZT = ["geschenkt", "wembley"];
 
@@ -105,7 +166,7 @@ const NUTZT = ["geschenkt", "wembley"];
 export function fehlentscheidung(S, m, min) {
   if (!m.schiri || zufall() >= fehlerquote(m.schiri.k) * JE_MINUTE) return [];
   const [a, b] = m.schiri.laune || [0, 0],
-    art = waehleNachGewicht(GEWICHTE),
+    art = waehleNachGewicht(fehlergewichte(m.schiri)),
     opfer = zufall() < 0.5 - 0.25 * (a - b) ? 0 : 1;
   return irrt(S, m, min, art, NUTZT.includes(art) ? 1 - opfer : opfer);
 }

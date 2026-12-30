@@ -206,7 +206,7 @@ test("In der Finalwoche klopft es immer, und es geht ums Finale", () => {
 
 test("International gibt es eigene Szenen nur zwischen zwei Ländern", () => {
   const S = spiel(0),
-    fremd = VEREINE.findIndex((v) => v.land && v.land !== "Amateure"),
+    fremd = VEREINE.findIndex((v) => v.liga === "en"),
     m = Object.assign(neuePartie(S, "U", fremd, 0), { pokal: { spiel: 1 } });
   assert.deepEqual(anlaesseVon(m), ["pokal", "europa"]);
   for (let min = 1; min <= 90; min++) for (const l of spieleMinute(S, m, min)) assert.doesNotMatch(l.t || "", VERBOTEN);

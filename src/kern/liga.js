@@ -5,14 +5,14 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
 import { ergaenzeTitel } from "./schrank.js";
 import { besteElf } from "./aufstellung.js";
-import { altereSchiris, neueSchiris } from "./schiri.js";
+import { altereEuroschiris, altereSchiris, neueEuroschiris, neueSchiris } from "./schiri.js";
 import { ergaenzeSysteme, neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { kartenImSommer } from "./karten.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
 import { ausDreiStufen, gibTalent, talentSpaeter } from "./talent.js";
 import { stammspielweise } from "./spielweise.js";
-import { neuerVerein, sorgeFuerKader, vereinsstaerke } from "./verein.js";
+import { auslandVon, neuerVerein, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
 import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.js";
 import { verabschiedeLiebling, vergissAlteLieblinge } from "./fans.js";
@@ -87,6 +87,7 @@ export function neuesSpiel(hum) {
     ev: null,
     log: [],
     schiris: neueSchiris(),
+    euschiris: neueEuroschiris(),
   };
   S.clubs.forEach((c) => c.pl.length && (c.xi = besteElf(c)));
   const { vor, damals } = erfindeVorsaison(S);
@@ -310,6 +311,7 @@ export function neueSaison(S) {
   neuePokalsaison(S, S.vor);
   beginneVorbereitung(S);
   const pfeifen = altereSchiris(S);
+  altereEuroschiris(S);
   S.hum.forEach((h) => {
     h.bill = null;
     h.bericht = null;
@@ -387,6 +389,12 @@ export function aktualisiereSpielstand(S) {
   S.v = Math.max(S.v, 12);
   S.clubs.forEach(ergaenzeSysteme);
   S.schiris ??= neueSchiris();
+  S.euschiris ??= neueEuroschiris();
+  /* Bis Version 0.2.15.2 fehlte das Land bei Vereinen der großen Auslandsligen */
+  for (const { id, cl } of S.ligen) {
+    const land = auslandVon(id);
+    if (land) for (const i of cl) S.clubs[i].land ??= land;
+  }
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);
   return S;

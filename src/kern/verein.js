@@ -1,9 +1,15 @@
 /* Ein Verein: anlegen, Stimmung, Gehälter */
-import { KADER, NACHNAMEN, NAMEN_EUROPA } from "../datenbank/index.js";
+import { KADER, LIGEN, NACHNAMEN, NAMEN_EUROPA } from "../datenbank/index.js";
 import { neueEingespieltheit, stammsystem } from "./eingespieltheit.js";
 import { begrenze, zufallszahl } from "./helfer.js";
 import { stammspielweise } from "./spielweise.js";
 import { gehaltVon, spielerAusDatenbank, zufallskader } from "./spieler.js";
+
+/** Land einer Auslandsliga. Deutsche Vereine tragen keins. */
+export function auslandVon(liga) {
+  const land = LIGEN.find((l) => l.id === liga)?.land;
+  return land === "Deutschland" ? undefined : land;
+}
 
 export function neuerVerein(d) {
   const pl = (KADER[d.id] || []).map((p) => spielerAusDatenbank(p, d.staerke)),
@@ -14,7 +20,7 @@ export function neuerVerein(d) {
     c1: d.farbe1,
     c2: d.farbe2,
     base: d.staerke,
-    land: d.land,
+    land: d.land || auslandVon(d.liga),
     cap: d.stadion || 30000,
     cash: 1500,
     price: 15,
