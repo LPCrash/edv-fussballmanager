@@ -550,8 +550,10 @@ p .me {
   .spielknoepfe {
     gap: 8px 6px;
   }
-  .spielknoepfe.eine-zeile > button {
-    font-size: 18px;
+  .spielknoepfe > button {
+    min-height: 34px;
+    padding-block: 4px;
+    font-size: 17px;
   }
   .spielknoepfe.eine-zeile.liga {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -564,7 +566,7 @@ p .me {
   .spielknoepfe {
     gap: 8px 4px;
   }
-  .spielknoepfe.eine-zeile > button {
+  .spielknoepfe > button {
     font-size: 16px;
   }
 }
@@ -925,11 +927,19 @@ p .me {
   margin-top: 14px;
 }
 /* Handy: Reiter für Ticker, Spieltag, Tabelle und Statistik. Breite Schirme: Ticker links, der Rest rechts. */
+.reiter-schmal {
+  margin-top: 8px;
+  border-top: 2px solid var(--dim);
+}
+/* Nach dem Abpfiff steht nichts mehr darüber, was abzutrennen wäre */
+.spielknoepfe:empty + .spielteile .reiter-schmal {
+  border-top: 0;
+}
 .reiter-schmal .reiter {
   gap: 6px;
   margin: 8px 0 0;
 }
-/* Flacher als die Knöpfe darüber, alle gleich breit */
+/* Alle gleich breit und so hoch wie die Knöpfe über der Trennlinie */
 .reiter-schmal .reiter button {
   flex: 1 1 0;
   min-width: 0;
