@@ -43,7 +43,7 @@ test("Uhr unter dem Spielstand, Torschüsse in der Statistik", () => {
   }
 });
 
-test("Ticker, Konferenz und in der Liga die Live-Tabelle lassen sich umschalten", () => {
+test("Ticker, Spieltag und in der Liga die Live-Tabelle lassen sich umschalten", () => {
   zustand.spiel = neuesSpiel([{ n: "M", club: 0 }]);
   delete zustand.spiel.vorb;
   anpfiff();
@@ -58,16 +58,16 @@ test("Ticker, Konferenz und in der Liga die Live-Tabelle lassen sich umschalten"
   P.sz = null;
   zeichneSpieltag();
   assert.equal(zeilen(), 0);
-  assert.equal(reiter(), "*Ticker Konferenz Tabelle Statistik", "Zuerst ist der Ticker zu sehen");
+  assert.equal(reiter(), "*Ticker Spieltag Tabelle Statistik", "Zuerst ist der Ticker zu sehen");
   assert.match(app.innerHTML, /zeigt-ticker/);
   aktionen.nebenan("tabelle");
   zeichneSpieltag();
   assert.equal(zeilen(), 19);
-  assert.equal(reiter(), "Ticker Konferenz *Tabelle Statistik");
+  assert.equal(reiter(), "Ticker Spieltag *Tabelle Statistik");
   assert.doesNotMatch(app.innerHTML, /zeigt-ticker/);
   P.d[P.show] = { ...P.d[P.show], wb: "P", pokal: { einzeln: true } };
   zeichneSpieltag();
   assert.equal(zeilen(), 0);
-  assert.equal(reiter(), "Ticker *Konferenz Statistik");
+  assert.equal(reiter(), "Ticker *Spieltag Statistik");
   aktionen.nebenan("ticker");
 });

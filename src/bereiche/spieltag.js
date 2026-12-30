@@ -684,12 +684,12 @@ function statistik() {
   return vergleich("Torschüsse", schuesse[show], t[show]);
 }
 
-/** Unter den Knöpfen: Ticker, Konferenz, in der Liga die Live-Tabelle und die Statistik. Am Handy schaltet man
+/** Unter den Knöpfen: Ticker, Spieltag (alle Partien), in der Liga die Live-Tabelle und die Statistik. Am Handy schaltet man
     zwischen allen um. Auf breiten Schirmen steht der Ticker immer links, umgeschaltet wird nur rechts daneben.
     Welche Teile zu sehen sind, regelt `.spielteile` in stil.css. */
 function unten(m, live) {
   const { d, sc, nw } = zustand.partie,
-    teile = (tabelle) => [["konferenz", "Konferenz"], ...(live ? [["tabelle", tabelle]] : []), ["statistik", "Statistik"]],
+    teile = (tabelle) => [["konferenz", "Spieltag"], ...(live ? [["tabelle", tabelle]] : []), ["statistik", "Statistik"]],
     teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan,
     rechts = teil === "ticker" ? "konferenz" : teil;
   return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${

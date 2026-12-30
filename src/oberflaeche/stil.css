@@ -895,7 +895,7 @@ p .me {
 .ticker {
   margin-top: 14px;
 }
-/* Handy: Reiter für Ticker, Konferenz, Tabelle und Statistik. Breite Schirme: Ticker links, der Rest rechts. */
+/* Handy: Reiter für Ticker, Spieltag, Tabelle und Statistik. Breite Schirme: Ticker links, der Rest rechts. */
 .reiter-schmal .reiter {
   gap: 6px;
   margin: 8px 0 0;

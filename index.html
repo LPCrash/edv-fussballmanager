@@ -901,7 +901,7 @@ p .me {
 .ticker {
   margin-top: 14px;
 }
-/* Handy: Reiter für Ticker, Konferenz, Tabelle und Statistik. Breite Schirme: Ticker links, der Rest rechts. */
+/* Handy: Reiter für Ticker, Spieltag, Tabelle und Statistik. Breite Schirme: Ticker links, der Rest rechts. */
 .reiter-schmal .reiter {
   gap: 6px;
   margin: 8px 0 0;
@@ -18165,7 +18165,7 @@ __(_)______(_)___(_)_(_)__
     return vergleich2("Torschüsse", schuesse[show], t[show]);
   }
   function unten(m, live) {
-    const { d, sc, nw } = zustand.partie, teile = (tabelle) => [["konferenz", "Konferenz"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
+    const { d, sc, nw } = zustand.partie, teile = (tabelle) => [["konferenz", "Spieltag"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
     return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${rechts === "tabelle" ? liveansicht(m.wb, live) : rechts === "statistik" ? statistik() : ergebnisliste(
       d.map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g })).filter((z) => z.wb === m.wb)
     )}</div></div>`;
