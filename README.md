@@ -159,7 +159,7 @@ Laufende Spielstände gehen weiter. Eine angefangene Saison behält ihre alten P
 
 ### 0.2.14 (29. Dezember 2026)
 
-Das Pokalpaket:
+Das Pokalpaket, Teil 2:
 
 - **Vorstand:** Jeder Verein hat einen eigenen Präsidenten, und jeder gehört zu einem von fünf Typen: Gemütlicher, Schleudersitz, Pfennigfuchser, Pokalnarr oder Fanversteher. Wird es eng, bestellt er dich ein. Dann versprichst du ihm Punkte oder sitzt es aus. Entlassen wirst du jetzt auch nach Pokalspielen
 - **Fans:** Sie erwarten je nach Gegner mehr oder weniger, wählen einen Publikumsliebling und beeinflussen deine Heimspiele. Vorstand und Fans zeigen ihre Laune in Worten statt in Prozent, zum Beispiel „Stirnrunzeln“ oder „Schal auch im Hochsommer“
@@ -179,6 +179,8 @@ Laufende Spielstände gehen weiter, auch mitten im Spiel. Frühere Titel stehen 
 - Ein doppelter Tipp überspringt keine Seite mehr. So siehst du das Ergebnis des ersten Testspiels immer vor der Pokalauslosung
 
 ### 0.2.13 (29. Dezember 2026)
+
+Das Pokalpaket, Teil 1:
 
 - **Winterpause:** Vom 6. bis 19. Januar gibt es zwei Wochen Vorbereitung mit Training und Testspielen, wie im Sommer. Verletzte erholen sich, der Gänsebraten kostet etwas Fitness, und acht neue Ereignisse warten im Büro. Der Transfermarkt öffnet im Winter nur noch in diesen zwei Wochen
 - **Pokalauslosung:** Eine Losfee zieht deine Gegner aus der Lostrommel, erstmals nach der ersten Woche der Sommervorbereitung und dann nach jeder Runde. Wer es eilig hat, überspringt sie
