@@ -69,6 +69,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 ### 0.2.15.8 (31. Dezember 2026)
 
 - **Verschwiegene Co-Trainer:** Spielen zwei Manager gegeneinander, plaudert der Co-Trainer nicht mehr für alle sichtbar die Taktik des anderen aus. Er legt den Zettel auf die Trainerbank
+- **Pausensprüche ohne Spielsystem:** „Pfostenfurt spielt 4-4-2“ klang nach Co-Trainer, war aber nur ein Spruch für ruhige Minuten, auch über die eigene Elf. Jetzt ohne Zahlen
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel.
 

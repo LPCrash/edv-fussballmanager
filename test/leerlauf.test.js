@@ -20,6 +20,10 @@ test("Sprüche sind kurz, einmalig und kündigen keine Chance an", () => {
   for (const t of LEERLAUF.alle) assert.doesNotMatch(t, /führt|0:0|Verlängerung|Pokal|Tabelle|Halbzeit/, t);
 });
 
+test("Sprüche nennen kein Spielsystem, das klänge nach dem Co-Trainer", () => {
+  assert.doesNotMatch(JSON.stringify([LEERLAUF.alle, Object.values(LEERLAUF.lagen), LEERLAUF.anlass]), /\d-\d-\d/);
+});
+
 test("Lagen passen zu Spielstand, Minute und Wettbewerb, und jede hat Texte", () => {
   const spiel = neuesSpiel([{ n: "Anna", club: 0 }]),
     m = partie(spiel),
