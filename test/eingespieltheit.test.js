@@ -1,9 +1,10 @@
 /* Prüft Eingespieltheit, die neuen Trainings und die Umstellung alter Spielstände */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FORMATIONEN, TRAINING } from "../src/datenbank/index.js";
+import { EINGESPIELT, FORMATIONEN, TRAINING } from "../src/datenbank/index.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { mannschaftswerte, starteSpieltag } from "../src/kern/spielberechnung.js";
+import { eingespieltstufe } from "../src/kern/eingespieltheit.js";
 import { trainiereVorDemSpiel } from "../src/kern/training.js";
 import { schliesseSpieltagAb } from "../src/kern/woche.js";
 
@@ -57,4 +58,9 @@ test("Spielstand mit Grillabend als Training bekommt Eingespieltheit", () => {
   const neu = aktualisiereSpielstand(S);
   assert.equal(neu.v, 12);
   assert.ok(neu.clubs.every((c) => TRAINING[c.tr] && c.eing[c.tac.f] > 60));
+});
+
+test("Jeder Wert von 0 bis 100 hat eine Stufe, jede Stufe kommt vor", () => {
+  const stufen = Array.from({ length: 1001 }, (_, n) => eingespieltstufe(n / 10));
+  assert.deepEqual([...new Set(stufen)], EINGESPIELT.map((_, i) => i));
 });

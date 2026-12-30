@@ -1,5 +1,5 @@
 /* Eingespieltheit: Wie gut ein Verein jedes Spielsystem beherrscht, von 0 bis 100 */
-import { FORMATIONEN } from "../datenbank/index.js";
+import { EINGESPIELT, FORMATIONEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 
 /** So viel vom Rest bis 100 holt ein Spiel oder eine Woche Taktiktafel auf. */
@@ -25,6 +25,9 @@ export const neueEingespieltheit = (stamm, wert) =>
   Object.fromEntries(Object.keys(FORMATIONEN).map((f) => [f, f === stamm ? wert : zufallszahl(25, 40)]));
 
 export const eingespieltheit = (c, f = c.tac.f) => c.eing[f];
+
+/** Nummer der Stufe in `eingespieltheit.json`, 0 bis 4. Genaue Werte zeigt das Spiel nicht. */
+export const eingespieltstufe = (wert) => EINGESPIELT.findLastIndex((s) => wert >= s.ab);
 
 /** Mitten im Spiel auf `f` umgestellt: Die Mannschaft nimmt die Hälfte dessen mit, was sie aus dem System vom
     Anpfiff (`c.tac.f`) kann. Zurück zum besseren System geht ohne Verlust. */

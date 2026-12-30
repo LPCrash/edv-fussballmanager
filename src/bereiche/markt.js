@@ -2,7 +2,6 @@
 import { TRANSFERS } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand } from "../oberflaeche/zustand.js";
 import { alsMark, knopfleiste, faehigkeitszeile, kuerzel, lieblingsmarke, sicher, spielerangaben, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
-import { VERLUST_STAMM, VERLUST_ZUGANG } from "../kern/eingespieltheit.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { SPIELTAGE } from "../kern/liga.js";
@@ -115,7 +114,7 @@ function verhandlungstext(e, p) {
     return `${t}<p>Ablöse: <span class="y">${alsMark(v.forderung)}</span>. Geduld: ${"●".repeat(v.geduld)}${"○".repeat(3 - v.geduld)}</p><div class="kacheln drei">${gebot("voll", "Zusagen")}${gebot("fair", "Etwas weniger")}${gebot("frech", "Frech bieten")}</div>${cash < v.forderung ? absatz("Dafür reicht die Kasse nicht ganz.", "r") : ""}`;
   }
   const preis = v.abloese + v.hand;
-  return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis)})`, { aus: preis > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kostet alle Spielsysteme ${VERLUST_ZUGANG} % Eingespieltheit. Er sitzt erst auf der Bank.</p>`;
+  return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis)})`, { aus: preis > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kennt die Laufwege noch nicht: Alle Spielsysteme sitzen etwas schlechter. Er kommt erst auf die Bank.</p>`;
 }
 
 function kaufen() {
@@ -169,7 +168,7 @@ function verkaufsakte(p) {
   let t = steckbrief(p);
   if (inDerLehre(S, p)) return t + absatz("Kommt aus der eigenen Jugend. Verkaufen geht erst nach dieser Saison.", "dim");
   if (istFrisch(S, p)) return t + absatz("Gerade erst gekommen, die Koffer sind noch zu. Verkaufen geht erst im nächsten Transferfenster.", "dim");
-  t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz(`Steht in deiner Elf. Ein Verkauf kostet ${VERLUST_STAMM} % Eingespieltheit.`, "dim") : "";
+  t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz("Steht in deiner Elf. Ohne ihn sitzen alle Spielsysteme etwas schlechter.", "dim") : "";
   const wartet = p.vk && marktOffen(S) && !(aktuellerManager().kauf || []).some((a) => a.id === p.id && !a.aus);
   if (wartet) t += absatz("Diese Woche ruft niemand mehr an.", "dim");
   t += trauer(p);

@@ -1,7 +1,8 @@
 /* Wiederverwendbare Teile der Oberfläche */
-import { EIGENSCHAFTEN, FORMATIONEN, SPIELWEISEN, SYSTEME, TRAINING, VEREINE } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, EINGESPIELT, FORMATIONEN, SPIELWEISEN, SYSTEME, TRAINING, VEREINE } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
+import { eingespieltstufe } from "../kern/eingespieltheit.js";
 import { hoertAuf } from "../kern/woche.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
 import {
@@ -81,9 +82,6 @@ export function raenge(g, s) {
 export const alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
 
 export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>");
-
-export const balken = (n, v) =>
-  `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
 
 const pfeile = (v) => (v > 0 ? "▲" : "▼").repeat(Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1);
 const pfeil = (v) =>
@@ -291,13 +289,23 @@ const EINSATZ = {
 };
 const erklaerung = (t) => `<p class="dim erklaerung">${t}</p>`;
 
+/** Eingespieltheit als fünf Kästchen, auf den kleinen Knöpfen ist kein Platz für Worte. */
+function kaestchen(wert) {
+  const nr = eingespieltstufe(wert);
+  return `<span class="kaestchen" role="img" aria-label="${EINGESPIELT[nr].name}">${EINGESPIELT.map((_, i) => `<i class="${i <= nr ? "voll" : ""}"></i>`).join("")}</span>`;
+}
+
+/** Eingespieltheit in Worten. `vorher` zeigt dazu, ob es besser oder schlechter geworden ist. */
+export const eingespieltzeile = (f, wert, vorher = wert) =>
+  `<p>${launezeile(`Eingespielt im ${f}`, EINGESPIELT, eingespieltstufe(wert), [["", wert - vorher]])}</p>`;
+
 /** Die Spielsysteme mit der Eingespieltheit `wert(f)`, darunter der Charakter des gewählten. */
 export const systemwahl = (f, wert) =>
   `<div class="systeme">${knopfleiste(
     "form",
     f,
-    Object.keys(FORMATIONEN).map((k) => [k, `${k}<br><small>${Math.round(wert(k))} %</small>`]),
-  )}</div>${erklaerung(SYSTEME[f].wirkung)}`;
+    Object.keys(FORMATIONEN).map((k) => [k, `${k}<br>${kaestchen(wert(k))}`]),
+  )}</div>${eingespieltzeile(f, wert(f))}${erklaerung(SYSTEME[f].wirkung)}`;
 
 /** Spielweise, Ausrichtung und Einsatz. */
 export const taktikwahl = (t) =>

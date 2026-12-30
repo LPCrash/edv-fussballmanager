@@ -486,16 +486,6 @@ p .me {
   gap: 8px;
   padding: 0 4px;
 }
-.meter {
-  height: 14px;
-  background: #000;
-  margin: 3px 0 10px;
-}
-.meter b {
-  display: block;
-  height: 100%;
-  background: var(--lime);
-}
 .launezeile {
   width: 100%;
   margin-bottom: 8px;
@@ -1173,6 +1163,18 @@ input[type="range"] {
 }
 .systeme .row > button {
   padding-inline: 2px;
+}
+.kaestchen {
+  display: inline-flex;
+  gap: 3px;
+}
+.kaestchen i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+}
+.kaestchen .voll {
+  background: currentColor;
 }
 .erklaerung {
   margin-bottom: 10px;

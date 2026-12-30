@@ -492,16 +492,6 @@ p .me {
   gap: 8px;
   padding: 0 4px;
 }
-.meter {
-  height: 14px;
-  background: #000;
-  margin: 3px 0 10px;
-}
-.meter b {
-  display: block;
-  height: 100%;
-  background: var(--lime);
-}
 .launezeile {
   width: 100%;
   margin-bottom: 8px;
@@ -1179,6 +1169,18 @@ input[type="range"] {
 }
 .systeme .row > button {
   padding-inline: 2px;
+}
+.kaestchen {
+  display: inline-flex;
+  gap: 3px;
+}
+.kaestchen i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+}
+.kaestchen .voll {
+  background: currentColor;
 }
 .erklaerung {
   margin-bottom: 10px;
@@ -3549,6 +3551,15 @@ button.breit {
       4
     ]
   };
+
+  // src/datenbank/eingespieltheit.json
+  var eingespieltheit_default = [
+    { ab: 0, name: "Wer bist du denn?" },
+    { ab: 30, name: "Noch mit Spickzettel" },
+    { ab: 45, name: "Sitzt halbwegs" },
+    { ab: 62, name: "Sitzt wie angegossen" },
+    { ab: 80, name: "Blindes Verständnis" }
+  ];
 
   // src/datenbank/systeme.json
   var systeme_default = {
@@ -10167,7 +10178,7 @@ button.breit {
     taktik: {
       name: "Taktiktafel",
       wirkung: "Euer Spielsystem wird eingespielter",
-      erklaerung: "Macht das Spielsystem, das unter „Team“ eingestellt ist, eingespielter. Ab 50 % spielt ihr damit stärker, darunter schwächer. Hält länger als ein Spiel, dazu gibt es etwas Form."
+      erklaerung: "Macht das Spielsystem, das unter „Team“ eingestellt ist, eingespielter. Je besser es sitzt, desto stärker spielt ihr damit. Hält länger als ein Spiel, dazu gibt es etwas Form."
     },
     schuss: {
       name: "Torschuss",
@@ -11211,6 +11222,7 @@ button.breit {
   var stammsystem = () => waehle(UEBLICH);
   var neueEingespieltheit = (stamm, wert) => Object.fromEntries(Object.keys(formationen_default).map((f) => [f, f === stamm ? wert : zufallszahl(25, 40)]));
   var eingespieltheit = (c, f = c.tac.f) => c.eing[f];
+  var eingespieltstufe = (wert) => eingespieltheit_default.findLastIndex((s) => wert >= s.ab);
   var eingespieltImSpiel = (c, f) => Math.max(c.eing[f], (c.eing[f] + c.eing[c.tac.f]) / 2);
   function ergaenzeSysteme(c) {
     for (const f in formationen_default) c.eing[f] ??= zufallszahl(25, 40);
@@ -16160,7 +16172,6 @@ button.breit {
   }
   var alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("de") + " T";
   var formpfeil = (f) => f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>";
-  var balken = (n, v) => `<div>${n}: ${Math.round(v)} %</div><div class="meter"><b style="width:${v}%;background:${v < 30 ? "#ff5a5a" : v < 55 ? "var(--yel)" : "var(--lime)"}"></b></div>`;
   var pfeile = (v) => (v > 0 ? "▲" : "▼").repeat(Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1);
   var pfeil = (v) => `<span class="fest ${v > 0 ? "g" : "r"}" role="img" aria-label="${v > 0 ? "besser" : "schlechter"}">${pfeile(v)}</span>`;
   function launezeile(titel2, stufen, nr, gruende = []) {
@@ -16259,11 +16270,16 @@ button.breit {
     1: "Es wird gegrätscht. Der Schiri zählt mit."
   };
   var erklaerung = (t) => `<p class="dim erklaerung">${t}</p>`;
+  function kaestchen(wert) {
+    const nr = eingespieltstufe(wert);
+    return `<span class="kaestchen" role="img" aria-label="${eingespieltheit_default[nr].name}">${eingespieltheit_default.map((_, i) => `<i class="${i <= nr ? "voll" : ""}"></i>`).join("")}</span>`;
+  }
+  var eingespieltzeile = (f, wert, vorher = wert) => `<p>${launezeile(`Eingespielt im ${f}`, eingespieltheit_default, eingespieltstufe(wert), [["", wert - vorher]])}</p>`;
   var systemwahl = (f, wert) => `<div class="systeme">${knopfleiste(
     "form",
     f,
-    Object.keys(formationen_default).map((k) => [k, `${k}<br><small>${Math.round(wert(k))} %</small>`])
-  )}</div>${erklaerung(systeme_default[f].wirkung)}`;
+    Object.keys(formationen_default).map((k) => [k, `${k}<br>${kaestchen(wert(k))}`])
+  )}</div>${eingespieltzeile(f, wert(f))}${erklaerung(systeme_default[f].wirkung)}`;
   var taktikwahl = (t) => `<div class="vierer"><p>Spielweise</p>${knopfleiste(
     "sw",
     t.sw,
@@ -16541,7 +16557,7 @@ __(_)______(_)___(_)_(_)__
       return `${t}<p>Ablöse: <span class="y">${alsMark(v.forderung)}</span>. Geduld: ${"●".repeat(v.geduld)}${"○".repeat(3 - v.geduld)}</p><div class="kacheln drei">${gebot("voll", "Zusagen")}${gebot("fair", "Etwas weniger")}${gebot("frech", "Frech bieten")}</div>${cash < v.forderung ? absatz("Dafür reicht die Kasse nicht ganz.", "r") : ""}`;
     }
     const preis2 = v.abloese + v.hand;
-    return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis2)})`, { aus: preis2 > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis2 > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kostet alle Spielsysteme ${VERLUST_ZUGANG} % Eingespieltheit. Er sitzt erst auf der Bank.</p>`;
+    return `${t}<p>Ablöse ${alsMark(v.abloese)}, Handgeld <span class="y">${alsMark(v.hand)}</span>. Berater ${sicher(b.name)}: ${sicher(b.macke)}.</p><div class="row">${knopf("mkauf", e.nr, `Unterschreiben (${alsMark(preis2)})`, { aus: preis2 > cash, klasse: "go" })}${knopf("mhand", e.nr, "Handgeld drücken", { aus: !drueckbar(v) })}</div>${preis2 > cash ? absatz("So viel ist nicht in der Kasse.", "r") : ""}<p class="dim" style="margin-top:6px">Ein Neuer kennt die Laufwege noch nicht: Alle Spielsysteme sitzen etwas schlechter. Er kommt erst auf die Bank.</p>`;
   }
   function kaufen() {
     const S = zustand.spiel, h = aktuellerManager(), { pos } = zustand.markt;
@@ -16575,7 +16591,7 @@ __(_)______(_)___(_)_(_)__
     let t = steckbrief(p);
     if (inDerLehre(S, p)) return t + absatz("Kommt aus der eigenen Jugend. Verkaufen geht erst nach dieser Saison.", "dim");
     if (istFrisch(S, p)) return t + absatz("Gerade erst gekommen, die Koffer sind noch zu. Verkaufen geht erst im nächsten Transferfenster.", "dim");
-    t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz(`Steht in deiner Elf. Ein Verkauf kostet ${VERLUST_STAMM} % Eingespieltheit.`, "dim") : "";
+    t += nein ? absatz(nein, "r") : c.xi.includes(p.id) ? absatz("Steht in deiner Elf. Ohne ihn sitzen alle Spielsysteme etwas schlechter.", "dim") : "";
     const wartet2 = p.vk && marktOffen(S) && !(aktuellerManager().kauf || []).some((a) => a.id === p.id && !a.aus);
     if (wartet2) t += absatz("Diese Woche ruft niemand mehr an.", "dim");
     t += trauer(p);
@@ -16849,7 +16865,7 @@ __(_)______(_)___(_)_(_)__
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
       ""
-    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}${c.tr === "taktik" ? ` <span style="white-space:nowrap">${c.tac.f}</span> sitzt zu ${Math.round(eingespieltheit(c))} %.` : ""}</p>${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
   }
   var aktionen3 = {
     spon(v) {
@@ -17712,11 +17728,11 @@ __(_)______(_)___(_)_(_)__
         `Tor für ${schild}`,
         `<p class="big ${l.zaehler ? "eng" : ""}">${own ? "TOOOR!" : "Gegentor"}</p><p class="t">${namensschild(l.who, l.eigentor ? P.trikots[l.g][1 - s] : trikot2)}${l.eigentor ? " (Eigentor)" : ""}, ${spielminute(l.min)}. Minute</p><p class="dazu">${sicher(torzeile(l))}</p>`
       );
-    const ruhig = l.end || l.calm, balken2 = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
+    const ruhig = l.end || l.calm, balken = [1, 2, 3, 4].map((n) => `<i class="${!ruhig && n <= l.st ? "f" : ""}"></i>`).join("");
     return feld2(
       ruhig ? "" : "s" + l.st,
       `${schild} ${l.calm ? "jubelt" : P.abschnitt === 2 ? "schießt" : l.konter ? "kontert!" : "greift an"}`,
-      l.calm ? text + raenge(l.g, s) : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken2}</div>${text}`
+      l.calm ? text + raenge(l.g, s) : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken}</div>${text}`
     );
   }
   var wechseltext = (w, g, s) => zeilentext({ g, teile: wechselnamen(w).map((q) => q.n == null ? q : { ...q, s }) });
@@ -18145,15 +18161,11 @@ __(_)______(_)___(_)_(_)__
 
   // src/bereiche/team.js
   var konto = () => naechstesKonto(zustand.spiel, aktuellerManager().club);
-  function wirkungstext2(wert) {
-    const w = (wirkung(wert) - 1) * 100;
-    return (w < 0 ? "−" : "+") + Math.abs(w).toFixed(1).replace(".", ",") + " % Stärke";
-  }
   function ansicht6() {
     const c = aktuellerVerein(), sl = positionenIn(c.tac.f), notiz = scoutbericht(aktuellerManager());
     ergaenzeElf(c, konto());
     const bank = c.pl.filter((p) => !c.xi.includes(p.id));
-    return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext2(eingespieltheit(c))}. Was nicht geübt wird, rostet ein.</p>${taktikwahl(c.tac)}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+    return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}<p class="dim erklaerung">Was nicht geübt wird, rostet ein.</p>${taktikwahl(c.tac)}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,
@@ -18211,7 +18223,7 @@ __(_)______(_)___(_)_(_)__
   }
   function testbericht(h) {
     const e = h.testergebnis, schuetzen3 = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "), wert = (name, [vor, nach]) => `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
-    return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${e.g ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen3 ? `<p>Tore: ${schuetzen3}</p>` : ""}` : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"}<div style="margin-top:10px">${wert(`Eingespielt im ${e.f}`, e.eing)}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
+    return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${e.g ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen3 ? `<p>Tore: ${schuetzen3}</p>` : ""}` : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"}<div style="margin-top:10px">${eingespieltzeile(e.f, e.eing[1], e.eing[0])}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
   }
   function ansichtTestspiele() {
     const S = zustand.spiel, weiter = vorErsterAuslosung(S) ? "Weiter zur Auslosung" : "Zum Büro";

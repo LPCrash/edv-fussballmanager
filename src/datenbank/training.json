@@ -7,7 +7,7 @@
   "taktik": {
     "name": "Taktiktafel",
     "wirkung": "Euer Spielsystem wird eingespielter",
-    "erklaerung": "Macht das Spielsystem, das unter „Team“ eingestellt ist, eingespielter. Ab 50 % spielt ihr damit stärker, darunter schwächer. Hält länger als ein Spiel, dazu gibt es etwas Form."
+    "erklaerung": "Macht das Spielsystem, das unter „Team“ eingestellt ist, eingespielter. Je besser es sitzt, desto stärker spielt ihr damit. Hält länger als ein Spiel, dazu gibt es etwas Form."
   },
   "schuss": {
     "name": "Torschuss",
