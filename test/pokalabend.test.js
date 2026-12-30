@@ -61,7 +61,7 @@ test("Jeder Amateurverein hat einen Platz mit Macke, jede Macke kommt vor", () =
   assert.deepEqual(Object.keys(DORFPLATZ.plaetze).sort(), amateure.sort());
   assert.deepEqual([...new Set(Object.values(DORFPLATZ.plaetze))].sort(), Object.keys(DORFPLATZ.macken).sort());
   for (const [k, m] of Object.entries(DORFPLATZ.macken)) {
-    assert.ok(m.name && m.wirkung && m.ansagen.length >= 3, k);
+    assert.ok(m.name && m.spruch && m.ansagen.length >= 3, k);
     for (const lage of k === "hang" ? ["bergab", "bergauf"] : [k]) assert.ok(SZENEN.lagen[lage], lage);
   }
 });

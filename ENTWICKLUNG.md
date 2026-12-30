@@ -246,7 +246,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Dorfplatz, Finale, Pokalsensation
 
-- **Dorfplatz** (`src/kern/dorfplatz.js`, `dorfplatz.json`): Nur im DAU-Pokal bei einem Amateurverein, dort steht `m.dorf`. Jeder Amateurverein hat unter `plaetze` eine feste Macke: Maulwürfe, tiefer Acker, Hang, Traktor als Flutlicht, enger Platz, Pfützen oder Baum. Name und Wirkung stehen vorher im Büro und auf der Trainerbank. Ein neuer Amateurverein braucht einen Eintrag, ein Test prüft das.
+- **Dorfplatz** (`src/kern/dorfplatz.js`, `dorfplatz.json`): Nur im DAU-Pokal bei einem Amateurverein, dort steht `m.dorf`. Jeder Amateurverein hat unter `plaetze` eine feste Macke: Maulwürfe, tiefer Acker, Hang, Traktor als Flutlicht, enger Platz, Pfützen oder Baum. Name und ein Spruch stehen vorher im Büro und auf der Trainerbank, die Wirkung nicht (Wunsch von Gernot). Ein neuer Amateurverein braucht einen Eintrag, ein Test prüft das.
 - **Wirkung:** Beim Gast bringt Kurzpass weniger und langer Ball etwas mehr. Dazu kommt die Macke, am Hang spielt jede Mannschaft eine Halbzeit bergab (der Gast die erste). `holperer` ändern die Trefferquote wirklich (`faktor`), höchstens drei `zwischenfaelle` je Spiel bringen Verschnaufen, Müdigkeit oder Mut.
 - **Fähigkeiten:** Beim Gast zählen Zauberfuß, Flankengott, Turbo und Freistoßgott eine Stärke weniger, Heißsporn, Abräumer, Pferdelunge, Kopfballungeheuer und Vereinsurgestein eine mehr (`TYPEN`). Das Büro nennt die eigenen Spieler.
 - **Balance** (je 500 Spiele, Heimsiege der Amateure je nach Macke): gegen einen starken Erstligisten 0 bis 3 %, gegen einen Zweitligisten 7 bis 23 % (ohne Dorfplatz 10 bis 15 %), gegen einen Drittligisten 27 bis 68 % (ohne 43 %). Am gefährlichsten ist der Traktor.

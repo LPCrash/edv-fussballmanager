@@ -1819,11 +1819,10 @@ button.breit {
 
   // src/datenbank/dorfplatz.json
   var dorfplatz_default = {
-    regel: "Auf dem Dorfplatz verspringt der Ball. Kurzpass leidet darunter, lange Bälle helfen.",
     macken: {
       maulwurf: {
         name: "Maulwurfshügel",
-        wirkung: "Der Ball verspringt besonders oft, Kurzpass wird zur Qual.",
+        spruch: "Hier wohnt schon jemand.",
         ansagen: [
           "Der Platz hat mehr Hügel als das Sauerland. Der Maulwurf hat Heimvorteil.",
           "Über Nacht sind elf neue Maulwurfshügel dazugekommen. Eine komplette Mannschaft.",
@@ -1832,7 +1831,7 @@ button.breit {
       },
       acker: {
         name: "Tiefer Acker",
-        wirkung: "Der Boden zieht Kraft: Alle werden viel schneller müde.",
+        spruch: "Gummistiefel wären auch gegangen.",
         ansagen: [
           "Der Rasen wurde heute früh noch gepflügt. Aus Versehen, heißt es.",
           "Der Boden ist so tief, dass der Schiri in Gummistiefeln kommt.",
@@ -1841,7 +1840,7 @@ button.breit {
       },
       hang: {
         name: "Schiefer Platz",
-        wirkung: "Wer bergab spielt, hat mehr Chancen. Ihr spielt erst bergab, nach der Pause bergauf.",
+        spruch: "Ihr spielt erst bergab.",
         ansagen: [
           "Der Platz ist schief. {g} spielt erst bergab, nach der Pause bergauf.",
           "Zwischen den Toren liegen vier Höhenmeter. {g} darf zuerst bergab.",
@@ -1850,7 +1849,7 @@ button.breit {
       },
       traktor: {
         name: "Flutlicht vom Traktor",
-        wirkung: "Torhüter schauen ins Licht: Jeder Abschluss ist gefährlicher.",
+        spruch: "Bauer Harms hat vollgetankt.",
         ansagen: [
           "Das Flutlicht ist ein Traktor mit Fernlicht. Die Torhüter setzen Mützen auf.",
           "Bauer Harms parkt den Traktor hinterm Tor und blendet auf. Fertig ist das Flutlicht.",
@@ -1859,7 +1858,7 @@ button.breit {
       },
       enge: {
         name: "Schmaler Platz",
-        wirkung: "Flügelspiel bringt wenig, Ecken und Freistöße sind gefährlicher.",
+        spruch: "Links Hecke, rechts Scheune.",
         ansagen: [
           "Links die Hecke, rechts die Scheune. Dazwischen ist nicht viel Platz.",
           "Der Platz ist so schmal, dass ein Einwurf schon eine Flanke ist.",
@@ -1868,16 +1867,16 @@ button.breit {
       },
       pfuetzen: {
         name: "Pfützen",
-        wirkung: "Flache Bälle bleiben liegen: Kurzpass und Konter leiden, Kopfbälle werden gefährlicher.",
+        spruch: "Die Enten sind schon da.",
         ansagen: [
           "Auf dem Platz stehen Pfützen. Auf einer steht „Nichtschwimmer“.",
           "Der Platzwart hat gewässert. Seit Dienstag. Er hat den Hahn vergessen.",
-          "Die Platzbegehung endete mit nassen Socken. Hoch spielen, sagt der Zeugwart."
+          "Die Platzbegehung endete mit nassen Socken. Der Zeugwart verteilt Schwimmflügel."
         ]
       },
       baum: {
         name: "Baum an der Eckfahne",
-        wirkung: "Ecken und Flanken landen im Geäst: Kopfbälle bringen wenig, Flügelspiel lohnt sich kaum.",
+        spruch: "Er war zuerst hier.",
         ansagen: [
           "An der Eckfahne steht eine alte Eiche. Sie hat mehr Einsätze als alle hier.",
           "Ein Baum ragt ins Feld. Er steht unter Naturschutz, die Spieler nicht.",
@@ -2234,11 +2233,7 @@ button.breit {
         text: "Eine Entenfamilie überquert den Platz. Alle warten und verschnaufen.",
         kurz: "Enten auf dem Platz"
       }
-    ],
-    typen: {
-      plus: "Blühen hier auf",
-      minus: "Tun sich hier schwer"
-    }
+    ]
   };
 
   // src/datenbank/eigenschaften.json
@@ -16725,14 +16720,10 @@ __(_)______(_)___(_)_(_)__
   };
 
   // src/bereiche/buero.js
-  var dorfleute = (c) => ["plus", "minus"].map((typ) => {
-    const namen2 = c.pl.filter((p) => einsatzbereit(p) && dorftyp(p) === typ).map((p) => p.n);
-    return namen2.length ? `<p>${dorfplatz_default.typen[typ]}: <span class="${typ === "plus" ? "g" : "r"}">${sicher(namen2.join(", "))}</span></p>` : "";
-  }).join("");
-  var platzbericht = (dorf, c) => `<p>Dorfplatz: <span class="y">${dorfplatz_default.macken[dorf].name}</span>. ${dorfplatz_default.macken[dorf].wirkung}</p>${dorfleute(c)}<p class="dim">${dorfplatz_default.regel}</p>`;
+  var platzbericht = (dorf) => `<p>Dorfplatz: <span class="y">${dorfplatz_default.macken[dorf].name}</span>. ${dorfplatz_default.macken[dorf].spruch}</p>`;
   function naechstesSpiel() {
     const i = aktuellerManager().club, g = naechstePartie(zustand.spiel, i), hm = g.h === i, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga3 = ligaVon(zustand.spiel, o), fremd = liga3 !== ligaVon(zustand.spiel, i), wo = liga3 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga3.id).name}${DEUTSCHE_LIGEN.includes(liga3.id) ? "" : ` (${ligadaten(liga3.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
-    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf, aktuellerVerein()) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
+    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
   }
   function testspielwahl() {
     const h = aktuellerManager();
@@ -17862,7 +17853,7 @@ __(_)______(_)___(_)_(_)__
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench, v = bankansicht(x);
-      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl(x.tac)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl(x.tac)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h2) => hs.find((x) => x.ci === h2.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}${nebenan(m, live)}</div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;

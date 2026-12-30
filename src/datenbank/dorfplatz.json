@@ -1,9 +1,8 @@
 {
-  "regel": "Auf dem Dorfplatz verspringt der Ball. Kurzpass leidet darunter, lange Bälle helfen.",
   "macken": {
     "maulwurf": {
       "name": "Maulwurfshügel",
-      "wirkung": "Der Ball verspringt besonders oft, Kurzpass wird zur Qual.",
+      "spruch": "Hier wohnt schon jemand.",
       "ansagen": [
         "Der Platz hat mehr Hügel als das Sauerland. Der Maulwurf hat Heimvorteil.",
         "Über Nacht sind elf neue Maulwurfshügel dazugekommen. Eine komplette Mannschaft.",
@@ -12,7 +11,7 @@
     },
     "acker": {
       "name": "Tiefer Acker",
-      "wirkung": "Der Boden zieht Kraft: Alle werden viel schneller müde.",
+      "spruch": "Gummistiefel wären auch gegangen.",
       "ansagen": [
         "Der Rasen wurde heute früh noch gepflügt. Aus Versehen, heißt es.",
         "Der Boden ist so tief, dass der Schiri in Gummistiefeln kommt.",
@@ -21,7 +20,7 @@
     },
     "hang": {
       "name": "Schiefer Platz",
-      "wirkung": "Wer bergab spielt, hat mehr Chancen. Ihr spielt erst bergab, nach der Pause bergauf.",
+      "spruch": "Ihr spielt erst bergab.",
       "ansagen": [
         "Der Platz ist schief. {g} spielt erst bergab, nach der Pause bergauf.",
         "Zwischen den Toren liegen vier Höhenmeter. {g} darf zuerst bergab.",
@@ -30,7 +29,7 @@
     },
     "traktor": {
       "name": "Flutlicht vom Traktor",
-      "wirkung": "Torhüter schauen ins Licht: Jeder Abschluss ist gefährlicher.",
+      "spruch": "Bauer Harms hat vollgetankt.",
       "ansagen": [
         "Das Flutlicht ist ein Traktor mit Fernlicht. Die Torhüter setzen Mützen auf.",
         "Bauer Harms parkt den Traktor hinterm Tor und blendet auf. Fertig ist das Flutlicht.",
@@ -39,7 +38,7 @@
     },
     "enge": {
       "name": "Schmaler Platz",
-      "wirkung": "Flügelspiel bringt wenig, Ecken und Freistöße sind gefährlicher.",
+      "spruch": "Links Hecke, rechts Scheune.",
       "ansagen": [
         "Links die Hecke, rechts die Scheune. Dazwischen ist nicht viel Platz.",
         "Der Platz ist so schmal, dass ein Einwurf schon eine Flanke ist.",
@@ -48,16 +47,16 @@
     },
     "pfuetzen": {
       "name": "Pfützen",
-      "wirkung": "Flache Bälle bleiben liegen: Kurzpass und Konter leiden, Kopfbälle werden gefährlicher.",
+      "spruch": "Die Enten sind schon da.",
       "ansagen": [
         "Auf dem Platz stehen Pfützen. Auf einer steht „Nichtschwimmer“.",
         "Der Platzwart hat gewässert. Seit Dienstag. Er hat den Hahn vergessen.",
-        "Die Platzbegehung endete mit nassen Socken. Hoch spielen, sagt der Zeugwart."
+        "Die Platzbegehung endete mit nassen Socken. Der Zeugwart verteilt Schwimmflügel."
       ]
     },
     "baum": {
       "name": "Baum an der Eckfahne",
-      "wirkung": "Ecken und Flanken landen im Geäst: Kopfbälle bringen wenig, Flügelspiel lohnt sich kaum.",
+      "spruch": "Er war zuerst hier.",
       "ansagen": [
         "An der Eckfahne steht eine alte Eiche. Sie hat mehr Einsätze als alle hier.",
         "Ein Baum ragt ins Feld. Er steht unter Naturschutz, die Spieler nicht.",
@@ -414,9 +413,5 @@
       "text": "Eine Entenfamilie überquert den Platz. Alle warten und verschnaufen.",
       "kurz": "Enten auf dem Platz"
     }
-  ],
-  "typen": {
-    "plus": "Blühen hier auf",
-    "minus": "Tun sich hier schwer"
-  }
+  ]
 }
