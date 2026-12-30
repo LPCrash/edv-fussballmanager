@@ -374,6 +374,24 @@ tr.me td:nth-child(2) > :is(.g, .r) {
   background: #000;
   padding: 0 2px;
 }
+/* Laufendes Spiel in der Live-Tabelle, nach einem Tor kurz hervorgehoben wie in der Konferenz */
+.live {
+  padding: 0 3px;
+}
+tr.me .live {
+  background: #000;
+}
+tr.me td .live.y {
+  color: var(--yel);
+}
+tr .live.neu {
+  background: var(--yel);
+  color: #000;
+}
+tr.me td .live.neu {
+  background: #fff;
+  color: #000;
+}
 /* Verein eines Managers in seiner Farbe, siehe markierung.js */
 .me,
 tr.me td {
@@ -574,11 +592,24 @@ p .me {
   line-height: 1;
   overflow-wrap: anywhere;
 }
+/* Bricht nur ein Vereinsname um, stehen Platz oder Liga trotzdem auf gleicher Höhe */
+.score > span {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.score > span > small:last-child {
+  margin-top: auto;
+  padding-top: 4px;
+}
 .score small {
   display: block;
   margin-top: 4px;
   font-size: 17px;
   color: var(--dim);
+}
+.score small span {
+  font-size: inherit;
 }
 /* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
 .score .uhr {
@@ -13649,6 +13680,8 @@ button.breit {
     los: null,
     bereit: false,
     einrichtung: { stand: "", n: 1, names: ["", "", "", ""], cl: [12, 13, 14, 15], farben: [0, 1, 2, 3] },
+    /** Neben dem Ticker: "konferenz" oder "tabelle" */
+    nebenan: "konferenz",
     hinweis: "",
     /** Inhalt der Speicherplätze, null für einen freien */
     gespeichert: [],
@@ -14590,6 +14623,359 @@ __(_)______(_)___(_)_(_)__
     }
   };
 
+  // src/kern/saisonspiele.js
+  var ausgang2 = (eigene2, fremde, weiter) => eigene2 > fremde ? "S" : eigene2 < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
+  function ligaspiele(liga3, club) {
+    const { name } = ligadaten(liga3.id);
+    return liga3.fx.map((partien, k) => {
+      const nr = partien.findIndex((p) => p.includes(club)), [h, a] = partien[nr], erg = liga3.res[k]?.[nr] || null, heim = h === club;
+      return {
+        folge: k + 1,
+        datum: ligadatum(k + 1),
+        wb: liga3.id,
+        titel: `${name}, ${k + 1}. Spieltag`,
+        ort: heim ? "H" : "A",
+        gegner: heim ? a : h,
+        erg,
+        zusatz: "",
+        ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0])
+      };
+    });
+  }
+  var gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
+  function pokalspiele(k, e, club) {
+    const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
+    return runden.flatMap((runde, nr) => {
+      const p = runde.find((q) => q.a === club || q.b === club);
+      if (!p) return [];
+      const offen = runde === e.verdeckt, { tage, einzeln, neutral } = pokaltermine(k, nr, e);
+      return tage.map((tag, i) => {
+        const erg = (i ? p.rueck : p.hin) || null, heim = (i ? p.b : p.a) === club, entschieden = einzeln && p.w != null;
+        return {
+          /* Der Pokal kommt nach dem Liga-Spieltag, zu dem er gehört */
+          folge: tag + 0.5,
+          datum: pokaldatum(tag),
+          wb: k,
+          titel: `${pokale_default[k].kurz}, ${rundenname(k, nr)}${einzeln ? "" : i ? ", Rückspiel" : ", Hinspiel"}`,
+          ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
+          gegner: offen ? null : p.a === club ? p.b : p.a,
+          erg,
+          zusatz: erg && (einzeln || i) ? i ? gedreht(p.zus) : p.zus : "",
+          ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null)
+        };
+      });
+    });
+  }
+  function saisonspiele(saison, club) {
+    const liga3 = ligaVon(saison, club);
+    return [
+      ...liga3 ? ligaspiele(liga3, club) : [],
+      ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club))
+    ].sort((a, b) => a.folge - b.folge);
+  }
+
+  // src/bereiche/tabelle.js
+  function gezogenePokale(S) {
+    if (!S.eu) return S.eu;
+    const offen = vorErsterAuslosung(S) ? Object.keys(S.eu) : offeneAuslosungen(S);
+    return Object.fromEntries(
+      Object.entries(S.eu).map(([k, e]) => [
+        k,
+        offen.includes(k) ? { ...e, runden: e.runden.slice(0, -1), verdeckt: e.runden.at(-1) } : e
+      ])
+    );
+  }
+  function gezeigteSaison() {
+    const S = zustand.spiel, season = zustand.saison ?? S.season, hum = S.hum.map((h) => [h.club, h.n]);
+    if (season === S.season)
+      return {
+        ...S.phase === "end" && rueckblick(S),
+        season,
+        laufend: true,
+        ligen: S.ligen,
+        eu: gezogenePokale(S),
+        hum,
+        davor: S.vor
+      };
+    return { hum, ...beendeteSaison(S, season), davor: beendeteSaison(S, season - 1) };
+  }
+  var blatt = null;
+  var eigeneVereine = () => blatt.hum.map(([club]) => club);
+  var vereinsname = (i, feld2, klasse) => `<span ${markierer(eigeneVereine())(i, klasse)}>${sicher(zustand.spiel.clubs[i][feld2])}</span>`;
+  var istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
+  var EHRENTAFEL = Object.fromEntries([
+    [
+      "ehre-de",
+      {
+        name: "Deutschland",
+        titel: [
+          ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id], id]),
+          [pokale_default.P.kurz, (e) => e.sieger.P, "P"]
+        ]
+      }
+    ],
+    [
+      "ehre-eu",
+      { name: "Europa", titel: ["L", "C", "U"].map((k) => [pokale_default[k].kurz, (e) => e.sieger[k], k]) }
+    ],
+    ...ligen_default.filter((l) => !istDeutsch(l.id)).map(({ id, land }) => [
+      `ehre-${id}`,
+      {
+        name: land,
+        titel: [
+          ["Meister", (e) => e.meister[id]],
+          ["Pokal", (e) => e.pokal[id]?.[0]]
+        ]
+      }
+    ])
+  ]);
+  var GRUPPEN = {
+    spiele: { name: "Spiele", ids: ["spiele"] },
+    liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
+    pokale: { name: "Pokale", ids: Object.keys(pokale_default) },
+    ausland: { name: "Ausland", ids: ligen_default.map((l) => l.id).filter((id) => !istDeutsch(id)) },
+    ehre: { name: "Ehre", ids: Object.keys(EHRENTAFEL) }
+  };
+  var gruppeVon = (k) => Object.keys(GRUPPEN).find((g) => GRUPPEN[g].ids.includes(k));
+  var reiter = (aktion, aktiv, liste) => `<div class="reiter" role="tablist">${liste.map(
+    ([v, name]) => `<button role="tab" data-a="${aktion}" data-v="${v}" aria-selected="${v === aktiv}" class="${v === aktiv ? "on" : ""}">${name}</button>`
+  ).join("")}</div>`;
+  var gezeigterManager = () => zustand.spielplan ?? zustand.spiel.turn;
+  function titel(k) {
+    if (k === "spiele") return ["Saisonspiele", ""];
+    if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
+    if (pokale_default[k]) return [pokale_default[k].name, pokale_default[k].untertitel || ""];
+    const l = ligadaten(k);
+    return istDeutsch(k) ? [l.name, ""] : [l.land, l.name];
+  }
+  function kopf2(k) {
+    const g = gruppeVon(k), { ids } = GRUPPEN[g], i = ids.indexOf(k), [name, zusatz] = titel(k), pfeil2 = (d, zeichen3) => {
+      const ziel = ids.at((i + d) % ids.length);
+      return `<button data-a="wb" data-v="${ziel}" aria-label="${titel(ziel)[0]}">${zeichen3}</button>`;
+    };
+    return `${reiter(
+      "gruppe",
+      g,
+      Object.entries(GRUPPEN).map(([id, { name: name2 }]) => [id, name2])
+    )}<div class="blatt">${ids.length > 1 ? pfeil2(-1, "&lt;") : ""}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${ids.length > 1 ? pfeil2(1, "&gt;") : ""}${g === "ehre" || g === "spiele" ? "" : hilfeknopf()}</div>`;
+  }
+  function blaettern(aktion, name, wert, liste) {
+    const i = liste.findIndex(([v]) => v === wert), pfeil2 = (ziel, zeichen3, text) => `<button data-a="${aktion}" data-v="${ziel?.[0]}" aria-label="${text}" ${ziel ? "" : "disabled"}>${zeichen3}</button>`;
+    return `<div class="schritt">${pfeil2(liste[i - 1], "&lt;", `${name} zurück`)}<select data-wahl="${aktion}" aria-label="${name}">${liste.map(([v, text]) => `<option value="${v}" ${v === wert ? "selected" : ""}>${text}</option>`).join("")}</select>${pfeil2(liste[i + 1], "&gt;", `${name} vor`)}</div>`;
+  }
+  var zeitwahl = (tag, tage) => `<div class="zeit">${blaettern(
+    "saisonwahl",
+    "Saison",
+    blatt.season,
+    saisons(zustand.spiel).map((n) => [n, `Saison ${n}`])
+  )}${tage ? blaettern(
+    "tagwahl",
+    "Spieltag",
+    tag,
+    Array.from({ length: tage }, (_, k) => [k + 1, `Tag ${k + 1}`])
+  ) : ""}</div>`;
+  var pokalzeichen = (k, farbe2) => [pokale_default[k].zeichen, farbe2, `${pokale_default[k].kurz}-Sieger`];
+  var ERFOLGE = {
+    meister: ["M", "y", "Meister"],
+    pokal: ["P", "c", "Pokalsieger"],
+    P: pokalzeichen("P", "c"),
+    L: pokalzeichen("L", ""),
+    C: pokalzeichen("C", "o"),
+    U: pokalzeichen("U", "p"),
+    auf: ["A", "g", "Aufsteiger"],
+    ab: ["Ab", "r", "Absteiger"]
+  };
+  var HOECHSTENS2 = 2;
+  var erfolge = (i) => vorjahreserfolge(zustand.spiel, i, blatt.davor || null).slice(0, HOECHSTENS2);
+  var zeichen2 = (k) => `<b class="erfolg ${ERFOLGE[k][1]}" title="${ERFOLGE[k][2]}">${ERFOLGE[k][0]}</b>`;
+  var STREIFEN = {
+    L: pokale_default.L.kurz,
+    C: pokale_default.C.kurz,
+    U: pokale_default.U.kurz,
+    auf: "Aufstieg",
+    ab: "Abstieg"
+  };
+  var steigtAb = (tabelle) => !blatt.ab || tabelle.some((r) => blatt.ab.includes(r.i));
+  function streifen(id, tabelle, abschluss) {
+    const stufe2 = DEUTSCHE_LIGEN.indexOf(id), { europaplaetze } = ligadaten(id), felder = abschluss?.pokal && europafelder(abschluss);
+    return tabelle.map((r, k) => {
+      if (stufe2 > 0 && k < AUFSTEIGER) return "auf";
+      if (stufe2 >= 0 && k >= tabelle.length - AUFSTEIGER && steigtAb(tabelle)) return "ab";
+      if (felder) return Object.keys(felder).find((p) => felder[p].includes(r.i)) || "";
+      return !europaplaetze || k > europaplaetze ? "" : k ? "U" : "L";
+    });
+  }
+  var preis = (k, wer) => `<div class="preis">${trophaee(k)}<div><small>${wer}</small>${trophaeenname(k)}</div></div>`;
+  var streifenlegende = (farben) => `<p class="legende">${Object.keys(STREIFEN).filter((f) => farben.includes(f)).map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`).join(" ")}</p>`;
+  function hilfeLiga(id, tabelle, farben) {
+    const da = new Set(tabelle.flatMap((r) => erfolge(r.i))), { europaplaetze } = ligadaten(id), pokal = istDeutsch(id) ? `${pokale_default.P.kurz}-Sieger` : "Pokalsieger", eigener2 = eigeneVereine().findIndex((c) => tabelle.some((r) => r.i === c)), punkte = eigener2 < 0 ? "" : `<p class="dim"><i class="gegner" style="--gf:${managerfarbe(eigener2)}"></i> Gegner am gezeigten Spieltag, in der Farbe des Managers.</p>`, text = ["Drei Punkte pro Sieg."];
+    if (europaplaetze)
+      text.push(
+        `Der Meister spielt im ${pokale_default.L.kurz}, der ${pokal} im ${pokale_default.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${pokale_default.U.kurz}. Titelverteidiger sind immer dabei.`
+      );
+    return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}${streifenlegende(farben)}${da.size ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE).filter((k) => da.has(k)).map((k) => `<span>${zeichen2(k)} ${ERFOLGE[k][2]}</span>`).join(" ")}</p>` : ""}<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p>${punkte}<p class="dim">${text.join(" ")}</p></div>`;
+  }
+  function platzpfeil(d) {
+    if (!d) return "";
+    const n = Math.abs(d), text = `${n} ${n > 1 ? "Plätze" : "Platz"} ${d > 0 ? "rauf" : "runter"}`;
+    return `<span class="${d > 0 ? "g" : "r"}" role="img" title="${text}" aria-label="${text}">${d > 0 ? "▲" : "▼"}${n}</span>`;
+  }
+  function gegnerpunkt(verein2, paarungen) {
+    const paarung2 = paarungen.find((p) => p.includes(verein2)), i = paarung2 ? eigeneVereine().indexOf(paarung2[0] === verein2 ? paarung2[1] : paarung2[0]) : -1;
+    if (i < 0) return "";
+    const text = `Gegner von ${sicher(blatt.hum[i][1])}`;
+    return `<i class="gegner" style="--gf:${managerfarbe(i)}" role="img" title="${text}" aria-label="${text}"></i>`;
+  }
+  var zwischenstand = ({ erg: [x, y], neu }) => `<span class="live ${x > y ? "g" : x < y ? "r" : "y"} ${neu ? "neu" : ""}">${x}:${y}</span>`;
+  function vereinstabelle(tabelle, farben, wechsel, paarungen, spiele) {
+    const S = zustand.spiel, marke = markierer(eigeneVereine());
+    return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>${spiele ? "Live" : "Sp"}</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle.map(
+      (r, i) => `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen2).join("")}</td><td>${spiele ? zwischenstand(spiele.get(r.i)) : r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
+    ).join("")}</tbody></table>`;
+  }
+  function liveansicht(id, { liga: liga3, tabelle, wechsel, spiele }) {
+    const S = zustand.spiel;
+    blatt = { season: S.season, laufend: true, ligen: S.ligen, hum: S.hum.map((h) => [h.club, h.n]), davor: S.vor };
+    const farben = streifen(id, tabelle);
+    return `<div class="tafel">${vereinstabelle(tabelle, farben, wechsel, liga3.fx[S.rd], spiele)}${streifenlegende(farben)}</div>`;
+  }
+  function torjaegerliste(id) {
+    const liste = blatt.laufend ? torjaeger(
+      zustand.spiel,
+      blatt.ligen.find((l) => l.id === id)
+    ) : blatt.tore?.[id] || [], marke = markierer(eigeneVereine());
+    return liste.length ? liste.map(
+      ([name, verein2, tore]) => `<div class="schuetze"><div ${marke(verein2)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein2].s)}</span></span><span class="y">${tore}</span></div></div>`
+    ).join("") : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
+  }
+  var spieltag = (liga3, tag) => `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${ergebnisliste(
+    liga3.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga3.res[tag - 1]?.[i] || ["–", "–"] })),
+    eigeneVereine()
+  )}`;
+  var pokalsieger2 = ([sieger, finalist]) => {
+    return `<p>Pokalsieger: ${vereinsname(sieger, "n", "y")}${finalist == null ? "" : ` <span class="dim">(Finale gegen ${vereinsname(finalist, "s")})</span>`}</p>`;
+  };
+  function ansichtLiga(id) {
+    const S = zustand.spiel, liga3 = blatt.ligen?.find((l) => l.id === id), teile = { tabelle: "Tabelle" };
+    if (liga3) teile.spieltag = "Spieltag";
+    if (liga3 && istDeutsch(id)) teile.tore = "Torjäger";
+    const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle", gespielt = liga3?.res.length ?? 0, tage = !liga3 || teil === "tore" ? 0 : teil === "spieltag" ? SPIELTAGE : gespielt, tag = Math.min(zustand.spieltag ?? (gespielt || 1), tage), zuletzt2 = teil !== "tabelle" || tag === gespielt, t = liga3 ? berechneTabelle(S, liga3, teil === "tabelle" ? tag : gespielt) : blatt.tab[id], farben = streifen(id, t, zuletzt2 && blatt.tab && blatt);
+    let inhalt;
+    if (teil === "spieltag") inhalt = spieltag(liga3, tag);
+    else if (teil === "tore") inhalt = torjaegerliste(id);
+    else
+      inhalt = `${zuletzt2 ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben, liga3 && platzwechsel(S, liga3, tag), liga3?.fx[tag - 1] || [])}${zuletzt2 && !istDeutsch(id) && blatt.pokal?.[id] ? `<div class="unten">${pokalsieger2(blatt.pokal[id])}</div>` : ""}${liga3 ? "" : '<p class="dim unten">Von dieser Saison ist nur die Abschlusstabelle erhalten.</p>'}`;
+    return `${zeitwahl(tag, tage)}${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
+  }
+  function pokalpaarung(p, k, einzeln) {
+    const S = zustand.spiel, marke = markierer(eigeneVereine()), herkunft2 = (i) => {
+      const l = ligaVon(blatt, i);
+      return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
+    }, zeile4 = (i, hin, rueck, zus) => `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${sicher(S.clubs[i].s)} <small>${sicher(herkunft2(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+    return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile4(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile4(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
+  }
+  function aktuelleRunde(k) {
+    const S = zustand.spiel, { runden } = blatt.eu[k], letzte = runden.length - 1, neu = letzte > 0 && runden[letzte].every((p) => !p.hin);
+    return neu && blatt.laufend && S.phase === "result" && S.ergebnis === k ? letzte - 1 : letzte;
+  }
+  var HILFE_POKAL = {
+    P: "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Der Verein aus der tieferen Liga spielt immer zu Hause, bei gleicher Liga entscheidet das Los.",
+    europa: "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen.",
+    finale: " Das Finale ist ein einziges Spiel auf neutralem Platz."
+  };
+  function ansichtPokal(k) {
+    const S = zustand.spiel, p = pokale_default[k], e = blatt.eu?.[k], hu = new Set(eigeneVereine()), hilfe = zustand.hilfe ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${k !== "U" || e?.spaet ? HILFE_POKAL.finale : ""}</p></div>` : "";
+    if (!e)
+      return `${zeitwahl()}${hilfe}${blatt.laufend ? "<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>" : blatt.sieger[k] == null ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>" : `${pokalsieger2([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`}`;
+    const verteidiger2 = blatt.davor?.sieger[k] != null ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>` : "";
+    if (!e.runden.length)
+      return `${zeitwahl()}${hilfe}${verteidiger2}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>`;
+    const aktuell2 = aktuelleRunde(k), einzeln = (i) => pokaltermine(k, i, e).einzeln, eigene2 = (q) => hu.has(q.a) || hu.has(q.b), paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""), meine = e.runden[aktuell2].filter(eigene2), raus = e.runden.slice(0, aktuell2).flatMap(
+      (r, i) => r.filter((q) => q.w != null).map((q) => q.w === q.a ? q.b : q.a).filter((c) => hu.has(c)).map(
+        (c) => `<p class="dim">${vereinsname(c, "s")} ist raus, letzte Station: ${rundenname(k, i)}.</p>`
+      )
+    );
+    return `${zeitwahl()}${hilfe}${e.sieger != null ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>` : verteidiger2}${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell2)}</h2>${paarungen(aktuell2, meine)}` : ""}${e.runden.map((r, i) => {
+      const offen = zustand.runden[i] ?? i === aktuell2, liste = i === aktuell2 ? r.filter((q) => !eigene2(q)) : r;
+      return liste.length ? `<button class="runde" data-a="runde" data-v="${i}" aria-expanded="${offen}"><span>${rundenname(k, i)}</span><span>${offen ? "−" : "+"}</span></button>${offen ? paarungen(i, liste) : ""}` : "";
+    }).reverse().join("")}`;
+  }
+  var AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] };
+  var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
+  function spielzeile(s) {
+    const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""];
+    return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${pokale_default[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe2}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe2}" title="${wort}">${s.ausgang || ""}</b></div>`;
+  }
+  function ansichtSpiele() {
+    const S = zustand.spiel, nr = gezeigterManager(), wahl = S.hum.length > 1 ? `<div class="row wer" role="group" aria-label="Manager">${S.hum.map(
+      (h, i) => `<button data-a="spielplan" data-v="${i}" aria-pressed="${i === nr}" ${i === nr ? `class="me" style="--mf:${managerfarbe(i)}"` : ""}>${sicher(h.n)}</button>`
+    ).join("")}</div>` : "", club = blatt.hum?.[nr]?.[0], kopf3 = `${wahl}${zeitwahl()}`;
+    if (club == null) return `${kopf3}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
+    if (!blatt.ligen) return `${kopf3}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
+    const spiele = saisonspiele(blatt, club), gespielt = spiele.filter((s) => s.erg), offen = spiele.filter((s) => !s.erg);
+    return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
+  }
+  function ansichtEhrentafel(k) {
+    const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger, bild2]) => {
+      const i = sieger(e), marke = markierer(e.hum.map(([c]) => c));
+      return `<div>${bild2 ? trophaee(bild2) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
+    };
+    return ehrentafel(zustand.spiel).map(
+      (e) => `<div class="ehre"><h2>Saison ${e.season}</h2>${EHRENTAFEL[k].titel.map((t) => zeile4(e, t)).join("")}</div>`
+    ).join("") || "<p>Noch ist kein Titel vergeben. Der Schrank ist aber schon abgestaubt.</p>";
+  }
+  var eigeneLiga = () => ligaVon(zustand.spiel, aktuellerManager().club).id;
+  function eigenerPokal() {
+    const { eu } = zustand.spiel, { club } = aktuellerManager(), dabei = (k) => eu?.[k]?.runden.at(-1).some((p) => p.a === club || p.b === club);
+    return Object.keys(pokale_default).find(dabei) || "P";
+  }
+  var gezeigt2 = null;
+  function ansicht3(wb) {
+    blatt = gezeigteSaison();
+    const k = gezeigt2 = zustand.wettbewerb || wb || eigeneLiga();
+    return `<div class="box tafel">${kopf2(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : pokale_default[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
+  }
+  function waehle2(k) {
+    zustand.wettbewerb = k;
+    zustand.runden = {};
+  }
+  var aktionen4 = {
+    wb: waehle2,
+    gruppe(v) {
+      waehle2({ liga: eigeneLiga, spiele: () => "spiele", pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0], ehre: () => "ehre-de" }[v]());
+    },
+    saisonwahl(v) {
+      zustand.saison = +v === zustand.spiel.season ? null : +v;
+      zustand.runden = {};
+    },
+    tagwahl(v) {
+      zustand.spieltag = +v;
+    },
+    spielplan(v) {
+      zustand.spielplan = +v;
+    },
+    teil(v) {
+      zustand.tabellenteil = v;
+    },
+    hilfe() {
+      zustand.hilfe = !zustand.hilfe;
+    },
+    runde(v) {
+      zustand.runden[v] = !(zustand.runden[v] ?? +v === aktuelleRunde(gezeigt2));
+    }
+  };
+
+  // src/kern/livetabelle.js
+  function livetabelle(S, P, id) {
+    const liga3 = S.ligen.find((l) => l.id === id), spiele = /* @__PURE__ */ new Map(), heute2 = liga3.fx[S.rd].map(([h, a]) => {
+      const g = P.d.findIndex((m) => m.wb === id && m.s[0].ci === h), [x, y] = P.sc[g], neu = P.nw === g;
+      spiele.set(h, { erg: [x, y], neu });
+      spiele.set(a, { erg: [y, x], neu });
+      return [x, y];
+    }), live = { ...liga3, res: [...liga3.res.slice(0, S.rd), heute2] };
+    return { liga: liga3, spiele, tabelle: berechneTabelle(S, live), wechsel: platzwechsel(S, live, S.rd + 1) };
+  }
+
   // src/kern/leerlauf.js
   var LAGE2 = 0.55;
   var RUHE3 = 200;
@@ -14690,7 +15076,7 @@ __(_)______(_)___(_)_(_)__
   }
   var standardsAufDerBank = (x, h) => kasten(x, h);
   var traeger = () => zustand.partie?.bench ?? aktuellerVerein();
-  var aktionen4 = {
+  var aktionen5 = {
     std(v) {
       const [art, nr] = v.split("/"), s = zustand.standard;
       zustand.standard = s?.art === art && s.nr === +nr ? null : { art, nr: +nr };
@@ -15148,14 +15534,22 @@ __(_)______(_)___(_)_(_)__
       return `<button class="pl ${k < 0 ? "" : "passt"}" data-a="elfer" data-v="${x.ci}/${p.id}" aria-pressed="${k >= 0}" ${k < 0 && da >= n ? "disabled" : ""}><b class="y">${k < 0 ? "–" : k + 1 + "."}</b><span>${kuerzel(p.pos)} ${sicher(p.n)}</span><i class="y" title="Stärke heute">${alsStaerke(effektiveStaerke(p, ""))}</i>${faehigkeitszeile(p)}</button>`;
     }).join("")}</div><div class="row"><button data-a="elfauto" data-v="${x.ci}">Vorschlag übernehmen</button></div></div>`;
   }).join("");
-  function unterzeile(S, m, i) {
+  function unterzeile(S, m, i, live) {
     const l = ligaVon(S, i);
-    if (m.pokal) return l ? ligadaten(l.id)[m.wb === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
-    return S.rd ? `${berechneTabelle(S, l, S.rd).findIndex((t) => t.i === i) + 1}. Platz` : "";
+    if (m.pokal) return sicher(l ? ligadaten(l.id)[m.wb === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure");
+    if (!S.rd && !zustand.partie?.min) return "";
+    const pfeil2 = platzpfeil(live.wechsel?.get(i));
+    return `${live.tabelle.findIndex((t) => t.i === i) + 1}. Platz${pfeil2 && " " + pfeil2}`;
   }
   function uhr() {
     const { end, abschnitt, min } = zustand.partie;
     return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
+  }
+  function nebenan(m, live) {
+    const { d, sc, nw } = zustand.partie, teil = live ? zustand.nebenan : "konferenz";
+    return `<div class="box">${live ? reiter("nebenan", teil, [["konferenz", "Konferenz"], ["tabelle", "Live-Tabelle"]]) : "<h2>Konferenz</h2>"}${teil === "tabelle" ? liveansicht(m.wb, live) : ergebnisliste(
+      d.map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g })).filter((z) => z.wb === m.wb)
+    )}</div>`;
   }
   function zeichneSpieltag() {
     if (zustand.partie.ehrung) {
@@ -15163,9 +15557,9 @@ __(_)______(_)___(_)_(_)__
       scrollTo(0, 0);
       return;
     }
-    const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, show = zustand.partie.show, [ta, tb] = zustand.partie.trikots[show], sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n), l = zustand.partie.sz, seite = (x, t) => {
-      const u = unterzeile(zustand.spiel, m, x.ci);
-      return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${sicher(u)}</small>` : ""}</span>`;
+    const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, show = zustand.partie.show, [ta, tb] = zustand.partie.trikots[show], sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n), l = zustand.partie.sz, live = m.pokal ? null : livetabelle(zustand.spiel, zustand.partie, m.wb), seite = (x, t) => {
+      const u = unterzeile(zustand.spiel, m, x.ci, live);
+      return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
     const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
     const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}</div>${board}`;
@@ -15175,16 +15569,8 @@ __(_)______(_)___(_)_(_)__
       h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h2) => hs.find((x) => x.ci === h2.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
- <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
-        zustand.partie.d.map((q, g) => ({
-          wb: q.wb,
-          h: q.s[0].ci,
-          a: q.s[1].ci,
-          erg: zustand.partie.sc[g],
-          neu: zustand.partie.nw === g
-        })).filter((z) => z.wb === m.wb)
-      )}</div></div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
-    const fa = document.activeElement?.dataset?.a;
+ <div class="cols">${ticker()}${nebenan(m, live)}</div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
+    const { a: fa, v: fv } = document.activeElement?.dataset || {};
     const ball = ballstelle();
     app.innerHTML = h;
     bewegeBall(ball);
@@ -15192,7 +15578,7 @@ __(_)______(_)___(_)_(_)__
     if (zustand.partie.fresh) tippeText();
     zustand.partie.fresh = false;
     if (fa)
-      app.querySelector(`[data-a="${fa}"]`)?.focus({
+      (app.querySelector(`[data-a="${fa}"][data-v="${fv}"]`) || app.querySelector(`[data-a="${fa}"]`))?.focus({
         preventScroll: true
       });
   }
@@ -15223,7 +15609,7 @@ __(_)______(_)___(_)_(_)__
     f();
     schreibtakt = setInterval(f, 50);
   }
-  var aktionen5 = {
+  var aktionen6 = {
     ...aktionen,
     bench(v) {
       zustand.partie.bench = zustand.partie.d.flatMap((m) => m.s).find((x) => x.ci == v);
@@ -15281,6 +15667,9 @@ __(_)______(_)___(_)_(_)__
       zustand.partie.fast = !zustand.partie.fast;
       taktgeber();
     },
+    nebenan(teil) {
+      zustand.nebenan = teil;
+    },
     skip() {
       springeZumAbpfiff();
     },
@@ -15318,13 +15707,13 @@ __(_)______(_)___(_)_(_)__
     const { buch, vorbuch } = h, dabei = Object.keys(POSTEN).filter((k) => buch.posten[k] || vorbuch?.posten[k]), zelle = (v) => `<td class="${v ? farbe(v) : "dim"}">${v ? Math.round(v).toLocaleString("de").replace("-", "−") : "–"}</td>`, reihe = (name, wert) => `<td>${name}</td>${zelle(wert(buch))}${vorbuch ? zelle(wert(vorbuch)) : ""}`;
     return `<div class="box"><h2>Saisonübersicht</h2>${dabei.length ? `<table class="buch"><thead><tr><th>in T</th><th>${vorbuch ? "Jetzt" : "Saison " + buch.season}</th>${vorbuch ? "<th>Vorsaison</th>" : ""}</tr></thead><tbody>${dabei.map((k) => `<tr>${reihe(POSTEN[k], (b) => b.posten[k] || 0)}</tr>`).join("")}<tr class="summe">${reihe("Unterm Strich", (b) => summe(Object.values(b.posten)))}</tr></tbody></table>` : '<p class="dim">Noch keine Mark bewegt.</p>'}${buch.ab > 1 ? `<p class="dim" style="margin-top:8px">Gezählt ab dem ${buch.ab}. Spieltag.</p>` : ""}</div>`;
   }
-  function ansicht3() {
+  function ansicht4() {
     const c = aktuellerVerein(), h = aktuellerManager();
     return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div>
  <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab 19 Mark wird gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
  <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht(h)}</div></div>`;
   }
-  var aktionen6 = {
+  var aktionen7 = {
     bau() {
       const c = aktuellerVerein();
       if (c.cash < AUSBAU) return;
@@ -15348,7 +15737,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.14.6"
+    version: "0.2.14.7"
   };
 
   // src/version.js
@@ -15371,7 +15760,7 @@ __(_)______(_)___(_)_(_)__
     const { art, platz, name } = zustand.umbau || {}, offen = platz === i ? art : "", knopf2 = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`, vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
     return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${istWinter(S) ? "Winterpause" : S.vorb ? "Vorbereitung" : S.rd < SPIELTAGE ? `Spieltag ${S.rd + 1}` : S.phase === "end" ? "Saisonabschluss" : "Endspiele"}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${offen === "name" ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf2("sname", "Übernehmen", "go")}${knopf2("szu", "Abbrechen")}</div>` : offen === "weg" ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf2("sweg", "Ja, löschen")}${knopf2("szu", "Behalten", "go")}</div>` : `${knopf2("load", "Weiterspielen", "go breit")}<div class="row">${knopf2("sumb", "Umbenennen")}${knopf2("sfrag", "Löschen")}</div>`}</div>`;
   }
-  function ansicht4() {
+  function ansicht5() {
     const belegt = zustand.gespeichert.some(Boolean), frei = freierPlatz();
     const o = (sel, i) => ligen_default.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).map(
       (l) => `<optgroup label="${l.name}">${vereine_default.map(
@@ -15396,7 +15785,7 @@ __(_)______(_)___(_)_(_)__
     neueMarktseite();
     ordneTabellenseite();
   }
-  var aktionen7 = {
+  var aktionen8 = {
     load(v) {
       zustand.platz = +v;
       setzeSpiel(zustand.gespeichert[+v]);
@@ -15467,340 +15856,6 @@ __(_)______(_)___(_)_(_)__
     }
   };
 
-  // src/kern/saisonspiele.js
-  var ausgang2 = (eigene2, fremde, weiter) => eigene2 > fremde ? "S" : eigene2 < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
-  function ligaspiele(liga3, club) {
-    const { name } = ligadaten(liga3.id);
-    return liga3.fx.map((partien, k) => {
-      const nr = partien.findIndex((p) => p.includes(club)), [h, a] = partien[nr], erg = liga3.res[k]?.[nr] || null, heim = h === club;
-      return {
-        folge: k + 1,
-        datum: ligadatum(k + 1),
-        wb: liga3.id,
-        titel: `${name}, ${k + 1}. Spieltag`,
-        ort: heim ? "H" : "A",
-        gegner: heim ? a : h,
-        erg,
-        zusatz: "",
-        ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0])
-      };
-    });
-  }
-  var gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
-  function pokalspiele(k, e, club) {
-    const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
-    return runden.flatMap((runde, nr) => {
-      const p = runde.find((q) => q.a === club || q.b === club);
-      if (!p) return [];
-      const offen = runde === e.verdeckt, { tage, einzeln, neutral } = pokaltermine(k, nr, e);
-      return tage.map((tag, i) => {
-        const erg = (i ? p.rueck : p.hin) || null, heim = (i ? p.b : p.a) === club, entschieden = einzeln && p.w != null;
-        return {
-          /* Der Pokal kommt nach dem Liga-Spieltag, zu dem er gehört */
-          folge: tag + 0.5,
-          datum: pokaldatum(tag),
-          wb: k,
-          titel: `${pokale_default[k].kurz}, ${rundenname(k, nr)}${einzeln ? "" : i ? ", Rückspiel" : ", Hinspiel"}`,
-          ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
-          gegner: offen ? null : p.a === club ? p.b : p.a,
-          erg,
-          zusatz: erg && (einzeln || i) ? i ? gedreht(p.zus) : p.zus : "",
-          ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null)
-        };
-      });
-    });
-  }
-  function saisonspiele(saison, club) {
-    const liga3 = ligaVon(saison, club);
-    return [
-      ...liga3 ? ligaspiele(liga3, club) : [],
-      ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club))
-    ].sort((a, b) => a.folge - b.folge);
-  }
-
-  // src/bereiche/tabelle.js
-  function gezogenePokale(S) {
-    if (!S.eu) return S.eu;
-    const offen = vorErsterAuslosung(S) ? Object.keys(S.eu) : offeneAuslosungen(S);
-    return Object.fromEntries(
-      Object.entries(S.eu).map(([k, e]) => [
-        k,
-        offen.includes(k) ? { ...e, runden: e.runden.slice(0, -1), verdeckt: e.runden.at(-1) } : e
-      ])
-    );
-  }
-  function gezeigteSaison() {
-    const S = zustand.spiel, season = zustand.saison ?? S.season, hum = S.hum.map((h) => [h.club, h.n]);
-    if (season === S.season)
-      return {
-        ...S.phase === "end" && rueckblick(S),
-        season,
-        laufend: true,
-        ligen: S.ligen,
-        eu: gezogenePokale(S),
-        hum,
-        davor: S.vor
-      };
-    return { hum, ...beendeteSaison(S, season), davor: beendeteSaison(S, season - 1) };
-  }
-  var blatt = null;
-  var eigeneVereine = () => blatt.hum.map(([club]) => club);
-  var vereinsname = (i, feld2, klasse) => `<span ${markierer(eigeneVereine())(i, klasse)}>${sicher(zustand.spiel.clubs[i][feld2])}</span>`;
-  var istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
-  var EHRENTAFEL = Object.fromEntries([
-    [
-      "ehre-de",
-      {
-        name: "Deutschland",
-        titel: [
-          ...DEUTSCHE_LIGEN.map((id) => [ligadaten(id).name, (e) => e.meister[id], id]),
-          [pokale_default.P.kurz, (e) => e.sieger.P, "P"]
-        ]
-      }
-    ],
-    [
-      "ehre-eu",
-      { name: "Europa", titel: ["L", "C", "U"].map((k) => [pokale_default[k].kurz, (e) => e.sieger[k], k]) }
-    ],
-    ...ligen_default.filter((l) => !istDeutsch(l.id)).map(({ id, land }) => [
-      `ehre-${id}`,
-      {
-        name: land,
-        titel: [
-          ["Meister", (e) => e.meister[id]],
-          ["Pokal", (e) => e.pokal[id]?.[0]]
-        ]
-      }
-    ])
-  ]);
-  var GRUPPEN = {
-    spiele: { name: "Spiele", ids: ["spiele"] },
-    liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
-    pokale: { name: "Pokale", ids: Object.keys(pokale_default) },
-    ausland: { name: "Ausland", ids: ligen_default.map((l) => l.id).filter((id) => !istDeutsch(id)) },
-    ehre: { name: "Ehre", ids: Object.keys(EHRENTAFEL) }
-  };
-  var gruppeVon = (k) => Object.keys(GRUPPEN).find((g) => GRUPPEN[g].ids.includes(k));
-  var reiter = (aktion, aktiv, liste) => `<div class="reiter" role="tablist">${liste.map(
-    ([v, name]) => `<button role="tab" data-a="${aktion}" data-v="${v}" aria-selected="${v === aktiv}" class="${v === aktiv ? "on" : ""}">${name}</button>`
-  ).join("")}</div>`;
-  var gezeigterManager = () => zustand.spielplan ?? zustand.spiel.turn;
-  function titel(k) {
-    if (k === "spiele") return ["Saisonspiele", ""];
-    if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
-    if (pokale_default[k]) return [pokale_default[k].name, pokale_default[k].untertitel || ""];
-    const l = ligadaten(k);
-    return istDeutsch(k) ? [l.name, ""] : [l.land, l.name];
-  }
-  function kopf2(k) {
-    const g = gruppeVon(k), { ids } = GRUPPEN[g], i = ids.indexOf(k), [name, zusatz] = titel(k), pfeil2 = (d, zeichen3) => {
-      const ziel = ids.at((i + d) % ids.length);
-      return `<button data-a="wb" data-v="${ziel}" aria-label="${titel(ziel)[0]}">${zeichen3}</button>`;
-    };
-    return `${reiter(
-      "gruppe",
-      g,
-      Object.entries(GRUPPEN).map(([id, { name: name2 }]) => [id, name2])
-    )}<div class="blatt">${ids.length > 1 ? pfeil2(-1, "&lt;") : ""}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${ids.length > 1 ? pfeil2(1, "&gt;") : ""}${g === "ehre" || g === "spiele" ? "" : hilfeknopf()}</div>`;
-  }
-  function blaettern(aktion, name, wert, liste) {
-    const i = liste.findIndex(([v]) => v === wert), pfeil2 = (ziel, zeichen3, text) => `<button data-a="${aktion}" data-v="${ziel?.[0]}" aria-label="${text}" ${ziel ? "" : "disabled"}>${zeichen3}</button>`;
-    return `<div class="schritt">${pfeil2(liste[i - 1], "&lt;", `${name} zurück`)}<select data-wahl="${aktion}" aria-label="${name}">${liste.map(([v, text]) => `<option value="${v}" ${v === wert ? "selected" : ""}>${text}</option>`).join("")}</select>${pfeil2(liste[i + 1], "&gt;", `${name} vor`)}</div>`;
-  }
-  var zeitwahl = (tag, tage) => `<div class="zeit">${blaettern(
-    "saisonwahl",
-    "Saison",
-    blatt.season,
-    saisons(zustand.spiel).map((n) => [n, `Saison ${n}`])
-  )}${tage ? blaettern(
-    "tagwahl",
-    "Spieltag",
-    tag,
-    Array.from({ length: tage }, (_, k) => [k + 1, `Tag ${k + 1}`])
-  ) : ""}</div>`;
-  var pokalzeichen = (k, farbe2) => [pokale_default[k].zeichen, farbe2, `${pokale_default[k].kurz}-Sieger`];
-  var ERFOLGE = {
-    meister: ["M", "y", "Meister"],
-    pokal: ["P", "c", "Pokalsieger"],
-    P: pokalzeichen("P", "c"),
-    L: pokalzeichen("L", ""),
-    C: pokalzeichen("C", "o"),
-    U: pokalzeichen("U", "p"),
-    auf: ["A", "g", "Aufsteiger"],
-    ab: ["Ab", "r", "Absteiger"]
-  };
-  var HOECHSTENS2 = 2;
-  var erfolge = (i) => vorjahreserfolge(zustand.spiel, i, blatt.davor || null).slice(0, HOECHSTENS2);
-  var zeichen2 = (k) => `<b class="erfolg ${ERFOLGE[k][1]}" title="${ERFOLGE[k][2]}">${ERFOLGE[k][0]}</b>`;
-  var STREIFEN = {
-    L: pokale_default.L.kurz,
-    C: pokale_default.C.kurz,
-    U: pokale_default.U.kurz,
-    auf: "Aufstieg",
-    ab: "Abstieg"
-  };
-  var steigtAb = (tabelle) => !blatt.ab || tabelle.some((r) => blatt.ab.includes(r.i));
-  function streifen(id, tabelle, abschluss) {
-    const stufe2 = DEUTSCHE_LIGEN.indexOf(id), { europaplaetze } = ligadaten(id), felder = abschluss?.pokal && europafelder(abschluss);
-    return tabelle.map((r, k) => {
-      if (stufe2 > 0 && k < AUFSTEIGER) return "auf";
-      if (stufe2 >= 0 && k >= tabelle.length - AUFSTEIGER && steigtAb(tabelle)) return "ab";
-      if (felder) return Object.keys(felder).find((p) => felder[p].includes(r.i)) || "";
-      return !europaplaetze || k > europaplaetze ? "" : k ? "U" : "L";
-    });
-  }
-  var preis = (k, wer) => `<div class="preis">${trophaee(k)}<div><small>${wer}</small>${trophaeenname(k)}</div></div>`;
-  function hilfeLiga(id, tabelle, farben) {
-    const da = new Set(tabelle.flatMap((r) => erfolge(r.i))), { europaplaetze } = ligadaten(id), pokal = istDeutsch(id) ? `${pokale_default.P.kurz}-Sieger` : "Pokalsieger", eigener2 = eigeneVereine().findIndex((c) => tabelle.some((r) => r.i === c)), punkte = eigener2 < 0 ? "" : `<p class="dim"><i class="gegner" style="--gf:${managerfarbe(eigener2)}"></i> Gegner am gezeigten Spieltag, in der Farbe des Managers.</p>`, text = ["Drei Punkte pro Sieg."];
-    if (europaplaetze)
-      text.push(
-        `Der Meister spielt im ${pokale_default.L.kurz}, der ${pokal} im ${pokale_default.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${pokale_default.U.kurz}. Titelverteidiger sind immer dabei.`
-      );
-    return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}<p class="legende">${Object.keys(STREIFEN).filter((f) => farben.includes(f)).map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`).join(" ")}</p>${da.size ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE).filter((k) => da.has(k)).map((k) => `<span>${zeichen2(k)} ${ERFOLGE[k][2]}</span>`).join(" ")}</p>` : ""}<p class="dim"><span class="g">▲2</span> <span class="r">▼1</span> Plätze rauf oder runter seit dem Spieltag davor.</p>${punkte}<p class="dim">${text.join(" ")}</p></div>`;
-  }
-  function platzpfeil(d) {
-    if (!d) return "";
-    const n = Math.abs(d), text = `${n} ${n > 1 ? "Plätze" : "Platz"} ${d > 0 ? "rauf" : "runter"}`;
-    return `<span class="${d > 0 ? "g" : "r"}" role="img" title="${text}" aria-label="${text}">${d > 0 ? "▲" : "▼"}${n}</span>`;
-  }
-  function gegnerpunkt(verein2, paarungen) {
-    const paarung2 = paarungen.find((p) => p.includes(verein2)), i = paarung2 ? eigeneVereine().indexOf(paarung2[0] === verein2 ? paarung2[1] : paarung2[0]) : -1;
-    if (i < 0) return "";
-    const text = `Gegner von ${sicher(blatt.hum[i][1])}`;
-    return `<i class="gegner" style="--gf:${managerfarbe(i)}" role="img" title="${text}" aria-label="${text}"></i>`;
-  }
-  function vereinstabelle(tabelle, farben, wechsel, paarungen) {
-    const S = zustand.spiel, marke = markierer(eigeneVereine());
-    return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle.map(
-      (r, i) => `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen2).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
-    ).join("")}</tbody></table>`;
-  }
-  function torjaegerliste(id) {
-    const liste = blatt.laufend ? torjaeger(
-      zustand.spiel,
-      blatt.ligen.find((l) => l.id === id)
-    ) : blatt.tore?.[id] || [], marke = markierer(eigeneVereine());
-    return liste.length ? liste.map(
-      ([name, verein2, tore]) => `<div class="schuetze"><div ${marke(verein2)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein2].s)}</span></span><span class="y">${tore}</span></div></div>`
-    ).join("") : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
-  }
-  var spieltag = (liga3, tag) => `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${ergebnisliste(
-    liga3.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga3.res[tag - 1]?.[i] || ["–", "–"] })),
-    eigeneVereine()
-  )}`;
-  var pokalsieger2 = ([sieger, finalist]) => {
-    return `<p>Pokalsieger: ${vereinsname(sieger, "n", "y")}${finalist == null ? "" : ` <span class="dim">(Finale gegen ${vereinsname(finalist, "s")})</span>`}</p>`;
-  };
-  function ansichtLiga(id) {
-    const S = zustand.spiel, liga3 = blatt.ligen?.find((l) => l.id === id), teile = { tabelle: "Tabelle" };
-    if (liga3) teile.spieltag = "Spieltag";
-    if (liga3 && istDeutsch(id)) teile.tore = "Torjäger";
-    const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle", gespielt = liga3?.res.length ?? 0, tage = !liga3 || teil === "tore" ? 0 : teil === "spieltag" ? SPIELTAGE : gespielt, tag = Math.min(zustand.spieltag ?? (gespielt || 1), tage), zuletzt2 = teil !== "tabelle" || tag === gespielt, t = liga3 ? berechneTabelle(S, liga3, teil === "tabelle" ? tag : gespielt) : blatt.tab[id], farben = streifen(id, t, zuletzt2 && blatt.tab && blatt);
-    let inhalt;
-    if (teil === "spieltag") inhalt = spieltag(liga3, tag);
-    else if (teil === "tore") inhalt = torjaegerliste(id);
-    else
-      inhalt = `${zuletzt2 ? "" : `<p class="dim">So stand es nach dem ${tag}. Spieltag.</p>`}${vereinstabelle(t, farben, liga3 && platzwechsel(S, liga3, tag), liga3?.fx[tag - 1] || [])}${zuletzt2 && !istDeutsch(id) && blatt.pokal?.[id] ? `<div class="unten">${pokalsieger2(blatt.pokal[id])}</div>` : ""}${liga3 ? "" : '<p class="dim unten">Von dieser Saison ist nur die Abschlusstabelle erhalten.</p>'}`;
-    return `${zeitwahl(tag, tage)}${reiter("teil", teil, Object.entries(teile))}${zustand.hilfe ? hilfeLiga(id, t, farben) : ""}${inhalt}`;
-  }
-  function pokalpaarung(p, k, einzeln) {
-    const S = zustand.spiel, marke = markierer(eigeneVereine()), herkunft2 = (i) => {
-      const l = ligaVon(blatt, i);
-      return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
-    }, zeile4 = (i, hin, rueck, zus) => `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${sicher(S.clubs[i].s)} <small>${sicher(herkunft2(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
-    return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile4(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile4(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
-  }
-  function aktuelleRunde(k) {
-    const S = zustand.spiel, { runden } = blatt.eu[k], letzte = runden.length - 1, neu = letzte > 0 && runden[letzte].every((p) => !p.hin);
-    return neu && blatt.laufend && S.phase === "result" && S.ergebnis === k ? letzte - 1 : letzte;
-  }
-  var HILFE_POKAL = {
-    P: "Ein Spiel pro Runde, bei Gleichstand Verlängerung und Elfmeterschießen. In der 1. Runde treffen die besten 32 der Vorsaison auf die übrigen 22 und zehn Amateurvereine. Der Verein aus der tieferen Liga spielt immer zu Hause, bei gleicher Liga entscheidet das Los.",
-    europa: "Hin- und Rückspiel, Auswärtstore zählen bei Gleichstand doppelt. Danach Verlängerung und Elfmeterschießen.",
-    finale: " Das Finale ist ein einziges Spiel auf neutralem Platz."
-  };
-  function ansichtPokal(k) {
-    const S = zustand.spiel, p = pokale_default[k], e = blatt.eu?.[k], hu = new Set(eigeneVereine()), hilfe = zustand.hilfe ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${k !== "U" || e?.spaet ? HILFE_POKAL.finale : ""}</p></div>` : "";
-    if (!e)
-      return `${zeitwahl()}${hilfe}${blatt.laufend ? "<p>Die Auslosung ist schon vorbei. Los geht es mit der nächsten Saison.</p>" : blatt.sieger[k] == null ? "<p>In dieser Saison wurde der Pokal nicht ausgespielt.</p>" : `${pokalsieger2([blatt.sieger[k], k === "P" ? blatt.pokal?.d1?.[1] : null])}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`}`;
-    const verteidiger2 = blatt.davor?.sieger[k] != null ? `<p>Titelverteidiger: ${vereinsname(blatt.davor.sieger[k], "n", "c")}</p>` : "";
-    if (!e.runden.length)
-      return `${zeitwahl()}${hilfe}${verteidiger2}<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>`;
-    const aktuell2 = aktuelleRunde(k), einzeln = (i) => pokaltermine(k, i, e).einzeln, eigene2 = (q) => hu.has(q.a) || hu.has(q.b), paarungen = (i, liste) => liste.map((q) => pokalpaarung(q, k, einzeln(i))).join(""), meine = e.runden[aktuell2].filter(eigene2), raus = e.runden.slice(0, aktuell2).flatMap(
-      (r, i) => r.filter((q) => q.w != null).map((q) => q.w === q.a ? q.b : q.a).filter((c) => hu.has(c)).map(
-        (c) => `<p class="dim">${vereinsname(c, "s")} ist raus, letzte Station: ${rundenname(k, i)}.</p>`
-      )
-    );
-    return `${zeitwahl()}${hilfe}${e.sieger != null ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>` : verteidiger2}${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell2)}</h2>${paarungen(aktuell2, meine)}` : ""}${e.runden.map((r, i) => {
-      const offen = zustand.runden[i] ?? i === aktuell2, liste = i === aktuell2 ? r.filter((q) => !eigene2(q)) : r;
-      return liste.length ? `<button class="runde" data-a="runde" data-v="${i}" aria-expanded="${offen}"><span>${rundenname(k, i)}</span><span>${offen ? "−" : "+"}</span></button>${offen ? paarungen(i, liste) : ""}` : "";
-    }).reverse().join("")}`;
-  }
-  var AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] };
-  var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
-  function spielzeile(s) {
-    const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""];
-    return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${pokale_default[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe2}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe2}" title="${wort}">${s.ausgang || ""}</b></div>`;
-  }
-  function ansichtSpiele() {
-    const S = zustand.spiel, nr = gezeigterManager(), wahl = S.hum.length > 1 ? `<div class="row wer" role="group" aria-label="Manager">${S.hum.map(
-      (h, i) => `<button data-a="spielplan" data-v="${i}" aria-pressed="${i === nr}" ${i === nr ? `class="me" style="--mf:${managerfarbe(i)}"` : ""}>${sicher(h.n)}</button>`
-    ).join("")}</div>` : "", club = blatt.hum?.[nr]?.[0], kopf3 = `${wahl}${zeitwahl()}`;
-    if (club == null) return `${kopf3}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
-    if (!blatt.ligen) return `${kopf3}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
-    const spiele = saisonspiele(blatt, club), gespielt = spiele.filter((s) => s.erg), offen = spiele.filter((s) => !s.erg);
-    return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
-  }
-  function ansichtEhrentafel(k) {
-    const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger, bild2]) => {
-      const i = sieger(e), marke = markierer(e.hum.map(([c]) => c));
-      return `<div>${bild2 ? trophaee(bild2) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
-    };
-    return ehrentafel(zustand.spiel).map(
-      (e) => `<div class="ehre"><h2>Saison ${e.season}</h2>${EHRENTAFEL[k].titel.map((t) => zeile4(e, t)).join("")}</div>`
-    ).join("") || "<p>Noch ist kein Titel vergeben. Der Schrank ist aber schon abgestaubt.</p>";
-  }
-  var eigeneLiga = () => ligaVon(zustand.spiel, aktuellerManager().club).id;
-  function eigenerPokal() {
-    const { eu } = zustand.spiel, { club } = aktuellerManager(), dabei = (k) => eu?.[k]?.runden.at(-1).some((p) => p.a === club || p.b === club);
-    return Object.keys(pokale_default).find(dabei) || "P";
-  }
-  var gezeigt2 = null;
-  function ansicht5(wb) {
-    blatt = gezeigteSaison();
-    const k = gezeigt2 = zustand.wettbewerb || wb || eigeneLiga();
-    return `<div class="box tafel">${kopf2(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : pokale_default[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
-  }
-  function waehle2(k) {
-    zustand.wettbewerb = k;
-    zustand.runden = {};
-  }
-  var aktionen8 = {
-    wb: waehle2,
-    gruppe(v) {
-      waehle2({ liga: eigeneLiga, spiele: () => "spiele", pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0], ehre: () => "ehre-de" }[v]());
-    },
-    saisonwahl(v) {
-      zustand.saison = +v === zustand.spiel.season ? null : +v;
-      zustand.runden = {};
-    },
-    tagwahl(v) {
-      zustand.spieltag = +v;
-    },
-    spielplan(v) {
-      zustand.spielplan = +v;
-    },
-    teil(v) {
-      zustand.tabellenteil = v;
-    },
-    hilfe() {
-      zustand.hilfe = !zustand.hilfe;
-    },
-    runde(v) {
-      zustand.runden[v] = !(zustand.runden[v] ?? +v === aktuelleRunde(gezeigt2));
-    }
-  };
-
   // src/bereiche/team.js
   var konto = () => naechstesKonto(zustand.spiel, aktuellerManager().club);
   function wirkungstext2(wert) {
@@ -15857,7 +15912,7 @@ __(_)______(_)___(_)_(_)__
   }
   function ansichtErgebnis() {
     const S = zustand.spiel, titel2 = S.ergebnis ? `${pokale_default[S.ergebnis].name}, Endstand` : `${S.rd}. Spieltag, Endstand`, weiter = S.rd >= SPIELTAGE ? nachSaisonende(S) : offeneAuslosungen(S).length ? "Weiter zur Auslosung" : "Zum Büro";
-    return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht5(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${weiter}</button>`)}`;
+    return `<div class="head"><span class="y">${titel2}</span><span>Saison ${S.season}</span></div>${ansicht3(S.ergebnis)}${fussleiste(`<button class="go" data-a="week">${weiter}</button>`)}`;
   }
   function ansichtEndspiele() {
     const S = zustand.spiel, endspiel = (k) => {
@@ -15944,7 +15999,7 @@ __(_)______(_)___(_)_(_)__
     ).join("")}</div></div></div>`;
   }
   function ansichtSaisonende() {
-    const S = zustand.spiel, nr = S.seite || 0, letzte = seitenzahl(S) - 1, ende = rueckblick(S), wechsel = aufUndAbstieg(S), inhalt = S.hum[nr] ? eigeneSaison(S.hum[nr], europafelder(ende), wechsel) : nr < letzte ? titelseite(ende, wechsel) : ansicht5();
+    const S = zustand.spiel, nr = S.seite || 0, letzte = seitenzahl(S) - 1, ende = rueckblick(S), wechsel = aufUndAbstieg(S), inhalt = S.hum[nr] ? eigeneSaison(S.hum[nr], europafelder(ende), wechsel) : nr < letzte ? titelseite(ende, wechsel) : ansicht3();
     return `<div class="head"><span class="y">Saisonabschluss</span><span>Saison ${S.season} · ${nr + 1}/${letzte + 1}</span></div>${inhalt}${fussleiste(`${nr ? '<button data-a="abschluss" data-v="-1">Zurück</button>' : ""}<button class="go" ${nr < letzte ? 'data-a="abschluss" data-v="1">Weiter' : 'data-a="season">Neue Saison'}</button>`)}`;
   }
   var aktionen11 = {
@@ -16220,8 +16275,8 @@ __(_)______(_)___(_)_(_)__
     buero: { titel: "Büro", ansicht: ansicht2 },
     team: { titel: "Team", ansicht: ansicht6 },
     markt: { titel: "Markt", ansicht },
-    geld: { titel: "Geld", ansicht: ansicht3 },
-    tab: { titel: "Stats", ansicht: () => ansicht5("spiele") }
+    geld: { titel: "Geld", ansicht: ansicht4 },
+    tab: { titel: "Stats", ansicht: () => ansicht3("spiele") }
   };
   function kopfzeile() {
     const h = aktuellerManager(), c = aktuellerVerein();
@@ -16236,7 +16291,7 @@ __(_)______(_)___(_)_(_)__
   function zeichne(keep) {
     const y = scrollY;
     let h;
-    if (!zustand.spiel) h = ansicht4();
+    if (!zustand.spiel) h = ansicht5();
     else if (zustand.partie) return zeichneSpieltag();
     else if (zustand.spiel.feiern?.length) h = zeigeFeier();
     else if (zustand.spiel.phase === "result") h = ansichtErgebnis();
@@ -16288,7 +16343,7 @@ __(_)______(_)___(_)_(_)__
   };
 
   // src/main.js
-  var AKTIONEN = { ...aktionen13, ...aktionen7, ...aktionen12, ...aktionen3, ...aktionen9, ...aktionen4, ...aktionen6, ...aktionen2, ...aktionen8, ...aktionen5, ...aktionen10, ...aktionen11 };
+  var AKTIONEN = { ...aktionen13, ...aktionen8, ...aktionen12, ...aktionen3, ...aktionen9, ...aktionen5, ...aktionen7, ...aktionen2, ...aktionen4, ...aktionen6, ...aktionen10, ...aktionen11 };
   var OHNE_SPRUNG = [
     "num",
     "startfarbe",
@@ -16344,7 +16399,8 @@ __(_)______(_)___(_)_(_)__
     "mgegenab",
     "mende",
     "losziehen",
-    "losweiter"
+    "losweiter",
+    "nebenan"
   ];
   var DOPPELTIPP = { zeit: 500, abstand: 40 };
   var letzterWechsel = null;

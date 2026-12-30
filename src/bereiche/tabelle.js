@@ -95,7 +95,7 @@ const GRUPPEN = {
 
 const gruppeVon = (k) => Object.keys(GRUPPEN).find((g) => GRUPPEN[g].ids.includes(k));
 
-const reiter = (aktion, aktiv, liste) =>
+export const reiter = (aktion, aktiv, liste) =>
   `<div class="reiter" role="tablist">${liste
     .map(
       ([v, name]) =>
@@ -212,6 +212,12 @@ function streifen(id, tabelle, abschluss) {
 const preis = (k, wer) =>
   `<div class="preis">${trophaee(k)}<div><small>${wer}</small>${trophaeenname(k)}</div></div>`;
 
+const streifenlegende = (farben) =>
+  `<p class="legende">${Object.keys(STREIFEN)
+    .filter((f) => farben.includes(f))
+    .map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`)
+    .join(" ")}</p>`;
+
 function hilfeLiga(id, tabelle, farben) {
   const da = new Set(tabelle.flatMap((r) => erfolge(r.i))),
     { europaplaetze } = ligadaten(id),
@@ -226,10 +232,7 @@ function hilfeLiga(id, tabelle, farben) {
     text.push(
       `Der Meister spielt im ${POKALE.L.kurz}, der ${pokal} im ${POKALE.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${POKALE.U.kurz}. Titelverteidiger sind immer dabei.`,
     );
-  return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}<p class="legende">${Object.keys(STREIFEN)
-    .filter((f) => farben.includes(f))
-    .map((f) => `<span><i class="strich s-${f}"></i>${STREIFEN[f]}</span>`)
-    .join(" ")}</p>${
+  return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}${streifenlegende(farben)}${
     da.size
       ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE)
           .filter((k) => da.has(k))
@@ -242,7 +245,7 @@ function hilfeLiga(id, tabelle, farben) {
 /* ---------- Ligen ---------- */
 
 /** Grüner oder roter Pfeil mit der Zahl der Plätze, leer ohne Veränderung. */
-function platzpfeil(d) {
+export function platzpfeil(d) {
   if (!d) return "";
   const n = Math.abs(d),
     text = `${n} ${n > 1 ? "Plätze" : "Platz"} ${d > 0 ? "rauf" : "runter"}`;
@@ -258,17 +261,30 @@ function gegnerpunkt(verein, paarungen) {
   return `<i class="gegner" style="--gf:${managerfarbe(i)}" role="img" title="${text}" aria-label="${text}"></i>`;
 }
 
+/** Laufendes Spiel aus Sicht des Vereins: grün in Führung, gelb unentschieden, rot im Rückstand. */
+const zwischenstand = ({ erg: [x, y], neu }) =>
+  `<span class="live ${x > y ? "g" : x < y ? "r" : "y"} ${neu ? "neu" : ""}">${x}:${y}</span>`;
+
 /** `wechsel` sind die Platzwechsel seit dem Spieltag davor, null ohne Vergleich. `paarungen` sind die
-    Spiele des gezeigten Spieltags. */
-function vereinstabelle(tabelle, farben, wechsel, paarungen) {
+    Spiele des gezeigten Spieltags. Während des Spieltags stehen die laufenden `spiele` statt der Zahl der
+    Spiele da, siehe livetabelle.js. */
+function vereinstabelle(tabelle, farben, wechsel, paarungen, spiele) {
   const S = zustand.spiel,
     marke = markierer(eigeneVereine());
-  return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
+  return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>${spiele ? "Live" : "Sp"}</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
     .map(
       (r, i) =>
-        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
+        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${spiele ? zwischenstand(spiele.get(r.i)) : r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
     )
     .join("")}</tbody></table>`;
+}
+
+/** Die Tabelle auf der Spieltagsseite, unter ihr die Bedeutung der Farbstreifen. */
+export function liveansicht(id, { liga, tabelle, wechsel, spiele }) {
+  const S = zustand.spiel;
+  blatt = { season: S.season, laufend: true, ligen: S.ligen, hum: S.hum.map((h) => [h.club, h.n]), davor: S.vor };
+  const farben = streifen(id, tabelle);
+  return `<div class="tafel">${vereinstabelle(tabelle, farben, wechsel, liga.fx[S.rd], spiele)}${streifenlegende(farben)}</div>`;
 }
 
 function torjaegerliste(id) {

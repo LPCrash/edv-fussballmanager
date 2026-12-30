@@ -8,7 +8,7 @@ globalThis.document = { querySelector: (q) => (q === "#app" ? app : null), activ
 globalThis.scrollY = 0;
 globalThis.scrollTo = () => {};
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  { anpfiff, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
+  { aktionen, anpfiff, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
   { neuesSpiel } = await import("../src/kern/liga.js");
 
 const text = (von, bis) => app.innerHTML.split(von)[1].split(bis)[0].replace(/<[^>]*>/g, " ");
@@ -36,4 +36,24 @@ test("Uhr unter dem Spielstand, Torschüsse im Kopf des Tickers", () => {
       assert.doesNotMatch(text('class="head woche">', "</div>"), /Schüsse|Min/);
     }
   }
+});
+
+test("In der Liga lässt sich die Konferenz auf die Live-Tabelle umschalten, im Pokal nicht", () => {
+  zustand.spiel = neuesSpiel([{ n: "M", club: 0 }]);
+  delete zustand.spiel.vorb;
+  anpfiff();
+  const P = zustand.partie,
+    zeilen = () => (app.innerHTML.match(/<tr/g) || []).length;
+  clearTimeout(P.tm);
+  P.sz = null;
+  zeichneSpieltag();
+  assert.equal(zeilen(), 0);
+  aktionen.nebenan("tabelle");
+  zeichneSpieltag();
+  assert.equal(zeilen(), 19);
+  P.d[P.show] = { ...P.d[P.show], wb: "P", pokal: { einzeln: true } };
+  zeichneSpieltag();
+  assert.equal(zeilen(), 0);
+  assert.match(app.innerHTML, /<h2>Konferenz<\/h2>/);
+  aktionen.nebenan("konferenz");
 });

@@ -75,6 +75,7 @@ const OHNE_SPRUNG = [
   "mende",
   "losziehen",
   "losweiter",
+  "nebenan",
 ];
 
 /** Nach einem Seitenwechsel liegt oft an derselben Stelle wieder ein Knopf. Ein doppelter Tipp würde sonst eine

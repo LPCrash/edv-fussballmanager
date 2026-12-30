@@ -58,7 +58,8 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Kalender und Saisonspiele
 
 - **Kalender** (`src/kern/kalender.js`): Liga samstags vom 24. August bis 17. Mai, Pokale am Mittwoch nach dem Liga-Spieltag aus `TERMINE`, die Endspiele mittwochs und samstags bis 31. Mai, Winterpause nach dem 17. Spieltag, Wintervorbereitung vom 6. bis 19. Januar, 18. Spieltag am 25. Januar. Nur Anzeige, ohne Jahr und in jeder Saison gleich. In der Kopfzeile steht der heutige Tag (`heute`): montags vor dem Spiel, nach einem Pokalabend und vor einem Finale am Samstag donnerstags. Testspiele haben kein eigenes Datum.
-- **Anzeigetafel** (`unterzeile` in `spieltag.js`): Unter dem Vereinsnamen steht im Ligaspiel der Platz vor dem Anpfiff (am 1. Spieltag nichts), im deutschen Pokal die Liga oder „Amateure“, in Europa das Land. Unter dem Spielstand steht die Uhr (`uhr`), kurz als „67. Min.“, „Elfmeter“ oder „Endstand“. Sie macht die Spalte nicht breiter, damit lange Vereinsnamen ihren Platz behalten. Die Torschüsse stehen im Kopf des Tickers zwischen den beiden Vereinen und gehören immer zur Partie auf der Anzeigetafel, auch bei mehreren Managern.
+- **Anzeigetafel** (`unterzeile` in `spieltag.js`): Unter dem Vereinsnamen steht im Ligaspiel der Platz, der sich mit jedem Tor ändert, dahinter ein Pfeil mit den Plätzen seit dem Anpfiff (am 1. Spieltag kein Pfeil und vor dem Anpfiff nichts), im deutschen Pokal die Liga oder „Amateure“, in Europa das Land. Unter dem Spielstand steht die Uhr (`uhr`), kurz als „67. Min.“, „Elfmeter“ oder „Endstand“. Sie macht die Spalte nicht breiter, damit lange Vereinsnamen ihren Platz behalten. Die Torschüsse stehen im Kopf des Tickers zwischen den beiden Vereinen und gehören immer zur Partie auf der Anzeigetafel, auch bei mehreren Managern.
+- **Live-Tabelle** (`src/kern/livetabelle.js`, `nebenan` in `spieltag.js`): In der Liga lässt sich die Konferenz auf die Tabelle umschalten, die bei jetzigem Schlusspfiff gälte. Die Wahl gilt bis zum Neuladen auch für die nächsten Spieltage. Es zählen nur gezeigte Tore (`P.sc`), nie `m.g`, sonst verriete die Tabelle ein Tor vor seiner Szene. „Live“ ist der Spielstand aus Sicht des Vereins. Bei mehreren Managern gehört die Tabelle zur Liga der Partie auf der Anzeigetafel. Im Pokal gibt es nur die Konferenz.
 - **Saisonspiele** (`src/kern/saisonspiele.js`, Reiter „Spiele“ unter „Stats“): alle Pflichtspiele des heutigen Vereins eines Managers, auch die kommenden. Liegt eine Pokalrunde noch in der Lostrommel, steht sie mit Datum da, aber ohne Gegner und Heimrecht (`verdeckt`). Nach einer Entlassung sind es die Spiele des neuen Vereins. Frühere Saisons kommen aus dem Archiv. „Stats“ öffnet mit diesem Reiter, die Seiten nach dem Spieltag und am Saisonende mit Liga oder Pokal.
 
 ## Aufstellung
@@ -317,7 +318,16 @@ Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel no
 ## Version und Veröffentlichung
 
 - Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`.
-- Das Spiel ist eine Beta, die Nummern lauten `0.x.y`. Neue Funktionen erhöhen `y`, ein großer Umbau `x`. Reine Fehlerkorrekturen hängen eine vierte Zahl an, zum Beispiel `0.2.7.1`. 1.0.0 gibt es erst, wenn die Beta ausdrücklich beendet wird.
+- **Welche Zahl zählt hoch** (Vorgabe von Gernot, 30. Dezember 2026), am Beispiel 0.2.14.7:
+
+  | Stelle | Zählt hoch, wenn | Beispiel |
+  | --- | --- | --- |
+  | 0 | die Beta vorbei ist, das entscheidet nur Gernot | 1.0 |
+  | 2 | sich das Spiel grundlegend ändert oder alte Spielstände nicht mehr laufen | neue Spielberechnung |
+  | 14 | ein neuer Spielbereich oder ein größeres Paket dazukommt | Vorstand und Fans, Winterpause und Auslosung |
+  | 7 | etwas Vorhandenes besser wird: Fehler, Balance, Texte, Anzeige, kleine Extras | Physio, Uhr, Live-Tabelle |
+
+  Faustregel: Müsste man Freunden erklären, dass es etwas ganz Neues gibt, zählt die dritte Zahl. Reicht „läuft jetzt runder“, zählt die vierte. Zählt eine Stelle hoch, beginnen die dahinter wieder bei null. Im Zweifel gilt die vierte Zahl, vor einer höheren wird Gernot gefragt. Was gleichzeitig fertig wird, kommt zusammen in eine Version.
 - Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, `node werkzeug/balance.js`, alles zusammen committen. Meldet die Simulation einen Wert außerhalb des Rahmens, erst klären, dann veröffentlichen. Die Tests prüfen, ob die README die aktuelle Version nennt.
 - GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
 - Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.
