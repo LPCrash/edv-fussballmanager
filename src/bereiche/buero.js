@@ -9,7 +9,7 @@ import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
-import { erwartung, erwartungstext, fanstufe, liebling } from "../kern/fans.js";
+import { erwartung, erwartungstext, fanstufe, liebling, ohneLiebling } from "../kern/fans.js";
 import { naechstesDatum } from "../kern/kalender.js";
 import { naechstePartie } from "../kern/europa.js";
 import { beantworte, ereignistexte } from "../kern/ereignisse.js";
@@ -233,7 +233,7 @@ function stimmung(h, c) {
       fans: {
         zeile: launezeile("Fans", FANS.stufen, kurve, c.gruende?.fan),
         mehr: () =>
-          `<p>${FANS.stufen[kurve].text}</p><p class="dim">${FANS.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span></p>` : ""}${launegruende(c.gruende?.fan)}`,
+          `<p>${FANS.stufen[kurve].text}</p><p class="dim">${FANS.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span></p>` : `<p class="dim">${ohneLiebling(S, c)}</p>`}${launegruende(c.gruende?.fan)}`,
       },
     };
   return `<div class="box"><h2>Stimmung</h2>${Object.entries(teile)

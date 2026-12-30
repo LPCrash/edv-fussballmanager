@@ -11,10 +11,11 @@ import {
   feiereLiebling,
   heimwirkung,
   liebling,
+  ohneLiebling,
   trauereUmLiebling,
   waehleLiebling,
 } from "../src/kern/fans.js";
-import { berechneTabelle, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
+import { aktualisiereSpielstand, berechneTabelle, loseAufsteiger, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { fuerSpeicher } from "../src/oberflaeche/zustand.js";
 import { praesident, vorstandsstufe } from "../src/kern/vorstand.js";
@@ -22,8 +23,9 @@ import { schliesseSpieltagAb } from "../src/kern/woche.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
-const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  buero = await import("../src/bereiche/buero.js");
+const { neueMarktseite, zustand } = await import("../src/oberflaeche/zustand.js"),
+  buero = await import("../src/bereiche/buero.js"),
+  markt = await import("../src/bereiche/markt.js");
 
 const spiel = (...clubs) => {
   const S = neuesSpiel(clubs.map((club, i) => ({ n: "M" + i, club })));
@@ -153,4 +155,73 @@ test("Büro zeigt Stufen und Gründe, aber keine Prozente für Fans und Vorstand
   assert.ok(JSON.stringify(fuerSpeicher(S)));
   neueSaison(S);
   assert.ok(!S.clubs[S.hum[0].club].gruende || !S.clubs[S.hum[0].club].gruende.fan);
+});
+
+test("Liebling über den Sommer: Er bleibt, sein Karriereende steht in der Zeitung und im Büro", () => {
+  for (const hoertAuf of [false, true]) {
+    const S = (zustand.spiel = spiel(0, 5));
+    for (const h of S.hum) {
+      const c = S.clubs[h.club];
+      c.pl.forEach((p) => (p.age = 25));
+      c.lieb = c.pl[3].id;
+      if (hoertAuf) c.pl[3].age = 35;
+    }
+    for (const l of S.ligen) while (l.res.length < 34) spieleHintergrund(S, l);
+    Object.assign(S, { rd: 34, phase: "end" });
+    loseAufsteiger(S);
+    const vorher = S.hum.map((h) => [h.club, liebling(S.clubs[h.club])]);
+    neueSaison(S);
+    S.hum.forEach((h, i) => {
+      const [club, p] = vorher[i];
+      if (h.club !== club) return;
+      const c = S.clubs[club],
+        meldung = h.news.filter((t) => t.includes("Die Kurve verliert ihren Liebling: " + p.n));
+      assert.equal(meldung.length, hoertAuf ? 1 : 0);
+      assert.equal(h.news.filter((t) => t.includes(p.n + " hört")).length, hoertAuf ? 1 : 0, "Nur eine Meldung");
+      assert.doesNotMatch(h.news.join(), /{\w+}|undefined/);
+      assert.equal(liebling(c), hoertAuf ? undefined : p);
+      S.turn = i;
+      zustand.laune = "fans";
+      assert.ok(buero.ansicht().includes(hoertAuf ? FANS.keiner.wahl : `<span class="liebling">${p.n}`));
+      if (hoertAuf) assert.equal(waehleLiebling(c, 5).length, 1, "Danach wird neu gewählt");
+    });
+  }
+});
+
+test("Ohne Liebling nennt das Büro die nächste Wahl, ältere Stände verlieren die alte Nummer", () => {
+  const wann = (rd, lieb) => Object.keys(FANS.keiner).find((k) => FANS.keiner[k] === ohneLiebling({ rd }, { lieb }));
+  assert.deepEqual([wann(0), wann(4, 0), wann(5), wann(5, 0), wann(21, 0), wann(22, 0), wann(34)], ["wahl", "wahl", "bald", "trauer", "trauer", "sommer", "sommer"]);
+  const S = spiel(0, 5);
+  S.clubs[0].lieb = 999999;
+  S.clubs[5].lieb = S.clubs[5].pl[2].id;
+  aktualisiereSpielstand(S);
+  assert.ok(!("lieb" in S.clubs[0]));
+  assert.equal(liebling(S.clubs[5]), S.clubs[5].pl[2]);
+});
+
+test("Vor dem Verkauf ist der Liebling überall gekennzeichnet: Kader, Angebote, Gebote unter Kollegen", () => {
+  const S = (zustand.spiel = spiel(0, 5)),
+    c = S.clubs[0],
+    [p, q] = c.pl,
+    marken = (html) => html.split('<span class="liebling">').length - 1;
+  zustand.partie = null;
+  S.turn = 0;
+  S.vorb = 1;
+  Object.assign(S.markt, { gebote: [] });
+  const zeige = (teil) => {
+    neueMarktseite(teil);
+    return markt.ansicht();
+  };
+  assert.equal(marken(zeige("verkaufen")), 0);
+  c.lieb = p.id;
+  assert.equal(marken(zeige("verkaufen")), 1, "In der Liste, ohne aufzuklappen");
+  S.hum[0].kauf = [p, q].map((x, i) => ({ nr: 900 + i, club: 7, id: x.id, betrag: 500, spruch: "Hallo" }));
+  assert.equal(marken(zeige("verkaufen")), 2, "Liste und Angebot");
+  S.hum[0].kauf = [];
+  for (const dran of [0, 5]) {
+    S.markt.gebote = [{ nr: 950, id: p.id, club: 0, von: 5, betrag: 500, dran }];
+    assert.equal(marken(zeige("kollegen")), 1, "Auch solange der andere am Zug ist");
+  }
+  S.markt.gebote = [];
+  assert.equal(marken(zeige("kollegen")), 0);
 });

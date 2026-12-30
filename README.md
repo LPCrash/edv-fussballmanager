@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.5** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.6** (Beta)
 
 | Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Lass Ecken vom Flankengott treten und das Kopfballungeheuer im Strafraum: Wer die Ecke tritt, kann nicht selbst köpfen.
 - Ein Freistoßgott will Standards üben. Wer seine Stärke nie trainiert, verliert sie irgendwann.
+- Wechsle rechtzeitig: Läuft schon ein Angriff, kommt der neue Mann erst danach.
 - Schau vor dem Wechseln auf der Trainerbank nach der kleinen gelben Karte: Wer sie neben dem Namen hat, dem droht Gelb-Rot.
 - In der Liga gesperrt heißt nicht im Pokal gesperrt. Unter „Team“ siehst du immer, wer im nächsten Spiel darf.
 - Das „?“ neben Aufstellung und Tabelle erklärt Kürzel und Farben.
@@ -61,6 +62,15 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.14.6 (30. Dezember 2026)
+
+- **Kein Tor nach der Auswechslung:** Läuft schon eine Szene, wartet dein Wechsel bis zu ihrem Ende. Bis dahin steht er auf der Trainerbank als „Vorgemerkt“ und im Ticker als „Gleich: …“. Das ist immer so, auch wenn gerade nichts passiert, und verrät deshalb nichts
+- **Rot in der Szene:** Fliegt der Spieler vorher vom Platz, platzt der Wechsel und kostet nichts
+- **Die Trainerbank verrät nichts mehr:** Tore, Karten und Verletzungen stehen dort erst, wenn sie in der Szene zu sehen waren. Rufe richten sich nach dem gezeigten Spielstand, und „Zum Abpfiff“ wechselt Verletzte erst nach der Szene aus
+- **Liebling der Kurve:** Er ist jetzt auch unter „Verkaufen“, bei Angeboten und bei Geboten der Mitspieler gekennzeichnet. Hört er im Sommer auf, meldet es die Zeitung. Gibt es keinen, steht im Büro unter „Fans“, wann die Kurve wieder wählt
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel.
 
 ### 0.2.14.5 (30. Dezember 2026)
 

@@ -3146,6 +3146,13 @@ button.breit {
       eigen: "Die Kurve hat einen Liebling: {n}. Einer von hier! Seine Oma kennt den halben Block.",
       star: "Die Kurve hat einen Liebling: {n}. Sein Name passt genau auf ein Bettlaken."
     },
+    keiner: {
+      wahl: "Noch kein Liebling der Kurve. Sie wählt nach dem 5. Spieltag.",
+      bald: "Noch kein Liebling der Kurve. Sie wählt nach dem nächsten Ligaspiel.",
+      trauer: "Die Kurve trauert ihrem Liebling nach. Einen neuen wählt sie nach dem 22. Spieltag.",
+      sommer: "Kein Liebling der Kurve. Den nächsten wählt sie in der neuen Saison."
+    },
+    aufgehoert: "Die Kurve verliert ihren Liebling: {n} hört mit {alter} auf. {abschied} Nach dem 5. Spieltag wählt sie einen neuen.",
     verkauft: "{n} ist weg, und mit ihm der Liebling der Kurve. Vor der Geschäftsstelle brennt ein Baum. Es ist deiner."
   };
 
@@ -10102,6 +10109,21 @@ button.breit {
     if (played.has(p.id)) aendereStimmung(c, "fan", SPIELT, `${p.n} hat gespielt`);
     else aendereStimmung(c, "fan", -SPIELT, `${p.n} saß nur auf der Bank`);
   }
+  function ohneLiebling(S, c) {
+    const k = fans_default.keiner;
+    if (S.rd < WAHL[0]) return k.wahl;
+    if (S.rd >= SPIELTAGE) return k.sommer;
+    if (c.lieb !== 0) return k.bald;
+    return S.rd < WAHL[1] ? k.trauer : k.sommer;
+  }
+  function verabschiedeLiebling(c, p, abschied2) {
+    if (c.lieb !== p.id) return "";
+    delete c.lieb;
+    return fans_default.aufgehoert.replace("{n}", p.n).replace("{alter}", p.age).replace("{abschied}", abschied2);
+  }
+  function vergissAlteLieblinge(S) {
+    for (const c of S.clubs) if (c.lieb && !liebling(c)) delete c.lieb;
+  }
   function trauereUmLiebling(c, p) {
     if (c.lieb !== p.id) return [];
     c.lieb = 0;
@@ -12630,7 +12652,8 @@ button.breit {
       p.age++;
       if (p.age > 35) {
         if (manager) {
-          news.push(`${p.n} hört mit ${p.age} auf. ${abschied()}`);
+          const a = abschied();
+          news.push(verabschiedeLiebling(c, p, a) || `${p.n} hört mit ${p.age} auf. ${a}`);
           return [];
         }
         const q = neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20), void 0, [...c.pl, ...neue], c.base);
@@ -12764,6 +12787,7 @@ button.breit {
     if (S.v < 12) aufVersion12(S);
     S.v = Math.max(S.v, 12);
     ergaenzeTitel(S);
+    vergissAlteLieblinge(S);
     return S;
   }
   function aufVersion12(S) {
@@ -13867,10 +13891,11 @@ button.breit {
   var kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
   var GELBE_KARTE = '<span class="karte" role="img" aria-label="hat Gelb" title="In diesem Spiel verwarnt"></span>';
   var gezeigtesKonto = () => zustand.partie?.bench?.konto ?? naechstesKonto(zustand.spiel, aktuellerManager().club);
+  var lieblingsmarke = (c, p) => c.lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "";
   function spielerzeile(p, slot, { dis, passt: passt2 } = {}) {
     const hinweise = [
       slot && slot !== p.pos ? kannPosition(p, slot) ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>` : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
-      (zustand.partie?.bench?.c ?? aktuellerVerein()).lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "",
+      lieblingsmarke(zustand.partie?.bench?.c ?? aktuellerVerein(), p),
       spielerangaben(p, gezeigtesKonto())
     ].filter(Boolean).join(" ");
     const talent = zustand.partie ? "" : talentsterne(p, "co"), verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
@@ -14169,6 +14194,7 @@ __(_)______(_)___(_)_(_)__
     const q = fremd && istUrgestein(p) ? { ...p, t: "" } : p;
     return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
   };
+  var markiert = (p) => absatz(lieblingsmarke(aktuellerVerein(), p));
   var trauer = (p) => (aktuellerVerein().lieb === p.id ? absatz("Der Liebling der Kurve! Geht er, brennt der Baum.", "r") : "") + (istUrgestein(p) ? absatz("Ein Vereinsurgestein! Geht er, sind die Fans schwer enttäuscht.", "r") : "");
   function vergleich(p) {
     const eigene2 = aktuellerVerein().pl.filter((q) => q.pos === p.pos), besser = eigene2.filter((q) => q.s < p.s).length;
@@ -14223,7 +14249,7 @@ __(_)______(_)___(_)_(_)__
     if (!liste.length) return "";
     return `<div class="box"><h2>Angebote für deine Spieler</h2>${liste.map(({ a, p }) => {
       const nein = abgangVerboten(c, p), v = a.betrag / marktwert(p) - 1;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}</p>${a.aus ? absatz(sicher(a.spruch), "r") : spruch2(S.clubs[a.club].s, a.spruch)}${a.aus ? "" : `<p>Gebot: <span class="y">${alsMark(a.betrag)}</span> <span class="dim">(Marktwert ${alsMark(marktwert(p))}${Math.abs(v) < 5e-3 ? "" : `, ${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} %`})</span></p>${trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mverkauf", a.nr, `Verkaufen (${alsMark(a.betrag)})`, { aus: !!nein, klasse: "go" })}${knopf("mmehr", a.nr, "Mehr verlangen", { aus: a.fest })}${knopf("mnein", a.nr, "Ablehnen")}</div>`}</div>`;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}</p>${markiert(p)}${a.aus ? absatz(sicher(a.spruch), "r") : spruch2(S.clubs[a.club].s, a.spruch)}${a.aus ? "" : `<p>Gebot: <span class="y">${alsMark(a.betrag)}</span> <span class="dim">(Marktwert ${alsMark(marktwert(p))}${Math.abs(v) < 5e-3 ? "" : `, ${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} %`})</span></p>${trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mverkauf", a.nr, `Verkaufen (${alsMark(a.betrag)})`, { aus: !!nein, klasse: "go" })}${knopf("mmehr", a.nr, "Mehr verlangen", { aus: a.fest })}${knopf("mnein", a.nr, "Ablehnen")}</div>`}</div>`;
     }).join("")}</div>`;
   }
   function verkaufsakte(p) {
@@ -14244,7 +14270,7 @@ __(_)______(_)___(_)_(_)__
         p,
         "v" + p.id,
         marktwert(p),
-        [p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
+        [lieblingsmarke(c, p), p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" · "),
         () => verkaufsakte(p),
         "co"
       )
@@ -14256,7 +14282,7 @@ __(_)______(_)___(_)_(_)__
     if (!liste.length) return "";
     return `<div class="box"><h2>Gebote unter Kollegen</h2>${liste.map(({ g, p, kaeufer, verkaeufer }) => {
       const kauft = kaeufer === h, anderer = kauft ? verkaeufer : kaeufer, nein = handelshindernis(S, kaeufer, verkaeufer, p), dran = g.dran === h.club, gegen = m.gegen === g.nr;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}, Marktwert ${alsMark(marktwert(p))}</p><p>${dran ? kauft ? `${sicher(anderer.n)} verlangt` : `${sicher(anderer.n)} bietet` : `Du ${kauft ? "bietest" : "verlangst"}`} <span class="y">${alsMark(g.betrag)}</span>.</p>${!dran ? `<p class="dim">${sicher(anderer.n)} ist am Zug.</p><div class="row">${knopf("mende", g.nr, "Zurückziehen")}</div>` : gegen ? `${betragswahl(m.betrag)}<div class="row">${knopf("mgegenab", g.nr, "Vorschlagen", { klasse: "go", aus: kauft && m.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Zurück")}</div>` : `${kauft ? "" : trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mja", g.nr, kauft ? "Kaufen" : "Verkaufen", { klasse: "go", aus: !!nein || kauft && g.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Anderer Betrag")}${knopf("mende", g.nr, "Ablehnen")}</div>`}</div>`;
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}, Marktwert ${alsMark(marktwert(p))}</p>${markiert(p)}<p>${dran ? kauft ? `${sicher(anderer.n)} verlangt` : `${sicher(anderer.n)} bietet` : `Du ${kauft ? "bietest" : "verlangst"}`} <span class="y">${alsMark(g.betrag)}</span>.</p>${!dran ? `<p class="dim">${sicher(anderer.n)} ist am Zug.</p><div class="row">${knopf("mende", g.nr, "Zurückziehen")}</div>` : gegen ? `${betragswahl(m.betrag)}<div class="row">${knopf("mgegenab", g.nr, "Vorschlagen", { klasse: "go", aus: kauft && m.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Zurück")}</div>` : `${kauft ? "" : trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mja", g.nr, kauft ? "Kaufen" : "Verkaufen", { klasse: "go", aus: !!nein || kauft && g.betrag > aktuellerVerein().cash })}${knopf("mgegen", g.nr, "Anderer Betrag")}${knopf("mende", g.nr, "Ablehnen")}</div>`}</div>`;
     }).join("")}</div>`;
   }
   function kollegenakte(q, p) {
@@ -14474,7 +14500,7 @@ __(_)______(_)___(_)_(_)__
       },
       fans: {
         zeile: launezeile("Fans", fans_default.stufen, kurve, c.gruende?.fan),
-        mehr: () => `<p>${fans_default.stufen[kurve].text}</p><p class="dim">${fans_default.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span></p>` : ""}${launegruende(c.gruende?.fan)}`
+        mehr: () => `<p>${fans_default.stufen[kurve].text}</p><p class="dim">${fans_default.stufen[kurve].wirkung}</p>${star ? `<p>Liebling der Kurve: <span class="liebling">${sicher(star.n)}</span></p>` : `<p class="dim">${ohneLiebling(S, c)}</p>`}${launegruende(c.gruende?.fan)}`
       }
     };
     return `<div class="box"><h2>Stimmung</h2>${Object.entries(teile).map(([k, { zeile: zeile4, mehr }]) => {
@@ -15313,7 +15339,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.14.5"
+    version: "0.2.14.6"
   };
 
   // src/version.js

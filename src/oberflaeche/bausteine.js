@@ -177,6 +177,9 @@ const GELBE_KARTE = '<span class="karte" role="img" aria-label="hat Gelb" title=
 const gezeigtesKonto = () =>
   zustand.partie?.bench?.konto ?? naechstesKonto(zustand.spiel, aktuellerManager().club);
 
+/** Kennzeichen für den Publikumsliebling des Vereins `c`, leer bei allen anderen. */
+export const lieblingsmarke = (c, p) => (c.lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "");
+
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
 export function spielerzeile(p, slot, { dis, passt } = {}) {
   const hinweise = [
@@ -185,7 +188,7 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
         ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
         : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
       : "",
-    (zustand.partie?.bench?.c ?? aktuellerVerein()).lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "",
+    lieblingsmarke(zustand.partie?.bench?.c ?? aktuellerVerein(), p),
     spielerangaben(p, gezeigtesKonto()),
   ]
     .filter(Boolean)

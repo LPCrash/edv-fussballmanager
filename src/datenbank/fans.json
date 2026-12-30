@@ -17,5 +17,12 @@
     "eigen": "Die Kurve hat einen Liebling: {n}. Einer von hier! Seine Oma kennt den halben Block.",
     "star": "Die Kurve hat einen Liebling: {n}. Sein Name passt genau auf ein Bettlaken."
   },
+  "keiner": {
+    "wahl": "Noch kein Liebling der Kurve. Sie wählt nach dem 5. Spieltag.",
+    "bald": "Noch kein Liebling der Kurve. Sie wählt nach dem nächsten Ligaspiel.",
+    "trauer": "Die Kurve trauert ihrem Liebling nach. Einen neuen wählt sie nach dem 22. Spieltag.",
+    "sommer": "Kein Liebling der Kurve. Den nächsten wählt sie in der neuen Saison."
+  },
+  "aufgehoert": "Die Kurve verliert ihren Liebling: {n} hört mit {alter} auf. {abschied} Nach dem 5. Spieltag wählt sie einen neuen.",
   "verkauft": "{n} ist weg, und mit ihm der Liebling der Kurve. Vor der Geschäftsstelle brennt ein Baum. Es ist deiner."
 }
