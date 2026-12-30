@@ -13,7 +13,7 @@ import { effektiveStaerke, spielerVon } from "./spieler.js";
 export const AUFGABEN = Object.keys(STANDARDS);
 
 /** Welche Aufgabe zu welcher Torszene gehört. Einwürfe macht, wer gerade da ist. */
-const AUFGABE = { elfer: "elf", frei: "frei", halbfeld: "flanke", ecke: "ecke" };
+const AUFGABE = { elfer: "elf", frei: "frei", schauspiel: "frei", halbfeld: "flanke", ecke: "ecke" };
 
 /** Trefferquote vom Punkt, ohne Fähigkeiten und Training. Im Spiel etwas niedriger als im
     Elfmeterschießen, weil hier immer der Beste antritt. */

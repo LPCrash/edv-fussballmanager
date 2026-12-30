@@ -74,16 +74,17 @@ const RENTE = 47,
 /** Alle werden ein Jahr älter: Junge lernen dazu, Ältere lassen nach. Wer aufhört, wird ersetzt.
     Liefert Zeilen für die Zeitung. */
 export function altereSchiris(S) {
-  const news = [];
+  const news = [],
+    aktiv = S.schiris.map((s) => s.i);
   S.schiris = S.schiris.map((q) => {
     const a = q.a + 1,
       k = q.k + (a < 35 ? 0.2 + zufall() * 0.7 : a < 42 ? zufall() * 0.5 - 0.2 : -0.1 - zufall() * 0.7);
     if (a < RENTE && (a < FRUEHER || zufall() >= LUST)) return { ...q, a, k: +begrenze(k, 1, 10).toFixed(1) };
-    const aktiv = S.schiris.map((s) => s.i),
-      /* Der Reihe nach; sind alle durch, kommt ein Namensvetter von vorn */
+    const /* Der Reihe nach; sind alle durch, kommt ein Namensvetter von vorn */
       naechster = (S.schirinr = Math.max(S.schirinr ?? 0, ...aktiv) + 1),
       frei = PERSONEN[naechster] ? naechster : waehle(PERSONEN.map((_, i) => i).filter((i) => !aktiv.includes(i))),
       neu = { i: frei, a: zufallszahl(26, 30), k: +(2 + zufall() * 3.5).toFixed(1) };
+    aktiv.push(frei);
     news.push(
       `${mitName(waehleFrisch(SCHIRIS.sommer.abschied), { n: PERSONEN[q.i].name, a })} ${mitName(waehleFrisch(SCHIRIS.sommer.neu), { n: PERSONEN[frei].name, a: neu.a })}`,
     );
@@ -109,8 +110,21 @@ export function fehlentscheidung(S, m, min) {
   return irrt(S, m, min, art, NUTZT.includes(art) ? 1 - opfer : opfer);
 }
 
-/** Spielt den Fehler `art`, Seite `i` ist am Ball (bei „gelb“ die bestrafte). */
+/** Wie oft danach jemand nach dem Videobeweis ruft, den es noch nicht gibt. */
+const VIDEOBEWEIS = 0.45;
+
+/** Spielt den Fehler `art` und manchmal den Ruf nach dem Videobeweis. */
 export function irrt(S, m, min, art, i) {
+  const zeilen = spieleFehler(S, m, min, art, i);
+  if (!zeilen.length || zufall() >= VIDEOBEWEIS) return zeilen;
+  const { immer, [art]: eigene } = SCHIRIS.videobeweis,
+    letzte = zeilen.at(-1),
+    t = mitName(waehleFrisch(zufall() < 0.3 ? eigene : immer, m.s.some((q) => q.hu)), { n: m.schiri.n, a: m.schiri.a });
+  return [...zeilen, { min, ci: letzte.ci, k: "", sc: 0, t, teile: [t], st: letzte.st, w: 2600, ball: letzte.ball, calm: 1 }];
+}
+
+/** Spielt den Fehler `art`, Seite `i` ist am Ball (bei „gelb“ die bestrafte). */
+function spieleFehler(S, m, min, art, i) {
   const x = m.s[i],
     y = m.s[1 - i],
     feld = (q, wo) =>

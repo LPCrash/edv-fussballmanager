@@ -196,6 +196,7 @@ export function schliesseSpieltagAb(S, day) {
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
       h.news = [schlagzeile(d, c, o, h), ...fehlerbericht(m, i), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
+      h.fehler = m.fehler?.length ? (m.fehler.at(-1)[2] === i ? "opfer" : "nutzen") : null;
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
       if (c.cash < 0)

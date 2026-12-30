@@ -35,7 +35,6 @@
 {"text":"{p} hat einen Grill in die Kabine geschleppt. Die Mannschaft guckt dich an wie ein Rudel Dackel.","antworten":[
 {"knopf":"Grillabend!","wirkung":{"geld":-20,"form":0.75,"fit":-5},"ergebnis":"Beste Stimmung seit Jahren. Beim Auslaufen rollen einige eher."},
 {"knopf":"Es gibt Salat","wirkung":{"form":-0.3,"fit":3},"ergebnis":"Alle topfit. {p} hat heimlich eine Bratwurst im Stutzen."}]},
-
 {"text":"Der Zeugwart hat eine rote Socke mitgewaschen. Alle Trikots sind jetzt rosa.","antworten":[
 {"knopf":"Neue Trikots","wirkung":{"geld":-35,"board":2},"ergebnis":"Die neuen Trikots sind da. Der Zeugwart wäscht nur noch mit Zeugen."},
 {"knopf":"Rosa steht uns","wirkung":{"fan":4,"board":-5},"ergebnis":"Die Kurve trägt jetzt auch Rosa. Der Vorstand trägt Trauer."}]},
@@ -177,7 +176,6 @@
 {"text":"Ein Reporter vom Abstauber hat dein Selbstgespräch im Aufzug mitgeschrieben.","antworten":[
 {"knopf":"Ihm ein Interview schenken","wirkung":{"fan":4,"board":-4},"ergebnis":"Überschrift: „Trainer redet auch mit anderen“."},
 {"knopf":"Abstreiten","wirkung":{"fan":-3,"board":2},"ergebnis":"„Das war mein Zwillingsbruder.“ Der Abstauber sucht ihn jetzt."}]},
-
 {"wenn":{"platz":"oben"},"text":"Platz {platz}! Der Bäcker will Brötchen mit deinem Gesicht verkaufen.","antworten":[
 {"knopf":"Gesicht verpachten","wirkung":{"geld":50,"form":-0.3},"ergebnis":"Beim Backen gehst du auf. Die Mannschaft frühstückt dich mit Marmelade."},
 {"knopf":"Bescheiden bleiben","wirkung":{"board":3,"fan":-2},"ergebnis":"Der Vorstand lobt deine Demut. Die Kurve hätte dich gern gegessen."}]},
@@ -238,7 +236,6 @@
 {"wenn":{"serie":"remis"},"text":"Schon wieder unentschieden. Ein Leser fragt im Abstauber, ob ihr überhaupt gewinnen dürft.","antworten":[
 {"knopf":"Ein Kasten Malzbier je Tor","wirkung":{"geld":-10,"form":0.4,"fit":-1},"ergebnis":"Im Training schießen jetzt alle. Auch der Torwart, aufs eigene Tor."},
 {"knopf":"„Ein Punkt ist ein Punkt“","wirkung":{"board":2,"fan":-3},"ergebnis":"Der Vorstand rechnet nach. Es stimmt."}]},
-
 {"wenn":{"liga":["d3"]},"text":"Kühe stehen auf dem Trainingsplatz. Sie waren zuerst da, sagt der Bauer.","antworten":[
 {"knopf":"Weide pachten","wirkung":{"geld":-40,"fan":2,"board":2},"ergebnis":"Die Kühe ziehen um. Eine kommt samstags zum Spiel."},
 {"knopf":"Slalomtraining","wirkung":{"eing":3,"fit":-2},"ergebnis":"Kuh Berta hat {p} dreimal den Ball abgenommen."}]},
@@ -296,7 +293,6 @@
 {"wenn":{"sponsor":true},"text":"Der neue Trikotdruck vom Sponsor {sponsor} löst sich beim Schwitzen auf und färbt ab.","antworten":[
 {"knopf":"Neu bedrucken","wirkung":{"geld":-25,"board":2},"ergebnis":"Hält. Es knistert nur beim Kopfball."},
 {"knopf":"Weniger schwitzen","wirkung":{"fit":2,"board":-3},"ergebnis":"Die Mannschaft läuft jetzt sehr überlegt. Der Sponsor ruft überlegt an."}]},
-
 {"wenn":{"rd":[3,8]},"text":"Volksfest! Der Festwirt hat der Mannschaft einen Tisch reserviert. Einen langen.","antworten":[
 {"knopf":"O’zapft is","wirkung":{"form":0.6,"fit":-5},"ergebnis":"{p} hat auf dem Tisch getanzt. Der Tisch ist jetzt kurz."},
 {"knopf":"Nur Apfelschorle","wirkung":{"form":-0.2,"fit":1,"board":3},"ergebnis":"Der Vorstand lobt dich. Er sitzt selbst seit Mittag im Zelt."}]},
@@ -333,7 +329,6 @@
 {"wenn":{"rd":[28,33]},"text":"Endspurt! Der Präsident hat einen Taschenrechner gekauft und erklärt dir die Tabelle.","antworten":[
 {"knopf":"Mitrechnen","wirkung":{"board":5,"eing":-2},"ergebnis":"Drei Stunden. Laut Präsident seid ihr mit 114 Punkten durch."},
 {"knopf":"Batterien verstecken","wirkung":{"board":-4,"eing":3},"ergebnis":"Du hast Zeit für die Mannschaft. Der Präsident rechnet mit den Fingern weiter."}]},
-
 {"wenn":{"vorb":true},"text":"Trainingslager! Zur Wahl stehen ein Fünf-Sterne-Hotel und der Campingplatz „Zur feuchten Wiese“.","antworten":[
 {"knopf":"Hotel","wirkung":{"geld":-60,"form":0.4,"fit":3},"ergebnis":"{p} hat den Bademantel mitgenommen. Und die Badewanne vermessen."},
 {"knopf":"Campingplatz","wirkung":{"geld":-10,"eing":3,"form":-0.2},"ergebnis":"Drei Zelte für alle. So eng standen die Ketten noch nie."}]},
@@ -358,7 +353,6 @@
 {"wenn":{"vorb":true},"text":"Ein Reiseveranstalter lädt die Mannschaft auf eine Kreuzfahrt ein. Es gibt eine Bedingung: Shuffleboard.","antworten":[
 {"knopf":"Leinen los","wirkung":{"geld":30,"form":0.4,"fit":-6},"ergebnis":"Mitternachtsbuffet, jeden Abend, auch mittags."},
 {"knopf":"An Land bleiben","wirkung":{"form":-0.2,"fit":3},"ergebnis":"Runden um den Baggersee. {p} winkt jedem Tretboot nach."}]},
-
 {"wenn":{"spieler":{"t":"diva"}},"text":"{p} trainiert nur noch mit Windmaschine. „Für die Haare, Trainer.“","antworten":[
 {"knopf":"Windmaschine kaufen","wirkung":{"geld":-20,"p":{"form":2.5}},"ergebnis":"Es sieht wirklich fantastisch aus. Flanken kommen jetzt mit Rückenwind."},
 {"knopf":"Rückenwind gibt’s draußen","wirkung":{"form":0.2,"p":{"form":-2}},"ergebnis":"{p} hat sich in der Kabine eingeschlossen. Mit Lockenwicklern."}]},
@@ -413,7 +407,6 @@
 {"wenn":{"spieler":{"form":"gut"}},"text":"{p} ist in Bombenform und soll das Gesicht der städtischen Müllabfuhr werden.","antworten":[
 {"knopf":"Plakate kleben","wirkung":{"geld":40,"p":{"form":-1.5}},"ergebnis":"„Ich räum’ ab!“ hängt an jeder Tonne. {p} hört das jetzt oft."},
 {"knopf":"Konzentration, bitte","wirkung":{"p":{"form":0.5},"fan":-2},"ergebnis":"{p} bleibt sauber. Die Stadt nicht."}]},
-
 {"wenn":{"person":"klemmbrett"},"text":"{m} hat eine Taktikmappe geschrieben. 340 Seiten. Dreimal dieselben 113 und ein Register.","antworten":[
 {"knopf":"Alle lesen sie","wirkung":{"eing":5,"form":-0.4},"ergebnis":"Das System sitzt. {p} zitiert jetzt im Schlaf aus Kapitel 7."},
 {"knopf":"Als Hürde verwenden","wirkung":{"fit":2,"eing":-1},"ergebnis":"{m} erklärt dir dreimal, warum das verletzend war."}]},
@@ -510,7 +503,6 @@
 {"wenn":{"spieler":{"t":"abr"}},"text":"{p} hat beim Umzug seiner Schwester geholfen. Die Wand zwischen Küche und Bad ist jetzt weg.","antworten":[
 {"knopf":"Schaden zahlen","wirkung":{"geld":-20,"p":{"ks":8}},"ergebnis":"Die Schwester mag die offene Küche. {p} räumt im Training weiter ab."},
 {"knopf":"Vorsicht beibringen","wirkung":{"board":2,"p":{"ks":-6,"form":0.5}},"ergebnis":"{p} klopft jetzt an, bevor er grätscht."}]},
-
 {"wenn":{"winter":true},"text":"{p} kommt mit einem Gipsbein aus dem Skiurlaub. Es ist nur aufgemalt.","antworten":[
 {"knopf":"Mitlachen","wirkung":{"form":0.3,"board":-2},"ergebnis":"Die Kabine tobt. Der Präsident hat den Hubschrauber leider schon bezahlt."},
 {"knopf":"Strafrunden im Schnee","wirkung":{"p":{"fit":8,"form":-0.8}},"ergebnis":"{p} läuft. Der Gips hält."}]},
@@ -535,7 +527,6 @@
 {"wenn":{"winter":true},"text":"Ein Eisangler hat auf dem Trainingsplatz ein Loch gebohrt. Er hat sogar etwas gefangen.","antworten":[
 {"knopf":"Platz verpachten","wirkung":{"geld":30,"eing":-2},"ergebnis":"Zwölf Angler, drei Karpfen. Wo kommen die her?"},
 {"knopf":"Loch zuschütten","wirkung":{"geld":-5,"eing":2},"ergebnis":"Der Angler sitzt noch da. Aus Prinzip."}]},
-
 {"wenn":{"finale":true},"text":"Finale! Dein Schwager braucht Karten. Zwölf Stück. Er hat sie schon weiterverkauft.","antworten":[
 {"knopf":"Karten besorgen","wirkung":{"geld":-20,"board":3},"ergebnis":"Der Schwager sitzt neben dem Präsidenten. Die beiden planen jetzt gemeinsam eine Imbissbude."},
 {"knopf":"Schwager? Welcher Schwager?","wirkung":{"form":0.3,"fan":-2},"ergebnis":"Du hast jetzt Ruhe. Bis Weihnachten."}]},
@@ -562,5 +553,122 @@
 {"knopf":"Fahrgemeinschaften","wirkung":{"fan":-3,"board":2},"ergebnis":"Neun Mann im Kleinwagen. Der Kassenwart ist gerührt."}]},
 {"wenn":{"finale":true},"text":"Der Bürgermeister fragt, ob er den Rathausbalkon streichen lassen soll. Für alle Fälle.","antworten":[
 {"knopf":"Streichen lassen","wirkung":{"board":3,"form":-0.2},"ergebnis":"Der Balkon glänzt. {p} hat die Ansprache schon auswendig gelernt."},
-{"knopf":"Erst das Finale, dann der Pinsel","wirkung":{"form":0.3,"board":-2},"ergebnis":"Die Mannschaft nickt. Der Bürgermeister sitzt auf acht Eimern Farbe."}]}
+{"knopf":"Erst das Finale, dann der Pinsel","wirkung":{"form":0.3,"board":-2},"ergebnis":"Die Mannschaft nickt. Der Bürgermeister sitzt auf acht Eimern Farbe."}]},
+{"wenn":{"posten":"co"},"text":"{m} hatte nachts eine Eingebung: „Ab jetzt nur noch {f}!“ Die Tafel ist schon vollgemalt.","antworten":[
+{"knopf":"Üben wir!","wirkung":{"system":14,"eing":-4},"ergebnis":"{m} strahlt. Die Mannschaft läuft durch Hütchen, die {f} heißen."},
+{"knopf":"Schlaf dich aus","wirkung":{"eing":2},"ergebnis":"{m} wischt die Tafel ab. Sehr, sehr langsam."}]},
+{"wenn":{"spieler":{"pos":"S"}},"text":"{p} will nicht mehr nach hinten arbeiten. „Ich bin Stürmer, Trainer, kein Hausmeister.“","antworten":[
+{"knopf":"Bleib halt vorn","wirkung":{"p":{"form":2.4},"form":-0.4},"ergebnis":"{p} steht jetzt auch im Training nur noch vorn. Und beim Mittagessen."},
+{"knopf":"Alle arbeiten mit","wirkung":{"p":{"form":-1.6},"form":0.4},"ergebnis":"{p} grätscht jetzt. Beleidigt, aber er grätscht."}]},
+{"wenn":{"taktik":{"aus":[-1,0]}},"text":"Die Kurve will Offensivfußball sehen. Auf dem Banner steht: „Tore statt Beamte“.","antworten":[
+{"knopf":"Versprochen!","wirkung":{"fan":5},"ergebnis":"Die Kurve jubelt. Jetzt schauen alle auf deine Ausrichtung.","spaeter":{"wochen":[2,3],"faelle":[{"meldung":"Du hast Offensive versprochen und geliefert. Die Kurve hat dem „Alle vor“ ein Lied gewidmet.","wirkung":{"fan":7},"wenn":{"taktik":{"aus":[1,2]}}},{"meldung":"Offensive versprochen, Vorsicht gespielt. Auf dem neuen Banner steht nur: „Beamter“.","wirkung":{"fan":-10},"wenn":{"taktik":{"aus":[-1,0]}}}]}},
+{"knopf":"Punkte zählen","wirkung":{"fan":-4,"board":3},"ergebnis":"Der Vorstand nickt. Die Kurve näht ein neues Banner."}]},
+{"wenn":{"gegner":true},"text":"Vor der Geschäftsstelle liegt ein Zettel: die komplette Taktik von {g}. Mit Kaffeefleck.","antworten":[
+{"knopf":"Lesen","wirkung":{},"faelle":[{"wirkung":{"zettel":true,"form":0.2},"ergebnis":"Da steht es: {taktik}. Der Kaffeefleck ist vermutlich der Libero."},{"wirkung":{"zettel":true,"board":-4},"ergebnis":"{taktik}, steht da. Leider hat dich der Präsident beim Lesen gesehen."}]},
+{"knopf":"Zurückgeben","wirkung":{"board":4,"fan":2},"ergebnis":"{g} bedankt sich mit einem Präsentkorb. Der Vorstand ist gerührt."}]},
+{"wenn":{"schiri":true,"heim":true},"text":"Am Samstag pfeift {s}. Die beiden kennt man: Letztes Mal ging es um einen Einwurf, 40 Minuten lang.","antworten":[
+{"knopf":"Kuchen backen","wirkung":{},"faelle":[{"wirkung":{"schiri":1},"ergebnis":"{s} nimmt zwei Stück und lobt den Rand. Das könnte am Samstag helfen."},{"wirkung":{"schiri":-1,"board":-2},"ergebnis":"Es waren Nüsse drin. {s} ist allergisch und jetzt sehr aufmerksam."}]},
+{"knopf":"Regelbuch lesen","wirkung":{"eing":2},"ergebnis":"Du kennst jetzt jede Regel. {s} wird sich wundern."}]},
+{"wenn":{"schiri":true},"text":"Der „Abstauber“ fragt, was du von {s} hältst, der am Samstag pfeift. Das Tonband läuft schon.","antworten":[
+{"knopf":"„Ein feiner Mensch!“","wirkung":{"schiri":1,"fan":-3},"ergebnis":"{s} hat den Artikel ausgeschnitten. Die Kurve auch, für die Wurfbude."},
+{"knopf":"„Kein Kommentar“, grinsen","wirkung":{"schiri":-1,"fan":5},"ergebnis":"Das Grinsen stand auf Seite 1. {s} hat es gesehen, die Kurve feiert dich."}]},
+{"wenn":{"schiri":true,"heim":true},"text":"{s} pfeift am Samstag und hat im Hotel nebenan keine Badewanne. Ihr habt eine.","antworten":[
+{"knopf":"Wanne anbieten","wirkung":{"geld":-5,"schiri":1},"ergebnis":"{s} hat zwei Stunden gebadet und singt. Der Hausmeister wischt."},
+{"knopf":"Es gibt Duschen","wirkung":{"schiri":-1,"board":1},"ergebnis":"{s} duscht kalt. Man hört es bis in die Geschäftsstelle."}]},
+{"wenn":{"schiri":true},"text":"Der Fanklub hat für {s} gesammelt: 212 alte Brillen. Am Samstag soll Übergabe sein.","antworten":[
+{"knopf":"Feierlich überreichen","wirkung":{"fan":8,"schiri":-1},"ergebnis":"Das Stadion lacht Tränen. {s} hat eine anprobiert und schaut jetzt sehr genau hin."},
+{"knopf":"Ans Hilfswerk spenden","wirkung":{"board":3,"schiri":0.5},"ergebnis":"Der Bürgermeister hält eine Rede. {s} schickt eine Karte ohne Tippfehler."}]},
+{"wenn":{"fehler":"opfer"},"text":"Ganz {v} redet noch über die Fehlentscheidung. Der Fanklub will Protest einlegen. Mit Fackelzug.","antworten":[
+{"knopf":"Protest!","wirkung":{"geld":-15,"fan":7},"ergebnis":"Drei Ordner Papier, ein Fackelzug, kein Ergebnis. Aber alle waren dabei."},
+{"knopf":"Mund abputzen","wirkung":{"form":0.5,"fan":-3},"ergebnis":"Die Mannschaft trainiert, als wäre der Ball an allem schuld."}]},
+{"wenn":{"fehler":"opfer"},"text":"Der „Abstauber“ zeigt die Fehlentscheidung in 14 Bildern. {p} will ein Interview dazu geben.","antworten":[
+{"knopf":"Lass es raus","wirkung":{},"faelle":[{"wirkung":{"fan":5,"p":{"form":1.5}},"ergebnis":"{p} zitiert einen Augenarzt und einen Philosophen. Die Kurve liebt es."},{"wirkung":{"geld":-25,"fan":2},"ergebnis":"Der Verband war nicht amüsiert. Das Interview kostet {geld}."}]},
+{"knopf":"Maulkorb","wirkung":{"p":{"form":-1},"board":2},"ergebnis":"{p} schweigt. Mit sehr vielen Ausrufezeichen."}]},
+{"wenn":{"fehler":"nutzen"},"text":"Der Schiri hat euch im letzten Spiel klar geholfen. Der Gegner schickt einen Blindenhund. Aus Plüsch.","antworten":[
+{"knopf":"Maskottchen!","wirkung":{"fan":5,"board":-2},"ergebnis":"Er sitzt jetzt auf der Trainerbank und bellt bei Abseits. Die Kurve ist verliebt."},
+{"knopf":"Entschuldigung schreiben","wirkung":{"board":4,"form":-0.2},"ergebnis":"So viel Anstand! Der Präsident lässt den Brief rahmen."}]},
+{"wenn":{"fehler":"nutzen"},"text":"{p} gibt zu: „Trainer, das neulich, das war gar nichts.“ Der Schiri hatte euch trotzdem beschenkt.","antworten":[
+{"knopf":"Ehrlich ist gut","wirkung":{"board":4,"fan":-2,"p":{"form":1}},"ergebnis":"{p} bekommt einen Fairnesspreis aus Messing. Die Kurve ist unsicher."},
+{"knopf":"Pssst!","wirkung":{"fan":-3,"form":0.3},"ergebnis":"Das Geheimnis hält bis zum Bäcker."}]},
+{"wenn":{"taktik":{"aus":[2]}},"text":"Nach zwei Wochen Pressing liegen alle auf dem Rasen. {p} fragt, ob das Gras hier immer so weich war.","antworten":[
+{"knopf":"Freier Tag","wirkung":{"fit":6,"eing":-3},"ergebnis":"Alle schlafen bis mittags. {p} bis Donnerstag."},
+{"knopf":"Noch eine Runde","wirkung":{"form":-0.5,"eing":4,"fit":-3},"ergebnis":"{p} rennt und schimpft in vier Sprachen. Eine kannte keiner."}]},
+{"wenn":{"taktik":{"aus":[2]}},"text":"Ein Professor will das Pressing vermessen. Er hat ein Maßband, eine Stoppuhr und keine Kondition.","antworten":[
+{"knopf":"Messen lassen","wirkung":{"geld":25,"fit":-3},"ergebnis":"Ergebnis: Ihr lauft zusammen einmal bis Italien. Der Professor liegt im Eisbad."},
+{"knopf":"Keine Zeit","wirkung":{"eing":2},"ergebnis":"Der Professor misst jetzt die Schlange an der Wurstbude. Rekord."}]},
+{"wenn":{"taktik":{"ein":[2]}},"text":"Ein Theater bietet {p} eine Rolle an. „Wer so fällt, gehört auf die Bühne.“","antworten":[
+{"knopf":"Bühne frei!","wirkung":{},"faelle":[{"wirkung":{"geld":15,"p":{"form":2}},"ergebnis":"{p} stirbt in drei Vorstellungen, jedes Mal schöner. Die Gage von {geld} geht in die Kasse."},{"wirkung":{"p":{"form":1,"fit":-8}},"ergebnis":"{p} ist von der Bühne gefallen. Diesmal wirklich."}]},
+{"knopf":"Nur im Strafraum","wirkung":{"p":{"form":-0.8},"eing":2},"ergebnis":"{p} übt das Fallen jetzt wieder kostenlos."}]},
+{"wenn":{"taktik":{"ein":[2]}},"text":"Kinder ahmen eure Mannschaft nach: Sie rollen sich auf dem Schulhof und verlangen Eisspray.","antworten":[
+{"knopf":"Schulbesuch","wirkung":{"board":3,"fan":3,"fit":-2},"ergebnis":"Du erklärst Fairness. Ein Sechsjähriger täuscht dabei eine Verletzung vor."},
+{"knopf":"Früh übt sich","wirkung":{"board":-4,"form":0.3},"ergebnis":"Der Jugendtrainer notiert drei Namen. Der Direktor notiert deinen."}]},
+{"wenn":{"taktik":{"ein":[1]}},"text":"{p} hat im Training den Torpfosten umgegrätscht. „Eisenhart, Trainer! Wie besprochen!“","antworten":[
+{"knopf":"Neuer Pfosten","wirkung":{"geld":-20,"p":{"form":1.6}},"ergebnis":"{p} schaut den neuen Pfosten schon wieder so an."},
+{"knopf":"Grätschpause","wirkung":{"p":{"form":-1},"fit":3},"ergebnis":"{p} trägt zur Erinnerung Hausschuhe. Der Physio atmet auf."}]},
+{"wenn":{"taktik":{"ein":[1]}},"text":"Der Pfarrer predigt über eure Grätschen. Es ging um das Jüngste Gericht.","antworten":[
+{"knopf":"Sonntags beichten","wirkung":{"board":4,"form":-0.3},"ergebnis":"Die ganze Elf steht an. {p} braucht zwei Stunden."},
+{"knopf":"Fußball ist kein Chor","wirkung":{"fan":5,"board":-3},"ergebnis":"Die Kurve hat jetzt einen eigenen Choral. Er hat wenig Text."}]},
+{"wenn":{"taktik":{"ein":[-1]}},"text":"Der Fairplay-Verein will euch den „Goldenen Handschlag“ verleihen. Ihr foult ja nie.","antworten":[
+{"knopf":"Annehmen","wirkung":{"board":5,"form":-0.3},"ergebnis":"Eine Urkunde und ein Handschlag. {p} hat sich dabei nicht getraut, fest zu drücken."},
+{"knopf":"Das ist uns peinlich","wirkung":{"form":0.4,"board":-3},"ergebnis":"{p} grätscht aus Trotz den Rasensprenger um."}]},
+{"wenn":{"taktik":{"aus":[-1]}},"text":"Ihr mauert so gut, dass die Maurerinnung {v} zum Ehrenmitglied machen will.","antworten":[
+{"knopf":"Kelle annehmen","wirkung":{"geld":30,"fan":-4},"ergebnis":"Es gab Bier aus Eimern. Die Kurve findet es weniger lustig."},
+{"knopf":"Wir spielen auch schön!","wirkung":{"fan":3},"ergebnis":"Die Kurve will Beweise sehen.","spaeter":{"wochen":[2,3],"faelle":[{"meldung":"„Wir spielen auch schön“, hast du gesagt. Und wirklich: Die Kurve hat ein Tor gesehen und eins fast.","wirkung":{"fan":6},"wenn":{"taktik":{"aus":[0,1,2]}}},{"meldung":"„Wir spielen auch schön“, hast du gesagt. Die Innung hat trotzdem schon die Kelle graviert.","wirkung":{"fan":-7},"wenn":{"taktik":{"aus":[-1]}}}]}}]},
+{"wenn":{"taktik":{"aus":[1]}},"text":"Bei „Alle vor“ friert euer Torwart. Er bittet um eine Heizdecke und Gesellschaft.","antworten":[
+{"knopf":"Radio und Decke","wirkung":{"geld":-5,"form":0.4},"ergebnis":"Er hört jetzt Schlager und winkt bei Gegentoren. Alle finden ihn entspannter."},
+{"knopf":"Einer bleibt hinten","wirkung":{"eing":4,"form":-0.2},"ergebnis":"Die Mannschaft lost jede Woche, wer dran ist. {p} schummelt."}]},
+{"wenn":{"taktik":{"sw":["konter"]}},"text":"Eure Konter sind so schnell, dass der Fotograf nur leeren Rasen auf den Bildern hat.","antworten":[
+{"knopf":"Bessere Kamera spenden","wirkung":{"geld":-15,"fan":4},"ergebnis":"Die Bilder sind scharf. {p} hat auf allen die Augen zu."},
+{"knopf":"Leeren Rasen verkaufen","wirkung":{"geld":20,"fan":-1},"ergebnis":"„Konter, Öl auf Rasen“, 200 Mark das Stück. Ein Museum hat angerufen."}]},
+{"wenn":{"taktik":{"sw":["lang"]}},"text":"Ein Pilot beschwert sich: Eure langen Bälle kreuzen die Einflugschneise.","antworten":[
+{"knopf":"Flachpass üben","wirkung":{"eing":4,"form":-0.3},"ergebnis":"Zwei Tage lang bleibt der Ball unten. {p} hat ihn dabei zum ersten Mal richtig gesehen."},
+{"knopf":"Bälle mit Blinklicht","wirkung":{"geld":-15,"fan":5},"ergebnis":"Sieht von unten sehr festlich aus. Die Kurve hält es für Absicht."}]},
+{"wenn":{"taktik":{"sw":["kurz"]}},"text":"Beim Kurzpasstraining ist {p} eingeschlafen. Der Ball kam trotzdem an.","antworten":[
+{"knopf":"Schneller spielen","wirkung":{"eing":4,"fit":-4},"ergebnis":"Ein Kontakt, höchstens. {p} ist wach und hat Muskelkater im Auge."},
+{"knopf":"Schlafen lassen","wirkung":{"p":{"form":1.5},"fit":2},"ergebnis":"{p} hat im Schlaf noch zwei Doppelpässe gespielt."}]},
+{"wenn":{"taktik":{"sw":["flug"]}},"text":"Die Außenbahnen sind völlig abgenutzt. Der Platzwart schlägt vor, mal durch die Mitte zu spielen.","antworten":[
+{"knopf":"Rollrasen außen","wirkung":{"geld":-30,"form":0.5},"ergebnis":"Links englischer, rechts holländischer Rasen. Der Ball merkt den Unterschied."},
+{"knopf":"Kreide drüber","wirkung":{"fan":1,"fit":-2},"ergebnis":"Von der Tribüne sieht es prima aus. {p} hat jetzt weiße Knie."}]},
+{"wenn":{"taktik":{"f":["4-2-4"]}},"text":"Beim 4-2-4 sieht man euer Mittelfeld so selten, dass die Polizei eine Suchmeldung herausgibt.","antworten":[
+{"knopf":"Mitte verstärken","wirkung":{"eing":6,"form":-0.3},"ergebnis":"{p} rückt im Training zurück und wird mit Applaus begrüßt."},
+{"knopf":"Plakate aufhängen","wirkung":{"fan":5,"board":-2},"ergebnis":"„Gesucht: zwei Mann, zuletzt am Anstoßkreis gesehen.“ Die Kurve sammelt sie."}]},
+{"wenn":{"taktik":{"f":["5-3-2","5-4-1"]}},"text":"Eure fünf Verteidiger haben einen Kegelklub gegründet. {p} ist Kassenwart.","antworten":[
+{"knopf":"Mitkegeln","wirkung":{"eing":6,"fit":-4},"ergebnis":"Drei Neuner, eine Zerrung, ein Vereinslied. Hinten passt jetzt alles zusammen."},
+{"knopf":"Abwehr ist kein Klub","wirkung":{"form":-0.3,"fit":2},"ergebnis":"Sie treffen sich jetzt heimlich. Als Strickgruppe."}]},
+{"wenn":{"taktik":{"f":["4-5-1","5-4-1"]},"spieler":{"pos":"S"}},"text":"Dein einziger Stürmer {p} fühlt sich vorn einsam. Er hat der Eckfahne einen Namen gegeben.","antworten":[
+{"knopf":"Funkgerät mitgeben","wirkung":{"geld":-10,"p":{"form":2}},"ergebnis":"Er plaudert 90 Minuten mit der Bank. Meistens über Käse."},
+{"knopf":"Eckfahne grüßen","wirkung":{"p":{"form":0.8},"board":-2},"ergebnis":"Sie heißt Renate. {p} findet, du nimmst ihn endlich ernst."}]},
+{"wenn":{"taktik":{"f":["4-3-3","3-4-3"]}},"text":"Drei Stürmer, drei Meinungen, ein Elfmeterpunkt. {p} und {q} haben sich darauf gleichzeitig hingesetzt.","antworten":[
+{"knopf":"Schere, Stein, Papier","wirkung":{"p":{"form":1.5},"q":{"form":-1}},"ergebnis":"{p} gewinnt mit Brunnen. {q} fordert ein Regelbuch."},
+{"knopf":"Teamabend","wirkung":{"geld":-10,"form":0.4},"ergebnis":"Sechs Pizzen, drei Stürmer, zwei Umarmungen."}]},
+{"text":"{p} und {q} haben eine geheime Zeichensprache für Freistöße erfunden. Sie verstehen sie selbst nicht.","antworten":[
+{"knopf":"Wörterbuch drucken","wirkung":{"geld":-5,"eing":5},"ergebnis":"42 Zeichen. Nummer 17 heißt „Ball“ oder „Bauchweh“."},
+{"knopf":"Einfach schießen","wirkung":{"form":0.3,"eing":-1},"ergebnis":"{p} ist erleichtert. {q} winkt trotzdem weiter."}]},
+{"text":"Im Vereinsheim hängt eine zweite Taktiktafel. Die Stammgäste stellen dort jeden Abend besser auf als du.","antworten":[
+{"knopf":"Mitdiskutieren","wirkung":{},"faelle":[{"wirkung":{"eing":5,"fan":4},"ergebnis":"Um Mitternacht hattet ihr die perfekte Elf. Zwei davon leben noch."},{"wirkung":{"fan":-3,"fit":-3},"ergebnis":"Es wurde laut. Die Tafel hat jetzt einen Bierdeckel als Fenster."}]},
+{"knopf":"Tafel abhängen","wirkung":{"fan":-4,"board":2},"ergebnis":"Die Stammgäste malen jetzt auf Bierdeckel. Man findet sie überall."}]},
+{"text":"{p} hat die Taktiktafel geputzt. Gründlich. Vier Wochen Arbeit sind jetzt ein sauberes Grün.","antworten":[
+{"knopf":"Neu anfangen","wirkung":{"eing":4,"fit":-2},"ergebnis":"Beim zweiten Mal ist sogar {q} drauf. Den hattet ihr vorher vergessen."},
+{"knopf":"Aus dem Kopf","wirkung":{"eing":-4,"form":0.4},"ergebnis":"Du erinnerst dich an sieben Pfeile. {p} schwört, es waren acht."}]},
+{"text":"Ein Hütchenspieler vor dem Stadion behauptet, er könne eurer Abwehr das Verschieben beibringen.","antworten":[
+{"knopf":"Probestunde","wirkung":{},"faelle":[{"wirkung":{"eing":6},"ergebnis":"Die Abwehr verschiebt jetzt so schnell, dass sie sich selbst nicht findet. Der Gegner auch nicht."},{"wirkung":{"geld":-20,"form":-0.3},"ergebnis":"Er ist weg, die Hütchen auch und mit ihnen {geld}."}]},
+{"knopf":"Nur mit Klemmbrett","wirkung":{"board":2},"ergebnis":"Der Mann verschiebt sich zum nächsten Verein."}]},
+{"text":"Der Vorstand hat ein Fachbuch gelesen und möchte ab jetzt bei der Taktik „mitgestalten“.","antworten":[
+{"knopf":"Stuhl dazustellen","wirkung":{"board":7,"eing":-4},"ergebnis":"Er schlägt zwei Torwarte vor. Du notierst es sehr ernst."},
+{"knopf":"Fachbuch leihen","wirkung":{"board":-4,"eing":4},"ergebnis":"Seite 3 war markiert, der Rest noch zugeklebt."}]},
+{"text":"Ein Schüler hat für den Physikunterricht berechnet, dass {f} das perfekte System ist.","antworten":[
+{"knopf":"Ausprobieren","wirkung":{"system":10,"fan":2},"ergebnis":"{f}, streng nach Formel. {p} rechnet beim Laufen noch."},
+{"knopf":"Eins mit Sternchen","wirkung":{"fan":3},"ergebnis":"Er bekommt einen Wimpel und du eine Zeichnung mit sehr vielen Pfeilen."}]},
+{"wenn":{"posten":"co"},"text":"{m} hat das Training heimlich gefilmt und mit Musik unterlegt. Es dauert drei Stunden.","antworten":[
+{"knopf":"Filmabend","wirkung":{"eing":6,"fit":-2},"ergebnis":"Ab Minute 40 schnarcht {p}. Das 3D war übrigens nur ein wackelnder Tisch."},
+{"knopf":"Nur die Höhepunkte","wirkung":{"form":0.4,"eing":1},"ergebnis":"Vier Minuten, davon zwei Vorspann. Alle klatschen."}]},
+{"wenn":{"gegner":true},"text":"{g} hat einen Spion auf die Tribüne geschickt. Er trägt einen falschen Bart und ein echtes Klemmbrett.","antworten":[
+{"knopf":"Quatsch trainieren","wirkung":{"form":0.6,"eing":-2},"ergebnis":"Neunzig Minuten Handstand. Der Spion hat drei Blöcke vollgeschrieben."},
+{"knopf":"Kaffee bringen","wirkung":{"geld":-5,"zettel":true},"ergebnis":"Er war so gerührt, dass er alles verraten hat: {g} spielt {taktik}."}]},
+{"wenn":{"gegner":true},"text":"Zum Spiel gegen {g} kommt das Fernsehen mit einem Taktikexperten. Er sagt schon jetzt, was falsch war.","antworten":[
+{"knopf":"Ins Studio gehen","wirkung":{},"faelle":[{"wirkung":{"fan":5,"board":3},"ergebnis":"Du verschiebst seine Magnete, bis er aufgibt. Ganz großes Kino."},{"wirkung":{"fan":-3,"form":-0.3},"ergebnis":"Du hast „Dings“ gesagt. Vierzehnmal. Es wurde mitgezählt."}]},
+{"knopf":"Kabel ziehen","wirkung":{"form":0.5,"board":-3},"ergebnis":"Bildstörung auf allen Kanälen. Die Mannschaft trägt dich vom Platz."}]},
+{"text":"Ein Bastler will Schiedsrichtern künftig Fernsehbilder zeigen. Er braucht dafür einen Keller und zwei Videorekorder.","antworten":[
+{"knopf":"Keller zur Verfügung stellen","wirkung":{"geld":-15,"fan":4},"ergebnis":"Erster Test: Nach 40 Minuten stand fest, dass das Band klemmt. Die Zukunft kann warten."},
+{"knopf":"So was setzt sich nie durch","wirkung":{"board":3},"ergebnis":"Der Vorstand nickt. Der Bastler malt zum Abschied ein Viereck in die Luft."}]}
 ]

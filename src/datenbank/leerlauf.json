@@ -85,7 +85,19 @@
     "{k} kratzt mit dem Schuh eine Linie. Schön gerade.",
     "{k} unterhält sich mit einem Balljungen.",
     "{k} zählt die Verteidiger. Alle da.",
-    "{d} klopft {b} auf die Schulter. Etwas zu fest."
+    "{d} klopft {b} auf die Schulter. Etwas zu fest.",
+    "Der Ball liegt still. Alle schauen, wer zuerst zuckt.",
+    "Ein Schal fliegt aufs Feld. Er passt zu keinem Verein.",
+    "Der Linienrichter testet die Fahne. Sie weht.",
+    "Zweimal Kopfball, dreimal Kopfschütteln.",
+    "Der Physio sortiert seine Schwämme nach Größe.",
+    "Der Ball rollt ins Seitenaus und wirkt erleichtert.",
+    "Jemand ruft „Spiel ab!“. Es war die Oma in Reihe 3.",
+    "Im Block C wird ein Kuchen angeschnitten.",
+    "Pass in den Rücken. Der Rücken bedankt sich.",
+    "Der vierte Ball ist weg. Der dritte war auch schon alt.",
+    "Beide Trainer zeigen nach links. Von sich aus.",
+    "Das Maskottchen sitzt und hat den Kopf abgenommen."
   ],
   "lagen": {
     "frueh": [
@@ -176,44 +188,66 @@
       "Pass, Pass, Pass. {v} häkelt eine Decke.",
       "{v} spielt den Ball über acht Stationen. Drei Meter Raumgewinn.",
       "{v} passt so kurz, dass man es kaum sieht.",
-      "Bei {v} hat jetzt jeder mal den Ball gehabt."
+      "Bei {v} hat jetzt jeder mal den Ball gehabt.",
+      "Pass zu {b}, Pass zurück, Pass zu {b}. Es ist Liebe.",
+      "{v} spielt heute im Umkreis von fünf Metern."
     ],
     "flug": [
       "{v} spielt über außen. Die Kreide staubt.",
       "Links ist zu. {v} schaut mal rechts nach.",
       "{b} pflügt die Seitenlinie um.",
-      "Der Linienrichter weicht {b} aus. Knapp."
+      "Der Linienrichter weicht {b} aus. Knapp.",
+      "{b} hat Kreide an der Nase. Außenbahn eben.",
+      "{v} benutzt nur die Ränder. Die Mitte bleibt wie neu."
     ],
     "konter": [
       "{v} lauert. {g} traut dem Braten nicht.",
       "{v} überlässt {g} den Ball. Mit Hintergedanken.",
-      "{v} wartet hinter der Mittellinie und schaut harmlos."
+      "{v} wartet hinter der Mittellinie und schaut harmlos.",
+      "{v} tut so, als hätte {v} nichts vor.",
+      "Bei {v} scharren drei mit den Hufen. Unauffällig."
     ],
     "lang": [
       "{v} schlägt den Ball weit. Er war gerade erst da.",
       "Der Ball kommt mit Schnee zurück. {v} spielt lang.",
       "Das Mittelfeld von {v} schaut dem Ball nach. Von unten.",
-      "Langer Ball {v}, langer Ball zurück. Nackenstarre."
+      "Langer Ball {v}, langer Ball zurück. Nackenstarre.",
+      "{v} schlägt den Ball weg. Er wird schon wiederkommen.",
+      "Der Ball von {v} kreuzt eine Flugroute."
     ],
     "vor": [
       "Bei {v} stehen alle vorn. Hinten hallt es.",
       "{v} drängt, aber {g} steht gut sortiert.",
-      "Der Torwart von {v} steht fast am Mittelkreis."
+      "Der Torwart von {v} steht fast am Mittelkreis.",
+      "{v} hat hinten eine Vertretung bestellt. Sie kommt nicht.",
+      "Der letzte Mann von {v} steht vorn. Der vorletzte auch."
     ],
     "pressing": [
       "{v} läuft {g} an. Sogar der Zeugwart presst mit.",
       "{g} kommt hinten kaum raus. {v} steht schon da.",
-      "{v} jagt den Ball wie der Hund den Postboten."
+      "{v} jagt den Ball wie der Hund den Postboten.",
+      "{d} dreht sich um. Da ist schon jemand von {v}.",
+      "{v} klebt an {g} wie Kaugummi am Stollen.",
+      "{b} hat heute noch keinen Meter gegangen. Nur gerannt.",
+      "{g} spielt zurück, {v} läuft hinterher, der Torwart schwitzt."
     ],
     "schinden": [
       "{b} bindet sich die Schuhe. Zum dritten Mal.",
       "{v} lässt sich beim Einwurf Zeit. Viel Zeit.",
-      "{b} fällt, rollt und schaut, ob der Schiri schaut."
+      "{b} fällt, rollt und schaut, ob der Schiri schaut.",
+      "{b} wechselt die Stutzen. Von links nach rechts.",
+      "{v} zählt die Grashalme bis zum Einwurf.",
+      "{b} hat etwas im Auge. Es ist die Uhr.",
+      "{d} tobt. {b} lächelt. Der Schiri seufzt.",
+      "{v} fragt den Schiri nach dem Weg zum Ball."
     ],
     "mauer": [
       "{v} steht hinten drin. Mit Möbeln.",
       "{v} hat die Zugbrücke hochgezogen.",
-      "Gedränge im eigenen Strafraum. {v} nennt es Taktik."
+      "Gedränge im eigenen Strafraum. {v} nennt es Taktik.",
+      "Bei {v} hängt hinten ein Schild: „Kein Durchgang“.",
+      "{v} zählt nach: elf Mann, ein Strafraum.",
+      "{g} schiebt den Ball um {v} herum wie um ein Denkmal."
     ],
     "unterzahl": [
       "{v} ist einer weniger und läuft für zwei.",
@@ -377,6 +411,39 @@
       "Der Zeugwart zahlt die Wurst in fremder Währung.",
       "Der fremde Reporter spricht {b} seit einer Stunde falsch aus.",
       "Der Mannschaftskoch hat vorsichtshalber Kartoffeln dabei."
+    ],
+    "4-4-2": [
+      "{v} spielt 4-4-2, wie Opa und dessen Opa.",
+      "Zwei Viererketten bei {v}. Man könnte Wäsche aufhängen."
+    ],
+    "4-3-3": [
+      "Bei {v} stehen drei vorn und warten auf Post.",
+      "{v} zieht das Feld breit. Die Eckfahnen rücken ab."
+    ],
+    "3-5-2": [
+      "Im Mittelfeld von {v} ist Schlussverkauf.",
+      "Hinten bei {v} sind es nur drei. Sie halten Händchen."
+    ],
+    "5-3-2": [
+      "{v} hat hinten fünf. Zwei davon spielen Karten.",
+      "Bei {v} braucht man hinten eine Platzkarte."
+    ],
+    "4-5-1": [
+      "Fünf Mann im Mittelfeld. {v} hat Stau.",
+      "Vorn bei {v} steht einer und führt Selbstgespräche."
+    ],
+    "3-4-3": [
+      "{v} spielt 3-4-3. Der Zeugwart hat Herzklopfen.",
+      "Drei hinten, drei vorn. {v} mag es luftig."
+    ],
+    "5-4-1": [
+      "Neun Mann von {v} hinten. Der zehnte schickt Karten.",
+      "{v} hat sich eingerichtet. Es fehlt nur ein Teppich."
+    ],
+    "4-2-4": [
+      "Zwei Mann im Mittelfeld von {v}. Beide winken um Hilfe.",
+      "{v} mit vier Spitzen. Der Co-Trainer betet leise.",
+      "Zwischen Abwehr und Angriff von {v} wächst Klee."
     ]
   },
   "anlass": {

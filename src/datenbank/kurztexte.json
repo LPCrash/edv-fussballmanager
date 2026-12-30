@@ -24,10 +24,32 @@
     "heldenlauf": "Solo",
     "sprachbarriere": "Chance",
     "rauchschwaden": "Schuss",
-    "weltklasse": "Kopfball"
+    "weltklasse": "Kopfball",
+    "balljagd": "Chance",
+    "umzingelt": "Konter",
+    "befreiung": "Chance",
+    "brechstange": "Kopfball",
+    "handball": "Schuss",
+    "schauspiel": "Freistoß",
+    "zeitdieb": "Chance",
+    "viererwelle": "Chance",
+    "dreizack": "Chance",
+    "alleinunterhalter": "Solo",
+    "karussell": "Chance",
+    "ausbruch": "Konter",
+    "dreieck": "Chance",
+    "hinterlaufen": "Kopfball",
+    "bogenlampe": "Kopfball"
   },
-  "wendungen": { "abseits": "Abseitstor {a}", "eigentor": "Fast Eigentor {d}" },
-  "torarten": ["Konter", "Freistoß", "Elfmeter"],
+  "wendungen": {
+    "abseits": "Abseitstor {a}",
+    "eigentor": "Fast Eigentor {d}"
+  },
+  "torarten": [
+    "Konter",
+    "Freistoß",
+    "Elfmeter"
+  ],
   "ereignisse": {
     "gelb": "Gelb {a}",
     "schwalbe": "Gelb {a}, Schwalbe",

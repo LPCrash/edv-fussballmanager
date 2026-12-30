@@ -53,6 +53,7 @@ export function leerlauflagen({ m, stand, min, rd, finale }) {
         spaetvorn: d === 1 && ((min >= 80 && !verl) || min >= VERLAENGERUNG[1] - 10),
         deutlich: d >= 3,
         [x.tac.sw]: min >= 6,
+        [x.tac.f]: min >= 6,
         vor: x.tac.aus === ALLE_VOR,
         pressing: x.tac.aus === PRESSING,
         mauer: x.tac.aus === MAUERN,

@@ -140,26 +140,33 @@
       "Es pfeift {r}. Beide Trainer bekreuzigen sich.",
       "Es pfeift {r}. Die Linienrichter reden sich schon mal Mut zu.",
       "Es pfeift {r}. Im Block verteilt jemand Taschenlampen.",
-      "Es pfeift {r}. Der Stadionsprecher sagt den Namen sehr leise."
+      "Es pfeift {r}. Der Stadionsprecher sagt den Namen sehr leise.",
+      "Es pfeift {r}. Der Blindenhund am Eingang wedelt mit dem Schwanz.",
+      "Es pfeift {r}. Der Fernsehsender stellt sicherheitshalber eine zweite Leitung bereit."
     ],
     "mittel": [
       "Es pfeift {r}. Kann gut gehen, muss aber nicht.",
       "Es pfeift {r}. Tagesform entscheidet, auch hier.",
       "Es pfeift {r}. Die Kurve wartet erst mal ab.",
       "Es pfeift {r}. Meistens stimmt sogar die Richtung.",
-      "Es pfeift {r}. Die Trillerpfeife wirkt gepflegt."
+      "Es pfeift {r}. Die Trillerpfeife wirkt gepflegt.",
+      "Es pfeift {r}. Die Uhr geht richtig, das ist ein Anfang.",
+      "Es pfeift {r}. Bisher haben sich beide Seiten gleich oft beschwert."
     ],
     "stark": [
       "Es pfeift {r}. Selbst die Kurve nickt anerkennend.",
       "Es pfeift {r}. Schwalben haben heute Flugverbot.",
       "Es pfeift {r}. Das Regelbuch wurde angeblich dort abgeschrieben.",
       "Es pfeift {r}. Ausreden müssen heute woanders gesucht werden.",
-      "Es pfeift {r}. Die Schauspieler gehen früh duschen."
+      "Es pfeift {r}. Die Schauspieler gehen früh duschen.",
+      "Es pfeift {r}. Diese Augen sehen auch, was unter dem Trikot gezupft wird."
     ],
     "egal": [
       "Es pfeift {r}. Die Münze ist geworfen, der Rest auch bald.",
       "Es pfeift {r}. Die Karten stecken, die Uhr läuft.",
-      "Es pfeift {r}. Der Kaffee in der Kabine war lauwarm."
+      "Es pfeift {r}. Der Kaffee in der Kabine war lauwarm.",
+      "Es pfeift {r}. Die Pfeife ist frisch entkalkt.",
+      "Es pfeift {r}. Die Stutzen sitzen, der Rest wird sich zeigen."
     ],
     "abschied": [
       "Es pfeift {r}, zum letzten Mal in diesem Leben. So heißt es jedenfalls.",
@@ -173,12 +180,17 @@
       "auf": [
         "{d} räumt {b} im Strafraum ab! Ganz {v} schreit …",
         "{d} fängt den Ball im Strafraum mit beiden Händen …",
-        "{b} wird im Strafraum am Trikot festgehalten …"
+        "{b} wird im Strafraum am Trikot festgehalten …",
+        "{b} fliegt durch den Strafraum. {d} hält noch den Ärmel in der Hand …",
+        "Schuss {b}, und {d} pariert wie ein Torwart. Er ist keiner …"
       ],
       "ende": [
         "{r} winkt ab. Weiterspielen! Klarer geht ein Elfmeter nicht.",
         "Kein Pfiff! Das ganze Stadion hat es gesehen, nur {r} nicht.",
-        "{r} zeigt auf Abstoß. {b} zeigt auf das Loch im Trikot."
+        "{r} zeigt auf Abstoß. {b} zeigt auf das Loch im Trikot.",
+        "{r} breitet die Arme aus wie ein Fluglotse. Kein Elfmeter für {v}!",
+        "{r} hat Schnürsenkel gebunden und nichts gesehen. Weiter geht es.",
+        "Kein Elfmeter! {d} entschuldigt sich schon, da winkt {r} ab."
       ]
     },
     "geschenkt": {
@@ -186,11 +198,15 @@
       "kurz": "Elfer geschenkt!",
       "auf": [
         "{b} stolpert im Strafraum über die eigenen Schnürsenkel …",
-        "{b} fällt im Strafraum um. {d} steht drei Meter weg …"
+        "{b} fällt im Strafraum um. {d} steht drei Meter weg …",
+        "{b} wird von einem Windstoß erfasst und sinkt im Strafraum nieder …",
+        "{d} niest. {b} geht im Strafraum zu Boden …"
       ],
       "chance": [
         "{r} zeigt auf den Punkt! ELFMETER! {g} fasst es nicht …",
-        "ELFMETER! {r} hat etwas gesehen, das es nicht gab …"
+        "ELFMETER! {r} hat etwas gesehen, das es nicht gab …",
+        "Pfiff! {r} gibt ELFMETER. Selbst {b} schaut überrascht …",
+        "ELFMETER für {v}, sagt {r}. Wofür, sagt {r} nicht …"
       ]
     },
     "abseits": {
@@ -198,15 +214,20 @@
       "kurz": "Kein Tor {a}, Fehlpfiff",
       "auf": [
         "{b} schickt {a} steil. {d} hebt das Abseits auf …",
-        "{a} startet aus der eigenen Hälfte. Pass von {b} …"
+        "{a} startet aus der eigenen Hälfte. Pass von {b} …",
+        "Der Pass von {b} kommt perfekt, {a} startet noch perfekter …",
+        "{a} wartet brav, bis der Ball unterwegs ist. Dann rennt {a} los …"
       ],
       "chance": [
         "{a} schiebt an {k} vorbei, der Ball ist drin! Aber …",
-        "{a} trifft! {v} jubelt! Moment, da war ein Pfiff …"
+        "{a} trifft! {v} jubelt! Moment, da war ein Pfiff …",
+        "Drin! {a} dreht ab, {k} holt den Ball raus. Nur einer pfeift …"
       ],
       "ende": [
         "Abseits, sagt {r}. Drei Meter waren es. In die andere Richtung.",
-        "{r} nimmt das Tor zurück. Abseits, heißt es. Niemand weiß, von wem."
+        "{r} nimmt das Tor zurück. Abseits, heißt es. Niemand weiß, von wem.",
+        "{r} entscheidet auf Abseits. {d} stand aber noch auf der Torlinie.",
+        "Kein Tor! {r} hat die Abseitsregel heute mit links und rechts verwechselt."
       ]
     },
     "wembley": {
@@ -214,19 +235,25 @@
       "kurz": "TOR {a}, nie drin!",
       "auf": [
         "{b} legt ab auf {a}, {a} zieht einfach mal ab …",
-        "Der Ball fällt {a} vor die Füße. {a} hält drauf …"
+        "Der Ball fällt {a} vor die Füße. {a} hält drauf …",
+        "{a} bekommt den Ball an der Strafraumgrenze und zieht durch …"
       ],
       "chance": [
         "Latte! Der Ball springt nach unten und wieder raus …",
-        "{k} kratzt den Ball vor der Linie weg. Oder? …"
+        "{k} kratzt den Ball vor der Linie weg. Oder? …",
+        "Unterkante Latte! Der Ball tippt vor der Linie auf …",
+        "Der Ball springt vom Pfosten auf die Linie und wieder ins Feld …"
       ],
       "mom": [
         "{r} läuft zur Außenlinie. {g} winkt ab, {v} betet …",
-        "{r} schaut den Linienrichter an. Der schaut weg …"
+        "{r} schaut den Linienrichter an. Der schaut weg …",
+        "Alle schauen auf {r}. {r} schaut auf die Wolken …"
       ],
       "tor": [
         "TOR für {v}! Der Ball war nie drin, aber {r} gibt es!",
-        "TOR für {v}! {r} hat den Ball hinter der Linie gesehen. Als Einziger."
+        "TOR für {v}! {r} hat den Ball hinter der Linie gesehen. Als Einziger.",
+        "TOR für {v}, sagt {r}. Kreide am Ball reicht heute offenbar.",
+        "TOR für {v}! {a} jubelt erst nach einem Blick in die Runde. Drin war der nie."
       ]
     },
     "gelb": {
@@ -234,47 +261,60 @@
       "kurz": "Gelb {a}, der Falsche!",
       "auf": [
         "{b} tritt zu, {a} steht zufällig daneben …",
-        "{b} foult und schaut schnell in eine andere Richtung …"
+        "{b} foult und schaut schnell in eine andere Richtung …",
+        "Bei {v} teilt {b} kräftig aus. {a} bindet daneben die Schuhe …"
       ],
       "ende": [
         "Gelb für {a}! {r} hat den Falschen erwischt.",
-        "{r} zeigt {a} die Gelbe Karte. {b} pfeift ein Lied."
+        "{r} zeigt {a} die Gelbe Karte. {b} pfeift ein Lied.",
+        "{r} greift zur Karte und trifft {a}. {b} studiert plötzlich den Himmel.",
+        "Gelb {a}! Die beiden sehen sich nicht mal ähnlich, findet {b}."
       ]
     }
   },
   "zeitung": {
     "opfer": {
       "verweigert": [
-        "Skandal! {r} verweigert euch einen klaren Elfmeter. Der „Abstauber“ druckt das Foul in Lebensgröße."
+        "Skandal! {r} verweigert euch einen klaren Elfmeter. Der „Abstauber“ druckt das Foul in Lebensgröße.",
+        "Kein Pfiff nach klarem Foul: {r} bekommt heute 400 Briefe. In allen liegt ein Brillenputztuch."
       ],
       "geschenkt": [
-        "{r} pfeift einen Elfmeter gegen euch, den es nie gab. Der Rasen hat sich schon entschuldigt."
+        "{r} pfeift einen Elfmeter gegen euch, den es nie gab. Der Rasen hat sich schon entschuldigt.",
+        "Elfmeter gegen euch wegen eines Luftzugs. {r} spricht von „Fingerspitzengefühl“."
       ],
       "abseits": [
-        "Reguläres Tor aberkannt! {r} sah Abseits, der Rest des Stadions einen Skandal."
+        "Reguläres Tor aberkannt! {r} sah Abseits, der Rest des Stadions einen Skandal.",
+        "{r} pfeift ein klares Tor von euch zurück. Der Abstauber druckt ein Lineal zum Ausschneiden."
       ],
       "wembley": [
-        "Der Ball war nie drin! {r} gibt das Tor trotzdem. Eure Kurve sammelt für eine Brille."
+        "Der Ball war nie drin! {r} gibt das Tor trotzdem. Eure Kurve sammelt für eine Brille.",
+        "Gegentor ohne Tor: {r} sah den Ball drin. Der Ball bestreitet das."
       ],
       "gelb": [
-        "Gelb für den Falschen! {r} verwechselt eure Spieler. Die Trikotnummern werden jetzt größer gedruckt."
+        "Gelb für den Falschen! {r} verwechselt eure Spieler. Die Trikotnummern werden jetzt größer gedruckt.",
+        "{r} zeigt dem Falschen Gelb. Der Richtige hat sich mit einer Tafel Schokolade bedankt."
       ]
     },
     "nutzen": {
       "verweigert": [
-        "Glück gehabt: {r} übersieht euer Foul im Strafraum. Der Vorstand hat auch nichts gesehen."
+        "Glück gehabt: {r} übersieht euer Foul im Strafraum. Der Vorstand hat auch nichts gesehen.",
+        "Handspiel? Welches Handspiel? {r} drückt für euch beide Augen zu, der Gegner schäumt."
       ],
       "geschenkt": [
-        "{r} schenkt euch einen Elfmeter. Eine Schleife war nicht dran."
+        "{r} schenkt euch einen Elfmeter. Eine Schleife war nicht dran.",
+        "Elfmeter aus heiterem Himmel: Der Gegner verlangt von {r} eine Erklärung, möglichst mit Zeichnung."
       ],
       "abseits": [
-        "{r} nimmt dem Gegner ein sauberes Tor weg. Ihr schaut höflich zu Boden."
+        "{r} nimmt dem Gegner ein sauberes Tor weg. Ihr schaut höflich zu Boden.",
+        "Der Gegner jubelte, {r} nicht. Euer Linienrichterfreund war es jedenfalls nicht."
       ],
       "wembley": [
-        "{r} gibt euch ein Tor, das keines war. Der Ball schweigt bis heute."
+        "{r} gibt euch ein Tor, das keines war. Der Ball schweigt bis heute.",
+        "Euer Tor war keins, zählt aber. {r} hat es genau gesehen, nur leider falsch."
       ],
       "gelb": [
-        "{r} zeigt dem falschen Gegenspieler Gelb. Ihr habt natürlich nichts gesagt."
+        "{r} zeigt dem falschen Gegenspieler Gelb. Ihr habt natürlich nichts gesagt.",
+        "{r} verwarnt beim Gegner den Falschen. Der Richtige winkt freundlich."
       ]
     }
   },
@@ -282,11 +322,55 @@
     "abschied": [
       "{r} hängt mit {a} die Pfeife an den Nagel. Der Optiker trauert.",
       "{r} hört mit {a} auf und pfeift nur noch den Teekessel.",
-      "Letzter Pfiff: {r} geht mit {a} in Rente. Die Kurve singt zum ersten Mal mit."
+      "Letzter Pfiff: {r} geht mit {a} in Rente. Die Kurve singt zum ersten Mal mit.",
+      "{r} pfeift mit {a} zum letzten Mal ab. Der eigene Hund hört ohnehin nicht darauf."
     ],
     "neu": [
       "Neu dabei: {r}, {a} Jahre. Die Pfeife ist noch in Folie.",
-      "Dafür pfeift jetzt {r}, {a} Jahre jung. Die Karten sind frisch gebügelt."
+      "Dafür pfeift jetzt {r}, {a} Jahre jung. Die Karten sind frisch gebügelt.",
+      "Neu in der Liga: {r}, {a}. Hat schon beim Kindergeburtstag Rot gezeigt."
+    ]
+  },
+  "videobeweis": {
+    "immer": [
+      "{r} malt ein Viereck in die Luft. Keiner weiß, was das bedeuten soll.",
+      "Alle warten auf den Keller. Im Keller steht nur der Getränkevorrat.",
+      "Ein Fan fordert den Videobeweis. Der Videorekorder nimmt gerade eine Arztserie auf.",
+      "{r} fasst sich ans Ohr. Es juckt. Mehr ist da nicht.",
+      "„Schau dir das im Fernsehen an!“, ruft einer. Das Sportmagazin läuft erst um sechs.",
+      "Jemand bringt {r} einen tragbaren Fernseher. Es läuft das Testbild.",
+      "Der Hausmeister prüft den Keller. Dort sitzt niemand, nur die Heizung.",
+      "{r} läuft zum Spielfeldrand und schaut in einen Kasten. Es ist der Eiswagen.",
+      "Vier Minuten Prüfung? Hier dauert alles drei Sekunden und bleibt dann falsch.",
+      "Der Kameramann spult zurück. Leider bis zur Hochzeit seiner Schwester.",
+      "„In dreißig Jahren schaut da einer nach!“, ruft die Kurve. Alle lachen.",
+      "Ein Zuschauer hat es gefilmt. Man sieht sehr schön seinen Daumen.",
+      "Der Bildschirm am Spielfeldrand ist ein Aquarium. Der Fisch sagt auch nichts.",
+      "Beweisbilder gibt es Montag. Der Film muss erst zum Entwickeln.",
+      "Die Zeitlupe übernimmt der Platzwart. Er spielt alles noch einmal langsam vor.",
+      "Aus dem Keller meldet sich jemand. Er sucht den Lichtschalter.",
+      "Der Videorekorder blinkt 00:00. Die Entscheidung bleibt.",
+      "„Klare Fehlentscheidung!“, funkt der Ordner. Sein Funkgerät ist eine Butterbrotdose.",
+      "Drei Fans spielen die Szene im Block nach. {r} schaut nicht hin."
+    ],
+    "abseits": [
+      "Kalibrierte Linie? Der Platzwart hat eine Schnur.",
+      "Die Abseitslinie wird nachgemessen. Mit dem Zollstock vom Zeugwart.",
+      "Es ging um eine Schuhspitze. Und um drei Meter Rasen daneben."
+    ],
+    "wembley": [
+      "Torlinientechnik? Der Mann mit der Fahne kneift ein Auge zu.",
+      "Die Uhr von {r} vibriert. Es ist der Wecker für die Eieruhr zu Hause.",
+      "Ob der Ball drin war, weiß nur der Maulwurf unter der Linie."
+    ],
+    "verweigert": [
+      "Handspiel oder Foul? Der Keller würde sagen: beides. Es gibt aber keinen Keller."
+    ],
+    "geschenkt": [
+      "Minutenlang wird nichts geprüft. Das geht erstaunlich schnell."
+    ],
+    "gelb": [
+      "Spielerverwechslung! Dafür gäbe es heute drei Bildschirme und eine Entschuldigung."
     ]
   }
 }

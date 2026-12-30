@@ -1,7 +1,7 @@
 /* Prüft die Sprüche für ruhige Minuten */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DORFPLATZ, LEERLAUF } from "../src/datenbank/index.js";
+import { DORFPLATZ, FORMATIONEN, LEERLAUF } from "../src/datenbank/index.js";
 import { leerlauf, leerlauflagen, schlusswort } from "../src/kern/leerlauf.js";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -32,7 +32,9 @@ test("Lagen passen zu Spielstand, Minute und Wettbewerb, und jede hat Texte", ()
   assert.ok(lagen([1, 1], 50).includes("remis"));
   assert.ok(lagen([0, 0], 210, { pokal: {} }).includes("verlaengerung"));
   assert.ok(!lagen([0, 0], 50, { pokal: {} }).includes("liga"));
-  const bekannt = new Set();
+  const bekannt = new Set(),
+    systeme = Object.keys(FORMATIONEN);
+  let nr = 0;
   for (const sw of ["kurz", "flug", "konter", "lang"])
     for (const aus of [-1, 1, 2])
       for (const fan of [20, 50, 90])
@@ -45,7 +47,7 @@ test("Lagen passen zu Spielstand, Minute und Wettbewerb, und jede hat Texte", ()
                   pokal,
                   wb: pokal && !dorf ? "U" : "d3",
                   dorf,
-                  s: [{ ...x, c: { ...x.c, fan, land: "Amateure" }, xi: x.xi.slice(0, 10), tac: { ...x.tac, sw, aus, ein: aus } }, y],
+                  s: [{ ...x, c: { ...x.c, fan, land: "Amateure" }, xi: x.xi.slice(0, 10), tac: { f: systeme[nr++ % systeme.length], sw, aus, ein: aus } }, y],
                 };
               for (const p of x.c.pl) p.fit = 40;
               for (const [k] of leerlauflagen({ m: fall, stand, min, rd, finale: !!pokal })) bekannt.add(k);
