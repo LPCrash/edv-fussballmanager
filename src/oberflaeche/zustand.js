@@ -8,6 +8,8 @@ import { entpackePartie, packePartie } from "../kern/unterbrechung.js";
 export const zustand = {
   spiel: null,
   partie: null,
+  /** Spruch der Rückfrage vor dem Abpfiff, null wenn sie zu ist */
+  abpfifffrage: null,
   reiter: "buero",
   /** Gewählte Tabelle: Liga, Pokal oder "spiele", null für die Startansicht */
   wettbewerb: null,

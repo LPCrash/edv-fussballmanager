@@ -582,6 +582,21 @@ p .me {
     font-size: 16px;
   }
 }
+.rueckfrage {
+  width: min(340px, calc(100% - 32px));
+  margin: auto;
+  padding: 16px;
+  border: 3px solid var(--yel);
+  background: var(--deep);
+  color: inherit;
+}
+.rueckfrage::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+.rueckfrage > button {
+  width: 100%;
+  margin-top: 12px;
+}
 .spielknoepfe:empty {
   display: none;
 }

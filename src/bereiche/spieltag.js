@@ -128,7 +128,7 @@ export const lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length) * (l
 /** Plant den nächsten Schritt, solange nicht pausiert ist. */
 export function taktgeber() {
   clearTimeout(zustand.partie.tm);
-  if (zustand.partie.pause || zustand.partie.end || zustand.partie.bench) return;
+  if (zustand.partie.pause || zustand.partie.end || zustand.partie.bench || zustand.abpfifffrage) return;
   zustand.partie.tm = setTimeout(
     naechsterSchritt,
     (zustand.partie.wait * (zustand.partie.hg.length > 1 ? 0.85 : 1)) / (zustand.partie.fast ? 2.2 : 1),
@@ -696,6 +696,32 @@ function spielknoepfe(hs, nm, live) {
   return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${knoepfe.join("")}</div>`;
 }
 
+const ABPFIFFSPRUECHE = [
+  "Der Schiri hat die Pfeife schon im Mund.",
+  "Der Busfahrer lässt schon mal den Motor warmlaufen.",
+  "Der Platzwart steht mit dem Lichtschalter bereit.",
+  "Vielleicht war es ja nur ein nervöser Daumen.",
+  "Die Fans hätten noch Bratwurst übrig.",
+];
+
+/** Rückfrage vor dem Sprung zum Abpfiff, gegen Fehltipps */
+const abpfiffkasten = () =>
+  zustand.abpfifffrage
+    ? `<dialog class="rueckfrage" aria-labelledby="abpfifftitel"><h2 id="abpfifftitel">Wirklich abpfeifen?</h2><p>${zustand.abpfifffrage}</p><p class="dim">Der Rest läuft ohne dich durch.</p><button data-a="abpfeifen">Ja, Abpfiff!</button><button class="go" data-a="weiterspielen" autofocus>Weiterspielen</button></dialog>`
+    : "";
+
+function oeffneRueckfrage() {
+  const kasten = $(".rueckfrage");
+  if (!kasten) return;
+  kasten.showModal?.();
+  /* Die Zurück-Taste oder Escape heißt weiterspielen */
+  kasten.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    aktionen.weiterspielen();
+    zeichneSpieltag();
+  });
+}
+
 /** Eine Zeile der Statistik: links der Wert der Heimelf, rechts der Gäste, darunter ein Balken in ihren Farben. */
 function vergleich(name, [a, b], [ta, tb]) {
   const anteil = a + b ? (100 * a) / (a + b) : 50;
@@ -771,7 +797,7 @@ export function zeichneSpieltag() {
  ${unten(m, live)}${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? (inDerKabine() ? "Zweite Halbzeit" : "Weiter") : "Pause"}</button>`)}`;
   const { a: fa, v: fv } = document.activeElement?.dataset || {};
   const ball = ballstelle();
-  app.innerHTML = h;
+  app.innerHTML = h + abpfiffkasten();
   bewegeBall(ball);
   scrollTo(0, y);
   if (zustand.partie.fresh) tippeText();
@@ -781,6 +807,7 @@ export function zeichneSpieltag() {
     ([...app.querySelectorAll(`[data-a="${fa}"][data-v="${fv}"]`)].find((e) => e.offsetParent) || app.querySelector(`[data-a="${fa}"]`))?.focus({
       preventScroll: true,
     });
+  oeffneRueckfrage();
 }
 
 let schreibtakt = 0;
@@ -885,8 +912,18 @@ export const aktionen = {
   nebenan(teil) {
     zustand.nebenan = teil;
   },
+  /** Fragt erst nach, die Uhr steht so lange. */
   skip() {
+    zustand.abpfifffrage = ABPFIFFSPRUECHE[zufallszahl(0, ABPFIFFSPRUECHE.length - 1)];
+    clearTimeout(zustand.partie.tm);
+  },
+  abpfeifen() {
+    zustand.abpfifffrage = null;
     springeZumAbpfiff();
+  },
+  weiterspielen() {
+    zustand.abpfifffrage = null;
+    taktgeber();
   },
   fin() {
     clearTimeout(zustand.partie.tm);

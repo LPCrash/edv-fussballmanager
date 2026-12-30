@@ -588,6 +588,21 @@ p .me {
     font-size: 16px;
   }
 }
+.rueckfrage {
+  width: min(340px, calc(100% - 32px));
+  margin: auto;
+  padding: 16px;
+  border: 3px solid var(--yel);
+  background: var(--deep);
+  color: inherit;
+}
+.rueckfrage::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+.rueckfrage > button {
+  width: 100%;
+  margin-top: 12px;
+}
 .spielknoepfe:empty {
   display: none;
 }
@@ -16280,6 +16295,8 @@ button.breit {
   var zustand = {
     spiel: null,
     partie: null,
+    /** Spruch der Rückfrage vor dem Abpfiff, null wenn sie zu ist */
+    abpfifffrage: null,
     reiter: "buero",
     /** Gewählte Tabelle: Liga, Pokal oder "spiele", null für die Startansicht */
     wettbewerb: null,
@@ -17823,7 +17840,7 @@ __(_)______(_)___(_)_(_)__
   var lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length) * (l.dauer || 1);
   function taktgeber() {
     clearTimeout(zustand.partie.tm);
-    if (zustand.partie.pause || zustand.partie.end || zustand.partie.bench) return;
+    if (zustand.partie.pause || zustand.partie.end || zustand.partie.bench || zustand.abpfifffrage) return;
     zustand.partie.tm = setTimeout(
       naechsterSchritt,
       zustand.partie.wait * (zustand.partie.hg.length > 1 ? 0.85 : 1) / (zustand.partie.fast ? 2.2 : 1)
@@ -18225,6 +18242,24 @@ __(_)______(_)___(_)_(_)__
     ).join(""), eine = baenke.length === 1 && hs.length === 1, links = eine && bankseite(zustand.spiel.hum.find((h) => h.club === baenke[0].ci)) === "links", tempo = [`<button data-a="skip">Abpfiff</button>`, `<button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`], knoepfe = end ? [] : links ? [bank, ...tempo.reverse()] : eine ? [...tempo, bank] : [bank, ...tempo];
     return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${knoepfe.join("")}</div>`;
   }
+  var ABPFIFFSPRUECHE = [
+    "Der Schiri hat die Pfeife schon im Mund.",
+    "Der Busfahrer lässt schon mal den Motor warmlaufen.",
+    "Der Platzwart steht mit dem Lichtschalter bereit.",
+    "Vielleicht war es ja nur ein nervöser Daumen.",
+    "Die Fans hätten noch Bratwurst übrig."
+  ];
+  var abpfiffkasten = () => zustand.abpfifffrage ? `<dialog class="rueckfrage" aria-labelledby="abpfifftitel"><h2 id="abpfifftitel">Wirklich abpfeifen?</h2><p>${zustand.abpfifffrage}</p><p class="dim">Der Rest läuft ohne dich durch.</p><button data-a="abpfeifen">Ja, Abpfiff!</button><button class="go" data-a="weiterspielen" autofocus>Weiterspielen</button></dialog>` : "";
+  function oeffneRueckfrage() {
+    const kasten2 = $(".rueckfrage");
+    if (!kasten2) return;
+    kasten2.showModal?.();
+    kasten2.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      aktionen6.weiterspielen();
+      zeichneSpieltag();
+    });
+  }
   function vergleich2(name, [a, b], [ta, tb]) {
     const anteil = a + b ? 100 * a / (a + b) : 50;
     return `<div class="vergleich"><p><b>${a}</b><span>${name}</span><b>${b}</b></p><div class="${a + b ? "" : "leer"}" style="--anteil:${anteil}%;--heim:${ta.flaeche};--gast:${tb.flaeche}" aria-hidden="true"><i></i></div></div>`;
@@ -18260,7 +18295,7 @@ __(_)______(_)___(_)_(_)__
  ${unten(m, live)}${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
     const { a: fa, v: fv } = document.activeElement?.dataset || {};
     const ball = ballstelle();
-    app.innerHTML = h;
+    app.innerHTML = h + abpfiffkasten();
     bewegeBall(ball);
     scrollTo(0, y);
     if (zustand.partie.fresh) tippeText();
@@ -18269,6 +18304,7 @@ __(_)______(_)___(_)_(_)__
       ([...app.querySelectorAll(`[data-a="${fa}"][data-v="${fv}"]`)].find((e) => e.offsetParent) || app.querySelector(`[data-a="${fa}"]`))?.focus({
         preventScroll: true
       });
+    oeffneRueckfrage();
   }
   var schreibtakt = 0;
   function tippeText() {
@@ -18358,8 +18394,18 @@ __(_)______(_)___(_)_(_)__
     nebenan(teil) {
       zustand.nebenan = teil;
     },
+    /** Fragt erst nach, die Uhr steht so lange. */
     skip() {
+      zustand.abpfifffrage = ABPFIFFSPRUECHE[zufallszahl(0, ABPFIFFSPRUECHE.length - 1)];
+      clearTimeout(zustand.partie.tm);
+    },
+    abpfeifen() {
+      zustand.abpfifffrage = null;
       springeZumAbpfiff();
+    },
+    weiterspielen() {
+      zustand.abpfifffrage = null;
+      taktgeber();
     },
     fin() {
       clearTimeout(zustand.partie.tm);
@@ -18425,7 +18471,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.15.6"
+    version: "0.2.15.7"
   };
 
   // src/version.js

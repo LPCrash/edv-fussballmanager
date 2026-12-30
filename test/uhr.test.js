@@ -8,7 +8,7 @@ globalThis.document = { querySelector: (q) => (q === "#app" ? app : null), activ
 globalThis.scrollY = 0;
 globalThis.scrollTo = () => {};
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  { aktionen, anpfiff, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
+  { aktionen, anpfiff, taktgeber, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
   { aktionen: buero } = await import("../src/bereiche/buero.js"),
   { neuesSpiel } = await import("../src/kern/liga.js");
 
@@ -71,6 +71,27 @@ test("Ticker, Spieltag und in der Liga die Live-Tabelle lassen sich umschalten",
   assert.equal(zeilen(), 0);
   assert.equal(reiter(), "Ticker *Spieltag Statistik");
   aktionen.nebenan("ticker");
+});
+
+test("Abpfiff fragt erst nach, die Uhr steht solange", () => {
+  zustand.spiel = neuesSpiel([{ n: "Anna", club: 0 }]);
+  delete zustand.spiel.vorb;
+  anpfiff();
+  aktionen.skip();
+  zeichneSpieltag();
+  assert.match(app.innerHTML, /Wirklich abpfeifen\?/);
+  zustand.partie.tm = null;
+  taktgeber();
+  assert.equal(zustand.partie.tm, null, "kein nächster Schritt geplant");
+  aktionen.weiterspielen();
+  zeichneSpieltag();
+  assert.doesNotMatch(app.innerHTML, /Wirklich abpfeifen/);
+  assert.ok(zustand.partie.tm, "läuft weiter");
+  assert.equal(zustand.partie.end, false);
+  aktionen.skip();
+  aktionen.abpfeifen();
+  assert.equal(zustand.partie.end, true);
+  assert.doesNotMatch(app.innerHTML, /Wirklich abpfeifen/);
 });
 
 test("Allein steht die Trainerbank rechts neben Abpfiff und Schneller, zu mehreren darüber", () => {
