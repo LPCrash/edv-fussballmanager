@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.9** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.15** (Beta)
 
-| Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Stadionauslastung und Uhr auf der Anzeigetafel, Tabellenplätzen und Torschüssen über dem Ticker](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen, Zuschauern und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
+| Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Taktik mit acht Spielsystemen, Spielweise und Ausrichtung](bilder/taktik.png) | ![Trainerbank mit sechs Rufen und Anzeigetafel](bilder/trainerbank.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Stadionauslastung und Uhr auf der Anzeigetafel, Tabellenplätzen und Torschüssen über dem Ticker](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen, Zuschauern und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
 
 ## Das steckt drin
 
@@ -20,7 +20,8 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Feiern und Trophäen:** Meister werden mit Bierdusche, Autokorso und Rede gefeiert, auch Aufstieg und Rettung. Jede deutsche Liga und jeder Pokal hat eine eigene Trophäe, von der goldenen Festplatte bis zum Nadeldrucker. Deine stehen im Trophäenschrank im Büro.
 - **Vorstand und Fans:** Fünf Typen von Präsidenten, vom Gemütlichen bis zum Schleudersitz. Die Fans erwarten je nach Gegner mehr oder weniger, machen dein Stadion zum Hexenkessel oder mähen lieber den Rasen.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen. In der Liga läuft auf Wunsch die Tabelle live mit.
-- **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
+- **Taktik:** Acht Spielsysteme, vier Spielweisen, dazu Pressing, Mauern oder Zeitschinden. Von der Trainerbank stellst du auch mitten im Spiel um, rufst aufs Feld und hältst in der Pause eine von sechs Ansprachen. Zur falschen Zeit geht das nach hinten los. Die Gegner stellen ebenfalls um.
+- **Schiedsrichter:** Jeder hat einen Namen und seine Eigenheiten. Manche übersehen mehr als andere, für dich und gegen dich. Einen Videobeweis gibt es nicht, der Videorekorder ist noch kaputt.
 - **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
 - **Karten und Verletzungen:** Gelbe zählen in Liga und Pokalen getrennt, und Rot kostet je nach Vergehen ein bis vier Spiele. Wer verletzt war, dem fehlt danach Kondition, und nach längerer Pause sucht er erst mal den Ball.
 - **Typen statt Nummern:** 23 Fähigkeiten vom Kopfballungeheuer bis zum Fliegenfänger. Sie werden besser oder schlechter, gehen verloren oder entstehen neu, je nach Training, Spielen und Zwischenfällen.
@@ -29,7 +30,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
-- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 185 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 224 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
@@ -43,7 +44,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 - Jede Spielweise schlägt genau eine andere. Ein Scout sagt dir vorher, was der Gegner meistens spielt, ein Co-Trainer im Spiel, was er wirklich tut. Seine Hinweise kannst du auf der Trainerbank nachlesen.
 - Tippe im Büro unter „Stimmung“ auf Vorstand oder Fans, dann siehst du, was sie zuletzt gefreut oder geärgert hat.
-- Schau vor einem Pokalspiel bei Amateuren ins Büro: Dort steht, welcher Platz dich erwartet und wem er liegt. Kurzpass ist dort selten eine gute Idee.
+- Schau vor einem Pokalspiel bei Amateuren ins Büro: Dort steht, welcher Platz dich erwartet. Was er mit deinem Spiel macht, musst du selbst herausfinden.
 - Bleib bei einem Spielsystem, bis es sitzt. Ständiges Wechseln macht die Mannschaft schwächer.
 - Tippe unter „Team“ einen Spieler an, dann steht oben, was seine Fähigkeit bewirkt und wie gut er sie beherrscht.
 - Lass Ecken vom Flankengott treten und das Kopfballungeheuer im Strafraum: Wer die Ecke tritt, kann nicht selbst köpfen.
@@ -62,6 +63,22 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.15 (30. Dezember 2026)
+
+Das Taktikpaket:
+
+- **Umstellen im Spiel:** Das Spielsystem lässt sich jetzt auch auf der Trainerbank ändern, ohne einen Wechsel zu kosten. Neu sind 3-4-3, 5-4-1 und 4-2-4
+- **Pressing und Abgezockt:** Eine neue Ausrichtung und ein neuer Einsatz. Dazu wurde überarbeitet, was System, Spielweise, Ausrichtung und Einsatz bewirken
+- **Gegner denken mit:** Computertrainer reagieren auf Spielstand, müde Beine und deine Taktik
+- **Rufe:** Passt ein Ruf zur Lage, hilft er ein paar Minuten, mal mehr, mal weniger. Ist er völlig daneben, schadet er
+- **Halbzeitansprachen:** Sechs statt drei, neu sind Taktiktafel, Warnen und Kabine verlassen. Auch hier kommt es auf den richtigen Moment an
+- **Schiedsrichter:** Sie haben Namen und Eigenheiten, werden älter und hören irgendwann auf. Fehlentscheidungen gibt es für beide Seiten
+- **Weniger verraten:** Die Erklärungen zur Taktik, zu Rufen und zum Dorfplatz sind kurz. Was gegen was hilft, findest du selbst heraus oder fragst den Scout
+- **Eingespieltheit:** Fünf Stufen von „Springt nicht an“ bis „Schweizer Uhrwerk“ statt Prozenten
+- **Mehr zu lesen:** Neue Spielszenen rund um Taktik und Schiedsrichter, 39 neue Ereignisse im Büro und viel mehr Antworten der Mannschaft auf Rufe und Ansprachen
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel.
 
 ### 0.2.14.9 (30. Dezember 2026)
 
