@@ -32,6 +32,7 @@ import {
   starteVerlaengerung,
 } from "../kern/europa.js";
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
+import { bankansicht, enthuelle, enthuelleAlles, fuehreAus, gezeigt, merkeStand } from "../kern/bank.js";
 import { platzansage } from "../kern/dorfplatz.js";
 import { einlauf } from "../kern/finale.js";
 import { aktionen as ehrung, bild, endspiele, zeigeEhrung } from "./siegerehrung.js";
@@ -145,7 +146,7 @@ function neuerLeerlauf(g) {
   const finale = !!m.pokal && pokalrunde(m) === "Finale";
   P.leer[g] = {
     seit: P.min,
-    zeile: { ...leerlauf({ m, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g },
+    zeile: { ...leerlauf({ m: { ...m, s: m.s.map(gezeigt) }, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g },
   };
 }
 
@@ -172,20 +173,44 @@ export function zeigeZeile(l) {
   zustand.partie.wait = l.hu ? lesezeit(l) : l.w || 500;
   zustand.partie.sz = l.hu ? l : null;
   zustand.partie.fresh = !!l.hu;
-  if (l.stop && zustand.partie.skip) wechsleVerletzte(l.stop);
-  else if (l.stop) {
+  const x = l.hu && l.ci != null && zustand.partie.d[l.g].s.find((q) => q.ci === l.ci);
+  if (x) enthuelle(x, l);
+  if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
+  /* „Zum Abpfiff“: Der Co-Trainer wechselt nach der Szene. Sonst entfällt die Frage, wenn der Verletzte
+     ohnehin schon ausgewechselt werden soll. */
+  if (l.stop && !zustand.partie.skip && (l.wen == null || bankansicht(l.stop).xi.includes(l.wen))) {
     zustand.partie.pause = true;
     zustand.partie.note =
       zustand.spiel.hum.find((h) => h.club === l.stop.ci).n + ": Verletzung! Willst du wechseln?";
   }
 }
 
-/** Wer zum Abpfiff springt, überlässt dem Co-Trainer die Wechsel für Verletzte. */
-function wechsleVerletzte(x) {
-  for (const { raus, rein } of ersetzeVerletzte(x))
-    zustand.partie.lines.push(
-      mannschaftszeile(x, "g", [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }]),
-    );
+/** Ruft `f` für jede Mannschaft eines Managers auf, deren Spiel noch läuft. */
+function fuerManager(f) {
+  const P = zustand.partie;
+  for (const g of P.hg) if (!P.d[g].aus) for (const x of P.d[g].s) if (x.hu) f(x, g);
+}
+
+const wechselnamen = ({ raus, rein }) => [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
+
+/** Die Szene ist vorbei, das Spiel unterbrochen: Jetzt kommen die vorgemerkten Wechsel. Wer zum Abpfiff
+    springt, überlässt dem Co-Trainer die für Verletzte. */
+function wechsleJetzt() {
+  const P = zustand.partie;
+  fuerManager((x, g) => {
+    enthuelleAlles(x);
+    const umgestellt = !!x.vor?.length,
+      wechsel = fuehreAus(x);
+    if (P.skip && (P.abschnitt < 2 || P.elfwahl)) wechsel.push(...ersetzeVerletzte(x));
+    for (const w of wechsel)
+      P.lines.push(
+        w.geplatzt
+          ? mannschaftszeile(x, "r", ["Wechsel geplatzt: ", { n: w.raus.n }, " sah Rot"])
+          : mannschaftszeile(x, "g", wechselnamen(w)),
+      );
+    /* Danach passt der alte Spruch vielleicht nicht mehr */
+    if (umgestellt && !inDerKabine()) neuerLeerlauf(g);
+  });
 }
 
 export const spielminute = (n) =>
@@ -277,6 +302,7 @@ export function berechneMinute() {
     });
     setzeAnlass("nachspielzeit", 91);
   }
+  fuerManager(merkeStand);
   zustand.partie.d.forEach((m, g) => {
     if (m.aus) return;
     const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
@@ -301,6 +327,7 @@ export function berechneMinute() {
       }
     }
   });
+  if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
 }
 
 /** Stürzt der Browser ab, fehlen höchstens so viele Millisekunden. Nicht bei jedem Schritt, das würde
@@ -315,7 +342,9 @@ function sichereZwischendurch() {
 }
 
 export function naechsterSchritt() {
-  if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+  const inDerSzene = zustand.partie.q.length > 0;
+  if (!inDerSzene) wechsleJetzt();
+  if (inDerSzene) zeigeZeile(zustand.partie.q.shift());
   else if (zustand.partie.min === 45 && !zustand.partie.half) {
     zustand.partie.half = true;
     zustand.partie.pause = true;
@@ -348,13 +377,16 @@ export function naechsterSchritt() {
 export function springeZumAbpfiff() {
   zustand.partie.skip = true;
   clearTimeout(zustand.partie.tm);
-  for (const g of zustand.partie.hg)
-    if (!zustand.partie.d[g].aus) for (const x of zustand.partie.d[g].s) if (x.hu) wechsleVerletzte(x);
-  do {
+  /* Erst die laufende Szene zu Ende, dann die Wechsel */
+  const zeigeRest = () => {
     while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+    wechsleJetzt();
+  };
+  do {
+    zeigeRest();
     while (zustand.partie.min < zustand.partie.max) {
       berechneMinute();
-      while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+      zeigeRest();
     }
   } while (naechsterAbschnitt());
   zustand.partie.note = "";
@@ -441,6 +473,8 @@ function szene(l) {
   );
 }
 
+const wechseltext = (w, g, s) => zeilentext({ g, teile: wechselnamen(w).map((q) => (q.n == null ? q : { ...q, s })) });
+
 /** Der Ticker: eine kurze Zeile je Ereignis. Heim links, Gast rechts, Allgemeines in der Mitte.
     Die Minute steht in einer eigenen Spalte, beim Gast am rechten Rand. */
 function ticker() {
@@ -465,11 +499,19 @@ function ticker() {
       return `${kopf}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? "\u00a0" + l.sc.join(":") : ""}</span></p>`;
     })
     .join("");
+  /* Vorgemerkte Wechsel der gezeigten Partie stehen ganz oben, bis sie ausgeführt sind */
+  const gleich = P.d[P.show].s
+    .flatMap((x, s) => (x.hu && x.vor ? bankansicht(x).geplant.map((w) => ({ s, w })) : []))
+    .map(
+      ({ s, w }) =>
+        `<p class="${s ? "gast" : "heim"} gleich" style="${trikotfarben(P.trikots[P.show][s])}"><span class="min">…</span> <span class="was">Gleich: ${wechseltext(w, P.show, s)}</span></p>`,
+    )
+    .join("");
   /* Oben die Partie von der Anzeigetafel, dazwischen ihre Torschüsse */
   const [heim, gast] = [0, 1].map(
     (s) => `<span><span class="schild" style="${trikotfarben(P.trikots[P.show][s])}">${trennbar(name(P.show, s))}</span></span>`,
   );
-  return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${zeilen}</div></div>`;
+  return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${gleich}${zeilen}</div></div>`;
 }
 
 /** Lässt den Ballbalken von der alten zur neuen Stelle gleiten, obwohl die Seite neu gezeichnet wird. */
@@ -522,25 +564,35 @@ function rufwahl(x) {
   )}<p class="dim erklaerung">Ein Ruf wirkt zwölf Minuten, ein neuer ersetzt ihn.</p>`;
 }
 
+/** Auf der Trainerbank: was vorgemerkt ist und wann es gilt. */
+function vorgemerkt(x, v) {
+  if (!x.vor?.length) return "";
+  const m = partieMit(x),
+    g = zustand.partie.d.indexOf(m),
+    wann = inDerKabine() ? "sobald du zurück zum Spiel gehst" : "bei der nächsten Unterbrechung";
+  return `<div class="vorgemerkt" role="status"><p class="g">Vorgemerkt, gilt ${wann}:</p>${v.geplant.map((w) => `<p>${wechseltext(w, g, m.s.indexOf(x))}</p>`).join("") || "<p>Umstellung auf dem Platz</p>"}</div>`;
+}
+
 const managerVon = (x) => zustand.spiel.hum.find((h) => h.club === x.ci);
 
 /** Beim Öffnen der Trainerbank: der Spruch des Co-Trainers, falls er noch nichts erkannt hat. */
-const ratlosigkeit = (x) => (mitarbeiterAuf(managerVon(x), "co") && !x.erkannt ? ratlos(managerVon(x)) : "");
+const ratlosigkeit = (x) => (mitarbeiterAuf(managerVon(x), "co") && !gezeigt(x).erkannt ? ratlos(managerVon(x)) : "");
 
 /** Alle Hinweise des Co-Trainers in diesem Spiel, der letzte gilt. Stellt der Gegner um, steht das Alte
     da, bis er es merkt. */
 function gegnerblick(x) {
-  const g = sicher(partieMit(x).s.find((q) => q !== x).c.s);
-  if (x.hinweise?.length)
-    return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${x.hinweise
+  const g = sicher(partieMit(x).s.find((q) => q !== x).c.s),
+    { hinweise, erkannt } = gezeigt(x);
+  if (hinweise?.length)
+    return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${hinweise
       .map(
         (h, i) =>
-          `<li class="${i < x.hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`,
+          `<li class="${i < hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`,
       )
       .join("")}</ul>`;
   /* Vor Version 0.2.10 unterbrochene Spiele kennen nur den letzten Stand */
-  return x.erkannt
-    ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(x.erkannt)}.</p>`
+  return erkannt
+    ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(erkannt)}.</p>`
     : zustand.partie.ratlos
       ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>`
       : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
@@ -626,10 +678,12 @@ export function zeichneSpieltag() {
     top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}</div>${board}`;
   let h;
   if (zustand.partie.bench) {
-    const x = zustand.partie.bench;
+    const x = zustand.partie.bench,
+      /* So steht die Mannschaft nach den vorgemerkten Wechseln da */
+      v = bankansicht(x);
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${standardsAufDerBank(x, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +
@@ -708,6 +762,8 @@ export const aktionen = {
   },
   back() {
     zustand.hilfe = false;
+    /* In der Pause läuft keine Szene */
+    if (inDerKabine()) wechsleJetzt();
     /* Nach Wechsel oder neuer Taktik passt der alte Spruch vielleicht nicht mehr */
     if (!inDerKabine()) neuerLeerlauf(zustand.partie.show);
     zustand.partie.bench = null;
@@ -719,7 +775,8 @@ export const aktionen = {
   },
   ruf(k) {
     const x = zustand.partie.bench,
-      a = rufe(partieMit(x), x, k);
+      m = partieMit(x),
+      a = rufe(m, x, k, zustand.partie.sc[zustand.partie.d.indexOf(m)]);
     if (!a) return;
     x.zuletzt = x.tribuene ? null : k;
     x.echo = a.gut;

@@ -935,6 +935,13 @@ p .me {
     inset -5px 0 var(--fl),
     inset -6px 0 var(--sc);
 }
+/* Vorgemerkter Wechsel, noch nicht ausgeführt */
+#tick .gleich {
+  color: var(--dim);
+}
+.vorgemerkt {
+  margin-top: 8px;
+}
 #tick .min {
   color: var(--dim);
   font-size: 18px;

@@ -15,7 +15,7 @@ import {
 import { geschaetztesTalent, kenntnis } from "../kern/mitarbeiter.js";
 import { WACKELT, uebbar } from "../kern/uebung.js";
 import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
-import { wechsle } from "../kern/spielberechnung.js";
+import { bankansicht, gezeigt, merkeVor } from "../kern/bank.js";
 import { gelbeVon, istVorbelastet, kontoname, sperreVon } from "../kern/karten.js";
 import { naechstesKonto, spielklasse } from "../kern/europa.js";
 import { reinerText } from "../kern/spieltexte.js";
@@ -192,7 +192,7 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
     .join(" ");
   /* Während eines Spiels zählt das Talent nicht */
   const talent = zustand.partie ? "" : talentsterne(p, "co"),
-    verwarnt = zustand.partie?.bench?.yel.includes(p.id);
+    verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
   return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
 }
 
@@ -340,7 +340,8 @@ export function fussleiste(b) {
 }
 
 /** Erster Tipp markiert, zweiter tauscht oder wechselt ein. Eine Lücke und ein Bankspieler
-    kommen nicht zusammen, dann gilt der zweite Tipp als neuer erster. */
+    kommen nicht zusammen, dann gilt der zweite Tipp als neuer erster. Auf der Trainerbank wird der Tausch
+    nur vorgemerkt, siehe bank.js. */
 export function tippeSpielerAn(id) {
   if (zustand.markiert == null) {
     zustand.markiert = id;
@@ -351,29 +352,18 @@ export function tippeSpielerAn(id) {
     return;
   }
   const x = zustand.partie && zustand.partie.bench,
-    xi = x ? x.xi : aktuellerVerein().xi,
+    v = x && bankansicht(x),
+    xi = x ? v.xi : aktuellerVerein().xi,
     i = platzVon(xi, zustand.markiert),
     j = platzVon(xi, id);
-  if (i >= 0 && j >= 0) [xi[i], xi[j]] = [xi[j], xi[i]];
+  if (x && i >= 0 && j >= 0) merkeVor(x, zustand.markiert, id);
+  else if (i >= 0 && j >= 0) [xi[i], xi[j]] = [xi[j], xi[i]];
   else if ((i < 0 && j < 0) || istLuecke(zustand.markiert) || istLuecke(id)) {
     zustand.markiert = id;
     return;
-  } else {
-    const k = i >= 0 ? i : j,
-      neu = i >= 0 ? id : zustand.markiert;
-    if (x) {
-      if (x.subs) {
-        const o = spielerVon(x.c, xi[k]);
-        wechsle(x, k, neu);
-        zustand.partie.lines.push(
-          mannschaftszeile(x, "g", [
-            { n: spielerVon(x.c, neu).n, pfeil: "rein" },
-            " ",
-            { n: o.n, pfeil: "raus" },
-          ]),
-        );
-      }
-    } else xi[k] = neu;
-  }
+  } else if (x) {
+    if (v.subs) merkeVor(x, zustand.markiert, id);
+  } else if (i >= 0) xi[i] = id;
+  else xi[j] = zustand.markiert;
   zustand.markiert = null;
 }

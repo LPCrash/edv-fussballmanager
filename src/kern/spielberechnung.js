@@ -299,7 +299,8 @@ function jubelart(m, i, eigentor) {
 }
 
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
-    im Ticker nur Zeilen mit der Zusammenfassung `kurz`. */
+    im Ticker nur Zeilen mit der Zusammenfassung `kurz`. `wen` ist die Nummer des Spielers, für den sich
+    dadurch etwas ändert (Tor, Karte, Verletzung), siehe bank.js. */
 export function spieleMinute(S, m, min) {
   if (m.schnell)
     return m.tore
@@ -505,6 +506,7 @@ export function spieleMinute(S, m, min) {
           [...m.g],
           z1(4, 3600 + 20 * zaehler.length, {
             who: wer,
+            wen: eigentor ? undefined : a.id,
             zaehler,
             eigentor,
             kurz: kurzesTor(szene, eigentor, o, i),
@@ -585,7 +587,7 @@ export function spieleMinute(S, m, min) {
     if (ohr && !x.yel.includes(ohr.id)) {
       x.yel.push(ohr.id);
       gibGelb(ohr, x.konto);
-      say("schwalbe", { a: ohr.n }, "y");
+      say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
     }
     if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),
@@ -606,6 +608,8 @@ export function spieleMinute(S, m, min) {
               a: a.n,
             },
             "r",
+            0,
+            { wen: a.id },
           );
           const um = !x.hu && ordneNachRot(x, y, frei);
           if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
@@ -619,6 +623,8 @@ export function spieleMinute(S, m, min) {
               a: a.n,
             },
             "y",
+            0,
+            { wen: a.id },
           );
         }
       }
@@ -638,6 +644,8 @@ export function spieleMinute(S, m, min) {
             a: a.n,
           },
           "r",
+          0,
+          { wen: a.id },
         );
         if (x.hu) out[out.length - 1].stop = x;
         else wechsleAutomatisch(x);

@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { bankspieler, mannschaftswerte, ordneNachRot, starteSpieltag } from "../src/kern/spielberechnung.js";
+import { bankansicht, fuehreAus } from "../src/kern/bank.js";
 import { spielerVon } from "../src/kern/spieler.js";
 
 globalThis.document = { querySelector: () => null };
@@ -27,7 +28,10 @@ function nachRot() {
   return { x, a, s, verteidiger, stuermer: x.xi[s], luecke: -1 - a };
 }
 const elf = (x) => x.xi.filter((id) => id != null).length;
-const liste = (x) => aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs);
+const liste = (x) => {
+  const v = bankansicht(x);
+  return aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs);
+};
 
 test("Die Lücke wandert in den Sturm, dann kommt ein Verteidiger für den Stürmer", () => {
   const { x, a, s, verteidiger, stuermer, luecke } = nachRot();
@@ -35,10 +39,12 @@ test("Die Lücke wandert in den Sturm, dann kommt ein Verteidiger für den Stür
   tippeSpielerAn(luecke);
   assert.match(tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), false), /^Lücke/);
   tippeSpielerAn(stuermer);
+  fuehreAus(x);
   assert.deepEqual([x.xi[a], x.xi[s], x.subs, elf(x)], [stuermer, null, 3, 10]);
   tippeSpielerAn(stuermer);
   assert.match(liste(x), new RegExp(`passt" data-a="pl" data-v="${verteidiger.id}"`));
   tippeSpielerAn(verteidiger.id);
+  fuehreAus(x);
   assert.deepEqual([x.xi[a], x.xi[s], x.subs, elf(x)], [verteidiger.id, null, 2, 10]);
   assert.ok(!bankspieler(x).includes(spielerVon(x.c, stuermer)), "Wer raus ist, bleibt draußen");
 });
@@ -48,6 +54,7 @@ test("Umgekehrt geht es auch: erst wechseln, dann die Lücke antippen", () => {
   for (const id of [stuermer, verteidiger.id, verteidiger.id]) tippeSpielerAn(id);
   assert.match(liste(x), new RegExp(`passt" data-a="pl" data-v="${luecke}"`));
   tippeSpielerAn(luecke);
+  fuehreAus(x);
   assert.deepEqual([x.xi[a], x.xi[s], x.subs, elf(x)], [verteidiger.id, null, 2, 10]);
 });
 
@@ -59,11 +66,13 @@ test("Von der Bank füllt niemand die Lücke, ohne Wechsel lässt sie sich trotz
   ]) {
     zustand.markiert = null;
     paar.forEach(tippeSpielerAn);
+    fuehreAus(x);
     assert.deepEqual([x.xi[a], x.subs, elf(x), zustand.markiert], [null, 3, 10, paar[1]]);
   }
   x.subs = 0;
   zustand.markiert = null;
   [stuermer, luecke].forEach(tippeSpielerAn);
+  fuehreAus(x);
   assert.deepEqual([x.xi[a], x.xi[s], elf(x)], [stuermer, null, 10]);
 });
 

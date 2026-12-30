@@ -1,5 +1,6 @@
 /* Kasten „Standards“ unter Team und auf der Trainerbank: wer Elfmeter, Freistöße und Ecken ausführt */
 import { STANDARDS } from "../datenbank/index.js";
+import { bankansicht } from "../kern/bank.js";
 import {
   AUFGABEN,
   feldspieler,
@@ -75,7 +76,13 @@ export const aktionen = {
     zustand.standard = nr ? null : { art, nr: 1 };
   },
   stdauto() {
-    ueberlasseStandards(traeger());
+    const t = traeger();
+    if (zustand.partie?.bench) {
+      /* Vorgemerkte Wechsel zählen schon mit */
+      const v = bankansicht(t);
+      ueberlasseStandards(v);
+      Object.assign(t, { standards: v.standards, vorschlag: v.vorschlag });
+    } else ueberlasseStandards(t);
     zustand.standard = null;
   },
 };

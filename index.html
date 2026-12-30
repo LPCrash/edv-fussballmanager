@@ -941,6 +941,13 @@ p .me {
     inset -5px 0 var(--fl),
     inset -6px 0 var(--sc);
 }
+/* Vorgemerkter Wechsel, noch nicht ausgeführt */
+#tick .gleich {
+  color: var(--dim);
+}
+.vorgemerkt {
+  margin-top: 8px;
+}
 #tick .min {
   color: var(--dim);
   font-size: 18px;
@@ -11391,9 +11398,9 @@ button.breit {
     tee: () => ({ kraft: 0, fit: 2 }),
     eimer: (d, q) => ({ kraft: d < 0 || !d && q > 1 ? 0.06 : -0.04 })
   };
-  var vorsprung = (m, x) => {
+  var vorsprung = (m, x, stand = m.g) => {
     const s = m.s.indexOf(x);
-    return m.g[s] - m.g[1 - s];
+    return stand[s] - stand[1 - s];
   };
   var aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
   function kostet(x, { fit = 0, form = 0 }) {
@@ -11414,7 +11421,7 @@ button.breit {
     const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
     return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
   }
-  function rufe(m, x, k) {
+  function rufe(m, x, k, stand = m.g) {
     if (!x.rufe) return null;
     x.rufe--;
     beendeRuf(x);
@@ -11424,7 +11431,7 @@ button.breit {
       x.ruf = { rest: MINUTEN, kraft: VERUNSICHERT };
       return { ...antwort(m, x, spieltexte_default.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
     }
-    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, lage2 = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal: mal2 }, w = RUFE[k](lage2.d, lage2.s, lage2.neutral), rest = ABNUTZUNG ** (mal2 - 1);
+    const mal2 = x.gerufen[k] = (x.gerufen[k] || 0) + 1, lage2 = { d: vorsprung(m, x, stand), s: m.s.indexOf(x), neutral: m.neutral, mal: mal2 }, w = RUFE[k](lage2.d, lage2.s, lage2.neutral), rest = ABNUTZUNG ** (mal2 - 1);
     x.ruf = {
       rest: MINUTEN,
       kraft: w.kraft * rest,
@@ -12062,6 +12069,7 @@ button.breit {
             [...m.g],
             z1(4, 3600 + 20 * zaehler2.length, {
               who: wer,
+              wen: eigentor ? void 0 : a.id,
               zaehler: zaehler2,
               eigentor,
               kurz: kurzesTor(szene2, eigentor, o, i),
@@ -12123,7 +12131,7 @@ button.breit {
       if (ohr && !x.yel.includes(ohr.id)) {
         x.yel.push(ohr.id);
         gibGelb(ohr, x.konto);
-        say("schwalbe", { a: ohr.n }, "y");
+        say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
       }
       if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
         const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
@@ -12141,7 +12149,9 @@ button.breit {
               {
                 a: a.n
               },
-              "r"
+              "r",
+              0,
+              { wen: a.id }
             );
             const um = !x.hu && ordneNachRot(x, y, frei);
             if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
@@ -12154,7 +12164,9 @@ button.breit {
               {
                 a: a.n
               },
-              "y"
+              "y",
+              0,
+              { wen: a.id }
             );
           }
         }
@@ -12173,7 +12185,9 @@ button.breit {
             {
               a: a.n
             },
-            "r"
+            "r",
+            0,
+            { wen: a.id }
           );
           if (x.hu) out[out.length - 1].stop = x;
           else wechsleAutomatisch(x);
@@ -13253,6 +13267,7 @@ button.breit {
           k: "c",
           w: 2600,
           dauer: 2,
+          hinweis: true,
           ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
           kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null }
         }
@@ -13673,6 +13688,61 @@ button.breit {
   var aktuellerManager = () => zustand.spiel.hum[zustand.spiel.turn];
   var aktuellerVerein = () => zustand.spiel.clubs[aktuellerManager().club];
 
+  // src/kern/bank.js
+  function merkeStand(x) {
+    x.davor = {
+      pl: x.c.pl.map((p) => ({ ...p })),
+      xi: [...x.xi],
+      yel: [...x.yel],
+      hinweise: [...x.hinweise || []],
+      erkannt: x.erkannt
+    };
+  }
+  function enthuelle(x, l) {
+    const D = x.davor;
+    if (!D) return;
+    if (l.hinweis) Object.assign(D, { hinweise: x.hinweise, erkannt: x.erkannt });
+    if (l.wen == null) return;
+    D.pl = D.pl.map((p) => p.id === l.wen ? { ...spielerVon(x.c, p.id) } : p);
+    if (!x.xi.includes(l.wen)) D.xi = D.xi.map((id) => id === l.wen ? null : id);
+    if (x.yel.includes(l.wen) && !D.yel.includes(l.wen)) D.yel = [...D.yel, l.wen];
+  }
+  var enthuelleAlles = (x) => delete x.davor;
+  function gezeigt(x) {
+    if (!x.davor) return x;
+    const { pl, ...rest } = x.davor;
+    return { ...x, ...rest, c: { ...x.c, pl } };
+  }
+  function tausche(x, [a, b]) {
+    const i = platzVon(x.xi, a), j = platzVon(x.xi, b);
+    if ([a, b].some((k2) => istLuecke(k2) && x.xi[platzVon(x.xi, k2)] != null)) return false;
+    if (i >= 0 && j >= 0) {
+      [x.xi[i], x.xi[j]] = [x.xi[j], x.xi[i]];
+      return true;
+    }
+    const k = Math.max(i, j), neu = i >= 0 ? b : a, rein = !istLuecke(neu) && bankspieler(x).find((p) => p.id === neu);
+    if (k < 0 || !rein || !x.subs || x.xi[k] == null) return false;
+    const raus = spielerVon(x.c, x.xi[k]);
+    wechsle(x, k, neu);
+    return { raus, rein };
+  }
+  function bankansicht(x) {
+    const q = gezeigt(x), v = { ...q, xi: [...q.xi], off: [...q.off], on: [...q.on], played: new Set(q.played) };
+    v.geplant = (x.vor || []).map((t) => tausche(v, t)).filter((w) => w.rein);
+    return v;
+  }
+  var merkeVor = (x, a, b) => (x.vor ??= []).push([a, b]);
+  function fuehreAus(x) {
+    const vor = x.vor || [];
+    delete x.vor;
+    return vor.flatMap((t) => {
+      const w = tausche(x, t);
+      if (w) return w.rein ? [w] : [];
+      const rot = t.find((id) => x.off.includes(id) && spielerVon(x.c, id)?.red), rein = bankspieler(x).find((p) => t.includes(p.id));
+      return rot != null && rein ? [{ raus: spielerVon(x.c, rot), rein, geplatzt: true }] : [];
+    });
+  }
+
   // src/oberflaeche/markierung.js
   var MANAGERFARBEN = [
     ["Gelb", "#ffe92e"],
@@ -13803,7 +13873,7 @@ button.breit {
       (zustand.partie?.bench?.c ?? aktuellerVerein()).lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "",
       spielerangaben(p, gezeigtesKonto())
     ].filter(Boolean).join(" ");
-    const talent = zustand.partie ? "" : talentsterne(p, "co"), verwarnt = zustand.partie?.bench?.yel.includes(p.id);
+    const talent = zustand.partie ? "" : talentsterne(p, "co"), verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
     return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt2 ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
   }
   var listenkopf = (t) => `<div class="pl hd ${zustand.partie ? "" : "mit"}"><span></span><span>${t}</span>${zustand.partie ? "" : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
@@ -13892,27 +13962,16 @@ button.breit {
       zustand.markiert = null;
       return;
     }
-    const x = zustand.partie && zustand.partie.bench, xi = x ? x.xi : aktuellerVerein().xi, i = platzVon(xi, zustand.markiert), j = platzVon(xi, id);
-    if (i >= 0 && j >= 0) [xi[i], xi[j]] = [xi[j], xi[i]];
+    const x = zustand.partie && zustand.partie.bench, v = x && bankansicht(x), xi = x ? v.xi : aktuellerVerein().xi, i = platzVon(xi, zustand.markiert), j = platzVon(xi, id);
+    if (x && i >= 0 && j >= 0) merkeVor(x, zustand.markiert, id);
+    else if (i >= 0 && j >= 0) [xi[i], xi[j]] = [xi[j], xi[i]];
     else if (i < 0 && j < 0 || istLuecke(zustand.markiert) || istLuecke(id)) {
       zustand.markiert = id;
       return;
-    } else {
-      const k = i >= 0 ? i : j, neu = i >= 0 ? id : zustand.markiert;
-      if (x) {
-        if (x.subs) {
-          const o = spielerVon(x.c, xi[k]);
-          wechsle(x, k, neu);
-          zustand.partie.lines.push(
-            mannschaftszeile(x, "g", [
-              { n: spielerVon(x.c, neu).n, pfeil: "rein" },
-              " ",
-              { n: o.n, pfeil: "raus" }
-            ])
-          );
-        }
-      } else xi[k] = neu;
-    }
+    } else if (x) {
+      if (v.subs) merkeVor(x, zustand.markiert, id);
+    } else if (i >= 0) xi[i] = id;
+    else xi[j] = zustand.markiert;
     zustand.markiert = null;
   }
 
@@ -14608,7 +14667,12 @@ __(_)______(_)___(_)_(_)__
       zustand.standard = nr ? null : { art, nr: 1 };
     },
     stdauto() {
-      ueberlasseStandards(traeger());
+      const t = traeger();
+      if (zustand.partie?.bench) {
+        const v = bankansicht(t);
+        ueberlasseStandards(v);
+        Object.assign(t, { standards: v.standards, vorschlag: v.vorschlag });
+      } else ueberlasseStandards(t);
       zustand.standard = null;
     }
   };
@@ -14687,7 +14751,7 @@ __(_)______(_)___(_)_(_)__
     const finale = !!m.pokal && pokalrunde(m) === "Finale";
     P.leer[g] = {
       seit: P.min,
-      zeile: { ...leerlauf({ m, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g }
+      zeile: { ...leerlauf({ m: { ...m, s: m.s.map(gezeigt) }, stand: P.sc[g], min: P.min, rd: zustand.spiel.rd, finale }), g }
     };
   }
   function setzeSchlusswort() {
@@ -14711,17 +14775,33 @@ __(_)______(_)___(_)_(_)__
     zustand.partie.wait = l.hu ? lesezeit(l) : l.w || 500;
     zustand.partie.sz = l.hu ? l : null;
     zustand.partie.fresh = !!l.hu;
-    if (l.stop && zustand.partie.skip) wechsleVerletzte(l.stop);
-    else if (l.stop) {
+    const x = l.hu && l.ci != null && zustand.partie.d[l.g].s.find((q) => q.ci === l.ci);
+    if (x) enthuelle(x, l);
+    if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
+    if (l.stop && !zustand.partie.skip && (l.wen == null || bankansicht(l.stop).xi.includes(l.wen))) {
       zustand.partie.pause = true;
       zustand.partie.note = zustand.spiel.hum.find((h) => h.club === l.stop.ci).n + ": Verletzung! Willst du wechseln?";
     }
   }
-  function wechsleVerletzte(x) {
-    for (const { raus, rein } of ersetzeVerletzte(x))
-      zustand.partie.lines.push(
-        mannschaftszeile(x, "g", [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }])
-      );
+  function fuerManager(f) {
+    const P = zustand.partie;
+    for (const g of P.hg) if (!P.d[g].aus) {
+      for (const x of P.d[g].s) if (x.hu) f(x, g);
+    }
+  }
+  var wechselnamen = ({ raus, rein }) => [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
+  function wechsleJetzt() {
+    const P = zustand.partie;
+    fuerManager((x, g) => {
+      enthuelleAlles(x);
+      const umgestellt = !!x.vor?.length, wechsel = fuehreAus(x);
+      if (P.skip && (P.abschnitt < 2 || P.elfwahl)) wechsel.push(...ersetzeVerletzte(x));
+      for (const w of wechsel)
+        P.lines.push(
+          w.geplatzt ? mannschaftszeile(x, "r", ["Wechsel geplatzt: ", { n: w.raus.n }, " sah Rot"]) : mannschaftszeile(x, "g", wechselnamen(w))
+        );
+      if (umgestellt && !inDerKabine()) neuerLeerlauf(g);
+    });
   }
   var spielminute = (n) => n >= VERLAENGERUNG[0] ? n - VERLAENGERUNG[0] + 90 : n > 90 ? "90+" + (n - 90) : n;
   var menschlich = (g) => zustand.partie.hg.includes(g);
@@ -14801,6 +14881,7 @@ __(_)______(_)___(_)_(_)__
       });
       setzeAnlass("nachspielzeit", 91);
     }
+    fuerManager(merkeStand);
     zustand.partie.d.forEach((m, g) => {
       if (m.aus) return;
       const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
@@ -14824,6 +14905,7 @@ __(_)______(_)___(_)_(_)__
         }
       }
     });
+    if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
   }
   var SICHERN_ALLE = 2e3;
   var gesichert = 0;
@@ -14833,7 +14915,9 @@ __(_)______(_)___(_)_(_)__
     gesichert = Date.now();
   }
   function naechsterSchritt() {
-    if (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+    const inDerSzene = zustand.partie.q.length > 0;
+    if (!inDerSzene) wechsleJetzt();
+    if (inDerSzene) zeigeZeile(zustand.partie.q.shift());
     else if (zustand.partie.min === 45 && !zustand.partie.half) {
       zustand.partie.half = true;
       zustand.partie.pause = true;
@@ -14865,15 +14949,15 @@ __(_)______(_)___(_)_(_)__
   function springeZumAbpfiff() {
     zustand.partie.skip = true;
     clearTimeout(zustand.partie.tm);
-    for (const g of zustand.partie.hg)
-      if (!zustand.partie.d[g].aus) {
-        for (const x of zustand.partie.d[g].s) if (x.hu) wechsleVerletzte(x);
-      }
-    do {
+    const zeigeRest = () => {
       while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+      wechsleJetzt();
+    };
+    do {
+      zeigeRest();
       while (zustand.partie.min < zustand.partie.max) {
         berechneMinute();
-        while (zustand.partie.q.length) zeigeZeile(zustand.partie.q.shift());
+        zeigeRest();
       }
     } while (naechsterAbschnitt());
     zustand.partie.note = "";
@@ -14933,6 +15017,7 @@ __(_)______(_)___(_)_(_)__
       l.calm ? text + raenge(l.g, s) : `<div class="bar ${l.st > 2 ? "hot" : ""}" aria-hidden="true">${balken2}</div>${text}`
     );
   }
+  var wechseltext = (w, g, s) => zeilentext({ g, teile: wechselnamen(w).map((q) => q.n == null ? q : { ...q, s }) });
   function ticker() {
     const P = zustand.partie, mehrere = P.hg.length > 1, name = (g, s) => P.d[g].s[s].c.s;
     let davor = -1;
@@ -14945,10 +15030,13 @@ __(_)______(_)___(_)_(_)__
       const klasse = l.k === "tor" && !eigene(l) ? "tor geg" : l.k;
       return `${kopf3}<p class="${s ? "gast" : "heim"} ${klasse}" style="${trikotfarben(P.trikots[l.g][s])}"><span class="min">${spielminute(l.min)}.</span> <span class="was">${zeilentext(l)}${l.sc ? " " + l.sc.join(":") : ""}</span></p>`;
     }).join("");
+    const gleich = P.d[P.show].s.flatMap((x, s) => x.hu && x.vor ? bankansicht(x).geplant.map((w) => ({ s, w })) : []).map(
+      ({ s, w }) => `<p class="${s ? "gast" : "heim"} gleich" style="${trikotfarben(P.trikots[P.show][s])}"><span class="min">…</span> <span class="was">Gleich: ${wechseltext(w, P.show, s)}</span></p>`
+    ).join("");
     const [heim, gast] = [0, 1].map(
       (s) => `<span><span class="schild" style="${trikotfarben(P.trikots[P.show][s])}">${trennbar(name(P.show, s))}</span></span>`
     );
-    return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${zeilen}</div></div>`;
+    return `<div class="ticker"><div class="seiten">${heim}<span class="schuesse">Schüsse <b>${P.schuesse[P.show].join(":")}</b></span>${gast}</div><div id="tick" role="log">${gleich}${zeilen}</div></div>`;
   }
   function bewegeBall(vorher) {
     const f = $(".field");
@@ -14990,15 +15078,20 @@ __(_)______(_)___(_)_(_)__
       "rufe"
     )}<p class="dim erklaerung">Ein Ruf wirkt zwölf Minuten, ein neuer ersetzt ihn.</p>`;
   }
+  function vorgemerkt(x, v) {
+    if (!x.vor?.length) return "";
+    const m = partieMit(x), g = zustand.partie.d.indexOf(m), wann = inDerKabine() ? "sobald du zurück zum Spiel gehst" : "bei der nächsten Unterbrechung";
+    return `<div class="vorgemerkt" role="status"><p class="g">Vorgemerkt, gilt ${wann}:</p>${v.geplant.map((w) => `<p>${wechseltext(w, g, m.s.indexOf(x))}</p>`).join("") || "<p>Umstellung auf dem Platz</p>"}</div>`;
+  }
   var managerVon2 = (x) => zustand.spiel.hum.find((h) => h.club === x.ci);
-  var ratlosigkeit = (x) => mitarbeiterAuf(managerVon2(x), "co") && !x.erkannt ? ratlos(managerVon2(x)) : "";
+  var ratlosigkeit = (x) => mitarbeiterAuf(managerVon2(x), "co") && !gezeigt(x).erkannt ? ratlos(managerVon2(x)) : "";
   function gegnerblick(x) {
-    const g = sicher(partieMit(x).s.find((q) => q !== x).c.s);
-    if (x.hinweise?.length)
-      return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${x.hinweise.map(
-        (h, i) => `<li class="${i < x.hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`
+    const g = sicher(partieMit(x).s.find((q) => q !== x).c.s), { hinweise, erkannt } = gezeigt(x);
+    if (hinweise?.length)
+      return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${hinweise.map(
+        (h, i) => `<li class="${i < hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`
       ).join("")}</ul>`;
-    return x.erkannt ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(x.erkannt)}.</p>` : zustand.partie.ratlos ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>` : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
+    return erkannt ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(erkannt)}.</p>` : zustand.partie.ratlos ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>` : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
   }
   var inDerKabine = () => {
     const P = zustand.partie;
@@ -15043,8 +15136,8 @@ __(_)______(_)___(_)_(_)__
     const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${zuschauertext(m)}</span>` : ""}</div>${board}`;
     let h;
     if (zustand.partie.bench) {
-      const x = zustand.partie.bench;
-      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${x.subs} Wechsel. ${tauschhinweis(x.xi, x.sl, x.c, bankspieler(x), !x.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p></div>${aufstellungsliste(x.xi, x.sl, x.c, bankspieler(x), !x.subs)}${standardsAufDerBank(x, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      const x = zustand.partie.bench, v = bankansicht(x);
+      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h2) => hs.find((x) => x.ci === h2.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}<div class="box"><h2>Konferenz</h2>${ergebnisliste(
@@ -15108,6 +15201,7 @@ __(_)______(_)___(_)_(_)__
     },
     back() {
       zustand.hilfe = false;
+      if (inDerKabine()) wechsleJetzt();
       if (!inDerKabine()) neuerLeerlauf(zustand.partie.show);
       zustand.partie.bench = null;
       zustand.partie.note = "";
@@ -15117,7 +15211,7 @@ __(_)______(_)___(_)_(_)__
       taktgeber();
     },
     ruf(k) {
-      const x = zustand.partie.bench, a = rufe(partieMit(x), x, k);
+      const x = zustand.partie.bench, m = partieMit(x), a = rufe(m, x, k, zustand.partie.sc[zustand.partie.d.indexOf(m)]);
       if (!a) return;
       x.zuletzt = x.tribuene ? null : k;
       x.echo = a.gut;
@@ -15636,10 +15730,10 @@ __(_)______(_)___(_)_(_)__
     const { eu } = zustand.spiel, { club } = aktuellerManager(), dabei = (k) => eu?.[k]?.runden.at(-1).some((p) => p.a === club || p.b === club);
     return Object.keys(pokale_default).find(dabei) || "P";
   }
-  var gezeigt = null;
+  var gezeigt2 = null;
   function ansicht5(wb) {
     blatt = gezeigteSaison();
-    const k = gezeigt = zustand.wettbewerb || wb || eigeneLiga();
+    const k = gezeigt2 = zustand.wettbewerb || wb || eigeneLiga();
     return `<div class="box tafel">${kopf2(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : pokale_default[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
   }
   function waehle2(k) {
@@ -15668,7 +15762,7 @@ __(_)______(_)___(_)_(_)__
       zustand.hilfe = !zustand.hilfe;
     },
     runde(v) {
-      zustand.runden[v] = !(zustand.runden[v] ?? +v === aktuelleRunde(gezeigt));
+      zustand.runden[v] = !(zustand.runden[v] ?? +v === aktuelleRunde(gezeigt2));
     }
   };
 

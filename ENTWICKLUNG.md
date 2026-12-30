@@ -69,6 +69,12 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - Computervereine machen das nach denselben Regeln sofort selbst (`ordneNachRot` in `src/kern/spielberechnung.js`) und wechseln dabei, wenn es sich lohnt. Gegen einen Manager steht es im Ticker.
 - Jeder leere Platz in der Abwehr kostet hinten zusätzlich 35 % (`LOCH`). Laut Simulation bringen Lücke hinten und Lücke im Sturm dadurch etwa gleich viele Punkte: hinten offen heißt mehr Tore auf beiden Seiten, vorn offen weniger. Ein Loch im Mittelfeld ist am schlechtesten.
 
+## Trainerbank während einer Szene
+
+- **Vormerken** (`src/kern/bank.js`): `spieleMinute` rechnet eine Minute samt Tor fertig, bevor ihre Zeilen (`P.q`) erscheinen. Wechsel und Umstellungen auf dem Platz stehen deshalb erst in `x.vor` und werden ausgeführt, wenn alle Zeilen gezeigt sind (`wechsleJetzt` in `spieltag.js`), in der Halbzeit beim Verlassen der Bank. So trifft im Ticker niemand mehr nach seiner Auswechslung.
+- **Nichts verraten:** Vorgemerkt wird immer, auch wenn gerade nichts passiert. Bank und Ticker („Gleich: …“) sehen in beiden Fällen gleich aus. Solange Zeilen ausstehen, zeigt die Bank den Stand vor der Minute (`x.davor`), also auch noch kein Tor, keine Karte und keine Verletzung. Jede gezeigte Zeile mit `wen` deckt den Spieler auf (`enthuelle`). Neue Ereignisse, die einen Spieler ändern, brauchen deshalb `wen`.
+- **Anzeigen:** für die Bank immer `bankansicht(x)` nehmen, nie `x` selbst. Fliegt der Spieler in der Szene vom Platz, platzt der Wechsel und kostet nichts. Spielweise, Ausrichtung, Einsatz und Rufe wirken wie bisher ab der nächsten Minute, Rufe richten sich nach dem gezeigten Spielstand.
+
 ## Karten, Karriereende, Entlassung
 
 - **Karten** (`src/kern/karten.js`): Gelbe und Sperren zählen je Wettbewerb auf eigenen Konten: Liga (`yel`, `sus`), DAU-Pokal (`yelP`, `susP`), Europapokal (`yelE`, `susE`). Ein Spiel Pause gibt es nach der fünften, zweiten und dritten Gelben. Das Konto der Liga hieß schon früher so, deshalb gelten Karten und Sperren aus Spielständen bis 0.2.11.1 dort weiter.

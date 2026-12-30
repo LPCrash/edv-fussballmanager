@@ -108,6 +108,7 @@ export function beobachte(S, m, min) {
         k: "c",
         w: 2600,
         dauer: 2,
+        hinweis: true,
         ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
         kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null },
       },

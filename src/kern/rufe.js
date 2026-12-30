@@ -32,9 +32,9 @@ const ANSPRACHEN = {
   eimer: (d, q) => ({ kraft: d < 0 || (!d && q > 1) ? 0.06 : -0.04 }),
 };
 
-const vorsprung = (m, x) => {
+const vorsprung = (m, x, stand = m.g) => {
   const s = m.s.indexOf(x);
-  return m.g[s] - m.g[1 - s];
+  return stand[s] - stand[1 - s];
 };
 
 const aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
@@ -67,8 +67,9 @@ function antwort(m, x, texte) {
   return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld) || { n: "Der Zeugwart" }).n }, s);
 }
 
-/** Ruft etwas aufs Feld. Liefert { t, teile, kurz, gut } oder null, wenn keine Rufe mehr übrig sind. */
-export function rufe(m, x, k) {
+/** Ruft etwas aufs Feld. `stand` ist der gezeigte Spielstand: Mitten in einer Szene kann das nächste Tor schon
+    berechnet sein, die Antwort darf es nicht verraten. Liefert { t, teile, kurz, gut } oder null, wenn keine Rufe mehr übrig sind. */
+export function rufe(m, x, k, stand = m.g) {
   if (!x.rufe) return null;
   x.rufe--;
   beendeRuf(x);
@@ -79,7 +80,7 @@ export function rufe(m, x, k) {
     return { ...antwort(m, x, SPIELTEXTE.ruftribuene), kurz: "Trainer auf der Tribüne", gut: false };
   }
   const mal = (x.gerufen[k] = (x.gerufen[k] || 0) + 1),
-    lage = { d: vorsprung(m, x), s: m.s.indexOf(x), neutral: m.neutral, mal },
+    lage = { d: vorsprung(m, x, stand), s: m.s.indexOf(x), neutral: m.neutral, mal },
     w = RUFE[k](lage.d, lage.s, lage.neutral),
     rest = ABNUTZUNG ** (mal - 1);
   x.ruf = {
