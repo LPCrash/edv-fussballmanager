@@ -1,7 +1,7 @@
 /* Markt: Spieler kaufen, verkaufen, mit anderen Managern handeln, Meldungen */
 import { TRANSFERS } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, knopfleiste, faehigkeitszeile, kuerzel, sicher, spielerangaben, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
+import { alsMark, knopfleiste, faehigkeitszeile, kuerzel, lieblingsmarke, sicher, spielerangaben, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
 import { VERLUST_STAMM, VERLUST_ZUGANG } from "../kern/eingespieltheit.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
@@ -62,6 +62,9 @@ const steckbrief = (p, fremd) => {
   const q = fremd && istUrgestein(p) ? { ...p, t: "" } : p;
   return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
 };
+
+/** In Angeboten und Geboten unter dem Namen, falls es um den eigenen Publikumsliebling geht. */
+const markiert = (p) => absatz(lieblingsmarke(aktuellerVerein(), p));
 
 /** Warnung, bevor ein eigenes Vereinsurgestein oder der Publikumsliebling geht. */
 const trauer = (p) =>
@@ -149,7 +152,7 @@ function angebote() {
     .map(({ a, p }) => {
       const nein = abgangVerboten(c, p),
         v = a.betrag / marktwert(p) - 1;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}</p>${a.aus ? absatz(sicher(a.spruch), "r") : spruch(S.clubs[a.club].s, a.spruch)}${
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}</p>${markiert(p)}${a.aus ? absatz(sicher(a.spruch), "r") : spruch(S.clubs[a.club].s, a.spruch)}${
         a.aus
           ? ""
           : `<p>Gebot: <span class="y">${alsMark(a.betrag)}</span> <span class="dim">(Marktwert ${alsMark(marktwert(p))}${Math.abs(v) < 0.005 ? "" : `, ${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} %`})</span></p>${trauer(p)}${absatz(nein, "r")}<div class="row">${knopf("mverkauf", a.nr, `Verkaufen (${alsMark(a.betrag)})`, { aus: !!nein, klasse: "go" })}${knopf("mmehr", a.nr, "Mehr verlangen", { aus: a.fest })}${knopf("mnein", a.nr, "Ablehnen")}</div>`
@@ -183,7 +186,7 @@ function verkaufen() {
         p,
         "v" + p.id,
         marktwert(p),
-        [p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" "),
+        [lieblingsmarke(c, p), p.vk ? '<span class="p">zu verkaufen</span>' : "", inDerLehre(S, p) ? '<span class="c">Jugend</span>' : istFrisch(S, p) ? '<span class="c">neu</span>' : ""].filter(Boolean).join(" · "),
         () => verkaufsakte(p),
         "co",
       ),
@@ -210,7 +213,7 @@ function laufendeGebote() {
         nein = handelshindernis(S, kaeufer, verkaeufer, p),
         dran = g.dran === h.club,
         gegen = m.gegen === g.nr;
-      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}, Marktwert ${alsMark(marktwert(p))}</p><p>${
+      return `<div class="akte"><p>${kuerzel(p.pos)} <span class="y">${sicher(p.n)}</span>, ${p.age} Jahre, Stärke ${staerke(p)}, Marktwert ${alsMark(marktwert(p))}</p>${markiert(p)}<p>${
         dran
           ? kauft
             ? `${sicher(anderer.n)} verlangt`

@@ -14,6 +14,7 @@ import { stammspielweise } from "./spielweise.js";
 import { neuerVerein, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
 import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.js";
+import { verabschiedeLiebling, vergissAlteLieblinge } from "./fans.js";
 import { neuePokalsaison } from "./europa.js";
 import { uebernimmVerein, umzug } from "./amt.js";
 import { wirkeRede } from "./saisonfeier.js";
@@ -206,7 +207,8 @@ function altereKader(c, manager) {
     p.age++;
     if (p.age > 35) {
       if (manager) {
-        news.push(`${p.n} hört mit ${p.age} auf. ${abschied()}`);
+        const a = abschied();
+        news.push(verabschiedeLiebling(c, p, a) || `${p.n} hört mit ${p.age} auf. ${a}`);
         return [];
       }
       const q = neuerSpieler(p.pos, c.base - 1.3, zufallszahl(18, 20), undefined, [...c.pl, ...neue], c.base);
@@ -378,6 +380,7 @@ export function aktualisiereSpielstand(S) {
   if (S.v < 12) aufVersion12(S);
   S.v = Math.max(S.v, 12);
   ergaenzeTitel(S);
+  vergissAlteLieblinge(S);
   return S;
 }
 

@@ -2,7 +2,7 @@
    der Publikumsliebling. Texte stehen in `fans.json`. */
 import { FANS } from "../datenbank/index.js";
 import { stufeVon } from "./helfer.js";
-import { berechneTabelle, ligaVon } from "./liga.js";
+import { SPIELTAGE, berechneTabelle, ligaVon } from "./liga.js";
 import { spielerVon } from "./spieler.js";
 import { aendereStimmung, bucheStimmung, vereinsstaerke } from "./verein.js";
 
@@ -121,6 +121,28 @@ export function feiereLiebling(c, played, fehlte) {
   if (!p || fehlte === p.id) return;
   if (played.has(p.id)) aendereStimmung(c, "fan", SPIELT, `${p.n} hat gespielt`);
   else aendereStimmung(c, "fan", -SPIELT, `${p.n} saß nur auf der Bank`);
+}
+
+/** Warum die Kurve gerade keinen Liebling hat und wann sie wählt. */
+export function ohneLiebling(S, c) {
+  const k = FANS.keiner;
+  if (S.rd < WAHL[0]) return k.wahl;
+  if (S.rd >= SPIELTAGE) return k.sommer;
+  if (c.lieb !== 0) return k.bald;
+  return S.rd < WAHL[1] ? k.trauer : k.sommer;
+}
+
+/** Der Liebling beendet im Sommer seine Karriere. Das nimmt ihm keiner übel. Liefert die Meldung für die
+    Zeitung, leer bei allen anderen Spielern. */
+export function verabschiedeLiebling(c, p, abschied) {
+  if (c.lieb !== p.id) return "";
+  delete c.lieb;
+  return FANS.aufgehoert.replace("{n}", p.n).replace("{alter}", p.age).replace("{abschied}", abschied);
+}
+
+/** Bis 0.2.14.5 blieb nach dem Karriereende die Nummer stehen, ein Neuer hätte sie erben können. */
+export function vergissAlteLieblinge(S) {
+  for (const c of S.clubs) if (c.lieb && !liebling(c)) delete c.lieb;
 }
 
 /** Der Liebling verlässt den Verein. Liefert die Meldung für die Zeitung. */
