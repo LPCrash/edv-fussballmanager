@@ -14108,6 +14108,7 @@ button.breit {
 
   // src/kern/spielzeit.js
   var VERLAENGERUNG = [200, 230];
+  var torminute = (n) => n > VERLAENGERUNG[0] ? `${n - VERLAENGERUNG[0] + 90}.` : n > 90 ? `90.+${n - 90}` : `${n}.`;
 
   // src/kern/szenen.js
   var HAEUFIGKEIT = {
@@ -14814,10 +14815,13 @@ button.breit {
   }
 
   // src/kern/spielbericht.js
+  var EIGENTOR = " (Eigentor)";
   function schuetzen2(m, i) {
     const tore = /* @__PURE__ */ new Map();
-    for (const [, seite, name] of m.sc) if (seite === i) tore.set(name, (tore.get(name) || 0) + 1);
-    return [...tore].map(([n, zahl2]) => zahl2 > 1 ? `${n} (${zahl2})` : n).join(", ");
+    for (const [min, seite, name] of m.sc) if (seite === i) tore.set(name, [...tore.get(name) || [], torminute(min)]);
+    return [...tore].map(
+      ([n, minuten]) => n.endsWith(EIGENTOR) ? `${n.slice(0, -1)}, ${minuten.join(", ")})` : `${n} (${minuten.join(", ")})`
+    ).join(", ");
   }
   var spielbericht = (m, anlass2) => ({
     anlass: anlass2,

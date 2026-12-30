@@ -69,6 +69,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 ### 0.2.15.4 (30. Dezember 2026)
 
 - **Fans im Pokal:** Die Kurve will im Hinspiel eine gute Ausgangslage und danach das Weiterkommen, im Finale den Pokal. Das Hinspiel zählt bei der Erwartung mit. Wer im Rückspiel knapp verliert und trotzdem weiterkommt, wird gefeiert, wer gewinnt und trotzdem ausscheidet, eher nicht
+- **Zeitung:** Hinter den Torschützen steht jetzt die Minute, zum Beispiel (90.+3)
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel.
 

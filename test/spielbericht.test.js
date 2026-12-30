@@ -73,12 +73,14 @@ test("Torschützen, Eigentore, Verlängerung und Elfmeterschießen", () => {
         [5, 0, "Müller"],
         [9, 1, "Kranz (Eigentor)"],
         [50, 0, "Vogt"],
-        [70, 0, "Müller"],
+        [93, 0, "Müller"],
       ],
     },
     b = spielbericht(m, "Testspiel");
-  assert.deepEqual(b.tore, ["Müller (2), Vogt", "Kranz (Eigentor)"]);
+  assert.deepEqual(b.tore, ["Müller (5., 90.+3), Vogt (50.)", "Kranz (Eigentor, 9.)"]);
   assert.equal(b.zusatz, "");
+  const spaet = { ...m, sc: [[90, 0, "Vogt"], [215, 0, "Vogt"], [230, 1, "Kranz"]] };
+  assert.deepEqual(spielbericht(spaet, "").tore, ["Vogt (90., 105.)", "Kranz (120.)"]);
   assert.equal(spielbericht({ ...m, nv: true }).zusatz, "n.V.");
   assert.equal(spielbericht({ ...m, nv: true, elf: [4, 2] }).zusatz, "4:2 n.E.");
 });

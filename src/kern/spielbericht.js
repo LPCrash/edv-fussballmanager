@@ -1,10 +1,17 @@
 /* Das letzte Ergebnis eines Managers für den Kasten in der Zeitung */
+import { torminute } from "./spielzeit.js";
 
-/** „Müller (2), Kranz“ für Seite `i`. */
+const EIGENTOR = " (Eigentor)";
+
+/** „Müller (5., 90.+3), Kranz (Eigentor, 9.)“ für Seite `i`. */
 function schuetzen(m, i) {
   const tore = new Map();
-  for (const [, seite, name] of m.sc) if (seite === i) tore.set(name, (tore.get(name) || 0) + 1);
-  return [...tore].map(([n, zahl]) => (zahl > 1 ? `${n} (${zahl})` : n)).join(", ");
+  for (const [min, seite, name] of m.sc) if (seite === i) tore.set(name, [...(tore.get(name) || []), torminute(min)]);
+  return [...tore]
+    .map(([n, minuten]) =>
+      n.endsWith(EIGENTOR) ? `${n.slice(0, -1)}, ${minuten.join(", ")})` : `${n} (${minuten.join(", ")})`,
+    )
+    .join(", ");
 }
 
 /** Alles, was die Zeitung von der Partie `m` druckt, ohne Verweise auf Vereine: Der Manager kann bis
