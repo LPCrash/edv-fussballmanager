@@ -439,6 +439,18 @@ p .me {
     inset 0 0 0 3px var(--mf),
     inset 0 0 0 7px #000;
 }
+.einstellungen > p {
+  margin-bottom: 6px;
+}
+.einstellungen > .row > button {
+  flex: 1 1 0;
+}
+.einstellungen > .dim {
+  margin-top: 8px;
+}
+.einstellungen > .dim:not(:last-child) {
+  margin-bottom: 16px;
+}
 /* Vergeben: durchgestrichen und blass */
 .farben button:disabled {
   opacity: 0.35;
@@ -16825,6 +16837,13 @@ __(_)______(_)___(_)_(_)__
     }
   };
 
+  // src/oberflaeche/einstellungen.js
+  var BANKSEITEN = {
+    links: { name: "Links", spruch: "Für alle mit einem starken linken Daumen. Ablöse: keine." },
+    rechts: { name: "Rechts", spruch: "Der Klassiker. Dein rechter Daumen kennt den Laufweg." }
+  };
+  var bankseite = (h) => h.bankseite === "links" ? "links" : "rechts";
+
   // src/kern/kalender.js
   var TAG = 864e5;
   var HINRUNDE = Date.UTC(2002, 7, 24);
@@ -17098,11 +17117,13 @@ __(_)______(_)___(_)_(_)__
     ).join("")}</div><p class="dim" style="margin-top:8px">${testspiele_default.arten[h.test.wahl].wirkung}.</p>`;
   }
   var sterne = (p) => `<span class="y">${"★".repeat(p.koennen)}</span>`;
-  function farbkasten() {
+  function einstellungen(h) {
     const { spiel } = zustand, vergeben = Object.fromEntries(
-      spiel.hum.flatMap((h, i) => i === spiel.turn ? [] : [[farbnummer(spiel, i), sicher(h.n)]])
+      spiel.hum.flatMap((h2, i) => i === spiel.turn ? [] : [[farbnummer(spiel, i), sicher(h2.n)]])
     );
-    return `<div class="box"><h2>Deine Farbe</h2>${farbwahl("farbe", farbnummer(spiel, spiel.turn), vergeben)}<p class="dim" style="margin-top:8px">So steht dein Verein unter „Stats“ und in der Konferenz.</p></div>`;
+    return `<div class="box einstellungen"><h2>Einstellungen</h2><p>Deine Farbe</p>${farbwahl("farbe", farbnummer(spiel, spiel.turn), vergeben)}<p class="dim">So steht dein Verein unter „Stats“ und in der Konferenz. Wäscht sich auch bei 60 Grad nicht raus.</p><p>Trainerbank am Spieltag</p><div class="row">${Object.entries(BANKSEITEN).map(
+      ([k, { name }]) => `<button data-a="bankseite" data-v="${k}" class="${bankseite(h) === k ? "on" : ""}" aria-pressed="${bankseite(h) === k}">${name}</button>`
+    ).join("")}</div><p class="dim">${BANKSEITEN[bankseite(h)].spruch}${spiel.hum.length > 1 ? " Spielt ihr gleichzeitig, stehen die Bänke brav nebeneinander." : ""}</p></div>`;
   }
   function personal() {
     const S = zustand.spiel, h = aktuellerManager(), offen = zustand.posten, summe2 = personalkosten(S, h), p = offen && mitarbeiterAuf(h, offen);
@@ -17215,7 +17236,7 @@ __(_)______(_)___(_)_(_)__
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
     ).join(
       ""
-    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${einstellungen(h)}<div class="box">${spielstandwahl()}</div></div></div>`;
   }
   var aktionen3 = {
     spon(v) {
@@ -17255,6 +17276,9 @@ __(_)______(_)___(_)_(_)__
       const { spiel } = zustand;
       if (spiel.hum.some((_, i) => i !== spiel.turn && farbnummer(spiel, i) === +v)) return;
       aktuellerManager().farbe = +v;
+    },
+    bankseite(v) {
+      aktuellerManager().bankseite = v;
     },
     train(v) {
       aktuellerVerein().tr = v;
@@ -18198,8 +18222,8 @@ __(_)______(_)___(_)_(_)__
   function spielknoepfe(hs, nm, live) {
     const { end, abschnitt, fast } = zustand.partie, baenke = end || abschnitt === 2 ? [] : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus), bank = baenke.map(
       (x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`
-    ).join(""), tempo = end ? "" : `<button data-a="skip">Abpfiff</button><button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`, eine = baenke.length === 1 && hs.length === 1;
-    return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${eine ? tempo + bank : bank + tempo}</div>`;
+    ).join(""), eine = baenke.length === 1 && hs.length === 1, links = eine && bankseite(zustand.spiel.hum.find((h) => h.club === baenke[0].ci)) === "links", tempo = [`<button data-a="skip">Abpfiff</button>`, `<button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`], knoepfe = end ? [] : links ? [bank, ...tempo.reverse()] : eine ? [...tempo, bank] : [bank, ...tempo];
+    return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${knoepfe.join("")}</div>`;
   }
   function vergleich2(name, [a, b], [ta, tb]) {
     const anteil = a + b ? 100 * a / (a + b) : 50;
@@ -18401,7 +18425,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.15.5"
+    version: "0.2.15.6"
   };
 
   // src/version.js
@@ -19010,6 +19034,7 @@ __(_)______(_)___(_)_(_)__
     "num",
     "startfarbe",
     "farbe",
+    "bankseite",
     "spielplan",
     "start",
     "sumb",

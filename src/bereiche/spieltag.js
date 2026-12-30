@@ -58,6 +58,7 @@ import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
 import { kopfzuschauer, zuschauerspruch } from "../kern/zuschauer.js";
 import { zeichne } from "../oberflaeche/anzeige.js";
 import { standardsAufDerBank } from "../oberflaeche/standards.js";
+import { bankseite } from "../oberflaeche/einstellungen.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 
 /** Mehr gleichzeitige Partien gibt es nur in der 1. Runde des deutschen Pokals. */
@@ -672,8 +673,8 @@ function uhr() {
   return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
 }
 
-/** Abpfiff, Schneller und Trainerbank. Ein einzelner Manager hat alles in einer Zeile, die Bank rechts am
-    Daumen. Bei mehreren stehen die Bänke darüber. Am Handy liegt alles auf dem Raster der Reiter darunter: im Pokal
+/** Abpfiff, Schneller und Trainerbank. Ein einzelner Manager hat alles in einer Zeile, die Bank rechts oder
+    nach Wahl im Büro links. Bei mehreren stehen die Bänke darüber. Am Handy liegt alles auf dem Raster der Reiter darunter: im Pokal
     drei gleich breite Spalten, in der Liga vier, von denen die Bank zwei bekommt. */
 function spielknoepfe(hs, nm, live) {
   const { end, abschnitt, fast } = zustand.partie,
@@ -687,9 +688,12 @@ function spielknoepfe(hs, nm, live) {
           `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`,
       )
       .join(""),
-    tempo = end ? "" : `<button data-a="skip">Abpfiff</button><button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`,
-    eine = baenke.length === 1 && hs.length === 1;
-  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${eine ? tempo + bank : bank + tempo}</div>`;
+    eine = baenke.length === 1 && hs.length === 1,
+    links = eine && bankseite(zustand.spiel.hum.find((h) => h.club === baenke[0].ci)) === "links",
+    /* Links ist alles gespiegelt: Schneller bleibt in der Mitte, Abpfiff liegt weit weg vom Daumen */
+    tempo = [`<button data-a="skip">Abpfiff</button>`, `<button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`],
+    knoepfe = end ? [] : links ? [bank, ...tempo.reverse()] : eine ? [...tempo, bank] : [bank, ...tempo];
+  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${knoepfe.join("")}</div>`;
 }
 
 /** Eine Zeile der Statistik: links der Wert der Heimelf, rechts der Gäste, darunter ein Balken in ihren Farben. */

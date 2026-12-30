@@ -433,6 +433,18 @@ p .me {
     inset 0 0 0 3px var(--mf),
     inset 0 0 0 7px #000;
 }
+.einstellungen > p {
+  margin-bottom: 6px;
+}
+.einstellungen > .row > button {
+  flex: 1 1 0;
+}
+.einstellungen > .dim {
+  margin-top: 8px;
+}
+.einstellungen > .dim:not(:last-child) {
+  margin-bottom: 16px;
+}
 /* Vergeben: durchgestrichen und blass */
 .farben button:disabled {
   opacity: 0.35;

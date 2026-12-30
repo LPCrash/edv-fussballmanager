@@ -9,6 +9,7 @@ globalThis.scrollY = 0;
 globalThis.scrollTo = () => {};
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
   { aktionen, anpfiff, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
+  { aktionen: buero } = await import("../src/bereiche/buero.js"),
   { neuesSpiel } = await import("../src/kern/liga.js");
 
 const text = (von, bis) => app.innerHTML.split(von)[1].split(bis)[0].replace(/<[^>]*>/g, " ");
@@ -73,9 +74,11 @@ test("Ticker, Spieltag und in der Liga die Live-Tabelle lassen sich umschalten",
 });
 
 test("Allein steht die Trainerbank rechts neben Abpfiff und Schneller, zu mehreren darüber", () => {
+  let wahl;
   const knoepfe = (...clubs) => {
     zustand.spiel = neuesSpiel(clubs.map((club) => ({ n: "M" + club, club })));
     delete zustand.spiel.vorb;
+    if (wahl) buero.bankseite(wahl);
     anpfiff();
     clearTimeout(zustand.partie.tm);
     zustand.partie.sz = null;
@@ -83,5 +86,7 @@ test("Allein steht die Trainerbank rechts neben Abpfiff und Schneller, zu mehrer
     return [...app.innerHTML.split('class="spielknoepfe')[1].split("</div>")[0].matchAll(/data-a="(\w+)"/g)].map((t) => t[1]).join(" ");
   };
   assert.equal(knoepfe(0), "skip fast bench");
+  wahl = "links";
+  assert.equal(knoepfe(0), "bench fast skip", "nach Wahl im Büro gespiegelt");
   assert.equal(knoepfe(0, 1), "bench bench skip fast");
 });

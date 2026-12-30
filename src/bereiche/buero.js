@@ -3,6 +3,7 @@ import { DORFPLATZ, EIGENSCHAFTEN, FANS, MITARBEITER, POKALE, SCHRANK, TESTSPIEL
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { zuschauertext } from "../kern/zuschauer.js";
 import { $, alsMark, alsStaerke, eingespieltzeile, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { BANKSEITEN, bankseite } from "../oberflaeche/einstellungen.js";
 import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
@@ -71,13 +72,18 @@ function testspielwahl() {
 
 const sterne = (p) => `<span class="y">${"★".repeat(p.koennen)}</span>`;
 
-/** Die eigene Farbe, jederzeit zu ändern. */
-function farbkasten() {
+/** Einstellungen des Managers, jederzeit zu ändern: seine Farbe und auf welcher Seite die Trainerbank sitzt. */
+function einstellungen(h) {
   const { spiel } = zustand,
     vergeben = Object.fromEntries(
       spiel.hum.flatMap((h, i) => (i === spiel.turn ? [] : [[farbnummer(spiel, i), sicher(h.n)]])),
     );
-  return `<div class="box"><h2>Deine Farbe</h2>${farbwahl("farbe", farbnummer(spiel, spiel.turn), vergeben)}<p class="dim" style="margin-top:8px">So steht dein Verein unter „Stats“ und in der Konferenz.</p></div>`;
+  return `<div class="box einstellungen"><h2>Einstellungen</h2><p>Deine Farbe</p>${farbwahl("farbe", farbnummer(spiel, spiel.turn), vergeben)}<p class="dim">So steht dein Verein unter „Stats“ und in der Konferenz. Wäscht sich auch bei 60 Grad nicht raus.</p><p>Trainerbank am Spieltag</p><div class="row">${Object.entries(BANKSEITEN)
+    .map(
+      ([k, { name }]) =>
+        `<button data-a="bankseite" data-v="${k}" class="${bankseite(h) === k ? "on" : ""}" aria-pressed="${bankseite(h) === k}">${name}</button>`,
+    )
+    .join("")}</div><p class="dim">${BANKSEITEN[bankseite(h)].spruch}${spiel.hum.length > 1 ? " Spielt ihr gleichzeitig, stehen die Bänke brav nebeneinander." : ""}</p></div>`;
 }
 
 /** Vier Posten; ein Tipp klappt Bewerber oder den Angestellten auf. */
@@ -300,7 +306,7 @@ export function ansicht() {
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${farbkasten()}<div class="box">${spielstandwahl()}</div></div></div>`;
+   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${einstellungen(h)}<div class="box">${spielstandwahl()}</div></div></div>`;
 }
 
 export const aktionen = {
@@ -341,6 +347,9 @@ export const aktionen = {
     const { spiel } = zustand;
     if (spiel.hum.some((_, i) => i !== spiel.turn && farbnummer(spiel, i) === +v)) return;
     aktuellerManager().farbe = +v;
+  },
+  bankseite(v) {
+    aktuellerManager().bankseite = v;
   },
   train(v) {
     aktuellerVerein().tr = v;

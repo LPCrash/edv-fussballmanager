@@ -23,6 +23,7 @@ const OHNE_SPRUNG = [
   "num",
   "startfarbe",
   "farbe",
+  "bankseite",
   "spielplan",
   "start",
   "sumb",
