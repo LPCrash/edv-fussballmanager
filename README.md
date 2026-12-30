@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.7** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.8** (Beta)
 
 | Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +63,12 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
 
+### 0.2.14.8 (30. Dezember 2026)
+
+- **Der Knoten platzt nur nach einer Torflaute:** Den Spruch gibt es jetzt nur noch für Stürmer nach mindestens 5 und Mittelfeldspieler nach mindestens 8 Pflichtspielen ohne Tor. Am ersten Spieltag platzt also nichts mehr. Es zählen alle Wettbewerbe, aber nur Spiele, in denen er auf dem Platz stand
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel.
+
 ### 0.2.14.7 (30. Dezember 2026)
 
 - **Live-Tabelle:** Am Ligaspieltag schaltest du die Konferenz auf die Tabelle um. Punkte, Tordifferenz und Plätze ändern sich mit jedem Tor, Pfeile zeigen die Plätze seit dem Anpfiff, und die Spalte „Live“ zeigt, wie es bei jedem Verein gerade steht. Ein Tor zählt erst, wenn es in der Szene zu sehen war
@@ -118,7 +124,7 @@ Laufende Spielstände gehen weiter. Eine angefangene Saison behält ihre alten P
 - **Vorstand:** Jeder Verein hat einen eigenen Präsidenten, und jeder gehört zu einem von fünf Typen: Gemütlicher, Schleudersitz, Pfennigfuchser, Pokalnarr oder Fanversteher. Wird es eng, bestellt er dich ein. Dann versprichst du ihm Punkte oder sitzt es aus. Entlassen wirst du jetzt auch nach Pokalspielen
 - **Fans:** Sie erwarten je nach Gegner mehr oder weniger, wählen einen Publikumsliebling und beeinflussen deine Heimspiele. Vorstand und Fans zeigen ihre Laune in Worten statt in Prozent, zum Beispiel „Stirnrunzeln“ oder „Schal auch im Hochsommer“
 - **Zuschauer:** Vor dem Anpfiff steht da, wie viele gekommen sind, im Spiel oben in der Kopfzeile und danach in der Zeitung
-- **Torzähler:** Beim Tor siehst du, das wievielte es für den Schützen in diesem Wettbewerb ist, mit eigenen Sprüchen für das erste, das zehnte und den Dreierpack
+- **Torzähler:** Beim Tor siehst du, das wievielte es für den Schützen in diesem Wettbewerb ist, mit eigenen Sprüchen für das erste, das zehnte, den Dreierpack und das Ende einer Torflaute
 - **Dorfplatz:** Jeder Amateurverein im DAU-Pokal hat einen Platz mit eigener Macke, die wirklich etwas ändert. Der Ball verspringt, der Hang hilft eine Halbzeit lang, und Techniker tun sich schwer
 - **Finale:** Klopfen in der Finalwoche, Einlauf mit Hymne, Siegerehrung, Empfang am Rathaus oder stille Heimfahrt im Bus. Schlägt ein Kleiner einen Großen, schreibt der „Abstauber“ einen Extra-Artikel
 - **Neue Spielszenen** für Pokal, Dorfplatz, Finale und Europa
