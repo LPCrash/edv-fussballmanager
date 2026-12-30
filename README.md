@@ -159,6 +159,8 @@ Laufende Spielstände gehen weiter. Eine angefangene Saison behält ihre alten P
 
 ### 0.2.14 (29. Dezember 2026)
 
+Das Pokalpaket:
+
 - **Vorstand:** Jeder Verein hat einen eigenen Präsidenten, und jeder gehört zu einem von fünf Typen: Gemütlicher, Schleudersitz, Pfennigfuchser, Pokalnarr oder Fanversteher. Wird es eng, bestellt er dich ein. Dann versprichst du ihm Punkte oder sitzt es aus. Entlassen wirst du jetzt auch nach Pokalspielen
 - **Fans:** Sie erwarten je nach Gegner mehr oder weniger, wählen einen Publikumsliebling und beeinflussen deine Heimspiele. Vorstand und Fans zeigen ihre Laune in Worten statt in Prozent, zum Beispiel „Stirnrunzeln“ oder „Schal auch im Hochsommer“
 - **Zuschauer:** Vor dem Anpfiff steht da, wie viele gekommen sind, im Spiel oben in der Kopfzeile und danach in der Zeitung
