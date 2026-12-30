@@ -1160,6 +1160,10 @@ p .me {
   color: var(--yel);
   font-weight: 400;
 }
+/* Schon abgepfiffen, während anderswo noch gespielt wird */
+.gm.aus b {
+  color: var(--ink);
+}
 /* Mit Liga hinter dem Namen: Bei Platzmangel bricht der Name um */
 .gm.klasse {
   grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
@@ -5452,6 +5456,31 @@ button.breit {
         "Halbzeit. Die Kabinentür klemmt, gleich geht es weiter.",
         "Halbzeit. Die Orangen sind alle, die Ausreden auch.",
         "Halbzeit. Der Schiri hat sich kurz hingesetzt."
+      ],
+      nachspielzeitverletzt: [
+        "Nachspielzeit! Der Physio hat Kilometergeld verdient.",
+        "Nachspielzeit! Die Trage hatte heute Auslauf.",
+        "Nachspielzeit! Das Eisspray ist leer, die Uhr nicht."
+      ],
+      nachspielzeitrot: [
+        "Nachspielzeit! Der Weg in die Kabine war lang.",
+        "Nachspielzeit! So ein Platzverweis will ausdiskutiert sein.",
+        "Nachspielzeit! Allein das Motzen hat Minuten gekostet."
+      ],
+      nachspielzeittore: [
+        "Nachspielzeit! Wer viel jubelt, muss länger arbeiten.",
+        "Nachspielzeit! Der Schiri hat jeden Jubel mitgestoppt.",
+        "Nachspielzeit! Der Anstoßpunkt braucht eine Pause."
+      ],
+      nachspielzeitschinden: [
+        "Nachspielzeit! Der Schiri hat jede Stutzenpause gezählt.",
+        "Nachspielzeit! Das Schuhebinden kommt jetzt obendrauf.",
+        "Nachspielzeit! Zeit schinden gibt es nur auf Pump."
+      ],
+      nachspielzeitkurz: [
+        "Nachspielzeit! Der Schiri hat noch einen Zug zu kriegen.",
+        "Nachspielzeit! Lohnt sich kaum. Trotzdem weiterlaufen.",
+        "Nachspielzeit! Einmal blinzeln, dann ist Schluss."
       ],
       nachspielzeit: [
         "Nachspielzeit! Alle schauen auf die Uhr.",
@@ -14867,6 +14896,7 @@ button.breit {
         if (a) {
           a.inj = zufallszahl(1, 5);
           a.nu = 1;
+          m.verletzte = (m.verletzte || 0) + 1;
           merke(x, a, "verletzt");
           say(
             "verl",
@@ -16691,7 +16721,7 @@ button.breit {
       return `<small>(${k > 3 ? "A" : k})</small>`;
     }, verein2 = (i, wb) => `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga3(i)}` : sicher(zustand.spiel.clubs[i].s)}</span>`;
     return zeilen.map(
-      ({ h, a, erg, neu, wb }) => `<div class="gm ${neu ? "new" : ""} ${wb === "P" ? "klasse" : ""}">${verein2(h, wb)}<b>${erg.join(":")}</b>${verein2(a, wb)}</div>`
+      ({ h, a, erg, neu, wb, aus }) => `<div class="gm ${neu ? "new" : aus ? "aus" : ""} ${wb === "P" ? "klasse" : ""}">${verein2(h, wb)}<b>${erg.join(":")}</b>${verein2(a, wb)}</div>`
     ).join("");
   }
   var spielstandwahl = () => `<p class="dim">Spielstand: ${sicher(standname(zustand.spiel))}. ${zustand.ungesichert ? '<span class="r">Der Browser speichert gerade nicht. Vielleicht ist sein Speicher voll oder das Fenster privat.</span>' : "Gespeichert wird von selbst."}</p><button data-a="menue" class="breit">Spielstand wechseln</button>`;
@@ -17510,7 +17540,7 @@ __(_)______(_)___(_)_(_)__
     return `<span class="${d > 0 ? "g" : "r"}" role="img" title="${text}" aria-label="${text}">${d > 0 ? "▲" : "▼"}${n}</span>`;
   }
   function gegnerpunkt(verein2, paarungen) {
-    const paarung2 = paarungen.find((p) => p.includes(verein2)), i = paarung2 ? eigeneVereine().indexOf(paarung2[0] === verein2 ? paarung2[1] : paarung2[0]) : -1;
+    const paarung3 = paarungen.find((p) => p.includes(verein2)), i = paarung3 ? eigeneVereine().indexOf(paarung3[0] === verein2 ? paarung3[1] : paarung3[0]) : -1;
     if (i < 0) return "";
     const text = `Gegner von ${sicher(blatt.hum[i][1])}`;
     return `<i class="gegner" style="--gf:${managerfarbe(i)}" role="img" title="${text}" aria-label="${text}"></i>`;
@@ -17664,6 +17694,27 @@ __(_)______(_)___(_)_(_)__
     }), live = { ...liga3, res: [...liga3.res.slice(0, S.rd), heute2] };
     return { liga: liga3, spiele, tabelle: berechneTabelle(S, live), wechsel: platzwechsel(S, live, S.rd + 1) };
   }
+
+  // src/kern/nachspielzeit.js
+  var KOSTET = { verletzt: 0.8, rot: 0.6, tore: 0.25, wechsel: 0.1, schinden: 0.8 };
+  var SOCKEL = 0.4;
+  var ZUFALL = 1.4;
+  var NACHSPIEL_MAX = 6;
+  var AUFFAELLIG = 0.75;
+  function setzeNachspielzeit(m) {
+    if (m.schnell) return m.nach = 0;
+    const summe2 = (f) => m.s.reduce((s, x) => s + f(x), 0), zeit = {
+      verletzt: KOSTET.verletzt * (m.verletzte || 0),
+      rot: KOSTET.rot * summe2((x) => x.off.filter((id) => spielerVon(x.c, id)?.red).length),
+      tore: KOSTET.tore * m.sc.filter(([min]) => min > 45).length,
+      wechsel: KOSTET.wechsel * summe2((x) => x.on.length),
+      schinden: KOSTET.schinden * summe2((x) => +(x.tac.ein === ABGEZOCKT))
+    }, [grund, laenge] = Object.entries(zeit).sort((a, b) => b[1] - a[1])[0], alles = Object.values(zeit).reduce((a, b) => a + b, SOCKEL + ZUFALL * zufall());
+    m.nach = begrenze(Math.round(alles), 1, NACHSPIEL_MAX);
+    m.nachgrund = m.nach === 1 ? "kurz" : laenge >= AUFFAELLIG && grund !== "wechsel" ? grund : "";
+    return m.nach;
+  }
+  var istAbgepfiffen = (m, min) => m.nach != null && min > 90 + m.nach;
 
   // src/kern/leerlauf.js
   var LAGE2 = 0.55;
@@ -17820,7 +17871,8 @@ __(_)______(_)___(_)_(_)__
       tm: 0,
       note: "",
       wait: 1200,
-      max: 90 + zufallszahl(1, 4),
+      /* Wie lange wirklich nachgespielt wird, steht erst nach Minute 90 fest, siehe `pfeifeNach` */
+      max: 91,
       sz: null,
       ball: d.map(() => 50),
       schuesse: d.map(() => [0, 0]),
@@ -17844,6 +17896,7 @@ __(_)______(_)___(_)_(_)__
     taktgeber();
   }
   var RUHIGE_MINUTE = 380;
+  var ZITTERMINUTE = 1e3;
   var lesezeit = (l) => Math.max(l.w || 1600, 800 + 26 * l.t.length) * (l.dauer || 1);
   function taktgeber() {
     clearTimeout(zustand.partie.tm);
@@ -17860,7 +17913,7 @@ __(_)______(_)___(_)_(_)__
   }
   function neuerLeerlauf(g) {
     const P = zustand.partie, m = P.d[g];
-    if (P.skip || m.aus || P.abschnitt === 2) return;
+    if (P.skip || m.aus || P.abschnitt === 2 || vorbei(g)) return;
     const finale = !!m.pokal && pokalrunde(m) === "Finale";
     P.leer[g] = {
       seit: P.min,
@@ -17869,7 +17922,31 @@ __(_)______(_)___(_)_(_)__
   }
   function setzeSchlusswort() {
     const P = zustand.partie;
-    for (const g of P.hg) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
+    for (const g of P.hg)
+      if (P.leer[g].schluss !== P.sc[g].join()) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
+  }
+  function meldeAbpfiff() {
+    const P = zustand.partie, fertig = P.hg.every((g) => !P.d[g].nv && istAbgepfiffen(P.d[g], P.max));
+    P.lines.push({ min: P.max, k: "y", t: fertig ? "Jetzt ist überall Schluss!" : "Abpfiff!" });
+  }
+  var vorbei = (g) => !zustand.partie.end && !zustand.partie.abschnitt && istAbgepfiffen(zustand.partie.d[g], zustand.partie.min);
+  var paarung = (m) => m.s.map((x) => x.c.s).join(" – ");
+  function pfeifeNach() {
+    const P = zustand.partie;
+    P.d.forEach(setzeNachspielzeit);
+    const zu = new Set(P.hg.map((g) => P.d[g].wb)), laengste = Math.max(1, ...P.d.filter((m) => zu.has(m.wb)).map((m) => m.nach));
+    for (const m of P.d) m.nach = Math.min(m.nach, laengste);
+    P.max = 90 + laengste;
+    for (const g of P.hg) {
+      const m = P.d[g], minuten = `${m.nach} Minute${m.nach > 1 ? "n" : ""}`;
+      P.lines.push({ min: 90, k: "y", t: P.hg.length > 1 ? `${paarung(m)}: ${minuten} Nachspielzeit.` : `Nachspielzeit: ${minuten}.` });
+      P.leer[g] = { seit: 91, zeile: { t: m.finale ? anlass("nachspielzeit", m) : anlass("nachspielzeit" + m.nachgrund) } };
+    }
+  }
+  function pfeifeAb(g) {
+    const P = zustand.partie, m = P.d[g];
+    P.lines.push({ min: 90 + m.nach, k: "y", t: P.hg.length > 1 ? `Abpfiff bei ${paarung(m)}!` : "Abpfiff! Andere spielen noch." });
+    P.leer[g] = siegerVon(m) === -1 ? { seit: P.min, zeile: { t: "Unentschieden. Gleich geht es in die Verlängerung." } } : { seit: P.min, schluss: P.sc[g].join(), zeile: { ...schlusswort(m, P.sc[g]), g } };
   }
   function zeigeZeile(l) {
     if (l.sc) {
@@ -17988,18 +18065,12 @@ __(_)______(_)___(_)_(_)__
     }
     for (const g of zustand.partie.hg)
       if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
-    if (zustand.partie.min === 91) {
-      const n = zustand.partie.max - 90;
-      zustand.partie.lines.push({
-        min: 90,
-        k: "y",
-        t: `Nachspielzeit: ${n} Minute${n > 1 ? "n" : ""}.`
-      });
-      setzeAnlass("nachspielzeit", 91);
-    }
+    if (zustand.partie.min === 91) pfeifeNach();
+    for (const g of zustand.partie.hg) if (vorbei(g) && zustand.partie.min === 91 + zustand.partie.d[g].nach) pfeifeAb(g);
+    if (zustand.partie.hg.every(vorbei)) zustand.partie.wait = ZITTERMINUTE;
     fuerManager(merkeStand);
     zustand.partie.d.forEach((m, g) => {
-      if (m.aus) return;
+      if (m.aus || vorbei(g)) return;
       const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
       if (menschlich(g)) ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
       zustand.partie.ball[g] = m.ball;
@@ -18048,11 +18119,7 @@ __(_)______(_)___(_)_(_)__
       zustand.partie.end = true;
       zustand.partie.sz = null;
       setzeSchlusswort();
-      zustand.partie.lines.push({
-        min: zustand.partie.max,
-        k: "y",
-        t: "Abpfiff!"
-      });
+      meldeAbpfiff();
     } else if (!zustand.partie.pause) {
       zustand.partie.nw = -1;
       berechneMinute();
@@ -18081,11 +18148,7 @@ __(_)______(_)___(_)_(_)__
     zustand.partie.sz = null;
     setzeSchlusswort();
     zustand.partie.pause = false;
-    zustand.partie.lines.push({
-      min: zustand.partie.max,
-      k: "y",
-      t: "Abpfiff!"
-    });
+    meldeAbpfiff();
     zeichneSpieltag();
   }
   var pokalrunde = (m) => rundenname(m.wb, rundennummer(zustand.spiel, m.wb));
@@ -18241,10 +18304,11 @@ __(_)______(_)___(_)_(_)__
   }
   function uhr() {
     const { end, abschnitt, min } = zustand.partie;
+    if (vorbei(zustand.partie.show)) return siegerVon(zustand.partie.d[zustand.partie.show]) === -1 ? "Abpfiff" : "Endstand";
     return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
   }
   function spielknoepfe(hs, nm, live) {
-    const { end, abschnitt, fast } = zustand.partie, baenke = end || abschnitt === 2 ? [] : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus), bank = baenke.map(
+    const { end, abschnitt, fast } = zustand.partie, baenke = end || abschnitt === 2 ? [] : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus && !vorbei(zustand.partie.d.indexOf(partieMit(x)))), bank = baenke.map(
       (x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`
     ).join(""), eine = baenke.length === 1 && hs.length === 1, links = eine && bankseite(zustand.spiel.hum.find((h) => h.club === baenke[0].ci)) === "links", tempo = [`<button data-a="skip">Abpfiff</button>`, `<button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`], knoepfe = end ? [] : links ? [bank, ...tempo.reverse()] : eine ? [...tempo, bank] : [bank, ...tempo];
     return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${knoepfe.join("")}</div>`;
@@ -18278,7 +18342,7 @@ __(_)______(_)___(_)_(_)__
   function unten(m, live) {
     const { d, sc, nw } = zustand.partie, teile = (tabelle) => [["konferenz", "Spieltag"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
     return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${rechts === "tabelle" ? liveansicht(m.wb, live) : rechts === "statistik" ? statistik() : ergebnisliste(
-      d.map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g })).filter((z) => z.wb === m.wb)
+      d.map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) })).filter((z) => z.wb === m.wb)
     )}</div></div>`;
   }
   function zeichneSpieltag() {
@@ -18401,8 +18465,9 @@ __(_)______(_)___(_)_(_)__
     nebenan(teil) {
       zustand.nebenan = teil;
     },
-    /** Fragt erst nach, die Uhr steht so lange. */
+    /** Fragt erst nach, die Uhr steht so lange. Sind alle Partien der Manager aus, gibt es nichts zu verlieren. */
     skip() {
+      if (zustand.partie.hg.every(vorbei)) return springeZumAbpfiff();
       zustand.abpfifffrage = ABPFIFFSPRUECHE[zufallszahl(0, ABPFIFFSPRUECHE.length - 1)];
       clearTimeout(zustand.partie.tm);
     },
@@ -18478,7 +18543,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.15.8"
+    version: "0.2.15.9"
   };
 
   // src/version.js
@@ -18836,13 +18901,13 @@ __(_)______(_)___(_)_(_)__
     const S = zustand.spiel, l = ligaVon(S, i), h = S.hum.find((q) => q.club === i);
     return (h ? h.n + ", " : "") + (l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure");
   }
-  function paarung({ k, schritt }, p) {
+  function paarung2({ k, schritt }, p) {
     const v = eigener(p), platz = (i) => schritt > (i === v ? 0 : 1) ? `<div ${markierer()(i)}>${sicher(zustand.spiel.clubs[i].n)}<small>${sicher(herkunft(k, i))}</small></div>` : '<div class="zu">???</div>';
     return `<div class="los">${platz(p.a)}<p class="dim">gegen</p>${platz(p.b)}</div>`;
   }
   function ziehung(los, eigene2) {
     const { nr, schritt, dreht, fee } = los, letzte = nr === eigene2.length - 1, knopf2 = schritt < 2 ? `<button class="go" data-a="losziehen" ${dreht ? "disabled" : ""}>${schritt ? "Gegner ziehen" : "Los ziehen"}</button>` : `<button class="go" data-a="losweiter">${letzte ? "Alle Paarungen" : "Nächstes Los"}</button>`;
-    return `${eigene2.length > 1 ? `<p class="dim">Los ${nr + 1} von ${eigene2.length}</p>` : ""}<pre id="trommel" aria-hidden="true">${los.bild}</pre>${paarung(los, eigene2[nr])}<p class="ansage" role="status">${dreht ? "Die Trommel dreht sich …" : schritt ? sicher(los.spruch) : `<span class="c">${sicher(fee.name)}:</span> „${sicher(fee.gruss)}“`}</p>${fussleiste(`${knopf2}${schritt === 2 && letzte ? "" : '<button data-a="losalles">Überspringen</button>'}`)}`;
+    return `${eigene2.length > 1 ? `<p class="dim">Los ${nr + 1} von ${eigene2.length}</p>` : ""}<pre id="trommel" aria-hidden="true">${los.bild}</pre>${paarung2(los, eigene2[nr])}<p class="ansage" role="status">${dreht ? "Die Trommel dreht sich …" : schritt ? sicher(los.spruch) : `<span class="c">${sicher(fee.name)}:</span> „${sicher(fee.gruss)}“`}</p>${fussleiste(`${knopf2}${schritt === 2 && letzte ? "" : '<button data-a="losalles">Überspringen</button>'}`)}`;
   }
   function alle(los, eigene2) {
     const S = zustand.spiel, danach = offeneAuslosungen(S)[1], weitere = los.runde.filter((p) => !eigene2.includes(p)), liste = (l) => ergebnisliste(l.map(({ a, b }) => ({ h: a, a: b, erg: ["–", "–"], wb: los.k })));

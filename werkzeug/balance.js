@@ -32,6 +32,7 @@ export const KENNZAHLEN = {
   verletzte: ["Neue Verletzte pro Spiel", 3],
   fehlende: ["Verletzt fehlende Spieler je Manager", 2],
   platzverweise: ["Platzverweise pro Spiel", 3],
+  nachspielzeit: ["Nachspielzeit in Minuten", 2],
   entlassungen: ["Vom Vorstand entlassen, je Saison", 3],
   amateure: ["Abstieg zu den Amateuren, je Saison", 3],
   minus: ["Konto am Saisonende im Minus (%)", 1],

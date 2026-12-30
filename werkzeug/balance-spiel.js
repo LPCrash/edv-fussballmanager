@@ -21,9 +21,9 @@ const kern = (datei) =>
       if (e.code === "ERR_MODULE_NOT_FOUND" && e.message.includes(`kern/${datei}.js' imported from`)) return {};
       throw e;
     }),
-  [liga, spiel, woche, vorbereitung, europa, aufstellung, training, finanzen, ereignisse, vorstand, jugend, transfers, kader, beobachtung] =
+  [liga, spiel, woche, vorbereitung, europa, aufstellung, training, finanzen, ereignisse, vorstand, jugend, transfers, kader, beobachtung, nachspielzeit] =
     await Promise.all(
-      ["liga", "spielberechnung", "woche", "vorbereitung", "europa", "aufstellung", "training", "finanzen", "ereignisse", "vorstand", "jugend", "transfers", "kader", "beobachtung"].map(kern),
+      ["liga", "spielberechnung", "woche", "vorbereitung", "europa", "aufstellung", "training", "finanzen", "ereignisse", "vorstand", "jugend", "transfers", "kader", "beobachtung", "nachspielzeit"].map(kern),
     );
 
 const LIGEN = ["d1", "d2", "d3"],
@@ -83,10 +83,20 @@ const wechsleVerletzte = (partien) => {
 function spieleLiga(S) {
   for (const h of S.hum) zaehle("fehlende", S.clubs[h.club].pl.filter((p) => p.inj).length);
   const partien = spiel.starteSpieltag(S);
-  for (let min = 1; min <= MINUTEN; min++) {
+  for (let min = 1; min <= (nachspielzeit.setzeNachspielzeit ? 90 : MINUTEN); min++) {
     for (const m of partien) spiel.spieleMinute(S, m, min);
     wechsleVerletzte(partien);
   }
+  /* Ab 0.2.15.9 hat jede Partie ihre eigene Nachspielzeit */
+  if (nachspielzeit.setzeNachspielzeit)
+    for (const m of partien) {
+      const ende = 90 + nachspielzeit.setzeNachspielzeit(m);
+      zaehle("nachspielzeit", ende - 90);
+      for (let min = 91; min <= ende; min++) {
+        spiel.spieleMinute(S, m, min);
+        wechsleVerletzte([m]);
+      }
+    }
   for (const m of partien) {
     const alle = m.s.flatMap((x) => x.c.pl);
     zaehle("verletzte", alle.filter((p) => p.nu).length);

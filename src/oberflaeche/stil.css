@@ -1154,6 +1154,10 @@ p .me {
   color: var(--yel);
   font-weight: 400;
 }
+/* Schon abgepfiffen, während anderswo noch gespielt wird */
+.gm.aus b {
+  color: var(--ink);
+}
 /* Mit Liga hinter dem Namen: Bei Platzmangel bricht der Name um */
 .gm.klasse {
   grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);

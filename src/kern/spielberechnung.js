@@ -646,6 +646,7 @@ export function spieleMinute(S, m, min) {
       if (a) {
         a.inj = zufallszahl(1, 5);
         a.nu = 1;
+        m.verletzte = (m.verletzte || 0) + 1;
         merke(x, a, "verletzt");
         say(
           "verl",

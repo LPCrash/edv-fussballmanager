@@ -345,8 +345,8 @@ export function ergebnisliste(zeilen, eigene) {
       `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga(i)}` : sicher(zustand.spiel.clubs[i].s)}</span>`;
   return zeilen
     .map(
-      ({ h, a, erg, neu, wb }) =>
-        `<div class="gm ${neu ? "new" : ""} ${wb === "P" ? "klasse" : ""}">${verein(h, wb)}<b>${erg.join(":")}</b>${verein(a, wb)}</div>`,
+      ({ h, a, erg, neu, wb, aus }) =>
+        `<div class="gm ${neu ? "new" : aus ? "aus" : ""} ${wb === "P" ? "klasse" : ""}">${verein(h, wb)}<b>${erg.join(":")}</b>${verein(a, wb)}</div>`,
     )
     .join("");
 }

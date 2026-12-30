@@ -472,6 +472,31 @@
       "Halbzeit. Die Orangen sind alle, die Ausreden auch.",
       "Halbzeit. Der Schiri hat sich kurz hingesetzt."
     ],
+    "nachspielzeitverletzt": [
+      "Nachspielzeit! Der Physio hat Kilometergeld verdient.",
+      "Nachspielzeit! Die Trage hatte heute Auslauf.",
+      "Nachspielzeit! Das Eisspray ist leer, die Uhr nicht."
+    ],
+    "nachspielzeitrot": [
+      "Nachspielzeit! Der Weg in die Kabine war lang.",
+      "Nachspielzeit! So ein Platzverweis will ausdiskutiert sein.",
+      "Nachspielzeit! Allein das Motzen hat Minuten gekostet."
+    ],
+    "nachspielzeittore": [
+      "Nachspielzeit! Wer viel jubelt, muss länger arbeiten.",
+      "Nachspielzeit! Der Schiri hat jeden Jubel mitgestoppt.",
+      "Nachspielzeit! Der Anstoßpunkt braucht eine Pause."
+    ],
+    "nachspielzeitschinden": [
+      "Nachspielzeit! Der Schiri hat jede Stutzenpause gezählt.",
+      "Nachspielzeit! Das Schuhebinden kommt jetzt obendrauf.",
+      "Nachspielzeit! Zeit schinden gibt es nur auf Pump."
+    ],
+    "nachspielzeitkurz": [
+      "Nachspielzeit! Der Schiri hat noch einen Zug zu kriegen.",
+      "Nachspielzeit! Lohnt sich kaum. Trotzdem weiterlaufen.",
+      "Nachspielzeit! Einmal blinzeln, dann ist Schluss."
+    ],
     "nachspielzeit": [
       "Nachspielzeit! Alle schauen auf die Uhr.",
       "Nachspielzeit! Der Schiri hat noch keine Lust auf Feierabend.",

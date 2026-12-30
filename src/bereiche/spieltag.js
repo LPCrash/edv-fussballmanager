@@ -50,6 +50,7 @@ import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
+import { istAbgepfiffen, setzeNachspielzeit } from "../kern/nachspielzeit.js";
 import { VERLAENGERUNG } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
 import { halteAnsprache, merkeAnlass, rufe } from "../kern/rufe.js";
@@ -92,7 +93,8 @@ export function anpfiff() {
     tm: 0,
     note: "",
     wait: 1200,
-    max: 90 + zufallszahl(1, 4),
+    /* Wie lange wirklich nachgespielt wird, steht erst nach Minute 90 fest, siehe `pfeifeNach` */
+    max: 91,
     sz: null,
     ball: d.map(() => 50),
     schuesse: d.map(() => [0, 0]),
@@ -119,7 +121,9 @@ export function anpfiff() {
 }
 
 /** So lange (in Millisekunden) dauert eine Spielminute, in der nichts passiert. */
-const RUHIGE_MINUTE = 380;
+const RUHIGE_MINUTE = 380,
+  /** Das eigene Spiel ist aus, anderswo läuft die Nachspielzeit: Zeit für einen Blick auf die Tabelle. */
+  ZITTERMINUTE = 1000;
 
 /** So viele Millisekunden bleibt ein Szenentext stehen: lange genug zum Lesen, mindestens `w`.
     Hinweise des Co-Trainers bleiben mit `dauer` 2 doppelt so lange. */
@@ -148,7 +152,7 @@ function setzeAnlass(art, seit = -Infinity) {
 function neuerLeerlauf(g) {
   const P = zustand.partie,
     m = P.d[g];
-  if (P.skip || m.aus || P.abschnitt === 2) return;
+  if (P.skip || m.aus || P.abschnitt === 2 || vorbei(g)) return;
   const finale = !!m.pokal && pokalrunde(m) === "Finale";
   P.leer[g] = {
     seit: P.min,
@@ -158,7 +162,49 @@ function neuerLeerlauf(g) {
 
 function setzeSchlusswort() {
   const P = zustand.partie;
-  for (const g of P.hg) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
+  /* Wer schon früher fertig war, hat sein Schlusswort */
+  for (const g of P.hg)
+    if (P.leer[g].schluss !== P.sc[g].join()) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
+}
+
+/** Die letzte Zeile im Ticker. */
+function meldeAbpfiff() {
+  const P = zustand.partie,
+    fertig = P.hg.every((g) => !P.d[g].nv && istAbgepfiffen(P.d[g], P.max));
+  P.lines.push({ min: P.max, k: "y", t: fertig ? "Jetzt ist überall Schluss!" : "Abpfiff!" });
+}
+
+/** Ist Partie `g` nach der regulären Zeit schon abgepfiffen, während anderswo noch gespielt wird? */
+const vorbei = (g) => !zustand.partie.end && !zustand.partie.abschnitt && istAbgepfiffen(zustand.partie.d[g], zustand.partie.min);
+
+const paarung = (m) => m.s.map((x) => x.c.s).join(" – ");
+
+/** Nach Minute 90: Jeder Schiri zeigt an, wie lange es bei ihm noch dauert. Der Spieltag endet mit der
+    letzten Partie, die ein Manager in der Konferenz sieht. Auf andere Ligen wartet niemand. */
+function pfeifeNach() {
+  const P = zustand.partie;
+  P.d.forEach(setzeNachspielzeit);
+  const zu = new Set(P.hg.map((g) => P.d[g].wb)),
+    laengste = Math.max(1, ...P.d.filter((m) => zu.has(m.wb)).map((m) => m.nach));
+  for (const m of P.d) m.nach = Math.min(m.nach, laengste);
+  P.max = 90 + laengste;
+  for (const g of P.hg) {
+    const m = P.d[g],
+      minuten = `${m.nach} Minute${m.nach > 1 ? "n" : ""}`;
+    P.lines.push({ min: 90, k: "y", t: P.hg.length > 1 ? `${paarung(m)}: ${minuten} Nachspielzeit.` : `Nachspielzeit: ${minuten}.` });
+    P.leer[g] = { seit: 91, zeile: { t: m.finale ? anlass("nachspielzeit", m) : anlass("nachspielzeit" + m.nachgrund) } };
+  }
+}
+
+/** Eine Partie der Manager ist aus, die anderen Plätze spielen noch. */
+function pfeifeAb(g) {
+  const P = zustand.partie,
+    m = P.d[g];
+  P.lines.push({ min: 90 + m.nach, k: "y", t: P.hg.length > 1 ? `Abpfiff bei ${paarung(m)}!` : "Abpfiff! Andere spielen noch." });
+  P.leer[g] =
+    siegerVon(m) === -1
+      ? { seit: P.min, zeile: { t: "Unentschieden. Gleich geht es in die Verlängerung." } }
+      : { seit: P.min, schluss: P.sc[g].join(), zeile: { ...schlusswort(m, P.sc[g]), g } };
 }
 
 export function zeigeZeile(l) {
@@ -301,18 +347,12 @@ export function berechneMinute() {
   /* Jeder Spruch bleibt sechs Minuten stehen, sonst kann ihn keiner lesen */
   for (const g of zustand.partie.hg)
     if (zustand.partie.min - zustand.partie.leer[g].seit >= 6) neuerLeerlauf(g);
-  if (zustand.partie.min === 91) {
-    const n = zustand.partie.max - 90;
-    zustand.partie.lines.push({
-      min: 90,
-      k: "y",
-      t: `Nachspielzeit: ${n} Minute${n > 1 ? "n" : ""}.`,
-    });
-    setzeAnlass("nachspielzeit", 91);
-  }
+  if (zustand.partie.min === 91) pfeifeNach();
+  for (const g of zustand.partie.hg) if (vorbei(g) && zustand.partie.min === 91 + zustand.partie.d[g].nach) pfeifeAb(g);
+  if (zustand.partie.hg.every(vorbei)) zustand.partie.wait = ZITTERMINUTE;
   fuerManager(merkeStand);
   zustand.partie.d.forEach((m, g) => {
-    if (m.aus) return;
+    if (m.aus || vorbei(g)) return;
     const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
     if (menschlich(g)) ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
     zustand.partie.ball[g] = m.ball;
@@ -367,11 +407,7 @@ export function naechsterSchritt() {
     zustand.partie.end = true;
     zustand.partie.sz = null;
     setzeSchlusswort();
-    zustand.partie.lines.push({
-      min: zustand.partie.max,
-      k: "y",
-      t: "Abpfiff!",
-    });
+    meldeAbpfiff();
   } else if (!zustand.partie.pause) {
     zustand.partie.nw = -1;
     berechneMinute();
@@ -402,11 +438,7 @@ export function springeZumAbpfiff() {
   zustand.partie.sz = null;
   setzeSchlusswort();
   zustand.partie.pause = false;
-  zustand.partie.lines.push({
-    min: zustand.partie.max,
-    k: "y",
-    t: "Abpfiff!",
-  });
+  meldeAbpfiff();
   zeichneSpieltag();
 }
 
@@ -670,6 +702,7 @@ export function unterzeile(S, m, i, live) {
 /** Die Uhr unter dem Spielstand. Kurz gehalten, damit sie den Vereinsnamen keinen Platz wegnimmt. */
 function uhr() {
   const { end, abschnitt, min } = zustand.partie;
+  if (vorbei(zustand.partie.show)) return siegerVon(zustand.partie.d[zustand.partie.show]) === -1 ? "Abpfiff" : "Endstand";
   return end ? "Endstand" : abschnitt === 2 ? "Elfmeter" : `${spielminute(min)}. Min.`;
 }
 
@@ -681,7 +714,7 @@ function spielknoepfe(hs, nm, live) {
     baenke =
       end || abschnitt === 2
         ? []
-        : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus),
+        : zustand.spiel.hum.map((h) => hs.find((x) => x.ci === h.club)).filter((x) => x && !partieMit(x).aus && !vorbei(zustand.partie.d.indexOf(partieMit(x)))),
     bank = baenke
       .map(
         (x) =>
@@ -749,7 +782,7 @@ function unten(m, live) {
         ? statistik()
         : ergebnisliste(
             d
-              .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g }))
+              .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }))
               .filter((z) => z.wb === m.wb),
           )
   }</div></div>`;
@@ -912,8 +945,9 @@ export const aktionen = {
   nebenan(teil) {
     zustand.nebenan = teil;
   },
-  /** Fragt erst nach, die Uhr steht so lange. */
+  /** Fragt erst nach, die Uhr steht so lange. Sind alle Partien der Manager aus, gibt es nichts zu verlieren. */
   skip() {
+    if (zustand.partie.hg.every(vorbei)) return springeZumAbpfiff();
     zustand.abpfifffrage = ABPFIFFSPRUECHE[zufallszahl(0, ABPFIFFSPRUECHE.length - 1)];
     clearTimeout(zustand.partie.tm);
   },
