@@ -9,5 +9,5 @@
   "devDependencies": {
     "esbuild": "^0.28.2"
   },
-  "version": "0.2.14.6"
+  "version": "0.2.14.7"
 }

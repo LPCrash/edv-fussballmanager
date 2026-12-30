@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.6** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.14.7** (Beta)
 
-| Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Stats | Tabelle | Finale | Feier | Schrank |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Uhr auf der Anzeigetafel, Tabellenplätzen und Torschüssen über dem Ticker](bilder/spieltag.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
+| Start | Büro | Team | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Uhr auf der Anzeigetafel, Tabellenplätzen und Torschüssen über dem Ticker](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
 
 ## Das steckt drin
 
@@ -19,7 +19,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Dorfplatz und Finale:** Bei Amateuren lauern Maulwürfe, ein tiefer Acker oder ein Traktor als Flutlicht. Im Finale gibt es Einlauf, Hymne und eine Siegerehrung, bei der auch mal der Pokal herunterfällt.
 - **Feiern und Trophäen:** Meister werden mit Bierdusche, Autokorso und Rede gefeiert, auch Aufstieg und Rettung. Jede deutsche Liga und jeder Pokal hat eine eigene Trophäe, von der goldenen Festplatte bis zum Nadeldrucker. Deine stehen im Trophäenschrank im Büro.
 - **Vorstand und Fans:** Fünf Typen von Präsidenten, vom Gemütlichen bis zum Schleudersitz. Die Fans erwarten je nach Gegner mehr oder weniger, machen dein Stadion zum Hexenkessel oder mähen lieber den Rasen.
-- **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen.
+- **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen. In der Liga läuft auf Wunsch die Tabelle live mit.
 - **Taktik:** Fünf Spielsysteme, vier Spielweisen, sechs Rufe von der Trainerbank und eine Halbzeitansprache. Ob du lobst oder den Eimer trittst, ist deine Sache.
 - **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
 - **Karten und Verletzungen:** Gelbe zählen in Liga und Pokalen getrennt, und Rot kostet je nach Vergehen ein bis vier Spiele. Wer verletzt war, dem fehlt danach Kondition, und nach längerer Pause sucht er erst mal den Ball.
@@ -62,6 +62,13 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+### 0.2.14.7 (30. Dezember 2026)
+
+- **Live-Tabelle:** Am Ligaspieltag schaltest du die Konferenz auf die Tabelle um. Punkte, Tordifferenz und Plätze ändern sich mit jedem Tor, Pfeile zeigen die Plätze seit dem Anpfiff, und die Spalte „Live“ zeigt, wie es bei jedem Verein gerade steht. Ein Tor zählt erst, wenn es in der Szene zu sehen war
+- **Anzeigetafel:** Unter den Vereinsnamen steht in der Liga jetzt der aktuelle Platz mit Pfeil, zum Beispiel „14. Platz ▼1“. Bricht nur ein Name um, stehen beide Plätze trotzdem auf gleicher Höhe, im Pokal genauso Liga und Land
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel.
 
 ### 0.2.14.6 (30. Dezember 2026)
 

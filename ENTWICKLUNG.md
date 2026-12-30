@@ -318,7 +318,16 @@ Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel no
 ## Version und Veröffentlichung
 
 - Die Versionsnummer steht nur in `package.json`, der Startbildschirm liest sie über `src/version.js`.
-- Das Spiel ist eine Beta, die Nummern lauten `0.x.y`. Neue Funktionen erhöhen `y`, ein großer Umbau `x`. Reine Fehlerkorrekturen hängen eine vierte Zahl an, zum Beispiel `0.2.7.1`. 1.0.0 gibt es erst, wenn die Beta ausdrücklich beendet wird.
+- **Welche Zahl zählt hoch** (Vorgabe von Gernot, 30. Dezember 2026), am Beispiel 0.2.14.7:
+
+  | Stelle | Zählt hoch, wenn | Beispiel |
+  | --- | --- | --- |
+  | 0 | die Beta vorbei ist, das entscheidet nur Gernot | 1.0 |
+  | 2 | sich das Spiel grundlegend ändert oder alte Spielstände nicht mehr laufen | neue Spielberechnung |
+  | 14 | ein neuer Spielbereich oder ein größeres Paket dazukommt | Vorstand und Fans, Winterpause und Auslosung |
+  | 7 | etwas Vorhandenes besser wird: Fehler, Balance, Texte, Anzeige, kleine Extras | Physio, Uhr, Live-Tabelle |
+
+  Faustregel: Müsste man Freunden erklären, dass es etwas ganz Neues gibt, zählt die dritte Zahl. Reicht „läuft jetzt runder“, zählt die vierte. Zählt eine Stelle hoch, beginnen die dahinter wieder bei null. Im Zweifel gilt die vierte Zahl, vor einer höheren wird Gernot gefragt. Was gleichzeitig fertig wird, kommt zusammen in eine Version.
 - Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README ergänzen, `npm run build`, `npm test`, `node werkzeug/balance.js`, alles zusammen committen. Meldet die Simulation einen Wert außerhalb des Rahmens, erst klären, dann veröffentlichen. Die Tests prüfen, ob die README die aktuelle Version nennt.
 - GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
 - Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.
