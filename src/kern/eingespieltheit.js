@@ -15,8 +15,8 @@ export const VERLUST_ZUGANG = 4,
 /** Bei 50 neutral, bei 0 und 100 je 10 % schwächer oder stärker. */
 const WIRKUNG = 0.002;
 
-/** Übliche Systeme der Computervereine, 4-4-2 doppelt so häufig. */
-const UEBLICH = ["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"];
+/** Übliche Systeme der Computervereine, das 4-4-2 am häufigsten. Mit 4-2-4 fängt keiner an. */
+const UEBLICH = ["4-4-2", "4-4-2", "4-4-2", "4-3-3", "4-3-3", "3-5-2", "3-5-2", "5-3-2", "5-3-2", "4-5-1", "3-4-3", "5-4-1"];
 
 export const stammsystem = () => waehle(UEBLICH);
 
@@ -26,6 +26,15 @@ export const neueEingespieltheit = (stamm, wert) =>
 
 export const eingespieltheit = (c, f = c.tac.f) => c.eing[f];
 
+/** Mitten im Spiel auf `f` umgestellt: Die Mannschaft nimmt die Hälfte dessen mit, was sie aus dem System vom
+    Anpfiff (`c.tac.f`) kann. Zurück zum besseren System geht ohne Verlust. */
+export const eingespieltImSpiel = (c, f) => Math.max(c.eing[f], (c.eing[f] + c.eing[c.tac.f]) / 2);
+
+/** Ältere Spielstände kennen neu dazugekommene Systeme noch nicht. */
+export function ergaenzeSysteme(c) {
+  for (const f in FORMATIONEN) c.eing[f] ??= zufallszahl(25, 40);
+}
+
 /** Faktor auf alle Mannschaftsteile. */
 export const wirkung = (wert) => 1 + (wert - 50) * WIRKUNG;
 
@@ -34,13 +43,21 @@ export const lerne = (c, f, anteil) => (c.eing[f] = +(c.eing[f] + (100 - c.eing[
 const verlerne = (c, f, v) =>
   (c.eing[f] = +begrenze(c.eing[f] - v, Math.min(UNTERGRENZE, c.eing[f]), 100).toFixed(1));
 
-export const uebeImSpiel = (c, f) => lerne(c, f, LERNEN_SPIEL);
+export const uebeImSpiel = (c, f, anteil = 1) => lerne(c, f, LERNEN_SPIEL * anteil);
+
+/** Anteil jedes Systems an den gespielten Minuten. Fehlt `zeit` wie in Spielen, die vor dem Update begonnen
+    haben, zählt nur das letzte. */
+export function spielanteile({ zeit, tac }) {
+  const alle = Object.entries(zeit || {}),
+    summe = alle.reduce((s, [, n]) => s + n, 0);
+  return summe ? Object.fromEntries(alle.map(([f, n]) => [f, n / summe])) : { [tac.f]: 1 };
+}
 
 export const uebeAnDerTafel = (c, f, kraft = 1) => lerne(c, f, LERNEN_TAFEL * kraft);
 
-/** `faktor` unter 1: Ein Co-Trainer hält die anderen Systeme frisch. */
-export function vergissAndere(c, gespielt, faktor = 1) {
-  for (const f in c.eing) if (f !== gespielt) verlerne(c, f, VERLERNEN * faktor);
+/** `anteile` siehe `spielanteile`. `faktor` unter 1: Ein Co-Trainer hält die anderen Systeme frisch. */
+export function vergissAndere(c, anteile, faktor = 1) {
+  for (const f in c.eing) if (!(anteile[f] >= 1)) verlerne(c, f, VERLERNEN * faktor * (1 - (anteile[f] || 0)));
 }
 
 export function sommerpause(c) {

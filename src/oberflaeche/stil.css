@@ -1162,6 +1162,13 @@ input[type="range"] {
 .on .gerufen {
   color: inherit;
 }
+.systeme .row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.systeme .row > button {
+  padding-inline: 2px;
+}
 .erklaerung {
   margin-bottom: 10px;
 }

@@ -987,6 +987,11 @@
       "{g} hat hinten nur noch {d} stehen. {v} rechnet: Das reicht …",
       "{h} holt den Ball. Bei {g} ist hinten niemand, {v} rennt …"
     ],
+    "pressing": [
+      "{s} wird gleich von dreien besucht. {v} hat den Ball und rennt …",
+      "{v} stört früh, {s} verliert die Nerven und den Ball …",
+      "{h} steht {s} auf den Füßen. Ballgewinn {v} …"
+    ],
     "lauer": [
       "Darauf hat {v} gewartet! {h} gewinnt den Ball …",
       "Die Falle schnappt zu! {v} hat den Ball und läuft …",
@@ -1380,6 +1385,17 @@
     "mauer": {
       "auf": [
         "{v} traut sich ausnahmsweise über die Mittellinie …"
+      ]
+    },
+    "pressing": {
+      "auf": [
+        "{v} klaut {g} den Ball schon vor dem Strafraum …",
+        "{g} will hinten raus, da steht aber schon {v} …"
+      ]
+    },
+    "schinden": {
+      "auf": [
+        "{v} hat es nicht eilig, dann plötzlich doch …"
       ]
     },
     "tod": {

@@ -2,7 +2,8 @@
    Rahmen (balance-rahmen.json) oder mit einer anderen Fassung.
    node werkzeug/balance.js                      heutiger Stand gegen den Rahmen
    node werkzeug/balance.js --gegen 0.2.14.3     dazu der Vergleich mit einer Version, einem Branch oder Commit
-   node werkzeug/balance.js --spiele 36          mehr Spielstände, genauere Zahlen (am besten Vielfache von 18) */
+   node werkzeug/balance.js --spiele 36          mehr Spielstände, genauere Zahlen (am besten Vielfache von 18)
+   node werkzeug/balance.js --taktik             was jedes System, jede Spielweise usw. für sich bringt */
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { availableParallelism, tmpdir } from "node:os";
@@ -130,8 +131,9 @@ async function hole(name) {
 
 async function haupt() {
   const { values } = parseArgs({
-    options: { gegen: { type: "string" }, spiele: { type: "string" }, saisons: { type: "string" } },
+    options: { gegen: { type: "string" }, spiele: { type: "string" }, saisons: { type: "string" }, taktik: { type: "boolean" } },
   });
+  if (values.taktik) return (await import("./balance-taktik.js")).berichte();
   const anzahl = (k, standard, min) => {
     const n = values[k] == null ? standard : Number(values[k]);
     if (!Number.isInteger(n) || n < min) throw new Error(`--${k} braucht eine ganze Zahl ab ${min}`);

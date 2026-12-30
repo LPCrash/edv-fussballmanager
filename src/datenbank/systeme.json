@@ -1,0 +1,34 @@
+{
+  "4-4-2": {
+    "schlaegt": ["5-4-1", "4-2-4"],
+    "wirkung": "Der Klassiker: keine Schwäche, keine Überraschung."
+  },
+  "4-3-3": {
+    "schlaegt": ["3-5-2", "5-4-1"],
+    "wirkung": "Vorn gefährlich, hinten etwas offener."
+  },
+  "3-5-2": {
+    "schlaegt": ["4-4-2", "5-3-2"],
+    "wirkung": "Mittelfeld voll, Abwehr dünn. Mehr Chancen für dich, bessere für den Gegner."
+  },
+  "5-3-2": {
+    "schlaegt": ["4-3-3", "3-4-3"],
+    "wirkung": "Hinten steht ein Bus, vorn fehlt manchmal der Fahrer."
+  },
+  "4-5-1": {
+    "schlaegt": ["4-3-3", "3-4-3"],
+    "wirkung": "Beherrscht das Mittelfeld und lässt wenig zu. Vorn ist einer sehr allein."
+  },
+  "3-4-3": {
+    "schlaegt": ["4-4-2", "3-5-2"],
+    "wirkung": "Viele Tore, leider auf beiden Seiten."
+  },
+  "5-4-1": {
+    "schlaegt": ["4-5-1", "4-2-4"],
+    "wirkung": "Neun Mann hinter dem Ball. Schön ist das nicht, dicht schon."
+  },
+  "4-2-4": {
+    "schlaegt": ["5-3-2", "4-5-1"],
+    "wirkung": "Vier Stürmer, kaum Mittelfeld. Für Verzweifelte und Verrückte."
+  }
+}

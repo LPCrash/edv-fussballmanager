@@ -7,9 +7,11 @@ import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { dorfchancen, dorflagen, dorfmuede, dorftreffer, dorfzuschlag, holperer, zwischenfall } from "./dorfplatz.js";
 import { SCHLUSSPHASE, heimwirkung, schlussphasentext } from "./fans.js";
+import { denkeNach, merkeMinute } from "./gegnertrainer.js";
+import { charakter, systemwirkung } from "./system.js";
 import { planwirkung } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
-import { chancenfaktor, planDesComputers, reagiere, spielweise, spielweisenwirkung } from "./spielweise.js";
+import { chancenfaktor, einsatz, laufpensum, planDesComputers, raumfaktor, spielweise, spielweisenwirkung } from "./spielweise.js";
 import {
   ABWURF_KONTER,
   ELFMETERKILLER,
@@ -71,12 +73,15 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
     sl: positionenIn(c.tac.f),
     tac: {
       ...c.tac,
-      ...(plan && { aus: plan.aus, sw: plan.sw }),
+      ...(plan && { aus: plan.aus, sw: plan.sw, ein: plan.ein ?? 0 }),
     },
     /** Ausrichtung, zu der ein Computerverein bei Gleichstand zurückkehrt */
     plan: plan ? plan.aus : 0,
+    einsatz: plan?.ein ?? 0,
     eing: eingespieltheit(c),
     ziel,
+    /** Gespielte Minuten je System, für die Eingespieltheit */
+    zeit: {},
     subs: 3,
     off: [],
     on: [],
@@ -199,7 +204,8 @@ const loecher = (x) => LOCH ** x.sl.filter((s, i) => s === "A" && x.xi[i] == nul
 /** Beitrag jedes Mannschaftsteils zum Angriff. */
 const VORN = { T: 0, A: 0.1, M: 0.35, S: 1 };
 
-/** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen; `y` ist der Gegner. */
+/** Tor, Abwehr, Mittelfeld und Angriff einer Mannschaft als Zahlen; `y` ist der Gegner. Gerechnet wird mit dem
+    Durchschnitt je Mannschaftsteil, ein leerer Platz zählt als 0. Was das System daraus macht, steht in system.js. */
 export function mannschaftswerte(x, y) {
   const v = {
     T: 0,
@@ -218,18 +224,20 @@ export function mannschaftswerte(x, y) {
     if (p.t === "abr") hintenGeblieben += e * VORN[x.sl[i]];
     if (p.t === "chef") chef = Math.max(chef, grad(p));
   });
+  const n = (s) => x.sl.filter((q) => q === s).length,
+    { hinten, mitte, vorn } = charakter(x.tac.f);
   const k =
     (1 + chef * 0.02) *
     stimmwirkung(x) *
     spielweisenwirkung(x, y) *
-    (1 + x.tac.ein * 0.03) *
+    systemwirkung(x, y) *
     wirkung(x.eing) *
     planwirkung(x.tac, x.ziel);
   return {
     T: Math.max(0.6, v.T) * k,
-    D: Math.max(0.6, ((v.A + 0.35 * v.M) / 5.4) * loecher(x)) * k,
-    M: Math.max(0.6, v.M / 4) * k,
-    A: Math.max(0.4, (VORN.S * v.S + VORN.M * v.M + VORN.A * v.A - hintenGeblieben) / 3.8) * k,
+    D: Math.max(0.6, ((v.A + 0.35 * v.M) / (n("A") + 0.35 * n("M"))) * loecher(x) * hinten) * k,
+    M: Math.max(0.6, (v.M / n("M")) * mitte) * k,
+    A: Math.max(0.4, ((VORN.S * v.S + VORN.M * v.M + VORN.A * v.A - hintenGeblieben) / (VORN.S * n("S") + VORN.M * n("M") + VORN.A * n("A"))) * vorn) * k,
   };
 }
 
@@ -373,10 +381,10 @@ export function spieleMinute(S, m, min) {
     const weise = spielweise(x.tac),
       ruf = gerufen[i];
     verhalle(x, min);
-    if (!x.hu && min === 70) {
+    if (!x.hu) {
       /* Ob der Gegner das merkt, liegt an seinem Co-Trainer, siehe `beobachte` */
-      reagiere(x, y, m.g[i] - m.g[1 - i]);
-      wechsleAutomatisch(x);
+      const umgestellt = denkeNach(x, y, m.g[i] - m.g[1 - i], min, ordnung);
+      if (min === 70 || (umgestellt && min > 60)) wechsleAutomatisch(x);
     }
     /* Zu Hause entscheidet die Laune der Fans über die Schlussphase mit */
     if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
@@ -384,7 +392,7 @@ export function spieleMinute(S, m, min) {
       0.0588 *
       (r[i].M / r[1 - i].M) ** GEWICHT.chancen *
       schongang(m.g[i] - m.g[1 - i]) *
-      chancenfaktor(x, y) *
+      chancenfaktor(x, y, m.g[i] - m.g[1 - i]) *
       eigenschaftenChancen(eig[i], eig[1 - i]) *
       trainiert("zweikampf", y.c.zwk) *
       (ruf?.chancen || 1) *
@@ -398,10 +406,14 @@ export function spieleMinute(S, m, min) {
       let a = waehle(pool),
         b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a,
         k = spielerVon(y.c, y.xi[0]),
-        z = zufall() - 0.14 - elfmeterZuschlag(eig[i]),
+        fouls = einsatz(y.tac),
+        { holt } = einsatz(x.tac),
+        frei = fouls.frei + holt.frei,
+        elfer = fouls.elfer + holt.elfer * (1 + (eig[i].ohr || 0)),
+        z = zufall() - 0.14 - elfmeterZuschlag(eig[i]) - frei - elfer,
         konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0),
         ty =
-          z < -0.09
+          z < -0.09 - frei
             ? "elfer"
             : z < 0
               ? "frei"
@@ -432,6 +444,7 @@ export function spieleMinute(S, m, min) {
       let pg =
         0.223 *
         weise.treffer *
+        raumfaktor(y) *
         (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** GEWICHT.treffer *
         schusskraft(x, a);
@@ -465,8 +478,7 @@ export function spieleMinute(S, m, min) {
           ty === "konter" && eig[i].wurf && zufall() < 0.5 ? abwurftext(sichtbar) : text("auf"),
           "",
           0,
-          z1(1, 1700, {
-          }),
+          z1(1, 1700, { elfer: el }),
         );
       x.shots++;
       zeige(text("chance"), "", 0, z1(2, el ? 2300 : 1900, { konter: gekippt, schuesse: schuesse() }));
@@ -589,7 +601,7 @@ export function spieleMinute(S, m, min) {
       gibGelb(ohr, x.konto);
       say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
     }
-    if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
+    if (zufall() < 0.016 * einsatz(x.tac).karten * (ruf?.karten || 1)) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean),
         h = pool.find((p) => p.t === "heiss"),
         a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
@@ -629,7 +641,7 @@ export function spieleMinute(S, m, min) {
         }
       }
     }
-    if (zufall() < 0.0022 * (1 + 0.6 * y.tac.ein)) {
+    if (zufall() < 0.0022 * einsatz(y.tac).verletzt) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
       let a = waehle(pool);
       const g = pool.find((p) => p.t === "glas");
@@ -651,6 +663,7 @@ export function spieleMinute(S, m, min) {
         else wechsleAutomatisch(x);
       }
     }
+    merkeMinute(x);
     for (const id of x.xi) {
       const p = spielerVon(x.c, id);
       if (p)
@@ -658,8 +671,7 @@ export function spieleMinute(S, m, min) {
           30,
           p.fit -
             0.17 *
-              (1 + 0.25 * x.tac.ein) *
-              weise.muede *
+              laufpensum(x.tac) *
               dorfmuede(m) *
               (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) *
               (p.pos === "T" ? 0.3 : 1),
@@ -689,10 +701,12 @@ export function wechsle(x, i, id) {
 const WECHSEL_LOHNT = 0.03;
 
 /** Wie gut die Elf gegen `y` steht: eigene Torgefahr und Sicherheit hinten, gewichtet wie in
-    `spieleMinute`. Nur zum Vergleich zweier Aufstellungen. */
-function ordnung(x, y) {
-  const w = mannschaftswerte(x, y);
-  return 2 * GEWICHT.chancen * Math.log(w.M) + GEWICHT.treffer * (Math.log(w.A) + Math.log((w.D + w.T) / 2));
+    `spieleMinute`. Nur zum Vergleich zweier Aufstellungen. `drang` über 0 zieht
+    Angriff vor, unter 0 Sicherheit. */
+function ordnung(x, y, drang = 0) {
+  const w = mannschaftswerte(x, y),
+    schieflage = drang && drang * (Math.log(w.A) - Math.log((w.D + w.T) / 2));
+  return schieflage + 2 * GEWICHT.chancen * Math.log(w.M) + GEWICHT.treffer * (Math.log(w.A) + Math.log((w.D + w.T) / 2));
 }
 
 /** Computervereine schieben die neue Lücke auf Platz `i` dorthin, wo sie am wenigsten wehtut.

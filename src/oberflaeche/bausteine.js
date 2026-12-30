@@ -1,7 +1,8 @@
 /* Wiederverwendbare Teile der Oberfläche */
-import { EIGENSCHAFTEN, SPIELWEISEN, TRAINING, VEREINE } from "../datenbank/index.js";
+import { EIGENSCHAFTEN, FORMATIONEN, SPIELWEISEN, SYSTEME, TRAINING, VEREINE } from "../datenbank/index.js";
 import { bericht } from "../kern/beobachtung.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
+import { schlecht } from "../kern/system.js";
 import { hoertAuf } from "../kern/woche.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
 import {
@@ -206,7 +207,7 @@ export const listenkopf = (t) =>
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im PUH-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {
@@ -277,23 +278,41 @@ export const kachelleiste = (a, cur, o, klasse = "") =>
   `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
 
 const AUSRICHTUNG = {
-  "-1": "Weniger Tore auf beiden Seiten. Gut bei Führung und gegen Stärkere.",
+  "-1": "Deutlich weniger Tore auf beiden Seiten, und die Beine bleiben frisch. Gut bei Führung.",
   0: "Von allem etwas, von nichts zu viel.",
-  1: "Mehr Chancen für dich, aber auch für den Gegner. Gut bei Rückstand und gegen Schwächere.",
+  2: "Früh stören: mehr Chancen für dich, stark gegen Kurzpass. Kostet viel Kraft, hinten ist Platz, und lange Bälle fliegen drüber weg.",
+  1: "Viel mehr Chancen für dich, aber auch für den Gegner. Kostet Kraft. Gut bei Rückstand und gegen Schwächere.",
 };
 const EINSATZ = {
-  "-1": "Etwas schwächer, dafür weniger Karten und frischere Beine.",
+  "-1": "Frische Beine, kaum Karten. Der Gegner kommt dafür öfter durch.",
   0: "Hart, aber herzlich.",
-  1: "Etwas stärker, dafür mehr Karten und müde Beine.",
+  2: "Schindet Zeit und Freistöße. Bei Führung passiert auf beiden Seiten weniger. Der Schiri zückt schneller Gelb.",
+  1: "Der Gegner bekommt weniger Chancen, aber mehr Freistöße und Elfmeter. Dazu viele Karten und müde Beine.",
 };
 const erklaerung = (t) => `<p class="dim erklaerung">${t}</p>`;
+
+const undListe = (l) => l.join(" und ");
+
+/** Die Spielsysteme mit der Eingespieltheit `wert(f)`, darunter Charakter, Stärken und Schwächen des gewählten. */
+export const systemwahl = (f, wert) =>
+  `<div class="systeme">${knopfleiste(
+    "form",
+    f,
+    Object.keys(FORMATIONEN).map((k) => [k, `${k}<br><small>${Math.round(wert(k))} %</small>`]),
+  )}</div>${erklaerung(
+    `${SYSTEME[f].wirkung}<br><span class="g">Stark gegen ${undListe(SYSTEME[f].schlaegt)}.</span> <span class="o">Schwach gegen ${undListe(schlecht(f))}.</span>`,
+  )}`;
 
 /** Spielweise, Ausrichtung und Einsatz. `eing` ist die Eingespieltheit des Systems `t.f`. */
 export const taktikwahl = (t, eing) =>
   `<p>Spielweise</p>${kachelleiste(
     "sw",
     t.sw,
-    Object.entries(SPIELWEISEN).map(([k, w]) => [k, w.name, `schlägt ${SPIELWEISEN[w.schlaegt].name}`]),
+    Object.entries(SPIELWEISEN).map(([k, w]) => [
+      k,
+      w.name,
+      `schlägt ${SPIELWEISEN[w.schlaegt].name}${w.systeme.includes(t.f) ? `<br><span class="passend">passt zum ${t.f}</span>` : ""}`,
+    ]),
   )}${erklaerung(SPIELWEISEN[t.sw].wirkung)}${
     t.sw === "kurz" && eing < 50
       ? `<p class="r erklaerung">Das ${t.f} sitzt erst zu ${Math.round(eing)} %. Das wird holprig.</p>`
@@ -301,10 +320,12 @@ export const taktikwahl = (t, eing) =>
   }<p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
     [-1, "Mauern"],
     [0, "Normal"],
+    [2, "Pressing"],
     [1, "Alle vor"],
   ])}${erklaerung(AUSRICHTUNG[t.aus])}<p>Einsatz</p>${knopfleiste("ein", t.ein, [
     [-1, "Brav"],
     [0, "Normal"],
+    [2, "Abgezockt"],
     [1, "Eisenhart"],
   ])}${erklaerung(EINSATZ[t.ein])}`;
 

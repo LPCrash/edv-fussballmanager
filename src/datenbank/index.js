@@ -8,6 +8,7 @@ import EREIGNISSE from "./ereignisse.json" with { type: "json" };
 import FANS from "./fans.json" with { type: "json" };
 import FINALE from "./finale.json" with { type: "json" };
 import FORMATIONEN from "./formationen.json" with { type: "json" };
+import SYSTEME from "./systeme.json" with { type: "json" };
 import JUGEND from "./jugend.json" with { type: "json" };
 import KADER from "./spieler.json" with { type: "json" };
 import KURZTEXTE from "./kurztexte.json" with { type: "json" };
@@ -64,6 +65,7 @@ export {
   SPIELWEISEN,
   SPONSOREN,
   STANDARDS,
+  SYSTEME,
   SZENEN,
   TESTSPIELE,
   TORZAEHLER,

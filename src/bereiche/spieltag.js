@@ -15,6 +15,7 @@ import {
   namensschild,
   raenge,
   scoutbericht,
+  systemwahl,
   sicher,
   taktikwahl,
   zeilentext,
@@ -31,6 +32,7 @@ import {
   starteEuropa,
   starteVerlaengerung,
 } from "../kern/europa.js";
+import { eingespieltImSpiel } from "../kern/eingespieltheit.js";
 import { bankspieler, ersetzeVerletzte, spieleMinute, starteSpieltag } from "../kern/spielberechnung.js";
 import { bankansicht, enthuelle, enthuelleAlles, fuehreAus, gezeigt, merkeStand } from "../kern/bank.js";
 import { platzansage } from "../kern/dorfplatz.js";
@@ -49,7 +51,7 @@ import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { VERLAENGERUNG } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
-import { halteAnsprache, rufe } from "../kern/rufe.js";
+import { halteAnsprache, merkeAnlass, rufe, waereFalsch } from "../kern/rufe.js";
 import { zufallszahl } from "../kern/helfer.js";
 import { anlass, leerlauf, schlusswort } from "../kern/leerlauf.js";
 import { kopfzuschauer, zuschauerspruch } from "../kern/zuschauer.js";
@@ -177,6 +179,7 @@ export function zeigeZeile(l) {
   zustand.partie.fresh = !!l.hu;
   const x = l.hu && l.ci != null && zustand.partie.d[l.g].s.find((q) => q.ci === l.ci);
   if (x) enthuelle(x, l);
+  if (l.hu) for (const q of zustand.partie.d[l.g].s) if (q.hu) merkeAnlass(q, l);
   if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
   /* „Zum Abpfiff“: Der Co-Trainer wechselt nach der Szene. Sonst entfällt die Frage, wenn der Verletzte
      ohnehin schon ausgewechselt werden soll. */
@@ -193,7 +196,8 @@ function fuerManager(f) {
   for (const g of P.hg) if (!P.d[g].aus) for (const x of P.d[g].s) if (x.hu) f(x, g);
 }
 
-const wechselnamen = ({ raus, rein }) => [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
+const wechselnamen = ({ raus, rein, f }) =>
+  f ? [`Umstellung auf ${f}`] : [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
 
 /** Die Szene ist vorbei, das Spiel unterbrochen: Jetzt kommen die vorgemerkten Wechsel. Wer zum Abpfiff
     springt, überlässt dem Co-Trainer die für Verletzte. */
@@ -553,17 +557,24 @@ function hoereAntwort(x, a) {
 function rufwahl(x) {
   if (x.tribuene)
     return '<h2>Rufe</h2><p class="r">Du sitzt auf der Tribüne. Von hier hört dich nur der Wurstverkäufer. Taktik und Wechsel gehen noch per Handzeichen.</p>';
+  const P = zustand.partie,
+    m = partieMit(x),
+    falsch = (k) => x.rufe > 0 && waereFalsch(m, x, k, P.sc[P.d.indexOf(m)], P.min);
   return `<h2>Rufe <small>noch ${x.rufe}</small></h2>${kachelleiste(
     "ruf",
     x.ruf && x.zuletzt,
     Object.entries(RUFE.rufe).map(([k, r]) => [
       k,
       r.name,
-      r.wirkung + (x.gerufen[k] ? '. <span class="gerufen">Zieht nicht mehr so</span>' : ""),
+      r.wirkung + (falsch(k)
+          ? '. <span class="gerufen">Jetzt ganz falsch!</span>'
+          : x.gerufen[k]
+            ? '. <span class="gerufen">Zieht nicht mehr so</span>'
+            : ""),
       !x.rufe,
     ]),
     "rufe",
-  )}<p class="dim erklaerung">Ein Ruf wirkt zwölf Minuten, ein neuer ersetzt ihn.</p>`;
+  )}<p class="dim erklaerung">Passt ein Ruf zu Spielstand, Minute und Taktik, gibt er Schub für etwa 7 bis 15 Minuten, mal mehr, mal weniger. Sonst bringt er wenig, und ganz falsch gerufen schadet er. Ein neuer ersetzt ihn.</p>`;
 }
 
 /** Auf der Trainerbank: was vorgemerkt ist und wann es gilt. */
@@ -574,6 +585,12 @@ function vorgemerkt(x, v) {
     wann = inDerKabine() ? "sobald du zurück zum Spiel gehst" : "bei der nächsten Unterbrechung";
   return `<div class="vorgemerkt" role="status"><p class="g">Vorgemerkt, gilt ${wann}:</p>${v.geplant.map((w) => `<p>${wechseltext(w, g, m.s.indexOf(x))}</p>`).join("") || "<p>Umstellung auf dem Platz</p>"}</div>`;
 }
+
+/** Unter den Systemen: was ein Wechsel bedeutet oder dass er vorgemerkt ist. */
+const systemhinweis = (x, v) =>
+  v.tac.f === x.tac.f
+    ? '<p class="dim erklaerung">Umstellen kostet keinen Wechsel. Die Prozente zeigen, wie gut das System heute sitzen würde.</p>'
+    : `<p class="g erklaerung" role="status">${v.tac.f} ist vorgemerkt, die Elf unten steht schon so.</p>`;
 
 const managerVon = (x) => zustand.spiel.hum.find((h) => h.club === x.ci);
 
@@ -594,7 +611,7 @@ function gegnerblick(x) {
       .join("")}</ul>`;
   /* Vor Version 0.2.10 unterbrochene Spiele kennen nur den letzten Stand */
   return erkannt
-    ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(erkannt)}.</p>`
+    ? `<p class="c">Co-Trainer: ${g} spielt ${erkannt.f ? erkannt.f + " " : ""}${beschreibeTaktik(erkannt)}.</p>`
     : zustand.partie.ratlos
       ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>`
       : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
@@ -704,7 +721,7 @@ export function zeichneSpieltag() {
       v = bankansicht(x);
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl({ ...x.tac, f: v.tac.f }, v.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +
@@ -787,7 +804,7 @@ export const aktionen = {
   ruf(k) {
     const x = zustand.partie.bench,
       m = partieMit(x),
-      a = rufe(m, x, k, zustand.partie.sc[zustand.partie.d.indexOf(m)]);
+      a = rufe(m, x, k, zustand.partie.sc[zustand.partie.d.indexOf(m)], zustand.partie.min);
     if (!a) return;
     x.zuletzt = x.tribuene ? null : k;
     x.echo = a.gut;

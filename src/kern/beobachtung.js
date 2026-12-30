@@ -7,7 +7,7 @@ import { istDran, naechstePartie } from "./europa.js";
 import { waehle, zufall } from "./helfer.js";
 import { blickDesCoTrainers, mitarbeiterAuf, trefferquote } from "./mitarbeiter.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
-import { beschreibeTaktik, planDesComputers, stammspielweise, ueberrasche } from "./spielweise.js";
+import { ALLE_VOR, AUSRICHTUNGEN, PRESSING, beschreibeTaktik, planDesComputers, stammspielweise, ueberrasche } from "./spielweise.js";
 
 /** So viel stärker spielt eine Mannschaft, deren Taktik die Schwachstelle trifft.
     Ein Systemwechsel kostet Eingespieltheit und bringt deshalb mehr. */
@@ -16,7 +16,7 @@ const TREFFER = 1.06,
 
 /** Schwachstellen, die es nur bei passender Taktik des Gegners gibt. */
 const NUR_WENN = {
-  konter: ({ aus }) => aus > 0,
+  konter: ({ aus }) => aus === ALLE_VOR || aus === PRESSING,
   spitzen: ({ f }) => FORMATIONEN[f][2] === 2,
 };
 
@@ -51,7 +51,7 @@ export function planeGegner(S) {
       ci,
       ...(passt ? { ...plan, s: meld.s } : mitSchwaeche(plan)),
       meld,
-      irrtum: mitSchwaeche({ f: ueblich.f, aus: waehle([-1, 0, 1]), sw: stammspielweise() }, meld.s),
+      irrtum: mitSchwaeche({ f: ueblich.f, aus: waehle(AUSRICHTUNGEN), sw: stammspielweise() }, meld.s),
       r: zufall(),
     };
   }
@@ -71,7 +71,7 @@ export function bericht(S, h) {
 export function trifft(tac, kennung) {
   const s = SCHWACHSTELLEN[kennung];
   if (!s) return false;
-  return s.systeme ? s.systeme.includes(tac.f) : s.aus ? tac.aus === s.aus : tac.ein === s.ein;
+  return s.systeme ? s.systeme.includes(tac.f) : s.aus ? s.aus.includes(tac.aus) : s.ein.includes(tac.ein);
 }
 
 /** Faktor auf alle Mannschaftsteile. */
@@ -80,7 +80,7 @@ export const planwirkung = (tac, kennung) =>
 
 /* ---------- Co-Trainer im Spiel ---------- */
 
-const gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus;
+const gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus && (a.f ?? b.f) === b.f && (a.ein ?? b.ein) === b.ein;
 
 /** Füllt einen Spruch des Co-Trainers: {n} sein Name, {g} der Gegner, {x} dessen Taktik in Worten. */
 function spruch(sorte, name, x, y, seite, sichtbar) {
@@ -99,8 +99,8 @@ export function beobachte(S, m, min) {
       y = m.s[1 - i];
     if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
     const neu = !!x.erkannt;
-    x.erkannt = { sw: y.tac.sw, aus: y.tac.aus };
-    (x.hinweise ??= []).push({ min, f: y.tac.f, ...x.erkannt });
+    x.erkannt = { f: y.tac.f, sw: y.tac.sw, aus: y.tac.aus, ein: y.tac.ein };
+    (x.hinweise ??= []).push({ min, ...x.erkannt });
     return [
       {
         min,
@@ -110,7 +110,7 @@ export function beobachte(S, m, min) {
         dauer: 2,
         hinweis: true,
         ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
-        kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null },
+        kurz: { t: `Co-Trainer: ${y.tac.f} ${beschreibeTaktik(y.tac)}`, teile: null },
       },
     ];
   });

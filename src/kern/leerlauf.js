@@ -1,5 +1,6 @@
 /* Leerlauf: Sprüche im Szenenfeld, solange nichts passiert. Sie kündigen nie eine Chance an und
    passen zu dem Spielstand, der gerade zu sehen ist. */
+import { ABGEZOCKT, ALLE_VOR, MAUERN, PRESSING } from "./spielweise.js";
 import { LEERLAUF } from "../datenbank/index.js";
 import { fanstufe } from "./fans.js";
 import { waehle, zufall } from "./helfer.js";
@@ -52,8 +53,10 @@ export function leerlauflagen({ m, stand, min, rd, finale }) {
         spaetvorn: d === 1 && ((min >= 80 && !verl) || min >= VERLAENGERUNG[1] - 10),
         deutlich: d >= 3,
         [x.tac.sw]: min >= 6,
-        vor: x.tac.aus > 0,
-        mauer: x.tac.aus < 0,
+        vor: x.tac.aus === ALLE_VOR,
+        pressing: x.tac.aus === PRESSING,
+        mauer: x.tac.aus === MAUERN,
+        schinden: x.tac.ein === ABGEZOCKT,
         unterzahl: leute.length < feld(y).length,
         platt: min >= 60 && leute.reduce((s, p) => s + p.fit, 0) < 60 * leute.length,
         heimvoll: !i && !m.neutral && fanstufe(x.c) === 4,

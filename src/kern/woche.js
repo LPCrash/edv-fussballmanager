@@ -19,7 +19,7 @@ import {
   spieltagszeilen,
 } from "./finanzen.js";
 import { letzteSpiele, neueEreigniswoche, zieheEreignis } from "./ereignisse.js";
-import { uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
+import { spielanteile, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
 import { erhole, vergissTraining } from "./training.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { neueMarktwoche } from "./transfers.js";
@@ -159,9 +159,9 @@ export function schliesseSpieltagAb(S, day) {
       const c = x.c,
         d = m.g[i] - m.g[1 - i],
         o = m.s[1 - i].c,
-        f = x.tac.f,
+        anteile = spielanteile(x),
         chef = x.hu && S.hum.find((q) => q.club === x.ci);
-      uebeImSpiel(c, f);
+      for (const f in anteile) uebeImSpiel(c, f, anteile[f]);
       vergissTraining(c);
       erhole(c, x.played, Math.sign(d));
       /* Nach der Erholung, damit der Einbruch bis zum nächsten Spiel anhält */
@@ -169,7 +169,7 @@ export function schliesseSpieltagAb(S, day) {
       zaehleTorflaute(x);
       const geuebt = [...(chef?.geuebt || []), ...verarbeiteErlebnisse(x, d, m.g[1 - i])];
       if (!chef) pendleUebung(c);
-      vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
+      vergissAndere(c, anteile, chef ? verlernfaktor(chef) : 1);
       if (!chef) return;
       arbeite(chef, c);
       delete chef.geuebt;
@@ -292,7 +292,7 @@ export function schliesseEuropawocheAb(S, d) {
   for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
   for (const x of d.flatMap((m) => m.s)) {
     vergissTraining(x.c);
-    if (x.tac) uebeImSpiel(x.c, x.tac.f);
+    if (x.tac) for (const [f, anteil] of Object.entries(spielanteile(x))) uebeImSpiel(x.c, f, anteil);
   }
   for (const m of d) {
     const w = siegerVon(m),

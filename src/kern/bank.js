@@ -4,6 +4,7 @@
    sonst verriete die Wartezeit, dass noch etwas kommt.
    `x.davor` ist der Stand vor der Minute: Die Bank zeigt nur, was auch schon zu sehen war. */
 import { istLuecke, platzVon } from "./aufstellung.js";
+import { stelleSystemUm } from "./gegnertrainer.js";
 import { bankspieler, wechsle } from "./spielberechnung.js";
 import { spielerVon } from "./spieler.js";
 
@@ -39,9 +40,15 @@ export function gezeigt(x) {
   return { ...x, ...rest, c: { ...x.c, pl } };
 }
 
-/** Ein Tausch der Kennungen `a` und `b`. Liefert { raus, rein } bei einem Wechsel, sonst `true`, oder
+/** Ein vorgemerkter Schritt: der Tausch zweier Kennungen [a, b] oder ein neues System { f }. Liefert { raus, rein } bei einem Wechsel, { f } bei einem neuen System, sonst `true`, oder
     `false`, wenn er nicht geht, etwa weil einer inzwischen Rot gesehen hat. */
-function tausche(x, [a, b]) {
+function tausche(x, t) {
+  if (t.f) {
+    const vorher = x.tac.f;
+    stelleSystemUm(x, t.f);
+    return vorher === t.f || { f: t.f };
+  }
+  const [a, b] = t;
   const i = platzVon(x.xi, a),
     j = platzVon(x.xi, b);
   /* Wo eine Lücke war, steht jetzt jemand */
@@ -60,25 +67,32 @@ function tausche(x, [a, b]) {
 }
 
 /** Die Mannschaft, wie sie nach den vorgemerkten Tauschen steht. Nur zum Anzeigen: Änderungen daran gehen
-    verloren. `geplant` sind die vorgemerkten Wechsel als { raus, rein }. */
+    verloren. `geplant` sind die vorgemerkten Wechsel als { raus, rein } und Systemwechsel als { f }. */
 export function bankansicht(x) {
   const q = gezeigt(x),
     v = { ...q, xi: [...q.xi], off: [...q.off], on: [...q.on], played: new Set(q.played) };
-  v.geplant = (x.vor || []).map((t) => tausche(v, t)).filter((w) => w.rein);
+  v.geplant = (x.vor || []).map((t) => tausche(v, t)).filter((w) => w.rein || w.f);
   return v;
 }
 
 /** Merkt einen Tausch vor. */
 export const merkeVor = (x, a, b) => (x.vor ??= []).push([a, b]);
 
-/** Führt alles Vorgemerkte aus. Liefert die Wechsel als { raus, rein }; `geplatzt` steht dabei, wenn der
+/** Merkt ein neues System vor. Wer mehrere hintereinander antippt, bekommt nur das letzte. */
+export function merkeSystemVor(x, f) {
+  if (x.vor?.at(-1)?.f) x.vor.pop();
+  if (bankansicht(x).tac.f !== f) (x.vor ??= []).push({ f });
+  if (!x.vor?.length) delete x.vor;
+}
+
+/** Führt alles Vorgemerkte aus. Liefert die Wechsel als { raus, rein }, neue Systeme als { f }; `geplatzt` steht dabei, wenn der
     Spieler schon vom Platz geflogen ist. */
 export function fuehreAus(x) {
   const vor = x.vor || [];
   delete x.vor;
   return vor.flatMap((t) => {
     const w = tausche(x, t);
-    if (w) return w.rein ? [w] : [];
+    if (w) return w.rein || w.f ? [w] : [];
     /* Ein Wechsel für jemanden, der Rot gesehen hat */
     const rot = t.find((id) => x.off.includes(id) && spielerVon(x.c, id)?.red),
       rein = bankspieler(x).find((p) => t.includes(p.id));

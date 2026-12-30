@@ -5,7 +5,7 @@ import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
 import { ergaenzeTitel } from "./schrank.js";
 import { besteElf } from "./aufstellung.js";
-import { neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
+import { ergaenzeSysteme, neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { kartenImSommer } from "./karten.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
@@ -381,6 +381,7 @@ export function aktualisiereSpielstand(S) {
   if (S.v < 11) verteileTalent(S);
   if (S.v < 12) aufVersion12(S);
   S.v = Math.max(S.v, 12);
+  S.clubs.forEach(ergaenzeSysteme);
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);
   return S;

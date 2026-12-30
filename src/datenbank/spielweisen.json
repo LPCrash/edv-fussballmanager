@@ -3,24 +3,40 @@
     "name": "Kurzpass",
     "text": "mit Kurzpässen",
     "schlaegt": "lang",
-    "wirkung": "Weniger, aber bessere Chancen. Sitzt das System unter 50 %, geht viel daneben."
+    "wirkung": "Weniger, aber bessere Chancen. Pressing stört das. Sitzt das System unter 50 %, geht viel daneben.",
+    "systeme": [
+      "3-5-2",
+      "4-5-1"
+    ]
   },
   "flug": {
     "name": "Flügel",
     "text": "über die Flügel",
     "schlaegt": "kurz",
-    "wirkung": "Mehr Chancen und viele Kopfbälle. Kopfballungeheuer lieben das."
+    "wirkung": "Mehr Chancen und viele Kopfbälle. Kopfballungeheuer lieben das.",
+    "systeme": [
+      "4-3-3",
+      "3-4-3"
+    ]
   },
   "konter": {
     "name": "Konter",
     "text": "auf Konter",
     "schlaegt": "flug",
-    "wirkung": "Stark, wenn der Gegner „Alle vor“ spielt. Gegen „Mauern“ gibt es nichts zu kontern."
+    "wirkung": "Stark, wenn der Gegner „Alle vor“ spielt oder presst. Gegen „Mauern“ gibt es nichts zu kontern.",
+    "systeme": [
+      "5-3-2",
+      "5-4-1"
+    ]
   },
   "lang": {
     "name": "Lang und weit",
     "text": "lang und weit",
     "schlaegt": "konter",
-    "wirkung": "Schont die Beine, trifft aber schlechter. Der Ball sieht mehr vom Himmel als vom Rasen."
+    "wirkung": "Schont die Beine und überspielt Pressing, trifft aber schlechter. Der Ball sieht mehr vom Himmel als vom Rasen.",
+    "systeme": [
+      "4-4-2",
+      "4-2-4"
+    ]
   }
 }

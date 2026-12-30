@@ -200,6 +200,16 @@
       "{v} drängt, aber {g} steht gut sortiert.",
       "Der Torwart von {v} steht fast am Mittelkreis."
     ],
+    "pressing": [
+      "{v} läuft {g} an. Sogar der Zeugwart presst mit.",
+      "{g} kommt hinten kaum raus. {v} steht schon da.",
+      "{v} jagt den Ball wie der Hund den Postboten."
+    ],
+    "schinden": [
+      "{b} bindet sich die Schuhe. Zum dritten Mal.",
+      "{v} lässt sich beim Einwurf Zeit. Viel Zeit.",
+      "{b} fällt, rollt und schaut, ob der Schiri schaut."
+    ],
     "mauer": [
       "{v} steht hinten drin. Mit Möbeln.",
       "{v} hat die Zugbrücke hochgezogen.",

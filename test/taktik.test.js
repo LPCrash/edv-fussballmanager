@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import { MITARBEITER, RUFE, SPIELTEXTE, SPIELWEISEN } from "../src/datenbank/index.js";
 import { beobachte, bericht, planeGegner } from "../src/kern/beobachtung.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
-import { RUFE_PRO_SPIEL, halteAnsprache, rufe, stimmwirkung, verhalle } from "../src/kern/rufe.js";
+import { denkeNach } from "../src/kern/gegnertrainer.js";
+import { RUFE_PRO_SPIEL, halteAnsprache, merkeAnlass, rufe, stimmwirkung, verhalle, waereFalsch } from "../src/kern/rufe.js";
 import { mannschaftswerte, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
-import { chancenfaktor, mittelGegen, planDesComputers, reagiere } from "../src/kern/spielweise.js";
+import { chancenfaktor, mittelGegen, planDesComputers } from "../src/kern/spielweise.js";
 
 function partie() {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]);
@@ -32,9 +33,9 @@ test("Jede Spielweise schlägt genau eine andere und wird von einer geschlagen",
 test("Konter lebt von „Alle vor“, Kurzpass von Eingespieltheit", () => {
   const { x, y } = partie(),
     chancen = (aus) =>
-      chancenfaktor({ ...x, tac: { sw: "konter", aus: 0 } }, { ...y, tac: { sw: "kurz", aus } }),
+      chancenfaktor({ ...x, tac: { sw: "konter", aus: 0 } }, { ...y, tac: { sw: "kurz", aus, ein: 0 } }),
     normal = (aus) =>
-      chancenfaktor({ ...x, tac: { sw: "kurz", aus: 0 } }, { ...y, tac: { sw: "kurz", aus } });
+      chancenfaktor({ ...x, tac: { sw: "kurz", aus: 0 } }, { ...y, tac: { sw: "kurz", aus, ein: 0 } });
   assert.ok(
     chancen(1) / normal(1) > chancen(0) / normal(0) && chancen(0) / normal(0) > chancen(-1) / normal(-1),
   );
@@ -50,7 +51,7 @@ test("Computervereine planen und reagieren auf den Spielstand", () => {
   assert.ok(SPIELWEISEN[plan.sw] && [-1, 0, 1].includes(plan.aus));
   x.tac.sw = "kurz";
   y.tac = { ...y.tac, sw: "lang", aus: 0 };
-  reagiere(y, x, -1);
+  for (let n = 0; n < 50; n++) denkeNach(y, x, -1, 70, () => 0);
   assert.deepEqual([y.tac.aus, y.tac.sw], [1, "flug"]);
 });
 
@@ -119,11 +120,13 @@ test("Der Co-Trainer erkennt die Taktik irgendwann, der bessere früher", () => 
 });
 
 test("„Hinten dicht!“ senkt die Chancen beider Seiten, die des Gegners stärker", () => {
-  const { m, x } = partie();
+  const { m, i, x } = partie();
+  m.g[i] = 1;
+  x.tac.aus = 0;
   for (const rest of [1, 0.5]) {
     rufe(m, x, "dicht");
-    assert.ok(Math.abs(x.ruf.chancen - (1 - 0.25 * rest)) < 1e-9);
-    assert.ok(Math.abs(x.ruf.gegner - (1 - 0.3 * rest)) < 1e-9);
+    assert.ok(x.ruf.chancen < 1 && x.ruf.chancen >= 1 - 0.25 * 1.3 * rest);
+    assert.ok(x.ruf.gegner < x.ruf.chancen);
   }
   /* Hundert Spiele lang ruft einer dauernd, der andere nie */
   const schuesse = (gegner) => {
@@ -147,13 +150,18 @@ test("Für jede Lage gibt es passende Antworten auf Rufe", () => {
   for (const k of Object.keys(RUFE.rufe))
     for (const d of [-2, -1, 0, 1, 2])
       for (const [s, neutral] of [[0], [1], [0, true]])
-        for (let n = 0; n < 12; n++) {
+        for (let n = 0; n < 20; n++) {
           const { m, x } = partie();
+          x.tac.aus = [-1, 0, 1, 2][n % 4];
+          x.tac.sw = n % 3 ? "flug" : "kurz";
+          for (const p of x.c.pl) p.fit = n % 5 ? 90 : 50;
+          x.c.fan = [10, 60, 90][n % 3];
+          x.anlass = n % 2 ? { aerger: 79, gegentor: 78 } : { schuss: 29 };
           m.s = s === m.s.indexOf(x) ? m.s : [...m.s].reverse();
           m.g = s ? [2, 2 + d] : [2 + d, 2];
           m.neutral = neutral;
           for (let mal = 1; mal <= RUFE_PRO_SPIEL; mal++) {
-            const a = rufe(m, x, k);
+            const a = rufe(m, x, k, m.g, n % 2 ? 80 : 30);
             if (x.tribuene) break;
             assert.ok(a.t && !/undefined/.test(a.t), `${k} ${d} ${s}`);
             const schluessel = Object.keys(SPIELTEXTE).filter(
@@ -176,13 +184,44 @@ test("Für jede Lage gibt es passende Antworten auf Rufe", () => {
   assert.deepEqual(alle.filter((q) => !erreicht.has(q)), [], "Texte, die nie zu sehen sind");
 });
 
-test("„Schießt doch mal!“: Vorteil und Nachteil halbieren sich beim Wiederholen", () => {
-  const { m, x } = partie();
-  for (const rest of [1, 0.5, 0.25]) {
-    rufe(m, x, "schiesst");
-    assert.ok(Math.abs(x.ruf.chancen - (1 + 0.35 * rest)) < 1e-9);
-    assert.ok(Math.abs(x.ruf.treffer - (1 - 0.15 * rest)) < 1e-9);
+test("Ein Ruf wirkt nicht jedes Mal gleich stark und gleich lang", () => {
+  const kraft = new Set(),
+    dauer = new Set();
+  for (let n = 0; n < 60; n++) {
+    const { m, i, x } = partie();
+    m.g[1 - i] = 1;
+    x.tac.aus = 0;
+    rufe(m, x, "auf");
+    assert.ok(x.ruf.kraft >= 0.7 * 0.12 - 1e-9 && x.ruf.kraft <= 1.3 * 0.12 + 1e-9, `${x.ruf.kraft}`);
+    assert.ok(x.ruf.rest >= 7 && x.ruf.rest <= 15);
+    kraft.add(x.ruf.kraft);
+    dauer.add(x.ruf.rest);
   }
+  assert.ok(kraft.size > 30 && dauer.size > 5);
+});
+
+test("Rufe müssen zu Spielstand, Minute und Taktik passen", () => {
+  const schnitt = (k, d, tac, min) => {
+    let summe = 0;
+    for (let n = 0; n < 40; n++) {
+      const { m, i, x } = partie();
+      m.g[i] = 3 + d;
+      m.g[1 - i] = 3;
+      Object.assign(x.tac, { aus: 0, sw: "flug" }, tac);
+      for (const p of x.c.pl) p.fit = tac.fit ?? 90;
+      rufe(m, x, k, m.g, min);
+      summe += k === "dicht" ? 1 - x.ruf.gegner : x.ruf.kraft;
+    }
+    return summe / 40;
+  };
+  assert.ok(schnitt("auf", -1, { aus: 1 }, 80) > schnitt("auf", -1, { aus: -1 }, 30));
+  assert.equal(schnitt("auf", 1, {}, 30), 0, "Verpufft");
+  assert.ok(schnitt("auf", 1, {}, 80) < 0, "Bei später Führung ganz falsch");
+  assert.ok(schnitt("dicht", 1, { aus: -1 }, 80) > schnitt("dicht", 1, { aus: 2 }, 30));
+  assert.equal(schnitt("dicht", 1, { aus: 1 }, 80), 0, "Mit „Alle vor“ ist hinten nichts dicht");
+  assert.ok(schnitt("ruhig", -1, {}, 80) < 0);
+  assert.ok(schnitt("lauft", 0, { aus: 2 }, 30) > schnitt("lauft", 0, {}, 30));
+  assert.ok(schnitt("lauft", 0, { fit: 50 }, 80) < 0, "Müde Beine laufen nicht schneller");
 });
 
 test("Rufe hängen von der Lage ab, nutzen sich ab und sind begrenzt", () => {
@@ -199,15 +238,49 @@ test("Rufe hängen von der Lage ab, nutzen sich ab und sind begrenzt", () => {
   assert.equal(wirkung("auf", 1, 0)[0], 1);
   assert.ok(wirkung("ruhig", 1, 0)[0] > 1);
   assert.equal(wirkung("ruhig", 0, 1)[0], 1);
+  assert.ok(wirkung("ruhig", 0, 2)[0] < 1, "Komplett falsch schadet");
 
   const { m, x } = partie(),
     fit = () => x.c.pl.filter((p) => x.xi.includes(p.id)).reduce((s, p) => s + p.fit, 0),
     vorher = fit();
   rufe(m, x, "lauft");
-  for (let min = 1; min <= 12; min++) verhalle(x, min);
-  assert.ok(!x.ruf && fit() < vorher, "Die Rechnung kommt nach zwölf Minuten");
+  for (let min = 1; min <= 15; min++) verhalle(x, min);
+  assert.ok(!x.ruf && fit() < vorher, "Die Rechnung kommt, wenn der Ruf verhallt");
   for (let n = 1; n < RUFE_PRO_SPIEL; n++) assert.ok(rufe(m, x, "ruhig"));
   assert.equal(rufe(m, x, "auf"), null);
+});
+
+test("„Schiri, Brille!“ braucht einen Anlass", () => {
+  const probe = (gast, anlass, mal = 0) => {
+    let tribuene = 0,
+      kraft = 0,
+      karten = 0,
+      da = 0;
+    for (let n = 0; n < 150; n++) {
+      const { m, x } = partie();
+      m.s = [x, m.s.find((q) => q !== x)];
+      if (gast) m.s.reverse();
+      x.gerufen.schiri = mal;
+      if (anlass) merkeAnlass(x, { min: 40, ci: x.ci, k: "y", wen: x.xi[3] });
+      assert.equal(waereFalsch(m, x, "schiri", m.g, 43), (gast && !anlass) || mal > 0);
+      rufe(m, x, "schiri", m.g, 43);
+      if (x.tribuene) tribuene++;
+      else {
+        da++;
+        kraft += x.ruf.kraft;
+        karten += x.ruf.karten;
+      }
+    }
+    return { tribuene: tribuene / 150, kraft: kraft / da, karten: karten / da };
+  };
+  const passend = probe(false, true),
+    halb = probe(false, false),
+    falsch = probe(true, false);
+  assert.ok(passend.tribuene < halb.tribuene && halb.tribuene < falsch.tribuene);
+  assert.ok(passend.kraft > halb.kraft && halb.kraft > 0 && falsch.kraft < 0);
+  assert.ok(passend.karten < 1 && falsch.karten > 1);
+  assert.ok(probe(true, true).kraft < passend.kraft, "Auswärts ist der Schub kleiner");
+  assert.ok(probe(false, true, 1).kraft < 0, "Beim zweiten Mal ist er beleidigt");
 });
 
 test("Auf der Tribüne sind alle Rufe weg", () => {

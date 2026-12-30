@@ -1,5 +1,6 @@
 /* Torszenen: welche Szene gespielt wird und welche Texte dazu passen.
    Ob ein Tor fällt, entscheidet allein die Spielberechnung. */
+import { ABGEZOCKT, ALLE_VOR, MAUERN, PRESSING } from "./spielweise.js";
 import { SPIELTEXTE, SZENEN } from "../datenbank/index.js";
 import { waehle, zufall } from "./helfer.js";
 import { neulich, waehleFrisch } from "./spieltexte.js";
@@ -102,8 +103,10 @@ export function lagenVon({ x, y, stand: [e, g], min, pokal, finale, europa, reis
     kurz: x.tac.sw === "kurz",
     flug: x.tac.sw === "flug",
     langeweise: x.tac.sw === "lang",
-    vor: x.tac.aus > 0,
-    mauer: x.tac.aus < 0,
+    vor: x.tac.aus === ALLE_VOR,
+    pressing: x.tac.aus === PRESSING,
+    mauer: x.tac.aus === MAUERN,
+    schinden: x.tac.ein === ABGEZOCKT,
     tod: a?.t === "tod",
     diva: a?.t === "diva",
     joker: !!a && x.on.includes(a.id),
@@ -178,11 +181,13 @@ export const waehleFehlalarm = (tac, anlaesse) =>
 const UMSCHALTEN = 0.35,
   /** … und wie viel öfter, wenn man auf Konter lauert oder der Gegner alle nach vorn wirft. */
   LAUERT = 0.25,
-  ALLE_VOR = 0.25;
+  LEER_HINTEN = 0.25,
+  /** … oder man früh stört. */
+  GESTOERT = 0.2;
 
 /** Kippt die Szene von `y` zu `x`? Zahl und Güte der Chancen ändern sich dadurch nicht. */
 export const kippt = (x, y) =>
-  zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus > 0 ? ALLE_VOR : 0);
+  zufall() < UMSCHALTEN + (x.tac.sw === "konter" ? LAUERT : 0) + (y.tac.aus === ALLE_VOR ? LEER_HINTEN : 0) + (x.tac.aus === PRESSING ? GESTOERT : 0);
 
 /** Der Angriff, mit dem alles anfängt. Er sieht aus wie jeder andere: mal nur der Aufbau, mal samt
     Chance. Nach einer Standardsituation gehört die Chance immer dazu. */
@@ -197,7 +202,8 @@ export const abwurftext = (sichtbar) => waehleFrisch(SZENEN.umschalten.abwurf, s
 /** Vorlage für den Moment, in dem `x` den Ball gewinnt. */
 export function umschalttext(x, y, mitChance, sichtbar) {
   const u = SZENEN.umschalten,
-    taktik = [...(y.tac.aus > 0 ? u.allevor : []), ...(x.tac.sw === "konter" ? u.lauer : [])];
+    taktik = [...(y.tac.aus === ALLE_VOR ? u.allevor : []),
+      ...(x.tac.aus === PRESSING ? u.pressing : []), ...(x.tac.sw === "konter" ? u.lauer : [])];
   return waehleFrisch(
     taktik.length && zufall() < LAGE ? taktik : mitChance ? u.chance : u.aufbau,
     sichtbar,

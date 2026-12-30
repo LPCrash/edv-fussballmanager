@@ -248,17 +248,85 @@
     "Der Block von {v} fordert im Chor einen Sehtest. {b} dirigiert.",
     "Halb der Platz lacht, der Block von {v} tobt. {b} ist hellwach."
   ],
-  "rufschirigutnochmal": [
-    "Wieder die Brille! Der Block von {v} hat inzwischen eine zweite Strophe.",
-    "Der Schiri putzt sich demonstrativ die Augen. Die Fans von {v} toben noch einmal."
+  "rufaufgut": [
+    "{b} klatscht so laut, dass die Tauben vom Dach fliegen.",
+    "Durch {v} geht ein Ruck. {b} sucht noch, woher er kam."
   ],
-  "rufschirimattnochmal": [
-    "Ein paar Fans von {v} pfeifen noch mit. Einer mit der Trillerpfeife.",
-    "Die Fans von {v} schimpfen aus Gewohnheit mit. Der Schiri zuckt die Schultern."
+  "rufaufmatt": [
+    "{b} hebt die Hand. Verstanden hat er die Hälfte.",
+    "{v} rückt etwas auf. Vorsichtig, wie auf Glatteis."
   ],
-  "rufschirinixnochmal": [
-    "Den Witz kennen die Fans schon. {b} auch.",
-    "Der Schiri trägt jetzt wirklich eine Brille. Der Spruch ist damit durch."
+  "rufaufnix": [
+    "{b} schaut kurz herüber und trabt weiter.",
+    "„Auf geht’s“, denkt sich {v}, und bleibt, wo es ist."
+  ],
+  "rufruhiggut": [
+    "{b} spielt den Ball quer, zurück und wieder quer. Der Gegner gähnt.",
+    "{v} wird ganz ruhig. Nur der Trainer schwitzt."
+  ],
+  "rufruhignix": [
+    "{b} hört „Ruhig!“ und wird davon nervös.",
+    "Ruhe bewahren? {v} hat gerade keine übrig."
+  ],
+  "rufschiesstmatt": [
+    "{b} schießt. Der Eckfahne geht es den Umständen entsprechend.",
+    "{v} probiert es ab und zu. Mehr aus Höflichkeit."
+  ],
+  "rufschiesstnix": [
+    "{b} würde ja gern schießen. Von hier sieht er das Tor nicht mal.",
+    "„Womit und wohin?“, fragt {b}."
+  ],
+  "rufdichtgut": [
+    "{v} zieht hinten die Rollläden runter.",
+    "{b} zählt die Mitspieler im Strafraum. Es sind alle da."
+  ],
+  "rufdichtmatt": [
+    "{v} macht hinten halb zu. Durch die andere Hälfte zieht es.",
+    "{b} läuft zurück, aber nicht alle laufen mit."
+  ],
+  "rufdichtnix": [
+    "Hinten dicht? {b} zeigt auf die Taktiktafel. Da stand etwas anderes.",
+    "{v} hätte dafür hinten jemanden gebraucht."
+  ],
+  "ruflauftmatt": [
+    "{v} läuft ein bisschen schneller. Ein bisschen.",
+    "{b} joggt. Von der Bank sieht es aus wie Rennen."
+  ],
+  "ruflauftnix": [
+    "{b} würde ja laufen, aber die Beine sind schon in der Kabine.",
+    "{v} pfeift aus dem letzten Loch. Schneller geht nicht."
+  ],
+  "rufschirimatt": [
+    "Ein paar Fans von {v} rufen mit. Der Rest isst Wurst.",
+    "Müdes Gemurmel im Block von {v}. Der Schiri hört gar nicht hin."
+  ],
+  "rufaufschlecht": [
+    "{v} führt und rennt plötzlich kopflos nach vorn. {b} rennt mit, hinten winkt keiner mehr.",
+    "{b} versteht „alle nach vorn“. Hinten wird es sehr übersichtlich."
+  ],
+  "rufruhigschlecht": [
+    "Ruhig? {v} liegt hinten! {b} setzt sich kurz hin.",
+    "{b} fragt, ob das Spiel schon verloren gegeben ist. Die Köpfe von {v} hängen."
+  ],
+  "rufschiesstschlecht": [
+    "{b} schießt aus der eigenen Hälfte. Der Gegner bedankt sich für den Ball.",
+    "{v} mauert und soll schießen. {b} trifft den eigenen Mitspieler."
+  ],
+  "rufdichtschlecht": [
+    "Die einen laufen vor, die anderen zurück. {v} trifft sich in der Mitte und schimpft.",
+    "{b} dreht um, stoppt, dreht wieder um. {v} weiß nicht mehr, wohin."
+  ],
+  "ruflauftschlecht": [
+    "{b} läuft drei Meter und hält sich die Seite. {v} ist völlig platt.",
+    "„Lauf doch selber!“, japst {b}. Bei {v} geht gar nichts mehr."
+  ],
+  "rufschirischlecht": [
+    "Der Schiri hat es gehört und poliert die Karten. {b} hält sich die Hände vors Gesicht.",
+    "Dafür gab es nun wirklich keinen Grund. Der Schiri schaut {v} jetzt sehr genau zu."
+  ],
+  "rufschirischlechtnochmal": [
+    "Den Witz kennt der Schiri schon. Er notiert ihn trotzdem.",
+    "Der Schiri trägt jetzt wirklich eine Brille und sieht jedes Foul von {v}."
   ],
   "ruftribuene": [
     "Der Schiri hat sehr gute Ohren. Der Trainer von {v} muss auf die Tribüne. Dort gibt es wenigstens Wurst."

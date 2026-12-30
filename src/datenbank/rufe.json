@@ -1,11 +1,11 @@
 {
   "rufe": {
-    "auf": { "name": "Auf geht’s!", "wirkung": "Hilft bei Rückstand" },
-    "ruhig": { "name": "Ruhig, Männer!", "wirkung": "Hilft bei knapper Führung, weniger Karten" },
-    "schiesst": { "name": "Schießt doch mal!", "wirkung": "Mehr, aber schlechtere Schüsse" },
-    "dicht": { "name": "Hinten dicht!", "wirkung": "Weniger Chancen, vor allem für den Gegner" },
-    "lauft": { "name": "Lauft, ihr Graupen!", "wirkung": "Am stärksten, kostet Fitness und Form" },
-    "schiri": { "name": "Schiri, Brille!", "wirkung": "Weckt die Kurve, vor allem daheim. Tribünengefahr!" }
+    "auf": { "name": "Auf geht’s!", "wirkung": "Bei Rückstand, am besten gleich nach einem Gegentor" },
+    "ruhig": { "name": "Ruhig, Männer!", "wirkung": "Bei knapper Führung oder vielen Verwarnten" },
+    "schiesst": { "name": "Schießt doch mal!", "wirkung": "Wenn lange nichts aufs Tor kam. Mehr, aber schlechtere Schüsse" },
+    "dicht": { "name": "Hinten dicht!", "wirkung": "Bei Führung, vor allem spät und mit „Mauern“" },
+    "lauft": { "name": "Lauft, ihr Graupen!", "wirkung": "Mit frischen Beinen, am besten mit „Pressing“. Kostet danach Kraft" },
+    "schiri": { "name": "Schiri, Brille!", "wirkung": "Kurz nach einer Karte oder einem Elfmeter gegen dich. Tribünengefahr!" }
   },
   "ansprachen": {
     "loben": { "name": "Loben", "wirkung": "Für knappe Führungen und tapfere Außenseiter" },

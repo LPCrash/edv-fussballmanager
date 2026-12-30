@@ -1168,6 +1168,13 @@ input[type="range"] {
 .on .gerufen {
   color: inherit;
 }
+.systeme .row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.systeme .row > button {
+  padding-inline: 2px;
+}
 .erklaerung {
   margin-bottom: 10px;
 }
@@ -3369,7 +3376,58 @@ button.breit {
       4,
       5,
       1
+    ],
+    "3-4-3": [
+      3,
+      4,
+      3
+    ],
+    "5-4-1": [
+      5,
+      4,
+      1
+    ],
+    "4-2-4": [
+      4,
+      2,
+      4
     ]
+  };
+
+  // src/datenbank/systeme.json
+  var systeme_default = {
+    "4-4-2": {
+      schlaegt: ["5-4-1", "4-2-4"],
+      wirkung: "Der Klassiker: keine Schwäche, keine Überraschung."
+    },
+    "4-3-3": {
+      schlaegt: ["3-5-2", "5-4-1"],
+      wirkung: "Vorn gefährlich, hinten etwas offener."
+    },
+    "3-5-2": {
+      schlaegt: ["4-4-2", "5-3-2"],
+      wirkung: "Mittelfeld voll, Abwehr dünn. Mehr Chancen für dich, bessere für den Gegner."
+    },
+    "5-3-2": {
+      schlaegt: ["4-3-3", "3-4-3"],
+      wirkung: "Hinten steht ein Bus, vorn fehlt manchmal der Fahrer."
+    },
+    "4-5-1": {
+      schlaegt: ["4-3-3", "3-4-3"],
+      wirkung: "Beherrscht das Mittelfeld und lässt wenig zu. Vorn ist einer sehr allein."
+    },
+    "3-4-3": {
+      schlaegt: ["4-4-2", "3-5-2"],
+      wirkung: "Viele Tore, leider auf beiden Seiten."
+    },
+    "5-4-1": {
+      schlaegt: ["4-5-1", "4-2-4"],
+      wirkung: "Neun Mann hinter dem Ball. Schön ist das nicht, dicht schon."
+    },
+    "4-2-4": {
+      schlaegt: ["5-3-2", "4-5-1"],
+      wirkung: "Vier Stürmer, kaum Mittelfeld. Für Verzweifelte und Verrückte."
+    }
   };
 
   // src/datenbank/jugend.json
@@ -5613,9 +5671,10 @@ button.breit {
   var schwachstellen_default = {
     fluegel: {
       text: "Auf den Außenbahnen ist so viel Platz, da könnte man zelten.",
-      rat: "4-3-3",
+      rat: "4-3-3 oder 3-4-3",
       systeme: [
-        "4-3-3"
+        "4-3-3",
+        "3-4-3"
       ]
     },
     mitte: {
@@ -5628,9 +5687,10 @@ button.breit {
     },
     spitzen: {
       text: "Vorne läuft alles über zwei Stürmer, die ungern Gesellschaft haben.",
-      rat: "5-3-2",
+      rat: "5-3-2 oder 5-4-1",
       systeme: [
-        "5-3-2"
+        "5-3-2",
+        "5-4-1"
       ]
     },
     abwehr: {
@@ -6309,25 +6369,41 @@ button.breit {
       name: "Kurzpass",
       text: "mit Kurzpässen",
       schlaegt: "lang",
-      wirkung: "Weniger, aber bessere Chancen. Sitzt das System unter 50 %, geht viel daneben."
+      wirkung: "Weniger, aber bessere Chancen. Sitzt das System unter 50 %, geht viel daneben.",
+      systeme: [
+        "3-5-2",
+        "4-5-1"
+      ]
     },
     flug: {
       name: "Flügel",
       text: "über die Flügel",
       schlaegt: "kurz",
-      wirkung: "Mehr Chancen und viele Kopfbälle. Kopfballungeheuer lieben das."
+      wirkung: "Mehr Chancen und viele Kopfbälle. Kopfballungeheuer lieben das.",
+      systeme: [
+        "4-3-3",
+        "3-4-3"
+      ]
     },
     konter: {
       name: "Konter",
       text: "auf Konter",
       schlaegt: "flug",
-      wirkung: "Stark, wenn der Gegner „Alle vor“ spielt. Gegen „Mauern“ gibt es nichts zu kontern."
+      wirkung: "Stark, wenn der Gegner „Alle vor“ spielt. Gegen „Mauern“ gibt es nichts zu kontern.",
+      systeme: [
+        "5-3-2",
+        "5-4-1"
+      ]
     },
     lang: {
       name: "Lang und weit",
       text: "lang und weit",
       schlaegt: "konter",
-      wirkung: "Schont die Beine, trifft aber schlechter. Der Ball sieht mehr vom Himmel als vom Rasen."
+      wirkung: "Schont die Beine, trifft aber schlechter. Der Ball sieht mehr vom Himmel als vom Rasen.",
+      systeme: [
+        "4-4-2",
+        "4-2-4"
+      ]
     }
   };
 
@@ -9409,17 +9485,25 @@ button.breit {
   var VERLUST_ZUGANG = 4;
   var VERLUST_STAMM = 3;
   var WIRKUNG = 2e-3;
-  var UEBLICH = ["4-4-2", "4-4-2", "4-3-3", "3-5-2", "5-3-2"];
+  var UEBLICH = ["4-4-2", "4-4-2", "4-4-2", "4-3-3", "4-3-3", "3-5-2", "3-5-2", "5-3-2", "5-3-2", "4-5-1", "3-4-3", "5-4-1"];
   var stammsystem = () => waehle(UEBLICH);
   var neueEingespieltheit = (stamm, wert) => Object.fromEntries(Object.keys(formationen_default).map((f) => [f, f === stamm ? wert : zufallszahl(25, 40)]));
   var eingespieltheit = (c, f = c.tac.f) => c.eing[f];
+  var eingespieltImSpiel = (c, f) => Math.max(c.eing[f], (c.eing[f] + c.eing[c.tac.f]) / 2);
+  function ergaenzeSysteme(c) {
+    for (const f in formationen_default) c.eing[f] ??= zufallszahl(25, 40);
+  }
   var wirkung = (wert) => 1 + (wert - 50) * WIRKUNG;
   var lerne = (c, f, anteil) => c.eing[f] = +(c.eing[f] + (100 - c.eing[f]) * anteil).toFixed(1);
   var verlerne = (c, f, v) => c.eing[f] = +begrenze(c.eing[f] - v, Math.min(UNTERGRENZE, c.eing[f]), 100).toFixed(1);
-  var uebeImSpiel = (c, f) => lerne(c, f, LERNEN_SPIEL);
+  var uebeImSpiel = (c, f, anteil = 1) => lerne(c, f, LERNEN_SPIEL * anteil);
+  function spielanteile({ zeit, tac }) {
+    const alle2 = Object.entries(zeit || {}), summe2 = alle2.reduce((s, [, n]) => s + n, 0);
+    return summe2 ? Object.fromEntries(alle2.map(([f, n]) => [f, n / summe2])) : { [tac.f]: 1 };
+  }
   var uebeAnDerTafel = (c, f, kraft = 1) => lerne(c, f, LERNEN_TAFEL * kraft);
-  function vergissAndere(c, gespielt, faktor = 1) {
-    for (const f in c.eing) if (f !== gespielt) verlerne(c, f, VERLERNEN * faktor);
+  function vergissAndere(c, anteile, faktor = 1) {
+    for (const f in c.eing) if (!(anteile[f] >= 1)) verlerne(c, f, VERLERNEN * faktor * (1 - (anteile[f] || 0)));
   }
   function sommerpause(c) {
     for (const f in c.eing) verlerne(c, f, SOMMERPAUSE);
@@ -9593,10 +9677,14 @@ button.breit {
     ..."M".repeat(formationen_default[f][1]),
     ..."S".repeat(formationen_default[f][2])
   ];
-  function besteElf(c, konto2) {
-    const sl = positionenIn(c.tac.f), teile = [...new Set(sl)], platz = teile.map((s) => sl.filter((x) => x === s).length), schritt = platz.map((_, k) => platz.slice(0, k).reduce((q, n) => q * (n + 1), 1));
+  var besteElf = (c, konto2) => verteile(
+    c.pl.filter((q) => einsatzbereit(q, konto2)),
+    positionenIn(c.tac.f)
+  );
+  function verteile(spieler, sl) {
+    const teile = [...new Set(sl)], platz = teile.map((s) => sl.filter((x) => x === s).length), schritt = platz.map((_, k) => platz.slice(0, k).reduce((q, n) => q * (n + 1), 1));
     let stand = /* @__PURE__ */ new Map([[0, { wert: 0 }]]);
-    for (const p of c.pl.filter((q) => einsatzbereit(q, konto2))) {
+    for (const p of spieler) {
       const e = teile.map((s) => effektiveStaerke(p, s)), neu = new Map(stand);
       for (const [nr, elf2] of stand)
         teile.forEach((_, k) => {
@@ -9612,6 +9700,21 @@ button.breit {
       const l = wahl[k].sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s)).map((p) => p.id);
       return Array.from({ length: platz[k] }, (_, n) => l[n] ?? null);
     });
+  }
+  function stelleUmAuf(x, f) {
+    const sl = positionenIn(f), luecken = new Set(x.xi[0] == null ? [0] : []);
+    x.xi.forEach((id, i) => {
+      if (id != null || !i) return;
+      const frei = sl.map((_, k) => k).filter((k) => k && !luecken.has(k));
+      luecken.add(frei.findLast((k) => sl[k] === x.sl[i]) ?? frei.findLast((k) => sl[k] === "M") ?? frei.at(-1));
+    });
+    const plaetze2 = sl.map((_, k) => k).filter((k) => k && !luecken.has(k)), feld2 = verteile(
+      x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean),
+      plaetze2.map((k) => sl[k])
+    ), xi = sl.map(() => null);
+    xi[0] = x.xi[0];
+    plaetze2.forEach((k, n) => xi[k] = feld2[n]);
+    return { sl, xi };
   }
   function ergaenzeElf(c, konto2) {
     if (c.xi.length !== 11) return c.xi = besteElf(c, konto2);
@@ -9980,19 +10083,29 @@ button.breit {
     kurz: { chancen: 0.92, treffer: 1.23, muede: 1, kopf: 0.2, konter: 0.12 },
     flug: { chancen: 1.06, treffer: 1, muede: 1, kopf: 0.4, konter: 0.08 },
     konter: { chancen: 1.05, treffer: 1, muede: 1, kopf: 0.15, konter: 0.27 },
-    lang: { chancen: 1, treffer: 0.9, muede: 0.88, kopf: 0.25, konter: 0.12 }
+    lang: { chancen: 1, treffer: 0.96, muede: 0.88, kopf: 0.25, konter: 0.12 }
   };
   var GUT_GEGEN = 0.05;
+  var PASST = 0.03;
   var HOLPRIG = 3e-3;
   var KONTER = [0.85, 1, 1.25];
-  var VORN = [0.78, 1, 1.25];
-  var HINTEN = [0.82, 1, 1.22];
+  var VORN = [0.7, 1, 1.36];
+  var HINTEN = [0.7, 1, 1.36];
+  var LAUFEN = [0.92, 1, 1.12];
+  var EINSATZ = [
+    { gegner: 1.06, karten: 0.45, muede: 0.8, frei: -0.03, elfer: -0.01 },
+    { gegner: 1, karten: 1, muede: 1, frei: 0, elfer: 0 },
+    { gegner: 0.86, karten: 1.8, muede: 1.2, frei: 0.05, elfer: 0.012 }
+  ];
+  var einsatz = (tac) => EINSATZ[tac.ein + 1];
+  var passtZumSystem = ({ sw, f }) => spielweisen_default[sw].systeme.includes(f);
+  var laufpensum = (tac) => spielweise(tac).muede * LAUFEN[tac.aus + 1] * einsatz(tac).muede;
   var STAMMWEISEN = Object.keys(spielweisen_default);
   var stammspielweise = () => waehle(STAMMWEISEN);
   var spielweise = (tac) => WERTE[tac.sw];
   var mittelGegen = (sw) => STAMMWEISEN.find((k) => spielweisen_default[k].schlaegt === sw);
-  var spielweisenwirkung = (x, y) => (y && spielweisen_default[x.tac.sw].schlaegt === y.tac.sw ? 1 + GUT_GEGEN : 1) * (x.tac.sw === "kurz" ? 1 - Math.max(0, 50 - x.eing) * HOLPRIG : 1);
-  var chancenfaktor = (x, y) => VORN[x.tac.aus + 1] * HINTEN[y.tac.aus + 1] * spielweise(x.tac).chancen * (x.tac.sw === "konter" ? KONTER[y.tac.aus + 1] : 1);
+  var spielweisenwirkung = (x, y) => (y && spielweisen_default[x.tac.sw].schlaegt === y.tac.sw ? 1 + GUT_GEGEN : 1) * (passtZumSystem(x.tac) ? 1 + PASST : 1) * (x.tac.sw === "kurz" ? 1 - Math.max(0, 50 - x.eing) * HOLPRIG : 1);
+  var chancenfaktor = (x, y) => VORN[x.tac.aus + 1] * HINTEN[y.tac.aus + 1] * spielweise(x.tac).chancen * einsatz(y.tac).gegner * (x.tac.sw === "konter" ? KONTER[y.tac.aus + 1] : 1);
   var UEBERLEGEN = 1.15;
   var PLATT = 72;
   var STUDIERT = 0.2;
@@ -10009,10 +10122,6 @@ button.breit {
     else if (fitness(c) < PLATT) sw = "lang";
     if (sw === "kurz" && c.eing[f] < 45) sw = "flug";
     return { f, aus, sw };
-  }
-  function reagiere(x, y, d) {
-    x.tac.aus = d < 0 ? 1 : d > 0 ? -1 : x.plan;
-    if (d < 0 && spielweisen_default[y.tac.sw].schlaegt === x.tac.sw) x.tac.sw = mittelGegen(y.tac.sw);
   }
   var ABWEICHUNG = 0.2;
   function ueberrasche(plan) {
@@ -11445,6 +11554,86 @@ button.breit {
   }
   var kurzesEreignis = (sorte, namen2, seite) => kurztexte_default.ereignisse[sorte] && fuelle(kurztexte_default.ereignisse[sorte], namen2, seite);
 
+  // src/kern/system.js
+  var CHARAKTER = {
+    "4-4-2": { hinten: 1, mitte: 1, vorn: 1 },
+    "4-3-3": { hinten: 0.8, mitte: 0.97, vorn: 1.15 },
+    "3-5-2": { hinten: 0.79, mitte: 1.12, vorn: 0.985 },
+    "5-3-2": { hinten: 1.25, mitte: 0.97, vorn: 0.92 },
+    "4-5-1": { hinten: 1.05, mitte: 1.1, vorn: 0.876 },
+    "3-4-3": { hinten: 0.68, mitte: 1, vorn: 1.2 },
+    "5-4-1": { hinten: 1.35, mitte: 1.02, vorn: 0.832 },
+    "4-2-4": { hinten: 0.73, mitte: 0.9, vorn: 1.3 }
+  };
+  var LIEGT = 0.04;
+  var charakter = (f) => CHARAKTER[f];
+  var systemwirkung = (x, y) => y && systeme_default[x.tac.f].schlaegt.includes(y.tac.f) ? 1 + LIEGT : 1;
+  var schlecht = (f) => Object.keys(formationen_default).filter((k) => systeme_default[k].schlaegt.includes(f));
+
+  // src/kern/gegnertrainer.js
+  var HINSEHEN = 0.12;
+  var ZUSCHAUEN = 15;
+  var WECHSEL2 = 2;
+  var ABSTAND2 = 12;
+  var LOHNT = 0.07;
+  var DRANG = 0.9;
+  var EINSTELLEN = 0.5;
+  var KURZPASS_AB = 45;
+  function stelleSystemUm(x, f) {
+    if (f === x.tac.f) return;
+    Object.assign(x, stelleUmAuf(x, f), { eing: eingespieltImSpiel(x.c, f), tac: { ...x.tac, f } });
+  }
+  var merkeMinute = (x) => {
+    if (x.zeit) x.zeit[x.tac.f] = (x.zeit[x.tac.f] || 0) + 1;
+  };
+  var aufDemPlatz = (x) => x.xi.filter((id) => id != null).length;
+  function plane(x, y, d, min) {
+    const mehr = aufDemPlatz(x) - aufDemPlatz(y), normal = { aus: x.plan, ein: x.c.tac.ein, drang: 0 };
+    if (d < 0) {
+      if (min >= 65 || d < -1 && min > 45) return { ...normal, aus: 1, drang: 1 };
+      return { ...normal, aus: Math.max(normal.aus, mehr > 0 ? 1 : 0) };
+    }
+    if (d > 0) {
+      if (d > 2) return { aus: 0, ein: min > 60 ? -1 : normal.ein, drang: 0 };
+      if (min >= 70) return { aus: -1, ein: d === 1 && min >= 80 ? 1 : normal.ein, drang: -1 };
+      return { ...normal, aus: Math.min(normal.aus, mehr < 0 ? -1 : 0) };
+    }
+    if (mehr) return { ...normal, aus: mehr > 0 ? 1 : -1, drang: min >= 60 ? Math.sign(mehr) : 0 };
+    return normal;
+  }
+  function besseresSystem(x, y, drang, ordnung2) {
+    const wert = (q) => ordnung2(q, y, drang * DRANG);
+    let best = { wert: wert(x) + LOHNT };
+    for (const f of Object.keys(formationen_default)) {
+      if (f === x.tac.f) continue;
+      const q = { ...x };
+      stelleSystemUm(q, f);
+      const w = wert(q);
+      if (w > best.wert) best = { wert: w, f };
+    }
+    return best.f;
+  }
+  function denkeNach(x, y, d, min, ordnung2) {
+    if (min < ZUSCHAUEN || min !== 46 && min !== 70 && zufall() >= HINSEHEN) return false;
+    const { drang, ...wunsch } = plane(x, y, d, min);
+    Object.assign(x.tac, wunsch);
+    if (d <= 0 && !x.eingestellt && spielweisen_default[y.tac.sw].schlaegt === x.tac.sw && zufall() < EINSTELLEN) {
+      const sw = mittelGegen(y.tac.sw);
+      if (sw !== "kurz" || x.eing >= KURZPASS_AB) {
+        x.tac.sw = sw;
+        x.eingestellt = 1;
+      }
+    }
+    const u = x.umgestellt || { mal: 0, min: -ABSTAND2 };
+    if (u.mal >= WECHSEL2 || min - u.min < ABSTAND2) return false;
+    if (!drang && !(d <= 0 && schlecht(x.tac.f).includes(y.tac.f))) return false;
+    const f = besseresSystem(x, y, drang, ordnung2);
+    if (!f) return false;
+    stelleSystemUm(x, f);
+    x.umgestellt = { mal: u.mal + 1, min };
+    return true;
+  }
+
   // src/kern/rufe.js
   var RUFE_PRO_SPIEL = 3;
   var MINUTEN = 12;
@@ -11468,9 +11657,9 @@ button.breit {
     const s = m.s.indexOf(x);
     return stand[s] - stand[1 - s];
   };
-  var aufDemPlatz = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
+  var aufDemPlatz2 = (x) => x.xi.map((id) => spielerVon(x.c, id)).filter(Boolean);
   function kostet(x, { fit = 0, form = 0 }) {
-    for (const p of aufDemPlatz(x)) {
+    for (const p of aufDemPlatz2(x)) {
       p.fit = begrenze(p.fit + fit, 30, 100);
       if (form) aendereForm(p, form);
     }
@@ -11484,7 +11673,7 @@ button.breit {
     return nochmal.length ? nochmal : suche(lagen);
   }
   function antwort(m, x, texte) {
-    const feld2 = aufDemPlatz(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
+    const feld2 = aufDemPlatz2(x).filter((p) => p.id !== x.xi[0]), s = m.s.indexOf(x);
     return fuelle(waehleFrisch(texte), { v: x.c.s, b: (waehle(feld2) || { n: "Der Zeugwart" }).n }, s);
   }
   function rufe(m, x, k, stand = m.g) {
@@ -11856,6 +12045,8 @@ button.breit {
       plan: plan ? plan.aus : 0,
       eing: eingespieltheit(c),
       ziel,
+      /** Gespielte Minuten je System, für die Eingespieltheit */
+      zeit: {},
       subs: 3,
       off: [],
       on: [],
@@ -11958,12 +12149,13 @@ button.breit {
       if (p.t === "abr") hintenGeblieben += e * VORN2[x.sl[i]];
       if (p.t === "chef") chef = Math.max(chef, grad(p));
     });
-    const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * (1 + x.tac.ein * 0.03) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
+    const n = (s) => x.sl.filter((q) => q === s).length, { hinten, mitte, vorn } = charakter(x.tac.f);
+    const k = (1 + chef * 0.02) * stimmwirkung(x) * spielweisenwirkung(x, y) * systemwirkung(x, y) * wirkung(x.eing) * planwirkung(x.tac, x.ziel);
     return {
       T: Math.max(0.6, v.T) * k,
-      D: Math.max(0.6, (v.A + 0.35 * v.M) / 5.4 * loecher(x)) * k,
-      M: Math.max(0.6, v.M / 4) * k,
-      A: Math.max(0.4, (VORN2.S * v.S + VORN2.M * v.M + VORN2.A * v.A - hintenGeblieben) / 3.8) * k
+      D: Math.max(0.6, (v.A + 0.35 * v.M) / (n("A") + 0.35 * n("M")) * loecher(x) * hinten) * k,
+      M: Math.max(0.6, v.M / n("M") * mitte) * k,
+      A: Math.max(0.4, (VORN2.S * v.S + VORN2.M * v.M + VORN2.A * v.A - hintenGeblieben) / (VORN2.S * n("S") + VORN2.M * n("M") + VORN2.A * n("A")) * vorn) * k
     };
   }
   var angreifer = (x) => x.xi.flatMap((id, j) => {
@@ -12057,9 +12249,9 @@ button.breit {
       };
       const weise = spielweise(x.tac), ruf = gerufen[i];
       verhalle(x, min);
-      if (!x.hu && min === 70) {
-        reagiere(x, y, m.g[i] - m.g[1 - i]);
-        wechsleAutomatisch(x);
+      if (!x.hu) {
+        const umgestellt = denkeNach(x, y, m.g[i] - m.g[1 - i], min, ordnung);
+        if (min === 70 || umgestellt && min > 60) wechsleAutomatisch(x);
       }
       if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
       const pc = 0.0588 * (r[i].M / r[1 - i].M) ** GEWICHT.chancen * schongang(m.g[i] - m.g[1 - i]) * chancenfaktor(x, y) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * dorfchancen(m, i, min) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
@@ -12067,7 +12259,7 @@ button.breit {
         m.ball = i ? zufallszahl(4, 16) : zufallszahl(84, 96);
         const pool = angreifer(x);
         if (!pool.length) continue;
-        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]), konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0), ty = z < -0.09 ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
+        let a = waehle(pool), b = waehle(pool.filter((p) => p !== a).concat(pool.length < 2 ? [a] : [])) || a, k = spielerVon(y.c, y.xi[0]), { frei, elfer } = einsatz(y.tac), z = zufall() - 0.14 - elfmeterZuschlag(eig[i]) - frei - elfer, konter = weise.konter + ABWURF_KONTER * (eig[i].wurf || 0) + TURBO_KONTER * (eig[i].turbo || 0), ty = z < -0.09 - frei ? "elfer" : z < 0 ? "frei" : z < weise.kopf ? "kopf" : z < weise.kopf + konter ? "konter" : "schuss";
         const turbo = ty === "konter" && zufall() < TURBO_SCHUETZE && spielerMit(x, "turbo");
         if (turbo) {
           if (turbo === b) b = a;
@@ -12208,7 +12400,7 @@ button.breit {
         gibGelb(ohr, x.konto);
         say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
       }
-      if (zufall() < 0.016 * [0.5, 1, 1.7][x.tac.ein + 1] * (ruf?.karten || 1)) {
+      if (zufall() < 0.016 * einsatz(x.tac).karten * (ruf?.karten || 1)) {
         const pool = x.xi.map((d) => spielerVon(x.c, d)).filter(Boolean), h = pool.find((p) => p.t === "heiss"), a = h && zufall() < 0.35 * grad(h) ? h : waehle(pool);
         if (a) {
           const glatt = zufall() < 0.07;
@@ -12268,12 +12460,13 @@ button.breit {
           else wechsleAutomatisch(x);
         }
       }
+      merkeMinute(x);
       for (const id of x.xi) {
         const p = spielerVon(x.c, id);
         if (p)
           p.fit = Math.max(
             30,
-            p.fit - 0.17 * (1 + 0.25 * x.tac.ein) * weise.muede * dorfmuede(m) * (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) * (p.pos === "T" ? 0.3 : 1)
+            p.fit - 0.17 * laufpensum(x.tac) * dorfmuede(m) * (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) * (p.pos === "T" ? 0.3 : 1)
           );
       }
     }
@@ -12294,9 +12487,9 @@ button.breit {
     x.subs--;
   }
   var WECHSEL_LOHNT = 0.03;
-  function ordnung(x, y) {
-    const w = mannschaftswerte(x, y);
-    return 2 * GEWICHT.chancen * Math.log(w.M) + GEWICHT.treffer * (Math.log(w.A) + Math.log((w.D + w.T) / 2));
+  function ordnung(x, y, drang = 0) {
+    const w = mannschaftswerte(x, y), schieflage = drang && drang * (Math.log(w.A) - Math.log((w.D + w.T) / 2));
+    return schieflage + 2 * GEWICHT.chancen * Math.log(w.M) + GEWICHT.treffer * (Math.log(w.A) + Math.log((w.D + w.T) / 2));
   }
   function ordneNachRot(x, y, i) {
     const neuer = x.subs > 0 && bankspieler(x).sort((p, q) => effektiveStaerke(q, x.sl[i]) - effektiveStaerke(p, x.sl[i]))[0], elfMit = (j, id) => x.xi.map((alt, k) => k === i ? id : k === j ? null : alt), wert = (xi) => ordnung({ ...x, xi }, y);
@@ -12841,6 +13034,7 @@ button.breit {
     if (S.v < 11) verteileTalent(S);
     if (S.v < 12) aufVersion12(S);
     S.v = Math.max(S.v, 12);
+    S.clubs.forEach(ergaenzeSysteme);
     ergaenzeTitel(S);
     vergissAlteLieblinge(S);
     return S;
@@ -13327,7 +13521,7 @@ button.breit {
     return s.systeme ? s.systeme.includes(tac.f) : s.aus ? tac.aus === s.aus : tac.ein === s.ein;
   }
   var planwirkung = (tac, kennung) => !trifft(tac, kennung) ? 1 : schwachstellen_default[kennung].systeme ? TREFFER_SYSTEM : TREFFER;
-  var gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus;
+  var gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus && (a.f ?? b.f) === b.f;
   function spruch(sorte, name, x, y, seite, sichtbar) {
     const vorlage = waehleFrisch(spieltexte_default[sorte], sichtbar).replace("{n}", name).replace("{x}", `${y.tac.f} ${beschreibeTaktik(y.tac)}`);
     return fuelle(vorlage, { v: x.c.s, g: y.c.s }, seite);
@@ -13337,8 +13531,8 @@ button.breit {
       const h = x.hu && S.hum.find((q) => q.club === x.ci), y = m.s[1 - i];
       if (!h || gleicheTaktik(x.erkannt, y.tac) || zufall() >= blickDesCoTrainers(h)) return [];
       const neu = !!x.erkannt;
-      x.erkannt = { sw: y.tac.sw, aus: y.tac.aus };
-      (x.hinweise ??= []).push({ min, f: y.tac.f, ...x.erkannt });
+      x.erkannt = { f: y.tac.f, sw: y.tac.sw, aus: y.tac.aus };
+      (x.hinweise ??= []).push({ min, ...x.erkannt });
       return [
         {
           min,
@@ -13348,7 +13542,7 @@ button.breit {
           dauer: 2,
           hinweis: true,
           ...spruch(neu ? "coumgestellt" : "coerkannt", mitarbeiterAuf(h, "co").name, x, y, i, true),
-          kurz: { t: `Co-Trainer: ${beschreibeTaktik(y.tac)}`, teile: null }
+          kurz: { t: `Co-Trainer: ${y.tac.f} ${beschreibeTaktik(y.tac)}`, teile: null }
         }
       ];
     });
@@ -13442,15 +13636,15 @@ button.breit {
     const tabellen = Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)]));
     day.forEach(
       (m) => m.s.forEach((x, i) => {
-        const c = x.c, d = m.g[i] - m.g[1 - i], o = m.s[1 - i].c, f = x.tac.f, chef = x.hu && S.hum.find((q) => q.club === x.ci);
-        uebeImSpiel(c, f);
+        const c = x.c, d = m.g[i] - m.g[1 - i], o = m.s[1 - i].c, anteile = spielanteile(x), chef = x.hu && S.hum.find((q) => q.club === x.ci);
+        for (const f in anteile) uebeImSpiel(c, f, anteile[f]);
         vergissTraining(c);
         erhole(c, x.played, Math.sign(d));
         const zurueck = begruesseRueckkehrer(gesund.get(c), chef && milderung(chef), versorgt.get(x.ci));
         zaehleTorflaute(x);
         const geuebt = [...chef?.geuebt || [], ...verarbeiteErlebnisse(x, d, m.g[1 - i])];
         if (!chef) pendleUebung(c);
-        vergissAndere(c, f, chef ? verlernfaktor(chef) : 1);
+        vergissAndere(c, anteile, chef ? verlernfaktor(chef) : 1);
         if (!chef) return;
         arbeite(chef, c);
         delete chef.geuebt;
@@ -13555,7 +13749,7 @@ button.breit {
     for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
     for (const x of d.flatMap((m) => m.s)) {
       vergissTraining(x.c);
-      if (x.tac) uebeImSpiel(x.c, x.tac.f);
+      if (x.tac) for (const [f, anteil] of Object.entries(spielanteile(x))) uebeImSpiel(x.c, f, anteil);
     }
     for (const m of d) {
       const w = siegerVon(m), pokal = pokale_default[m.wb], nr = runden[m.wb], finale = S.eu[m.wb].sieger != null, national = m.wb === "P";
@@ -13798,7 +13992,13 @@ button.breit {
     const { pl, ...rest } = x.davor;
     return { ...x, ...rest, c: { ...x.c, pl } };
   }
-  function tausche(x, [a, b]) {
+  function tausche(x, t) {
+    if (t.f) {
+      const vorher = x.tac.f;
+      stelleSystemUm(x, t.f);
+      return vorher === t.f || { f: t.f };
+    }
+    const [a, b] = t;
     const i = platzVon(x.xi, a), j = platzVon(x.xi, b);
     if ([a, b].some((k2) => istLuecke(k2) && x.xi[platzVon(x.xi, k2)] != null)) return false;
     if (i >= 0 && j >= 0) {
@@ -13813,16 +14013,21 @@ button.breit {
   }
   function bankansicht(x) {
     const q = gezeigt(x), v = { ...q, xi: [...q.xi], off: [...q.off], on: [...q.on], played: new Set(q.played) };
-    v.geplant = (x.vor || []).map((t) => tausche(v, t)).filter((w) => w.rein);
+    v.geplant = (x.vor || []).map((t) => tausche(v, t)).filter((w) => w.rein || w.f);
     return v;
   }
   var merkeVor = (x, a, b) => (x.vor ??= []).push([a, b]);
+  function merkeSystemVor(x, f) {
+    if (x.vor?.at(-1)?.f) x.vor.pop();
+    if (bankansicht(x).tac.f !== f) (x.vor ??= []).push({ f });
+    if (!x.vor?.length) delete x.vor;
+  }
   function fuehreAus(x) {
     const vor = x.vor || [];
     delete x.vor;
     return vor.flatMap((t) => {
       const w = tausche(x, t);
-      if (w) return w.rein ? [w] : [];
+      if (w) return w.rein || w.f ? [w] : [];
       const rot = t.find((id) => x.off.includes(id) && spielerVon(x.c, id)?.red), rein = bankspieler(x).find((p) => t.includes(p.id));
       return rot != null && rein ? [{ raus: spielerVon(x.c, rot), rein, geplatzt: true }] : [];
     });
@@ -13964,7 +14169,7 @@ button.breit {
   }
   var listenkopf = (t) => `<div class="pl hd ${zustand.partie ? "" : "mit"}"><span></span><span>${t}</span>${zustand.partie ? "" : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im PUH-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
     const m = zustand.markiert, platz = (k) => sl[platzVon(xi, k)], wer = (k) => istLuecke(k) ? { pos: null } : spielerVon(c, k);
     return (k) => {
@@ -13999,20 +14204,32 @@ button.breit {
   var knopfleiste = (a, cur, o) => `<div class="row" style="margin-bottom:10px">${o.map(([v, n]) => `<button data-a="${a}" data-v="${v}" class="${cur == v ? "on" : ""}">${n}</button>`).join("")}</div>`;
   var kachelleiste = (a, cur, o, klasse = "") => `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
   var AUSRICHTUNG = {
-    "-1": "Weniger Tore auf beiden Seiten. Gut bei Führung und gegen Stärkere.",
+    "-1": "Deutlich weniger Tore auf beiden Seiten, und die Beine bleiben frisch. Gut bei Führung.",
     0: "Von allem etwas, von nichts zu viel.",
-    1: "Mehr Chancen für dich, aber auch für den Gegner. Gut bei Rückstand und gegen Schwächere."
+    1: "Viel mehr Chancen für dich, aber auch für den Gegner. Kostet Kraft. Gut bei Rückstand und gegen Schwächere."
   };
-  var EINSATZ = {
-    "-1": "Etwas schwächer, dafür weniger Karten und frischere Beine.",
+  var EINSATZ2 = {
+    "-1": "Frische Beine, kaum Karten. Der Gegner kommt dafür öfter durch.",
     0: "Hart, aber herzlich.",
-    1: "Etwas stärker, dafür mehr Karten und müde Beine."
+    1: "Der Gegner bekommt weniger Chancen, aber mehr Freistöße und Elfmeter. Dazu viele Karten und müde Beine."
   };
   var erklaerung = (t) => `<p class="dim erklaerung">${t}</p>`;
+  var undListe = (l) => l.join(" und ");
+  var systemwahl = (f, wert) => `<div class="systeme">${knopfleiste(
+    "form",
+    f,
+    Object.keys(formationen_default).map((k) => [k, `${k}<br><small>${Math.round(wert(k))} %</small>`])
+  )}</div>${erklaerung(
+    `${systeme_default[f].wirkung}<br><span class="g">Stark gegen ${undListe(systeme_default[f].schlaegt)}.</span> <span class="o">Schwach gegen ${undListe(schlecht(f))}.</span>`
+  )}`;
   var taktikwahl = (t, eing) => `<p>Spielweise</p>${kachelleiste(
     "sw",
     t.sw,
-    Object.entries(spielweisen_default).map(([k, w]) => [k, w.name, `schlägt ${spielweisen_default[w.schlaegt].name}`])
+    Object.entries(spielweisen_default).map(([k, w]) => [
+      k,
+      w.name,
+      `schlägt ${spielweisen_default[w.schlaegt].name}${w.systeme.includes(t.f) ? `<br><span class="passend">passt zum ${t.f}</span>` : ""}`
+    ])
   )}${erklaerung(spielweisen_default[t.sw].wirkung)}${t.sw === "kurz" && eing < 50 ? `<p class="r erklaerung">Das ${t.f} sitzt erst zu ${Math.round(eing)} %. Das wird holprig.</p>` : ""}<p>Ausrichtung</p>${knopfleiste("aus", t.aus, [
     [-1, "Mauern"],
     [0, "Normal"],
@@ -14021,7 +14238,7 @@ button.breit {
     [-1, "Brav"],
     [0, "Normal"],
     [1, "Eisenhart"]
-  ])}${erklaerung(EINSATZ[t.ein])}`;
+  ])}${erklaerung(EINSATZ2[t.ein])}`;
   function scoutbericht(h) {
     const b = bericht(zustand.spiel, h);
     return b ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>` : "";
@@ -15232,7 +15449,7 @@ __(_)______(_)___(_)_(_)__
       for (const x of P.d[g].s) if (x.hu) f(x, g);
     }
   }
-  var wechselnamen = ({ raus, rein }) => [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
+  var wechselnamen = ({ raus, rein, f }) => f ? [`Umstellung auf ${f}`] : [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
   function wechsleJetzt() {
     const P = zustand.partie;
     fuerManager((x, g) => {
@@ -15526,6 +15743,7 @@ __(_)______(_)___(_)_(_)__
     const m = partieMit(x), g = zustand.partie.d.indexOf(m), wann = inDerKabine() ? "sobald du zurück zum Spiel gehst" : "bei der nächsten Unterbrechung";
     return `<div class="vorgemerkt" role="status"><p class="g">Vorgemerkt, gilt ${wann}:</p>${v.geplant.map((w) => `<p>${wechseltext(w, g, m.s.indexOf(x))}</p>`).join("") || "<p>Umstellung auf dem Platz</p>"}</div>`;
   }
+  var systemhinweis = (x, v) => v.tac.f === x.tac.f ? '<p class="dim erklaerung">Umstellen kostet keinen Wechsel. Die Prozente zeigen, wie gut das System heute sitzen würde.</p>' : `<p class="g erklaerung" role="status">${v.tac.f} ist vorgemerkt, die Elf unten steht schon so.</p>`;
   var managerVon2 = (x) => zustand.spiel.hum.find((h) => h.club === x.ci);
   var ratlosigkeit = (x) => mitarbeiterAuf(managerVon2(x), "co") && !gezeigt(x).erkannt ? ratlos(managerVon2(x)) : "";
   function gegnerblick(x) {
@@ -15534,7 +15752,7 @@ __(_)______(_)___(_)_(_)__
       return `<p class="c">Hinweise des Co-Trainers zu ${g}:</p><ul class="hinweise">${hinweise.map(
         (h, i) => `<li class="${i < hinweise.length - 1 ? "dim" : ""}"><span>${spielminute(h.min)}. Min.</span><span>Spielt ${h.f} ${beschreibeTaktik(h)}</span></li>`
       ).join("")}</ul>`;
-    return erkannt ? `<p class="c">Co-Trainer: ${g} spielt ${beschreibeTaktik(erkannt)}.</p>` : zustand.partie.ratlos ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>` : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
+    return erkannt ? `<p class="c">Co-Trainer: ${g} spielt ${erkannt.f ? erkannt.f + " " : ""}${beschreibeTaktik(erkannt)}.</p>` : zustand.partie.ratlos ? `<p class="c">Co-Trainer: <span class="dim">${sicher(zustand.partie.ratlos)}</span></p>` : `<p class="dim">Was ${g} vorhat, könnte dir ein Co-Trainer sagen. Du hast keinen.</p>`;
   }
   var inDerKabine = () => {
     const P = zustand.partie;
@@ -15588,7 +15806,7 @@ __(_)______(_)___(_)_(_)__
     let h;
     if (zustand.partie.bench) {
       const x = zustand.partie.bench, v = bankansicht(x);
-      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2>${taktikwahl(x.tac, x.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      h = top + `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h2) => h2.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf, x.c) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl({ ...x.tac, f: v.tac.f }, v.eing)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon2(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
     } else
       h = top + (zustand.partie.note && !(inDerKabine() && hs.some((x) => !x.rede)) ? `<p class="box y">${sicher(zustand.partie.note)}</p>` : "") + (inDerKabine() ? ansprachen(hs, nm) : "") + (zustand.partie.elfwahl ? schuetzenwahl(nm) : "") + `<div class="spielknoepfe">${zustand.partie.end || zustand.partie.abschnitt === 2 ? "" : zustand.spiel.hum.map((h2) => hs.find((x) => x.ci === h2.club)).filter((x) => x && !partieMit(x).aus).map((x) => `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`).join("")}${zustand.partie.end ? "" : `<button data-a="fast" class="${zustand.partie.fast ? "on" : ""}">Schneller</button><button data-a="skip">Zum Abpfiff</button>`}</div>
  <div class="cols">${ticker()}${nebenan(m, live)}</div>${fussleiste(zustand.partie.end ? `<button class="go" data-a="${endspiele().length ? "ehrung" : "fin"}">${endspiele().length ? "Zur Siegerehrung" : !m.pokal && zustand.spiel.rd + 1 === SPIELTAGE && !offeneEndspiele(zustand.spiel).length ? "Zum Saisonende" : "Zu den Ergebnissen"}</button>` : zustand.partie.elfwahl ? `<button class="go" data-a="elfstart" ${zustand.partie.elfwahl.every((x) => x.schuetzen.length === anzahlSchuetzen(x)) ? "" : "disabled"}>Zum Elfmeterschießen</button>` : `<button class="go" data-a="pause">${zustand.partie.pause ? inDerKabine() ? "Zweite Halbzeit" : "Weiter" : "Pause"}</button>`)}`;
@@ -15888,11 +16106,7 @@ __(_)______(_)___(_)_(_)__
     const c = aktuellerVerein(), sl = positionenIn(c.tac.f), notiz = scoutbericht(aktuellerManager());
     ergaenzeElf(c, konto());
     const bank = c.pl.filter((p) => !c.xi.includes(p.id));
-    return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${knopfleiste(
-      "form",
-      c.tac.f,
-      Object.keys(formationen_default).map((f) => [f, `${f}<br><small>${Math.round(eingespieltheit(c, f))} %</small>`])
-    )}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext2(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+    return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}${balken(`Eingespielt im ${c.tac.f}`, eingespieltheit(c))}<p class="dim" style="margin-bottom:10px">Im Spiel: ${wirkungstext2(eingespieltheit(c))}. Spiele und Taktiktafel verbessern das System, ungenutzte Systeme rosten langsam ein.</p>${taktikwahl(c.tac, eingespieltheit(c))}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,
@@ -15902,6 +16116,11 @@ __(_)______(_)___(_)_(_)__
   }
   var aktionen9 = {
     form(v) {
+      if (zustand.partie) {
+        merkeSystemVor(zustand.partie.bench, v);
+        zustand.markiert = null;
+        return;
+      }
       const c = aktuellerVerein();
       c.tac.f = v;
       c.xi = besteElf(c, konto());

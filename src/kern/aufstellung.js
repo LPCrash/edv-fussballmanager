@@ -12,14 +12,20 @@ export const positionenIn = (f) => [
 /** Stellt die stärkste einsatzbereite Elf auf, verglichen als Ganzes: Platz für Platz schnappten sich
     sonst Stürmer die freien Plätze im Mittelfeld, und vorn stünde ein Verteidiger.
     Spieler für Spieler merkt sich `stand` zu jeder Belegung (wie viele T, A, M, S) die beste Elf. */
-export function besteElf(c, konto) {
-  const sl = positionenIn(c.tac.f),
-    teile = [...new Set(sl)],
+export const besteElf = (c, konto) =>
+  verteile(
+    c.pl.filter((q) => einsatzbereit(q, konto)),
+    positionenIn(c.tac.f),
+  );
+
+/** Die stärkste Belegung der Plätze `sl` (nach Mannschaftsteilen sortiert) mit diesen Spielern. */
+function verteile(spieler, sl) {
+  const teile = [...new Set(sl)],
     platz = teile.map((s) => sl.filter((x) => x === s).length),
     /* Schritt je Mannschaftsteil, damit jede Belegung eine eigene Nummer hat */
     schritt = platz.map((_, k) => platz.slice(0, k).reduce((q, n) => q * (n + 1), 1));
   let stand = new Map([[0, { wert: 0 }]]);
-  for (const p of c.pl.filter((q) => einsatzbereit(q, konto))) {
+  for (const p of spieler) {
     const e = teile.map((s) => effektiveStaerke(p, s)),
       neu = new Map(stand);
     for (const [nr, elf] of stand)
@@ -37,6 +43,27 @@ export function besteElf(c, konto) {
     const l = wahl[k].sort((a, b) => effektiveStaerke(b, s) - effektiveStaerke(a, s)).map((p) => p.id);
     return Array.from({ length: platz[k] }, (_, n) => l[n] ?? null);
   });
+}
+
+/** Dieselben Spieler in einem anderen System, für den Wechsel im Spiel. Wer im Tor steht, bleibt dort.
+    Lücken nach Roten Karten bleiben im selben Mannschaftsteil, solange er Platz hat. Liefert { sl, xi }. */
+export function stelleUmAuf(x, f) {
+  const sl = positionenIn(f),
+    luecken = new Set(x.xi[0] == null ? [0] : []);
+  x.xi.forEach((id, i) => {
+    if (id != null || !i) return;
+    const frei = sl.map((_, k) => k).filter((k) => k && !luecken.has(k));
+    luecken.add(frei.findLast((k) => sl[k] === x.sl[i]) ?? frei.findLast((k) => sl[k] === "M") ?? frei.at(-1));
+  });
+  const plaetze = sl.map((_, k) => k).filter((k) => k && !luecken.has(k)),
+    feld = verteile(
+      x.xi.slice(1).map((id) => spielerVon(x.c, id)).filter(Boolean),
+      plaetze.map((k) => sl[k]),
+    ),
+    xi = sl.map(() => null);
+  xi[0] = x.xi[0];
+  plaetze.forEach((k, n) => (xi[k] = feld[n]));
+  return { sl, xi };
 }
 
 /** Ersetzt Verletzte und Gesperrte in der Elf. `konto` ist der Wettbewerb des Spiels, siehe karten.js. */
