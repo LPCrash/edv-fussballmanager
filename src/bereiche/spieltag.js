@@ -678,13 +678,13 @@ function uhr() {
 
 /** Unter den Knöpfen: Ticker, Konferenz und in der Liga die Live-Tabelle. Am Handy schaltet man zwischen allen
     um. Auf breiten Schirmen steht der Ticker immer links, umgeschaltet wird nur rechts daneben. Welche Teile zu
-    sehen sind, regelt `.unten` in stil.css. */
+    sehen sind, regelt `.spielteile` in stil.css. */
 function unten(m, live) {
   const { d, sc, nw } = zustand.partie,
     teile = [["konferenz", "Konferenz"], ...(live ? [["tabelle", "Live-Tabelle"]] : [])],
     teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan,
     rechts = teil === "ticker" ? "konferenz" : teil;
-  return `<div class="cols unten ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile])}</div>${ticker()}<div class="box daneben"><div class="breit">${live ? reiter("nebenan", rechts, teile) : "<h2>Konferenz</h2>"}</div>${
+  return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ["konferenz", "Konferenz"], ...(live ? [["tabelle", "Tabelle"]] : [])])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${live ? reiter("nebenan", rechts, teile) : "<h2>Konferenz</h2>"}</div>${
     rechts === "tabelle"
       ? liveansicht(m.wb, live)
       : ergebnisliste(

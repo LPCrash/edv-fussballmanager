@@ -68,7 +68,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 ### 0.2.15.5 (30. Dezember 2026)
 
-- **Aufgeräumter Spieltag:** Am Handy schaltest du unter dem Spiel zwischen Ticker, Konferenz und Live-Tabelle um, statt alles untereinander zu haben. Auf breiten Schirmen bleibt der Ticker links stehen
+- **Aufgeräumter Spieltag:** Am Handy schaltest du unter dem Spiel zwischen Ticker, Konferenz und Tabelle um, statt alles untereinander zu haben. Auf breiten Schirmen bleibt der Ticker links stehen
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel.
 

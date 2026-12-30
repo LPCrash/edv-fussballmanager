@@ -896,41 +896,50 @@ p .me {
   margin-top: 14px;
 }
 /* Handy: Reiter für Ticker, Konferenz und Live-Tabelle. Breite Schirme: Ticker links, der Rest rechts. */
-.schmal .reiter {
-  margin: 14px 0 0;
+.reiter-schmal .reiter {
+  gap: 8px;
+  margin: 8px 0 0;
 }
-.schmal ~ :is(.ticker, .box) {
-  margin-top: 4px;
+/* Flacher als die Knöpfe darüber, alle gleich breit */
+.reiter-schmal .reiter button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 0;
+  font-size: 18px;
+}
+.reiter-schmal ~ :is(.ticker, .box) {
+  margin-top: 8px;
 }
 @media (max-width: 699px) {
-  .unten {
+  .spielteile {
     grid-template-columns: minmax(0, 1fr);
   }
-  .breit,
+  .reiter-breit,
   .zeigt-ticker .daneben,
-  .unten:not(.zeigt-ticker) .ticker {
+  .spielteile:not(.zeigt-ticker) .ticker {
     display: none;
   }
 }
 /* Auch mit großer Handyschrift soll die Live-Tabelle in den Kasten passen */
 @media (max-width: 430px) {
-  .unten table {
+  .spielteile table {
     font-size: 0.86em;
   }
 }
 @media (max-width: 350px) {
-  .unten table {
+  .spielteile table {
     font-size: 0.76em;
   }
 }
 @media (min-width: 700px) {
-  .unten {
+  .spielteile {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .schmal {
+  .reiter-schmal {
     display: none;
   }
-  .schmal ~ :is(.ticker, .box) {
+  .reiter-schmal ~ :is(.ticker, .box) {
     margin-top: 14px;
   }
 }
