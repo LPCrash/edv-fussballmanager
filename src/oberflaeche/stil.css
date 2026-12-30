@@ -1176,6 +1176,11 @@ input[type="range"] {
 .kaestchen .voll {
   background: currentColor;
 }
+.version {
+  color: inherit;
+  text-underline-offset: 4px;
+  padding-block: 12px;
+}
 .erklaerung {
   margin-bottom: 10px;
 }
