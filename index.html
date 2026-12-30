@@ -3346,6 +3346,23 @@ button.breit {
       offen: "Mindestens einen Punkt.",
       punkt: "Nicht viel. Jeder Punkt wäre ein Fest."
     },
+    pokal: {
+      hinspiel: {
+        sieg: "Einen Sieg. Das Rückspiel soll ein Spaziergang werden.",
+        offen: "Eine gute Ausgangslage fürs Rückspiel.",
+        punkt: "Nicht viel. Hauptsache, im Rückspiel geht noch was."
+      },
+      weiter: {
+        sieg: "Das Weiterkommen. Alles andere gibt Ärger.",
+        offen: "Das Weiterkommen. Gerne auch mit Zittern.",
+        punkt: "Nicht viel. Das Weiterkommen wäre ein Fest."
+      },
+      finale: {
+        sieg: "Den Pokal. Der Platz im Schrank ist schon abgestaubt.",
+        offen: "Den Pokal. Das Konfetti ist schon gekauft.",
+        punkt: "Nicht viel. Der Pokal wäre eine Sensation."
+      }
+    },
     gewaehlt: {
       tore: "Die Kurve hat einen Liebling: {n}. Wer trifft, muss nie wieder selbst Bier holen.",
       stein: "Die Kurve hat einen Liebling: {n}. Er war schon da, als das Stadion noch eine Wiese war.",
@@ -12067,9 +12084,10 @@ button.breit {
   var HEIM = 0.35;
   var JE_PLATZ = 0.05;
   var TABELLE_AB = 5;
+  var JE_TOR = 0.7;
   var KLAR = 0.3;
-  function erwartung(S, i, gegner, wo, tag = S.rd) {
-    let d = vereinsstaerke(S.clubs[i]) - vereinsstaerke(S.clubs[gegner]) + wo * HEIM;
+  function erwartung(S, i, gegner, wo, tag = S.rd, vorsprung3 = 0) {
+    let d = vereinsstaerke(S.clubs[i]) - vereinsstaerke(S.clubs[gegner]) + wo * HEIM + vorsprung3 * JE_TOR;
     const l = ligaVon(S, i);
     if (tag >= TABELLE_AB && l?.cl.includes(gegner)) {
       const t = berechneTabelle(S, l, tag).map((z) => z.i);
@@ -12078,7 +12096,14 @@ button.breit {
     return Math.tanh(d / 1.5);
   }
   var rolle = (e) => e > KLAR ? "sieg" : e < -KLAR ? "punkt" : "offen";
-  var erwartungstext = (e) => fans_default.erwartung[rolle(e)];
+  function pokalerwartung(S, p, i) {
+    const heim = p.h === i, vorsprung3 = p.hin ? (p.hin[1] - p.hin[0]) * (heim ? 1 : -1) : 0;
+    return {
+      art: p.einzeln || p.spiel !== 1 ? "weiter" : "hinspiel",
+      e: erwartung(S, i, heim ? p.a : p.h, p.neutral ? 0 : heim ? 1 : -1, S.rd, vorsprung3)
+    };
+  }
+  var erwartungstext = (e, art) => (art ? fans_default.pokal[art] : fans_default.erwartung)[rolle(e)];
   function ergebnistext(d, e) {
     const r = rolle(e);
     if (d > 0) return r === "sieg" ? "Pflichtsieg" : r === "punkt" ? "Sieg gegen einen Stärkeren" : "Sieg";
@@ -12086,16 +12111,25 @@ button.breit {
       return r === "sieg" ? "Pleite gegen einen Schwächeren" : r === "punkt" ? "Niederlage gegen einen Stärkeren" : "Niederlage";
     return r === "sieg" ? "Nur ein Punkt gegen einen Schwächeren" : r === "punkt" ? "Punkt gegen einen Stärkeren" : "Unentschieden";
   }
+  function pokaltext(d, e, weiter, finale) {
+    const r = rolle(e);
+    if (finale) return weiter ? "Finale gewonnen" : "Finale verloren";
+    if (weiter) return r === "sieg" ? "Pflicht erfüllt" : r === "punkt" ? "Einen Stärkeren ausgeschaltet" : "Duell gewonnen";
+    if (weiter === false)
+      return r === "sieg" ? "Raus gegen einen Schwächeren" : r === "punkt" ? "Raus gegen einen Stärkeren" : "Ausgeschieden";
+    if (d) return ergebnistext(d, e);
+    return r === "sieg" ? "Nur Remis gegen einen Schwächeren" : r === "punkt" ? "Remis gegen einen Stärkeren" : "Unentschieden";
+  }
   var LIGA = { ergebnis: 4, erwartung: 3 };
   var POKAL = { ergebnis: 3, erwartung: 2 };
   var FEST = 2;
   var SERIE = 1;
   var SERIE_AB = 3;
   var VERWOEHNT = 70;
-  function bewerteErgebnis(c, d, e, { pokal, serie = 0 } = {}) {
-    const w = pokal ? POKAL : LIGA, v = Math.round(Math.sign(d) * w.ergebnis - w.erwartung * e);
+  function bewerteErgebnis(c, d, e, { pokal, weiter = null, finale, serie = 0 } = {}) {
+    const w = pokal ? POKAL : LIGA, v = Math.round((weiter == null ? Math.sign(d) : weiter ? 1 : -1) * w.ergebnis - w.erwartung * e);
     bucheStimmung(c, "fan", [
-      [ergebnistext(d, e), v > 0 && c.fan >= VERWOEHNT ? Math.ceil(v / 2) : v],
+      [pokal ? pokaltext(d, e, weiter, finale) : ergebnistext(d, e), v > 0 && c.fan >= VERWOEHNT ? Math.ceil(v / 2) : v],
       [d > 0 ? "Torfestival" : "Debakel", Math.abs(d) >= 3 ? Math.sign(d) * FEST : 0],
       ["Siegesserie", serie >= SERIE_AB ? SERIE : 0]
     ]);
@@ -15573,18 +15607,19 @@ button.breit {
   var naechsterDran = (S, ab) => S.hum.findIndex((h, i) => i >= ab && istDran(S, h));
   function naechstePartie(S, club) {
     if (S.europawoche) {
-      const p = partieVon(S, club), { hin } = S.eu[p.k].runden.at(-1)[p.nr];
+      const p = partieVon(S, club), { hin } = S.eu[p.k].runden.at(-1)[p.nr], runde = rundenname(p.k, rundennummer(S, p.k)), { art, e } = pokalerwartung(S, { ...p, hin: p.einzeln ? null : hin }, club);
       return {
+        erwartet: erwartungstext(e, runde === "Finale" ? "finale" : art),
         h: p.h,
         a: p.a,
         neutral: p.neutral,
         dorf: dorfplatzVon(S, p.k, p.h, p.neutral),
-        titel: `${pokale_default[p.k].name}, ${rundenname(p.k, rundennummer(S, p.k))}`,
+        titel: `${pokale_default[p.k].name}, ${runde}`,
         zusatz: p.neutral ? "Ein Spiel, ein Pokal. Neutraler Platz." : p.einzeln ? "Nur ein Spiel, wer verliert, ist raus." : p.spiel === 1 ? "Hinspiel. Auswärtstore zählen bei Gleichstand doppelt." : `Rückspiel. Hinspiel aus deiner Sicht: ${(p.a === club ? hin : [hin[1], hin[0]]).join(":")}.`
       };
     }
     const l = S.ligen.find((q) => q.cl.includes(club)), [h, a] = l.fx[S.rd].find((f) => f.includes(club));
-    return { h, a, titel: "", zusatz: "" };
+    return { h, a, titel: "", zusatz: "", erwartet: erwartungstext(erwartung(S, club, h === club ? a : h, h === club ? 1 : -1)) };
   }
   function starteEuropa(S) {
     return pokalpartien(S).map((p) => {
@@ -16048,7 +16083,7 @@ button.breit {
           ...fehlerbericht(m, i),
           ...geuebt
         ];
-        bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
+        bewerteErgebnis(c, tore, pokalerwartung(S, m.pokal, x.ci).e, { pokal: true, weiter: w == null ? null : w === i, finale });
         if (w === i) {
           b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
           if (finale) stelleInSchrank(S, h, m.wb);
@@ -16948,7 +16983,7 @@ __(_)______(_)___(_)_(_)__
   var platzbericht = (dorf) => `<p>Dorfplatz: <span class="y">${dorfplatz_default.macken[dorf].name}</span>. ${dorfplatz_default.macken[dorf].spruch}</p>`;
   function naechstesSpiel() {
     const i = aktuellerManager().club, g = naechstePartie(zustand.spiel, i), hm = g.h === i, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga3 = ligaVon(zustand.spiel, o), fremd = liga3 !== ligaVon(zustand.spiel, i), wo = liga3 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga3.id).name}${DEUTSCHE_LIGEN.includes(liga3.id) ? "" : ` (${ligadaten(liga3.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
-    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${erwartungstext(erwartung(zustand.spiel, i, o, g.neutral ? 0 : hm ? 1 : -1))}</span></p>`;
+    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${g.erwartet}</span></p>`;
   }
   function testspielwahl() {
     const h = aktuellerManager();
@@ -18249,7 +18284,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.15.3"
+    version: "0.2.15.4"
   };
 
   // src/version.js

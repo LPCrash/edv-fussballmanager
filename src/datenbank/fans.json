@@ -11,6 +11,23 @@
     "offen": "Mindestens einen Punkt.",
     "punkt": "Nicht viel. Jeder Punkt wäre ein Fest."
   },
+  "pokal": {
+    "hinspiel": {
+      "sieg": "Einen Sieg. Das Rückspiel soll ein Spaziergang werden.",
+      "offen": "Eine gute Ausgangslage fürs Rückspiel.",
+      "punkt": "Nicht viel. Hauptsache, im Rückspiel geht noch was."
+    },
+    "weiter": {
+      "sieg": "Das Weiterkommen. Alles andere gibt Ärger.",
+      "offen": "Das Weiterkommen. Gerne auch mit Zittern.",
+      "punkt": "Nicht viel. Das Weiterkommen wäre ein Fest."
+    },
+    "finale": {
+      "sieg": "Den Pokal. Der Platz im Schrank ist schon abgestaubt.",
+      "offen": "Den Pokal. Das Konfetti ist schon gekauft.",
+      "punkt": "Nicht viel. Der Pokal wäre eine Sensation."
+    }
+  },
   "gewaehlt": {
     "tore": "Die Kurve hat einen Liebling: {n}. Wer trifft, muss nie wieder selbst Bier holen.",
     "stein": "Die Kurve hat einen Liebling: {n}. Er war schon da, als das Stadion noch eine Wiese war.",

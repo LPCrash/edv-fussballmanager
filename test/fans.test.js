@@ -7,6 +7,7 @@ import {
   bewerteErgebnis,
   erwartung,
   erwartungstext,
+  pokalerwartung,
   fanstufe,
   feiereLiebling,
   heimwirkung,
@@ -15,6 +16,7 @@ import {
   trauereUmLiebling,
   waehleLiebling,
 } from "../src/kern/fans.js";
+import { naechstePartie, pokalpartien } from "../src/kern/europa.js";
 import { aktualisiereSpielstand, berechneTabelle, loseAufsteiger, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { fuerSpeicher } from "../src/oberflaeche/zustand.js";
@@ -224,4 +226,43 @@ test("Vor dem Verkauf ist der Liebling überall gekennzeichnet: Kader, Angebote,
   }
   S.markt.gebote = [];
   assert.equal(marken(zeige("kollegen")), 0);
+});
+
+test("Im Pokal erwarten die Fans das Weiterkommen, ein Vorsprung aus dem Hinspiel zählt mit", () => {
+  const S = spiel(0);
+  for (const i of [0, 1]) S.clubs[i].pl.forEach((p) => (p.s = 5));
+  const rueck = (hin) => pokalerwartung(S, { h: 1, a: 0, spiel: 2, hin }, 0),
+    p = { k: "U", h: 0, a: 1, spiel: 1 };
+  assert.equal(pokalerwartung(S, p, 0).art, "hinspiel");
+  assert.equal(pokalerwartung(S, { ...p, einzeln: true }, 0).art, "weiter");
+  assert.equal(erwartungstext(rueck([2, 0]).e, rueck([2, 0]).art), FANS.pokal.weiter.sieg);
+  assert.equal(erwartungstext(rueck([0, 0]).e, "weiter"), FANS.pokal.weiter.offen);
+  assert.equal(erwartungstext(rueck([0, 3]).e, "weiter"), FANS.pokal.weiter.punkt);
+  const daheim = pokalerwartung(S, { h: 1, a: 0, spiel: 2, hin: [2, 0] }, 1);
+  assert.ok(daheim.e < 0, "Für den Gegner ist es umgekehrt");
+  for (const t of Object.values(FANS.pokal)) for (const s of Object.values(t)) assert.doesNotMatch(s, /Punkt/);
+
+  /* Knapp verloren und trotzdem weiter ist gut, gewonnen und trotzdem raus ist schlecht */
+  const wert = (d, weiter, ex) => {
+    const c = { fan: 50 };
+    bewerteErgebnis(c, d, 0, { pokal: true, weiter, ...ex });
+    return [c.fan - 50, c.gruende];
+  };
+  assert.ok(wert(-1, true)[0] > 0 && wert(1, false)[0] < 0 && wert(0, true)[0] > 0);
+  assert.ok(wert(1, null)[0] > 0 && wert(-1, null)[0] < 0);
+  assert.match(JSON.stringify(wert(1, false)[1]), /Ausgeschieden/);
+  assert.match(JSON.stringify(wert(0, false, { finale: true })[1]), /Finale verloren/);
+});
+
+test("Das Büro nennt vor einem Europapokalspiel keinen Punkt als Ziel", () => {
+  const S = spiel(0),
+    k = ["L", "C", "U"].find((q) => S.eu[q].runden[0].some((p) => p.a === 0 || p.b === 0));
+  assert.ok(k);
+  S.europawoche = true;
+  const tag = Array.from({ length: 34 }, (_, rd) => rd).filter((rd) => pokalpartien(S, rd).some((p) => p.k === k));
+  S.rd = tag[0];
+  assert.ok(Object.values(FANS.pokal.hinspiel).includes(naechstePartie(S, 0).erwartet));
+  for (const p of S.eu[k].runden[0]) p.hin = [1, 1];
+  S.rd = tag[1];
+  assert.ok(Object.values(FANS.pokal.weiter).includes(naechstePartie(S, 0).erwartet));
 });

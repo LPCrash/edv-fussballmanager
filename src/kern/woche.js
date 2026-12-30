@@ -8,7 +8,7 @@ import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
 import { zaehleTorflaute } from "./torzaehler.js";
 import { PUBLIKUM } from "./eigenschaften.js";
-import { bewerteErgebnis, erwartung, feiereLiebling, liebling, waehleLiebling } from "./fans.js";
+import { bewerteErgebnis, erwartung, feiereLiebling, liebling, pokalerwartung, waehleLiebling } from "./fans.js";
 import { aendereStimmung } from "./verein.js";
 import {
   bucheAbrechnung,
@@ -349,7 +349,7 @@ export function schliesseEuropawocheAb(S, d) {
         ...fehlerbericht(m, i),
         ...geuebt,
       ];
-      bewerteErgebnis(c, tore, erwartung(S, x.ci, m.s[1 - i].ci, m.pokal.neutral ? 0 : i ? -1 : 1), { pokal: true });
+      bewerteErgebnis(c, tore, pokalerwartung(S, m.pokal, x.ci).e, { pokal: true, weiter: w == null ? null : w === i, finale });
       if (w === i) {
         b.push([finale ? "Siegprämie" : "Prämie fürs Weiterkommen", pokal.praemien[nr + 1], "pokal"]);
         if (finale) stelleInSchrank(S, h, m.wb);

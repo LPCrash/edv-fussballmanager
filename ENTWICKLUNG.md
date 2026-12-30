@@ -98,7 +98,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Fans
 
-- **Erwartung** (`erwartung` in `src/kern/fans.js`): −1 (chancenlos) bis 1 (Pflichtsieg) aus Stärke der besten Elf, Heimrecht und ab dem 5. Spieltag dem Abstand in der Tabelle vor dem Spiel. Fans und Vorstand benutzen dieselbe Zahl. Das Büro nennt sie beim nächsten Spiel in Worten.
+- **Erwartung** (`erwartung` in `src/kern/fans.js`): −1 (chancenlos) bis 1 (Pflichtsieg) aus Stärke der besten Elf, Heimrecht und ab dem 5. Spieltag dem Abstand in der Tabelle vor dem Spiel. Fans und Vorstand benutzen dieselbe Zahl. Das Büro nennt sie beim nächsten Spiel in Worten. Im Pokal (`pokalerwartung`) erwarten die Fans im Hinspiel eine gute Ausgangslage, danach das Weiterkommen; jedes Tor aus dem Hinspiel zählt dabei wie 0,7 Punkte Stärke. Fällt die Entscheidung, zählt für ihre Laune das Weiterkommen, nicht das Ergebnis des Rückspiels.
 - **Ergebnisse** (`bewerteErgebnis`): Liga ±4, Pokalspiel ±3, minus Erwartung mal 3 oder 2. Ab drei Toren Unterschied ±2, ab dem dritten Ligasieg in Folge +1. Ab 70 ist die Kurve verwöhnt, dann zählt ein gutes Ergebnis nur halb.
 - **Fünf Stufen** (`GRENZEN`, Namen in `fans.json`) ab 0, 15, 35, 55 und 88, im Code Boykott, Pfiffe, Skepsis, gute Laune, Ekstase. Boykott: 25 % weniger Andrang. Ekstase: 25 % mehr für Wurst, Bier, Schals.
 - **Heimspiel** (`HEIMSPIEL`): Die Stufe ändert die Chancen der Heimelf, ab Minute 76 stärker: Boykott −5/−12 %, Pfiffe −3/−9 %, Ekstase +3/+14 %. Auf neutralem Platz gilt nichts davon. Computervereine bleiben bei 60, also ohne Wirkung. Simuliert mit je 2.700 Spielen: 41,6 % Heimsiege normal, 44,0 % in Ekstase, 39,5 % beim Boykott.

@@ -11,6 +11,7 @@ import { pokalzuschauer } from "./zuschauer.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { DEUTSCHE_LIGEN, amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
+import { erwartung, erwartungstext, pokalerwartung } from "./fans.js";
 import { kontoVon, verbucheKarten } from "./karten.js";
 import { kurzesEreignis } from "./kurztexte.js";
 import { feldspieler, nervenstaerke } from "./standards.js";
@@ -258,13 +259,16 @@ export const naechsterDran = (S, ab) => S.hum.findIndex((h, i) => i >= ab && ist
 export function naechstePartie(S, club) {
   if (S.europawoche) {
     const p = partieVon(S, club),
-      { hin } = S.eu[p.k].runden.at(-1)[p.nr];
+      { hin } = S.eu[p.k].runden.at(-1)[p.nr],
+      runde = rundenname(p.k, rundennummer(S, p.k)),
+      { art, e } = pokalerwartung(S, { ...p, hin: p.einzeln ? null : hin }, club);
     return {
+      erwartet: erwartungstext(e, runde === "Finale" ? "finale" : art),
       h: p.h,
       a: p.a,
       neutral: p.neutral,
       dorf: dorfplatzVon(S, p.k, p.h, p.neutral),
-      titel: `${POKALE[p.k].name}, ${rundenname(p.k, rundennummer(S, p.k))}`,
+      titel: `${POKALE[p.k].name}, ${runde}`,
       zusatz: p.neutral
         ? "Ein Spiel, ein Pokal. Neutraler Platz."
         : p.einzeln
@@ -276,7 +280,7 @@ export function naechstePartie(S, club) {
   }
   const l = S.ligen.find((q) => q.cl.includes(club)),
     [h, a] = l.fx[S.rd].find((f) => f.includes(club));
-  return { h, a, titel: "", zusatz: "" };
+  return { h, a, titel: "", zusatz: "", erwartet: erwartungstext(erwartung(S, club, h === club ? a : h, h === club ? 1 : -1)) };
 }
 
 /* ---------- Spielen ---------- */

@@ -13,14 +13,16 @@ const HEIM = 0.35;
 /** So viel Stärke ist ein Tabellenplatz wert, sobald die Tabelle etwas aussagt. */
 const JE_PLATZ = 0.05,
   TABELLE_AB = 5;
+/** Und so viel ein Tor Vorsprung aus dem Hinspiel. */
+const JE_TOR = 0.7;
 /** Ab hier gilt jemand als klarer Favorit oder Außenseiter. */
 const KLAR = 0.3;
 
 /** Was gegen diesen Gegner zu erwarten ist: von −1 (chancenlos) bis 1 (Pflichtsieg). `wo` ist 1 zu Hause,
     −1 auswärts, 0 auf neutralem Platz oder über zwei Spiele. In einer gemeinsamen Liga zählt die Tabelle
-    nach dem Spieltag `tag`, also vor dem Spiel. */
-export function erwartung(S, i, gegner, wo, tag = S.rd) {
-  let d = vereinsstaerke(S.clubs[i]) - vereinsstaerke(S.clubs[gegner]) + wo * HEIM;
+    nach dem Spieltag `tag`, also vor dem Spiel. `vorsprung` sind die Tore aus dem Hinspiel. */
+export function erwartung(S, i, gegner, wo, tag = S.rd, vorsprung = 0) {
+  let d = vereinsstaerke(S.clubs[i]) - vereinsstaerke(S.clubs[gegner]) + wo * HEIM + vorsprung * JE_TOR;
   const l = ligaVon(S, i);
   if (tag >= TABELLE_AB && l?.cl.includes(gegner)) {
     const t = berechneTabelle(S, l, tag).map((z) => z.i);
@@ -31,7 +33,19 @@ export function erwartung(S, i, gegner, wo, tag = S.rd) {
 
 const rolle = (e) => (e > KLAR ? "sieg" : e < -KLAR ? "punkt" : "offen");
 
-export const erwartungstext = (e) => FANS.erwartung[rolle(e)];
+/** Dasselbe für eine Pokalpartie `p` (siehe `pokalpartien`, dazu `hin`). Im Hinspiel zählt das Ergebnis,
+    danach nur noch das Weiterkommen. `art` ist "hinspiel" oder "weiter". */
+export function pokalerwartung(S, p, i) {
+  const heim = p.h === i,
+    vorsprung = p.hin ? (p.hin[1] - p.hin[0]) * (heim ? 1 : -1) : 0;
+  return {
+    art: p.einzeln || p.spiel !== 1 ? "weiter" : "hinspiel",
+    e: erwartung(S, i, heim ? p.a : p.h, p.neutral ? 0 : heim ? 1 : -1, S.rd, vorsprung),
+  };
+}
+
+/** `art` ist im Pokal "hinspiel", "weiter" oder "finale". */
+export const erwartungstext = (e, art) => (art ? FANS.pokal[art] : FANS.erwartung)[rolle(e)];
 
 /** Das Ergebnis im Licht der Erwartung, für die Begründung im Büro. `d` ist die Tordifferenz. */
 export function ergebnistext(d, e) {
@@ -40,6 +54,17 @@ export function ergebnistext(d, e) {
   if (d < 0)
     return r === "sieg" ? "Pleite gegen einen Schwächeren" : r === "punkt" ? "Niederlage gegen einen Stärkeren" : "Niederlage";
   return r === "sieg" ? "Nur ein Punkt gegen einen Schwächeren" : r === "punkt" ? "Punkt gegen einen Stärkeren" : "Unentschieden";
+}
+
+/** Dasselbe im Pokal. `weiter` ist nach dem Hinspiel null. */
+function pokaltext(d, e, weiter, finale) {
+  const r = rolle(e);
+  if (finale) return weiter ? "Finale gewonnen" : "Finale verloren";
+  if (weiter) return r === "sieg" ? "Pflicht erfüllt" : r === "punkt" ? "Einen Stärkeren ausgeschaltet" : "Duell gewonnen";
+  if (weiter === false)
+    return r === "sieg" ? "Raus gegen einen Schwächeren" : r === "punkt" ? "Raus gegen einen Stärkeren" : "Ausgeschieden";
+  if (d) return ergebnistext(d, e);
+  return r === "sieg" ? "Nur Remis gegen einen Schwächeren" : r === "punkt" ? "Remis gegen einen Stärkeren" : "Unentschieden";
 }
 
 /* ---------- Ergebnisse ---------- */
@@ -55,12 +80,13 @@ const FEST = 2,
 /** Ab dieser Laune ist die Kurve verwöhnt: Erfolge zählen nur noch halb. */
 const VERWOEHNT = 70;
 
-/** Nach einem Pflichtspiel. `serie` zählt die Ligasiege in Folge. */
-export function bewerteErgebnis(c, d, e, { pokal, serie = 0 } = {}) {
+/** Nach einem Pflichtspiel. `serie` zählt die Ligasiege in Folge. Fällt im Pokal die Entscheidung, zählt nur,
+    ob es `weiter` geht, nicht das Ergebnis des Rückspiels. */
+export function bewerteErgebnis(c, d, e, { pokal, weiter = null, finale, serie = 0 } = {}) {
   const w = pokal ? POKAL : LIGA,
-    v = Math.round(Math.sign(d) * w.ergebnis - w.erwartung * e);
+    v = Math.round((weiter == null ? Math.sign(d) : weiter ? 1 : -1) * w.ergebnis - w.erwartung * e);
   bucheStimmung(c, "fan", [
-    [ergebnistext(d, e), v > 0 && c.fan >= VERWOEHNT ? Math.ceil(v / 2) : v],
+    [pokal ? pokaltext(d, e, weiter, finale) : ergebnistext(d, e), v > 0 && c.fan >= VERWOEHNT ? Math.ceil(v / 2) : v],
     [d > 0 ? "Torfestival" : "Debakel", Math.abs(d) >= 3 ? Math.sign(d) * FEST : 0],
     ["Siegesserie", serie >= SERIE_AB ? SERIE : 0],
   ]);
