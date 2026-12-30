@@ -157,4 +157,5 @@ test("README nennt die aktuelle Version", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.ok(readme.includes(`Aktuelle Version: **${VERSION}**`), "Aktuelle Version in der README anpassen");
   assert.ok(readme.includes(`### ${VERSION} (`), "Abschnitt unter „Versionen“ fehlt");
+  assert.ok(readme.includes(`<a id="v${VERSION}"></a>`), "Sprungmarke für den Link auf der Startseite fehlt");
 });

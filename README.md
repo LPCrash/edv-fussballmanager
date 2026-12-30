@@ -64,9 +64,11 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
 
+<a id="v0.2.15.2"></a>
+
 ### 0.2.15.2 (30. Dezember 2026)
 
-- **Startseite:** Ein Tipp auf die Versionsnummer öffnet diese Seite hier, samt Versionsverlauf
+- **Startseite:** Ein Tipp auf die Versionsnummer öffnet diesen Abschnitt hier, also immer das Neueste zu deiner Version
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel.
 

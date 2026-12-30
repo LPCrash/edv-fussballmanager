@@ -17,7 +17,8 @@ import {
 } from "../oberflaeche/zustand.js";
 import { VERSION } from "../version.js";
 
-const REPOSITORY = "https://github.com/LPCrash/edv-fussballmanager";
+/** Springt in der README zum Abschnitt dieser Version. */
+const PATCHNOTES = `https://github.com/LPCrash/edv-fussballmanager/blob/main/README.md#v${VERSION}`;
 
 const freierPlatz = () => zustand.gespeichert.findIndex((S) => !S);
 
@@ -66,7 +67,7 @@ export function ansicht() {
       )
       .join("");
   return `<div style="margin:0 -16px"><canvas id="pix" width="240" height="120" role="img" aria-label="Pixelbild: Trainer im Trenchcoat vor einem Flutlichtstadion"></canvas></div>
- <div class="box" style="margin-top:0"><h1><span style="display:block;font-size:clamp(96px,30vw,150px);line-height:.8;letter-spacing:.06em">EDV</span><span style="display:block;font-size:clamp(25px,7vw,40px);color:#fff;margin-top:8px">Elfmeter, Dusel, Verlängerung</span></h1><p style="margin-top:8px">Der Fußballmanager für Leute, die Videotext vermissen.</p><p class="c"><a class="version" href="${REPOSITORY}" target="_blank" rel="noopener">Version ${VERSION}</a>. Bitte Diskette 2 einlegen.</p></div>
+ <div class="box" style="margin-top:0"><h1><span style="display:block;font-size:clamp(96px,30vw,150px);line-height:.8;letter-spacing:.06em">EDV</span><span style="display:block;font-size:clamp(25px,7vw,40px);color:#fff;margin-top:8px">Elfmeter, Dusel, Verlängerung</span></h1><p style="margin-top:8px">Der Fußballmanager für Leute, die Videotext vermissen.</p><p class="c"><a class="version" href="${PATCHNOTES}" target="_blank" rel="noopener">Version ${VERSION}</a>. Bitte Diskette 2 einlegen.</p></div>
  ${belegt ? `<div class="box"><h2>Spielstände</h2>${zustand.gespeichert.map(speicherplatz).join("")}</div>` : ""}
  <div class="box"><h2>Neues Spiel</h2>${frei < 0 ? `<p>Alle drei Speicherplätze sind belegt. Lösche oben einen Spielstand, wenn du neu anfangen willst.</p></div>` : `<label for="stand">Name des Spielstands</label><input id="stand" maxlength="${NAME_MAX}" placeholder="${belegt ? "z. B. Mit Freunden" : "z. B. Meine Karriere"}" value="${sicher(zustand.einrichtung.stand || "")}" style="margin-bottom:14px"><p>Wie viele Manager spielen abwechselnd?</p><div class="row" style="margin:8px 0 14px">${[1, 2, 3, 4].map((n) => `<button data-a="num" data-v="${n}" class="${n === zustand.einrichtung.n ? "on" : ""}">${n}</button>`).join("")}</div>
  <div class="club">${Array.from(
