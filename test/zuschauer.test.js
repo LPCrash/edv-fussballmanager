@@ -109,8 +109,8 @@ test("Auslastung in Prozent, 100 nur bei ausverkauftem Haus", () => {
   /* Gezählt wird in Hundertern, mehr geht in dieses Stadion nicht hinein */
   assert.equal(besuchstext(30000, 30050), "30.000 (100\u00a0%)");
   const s = [{ c: { cap: 40000 } }];
-  assert.equal(kopfzuschauer({ zu: 10000, s }), "10.000 Fans (25\u00a0%)");
-  assert.equal(kopfzuschauer({ zu: 70000, neutral: true, s }), "70.000 Fans (100\u00a0%)");
+  assert.equal(kopfzuschauer({ zu: 10000, s }), "10.000 Zus. (25\u00a0%)");
+  assert.equal(kopfzuschauer({ zu: 70000, neutral: true, s }), "70.000 Zus. (100\u00a0%)");
 });
 
 test("Torzähler: Texte, unbekannte Pokaltore, alte Spielstände", () => {

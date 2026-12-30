@@ -11811,7 +11811,7 @@ button.breit {
   var ausverkauft = (zu, cap) => zu > cap - 100;
   var auslastung = (zu, cap) => ausverkauft(zu, cap) ? 100 : Math.min(99, Math.round(zu / cap * 100));
   var besuchstext = (zu, cap) => `${zu.toLocaleString("de")} (${auslastung(zu, cap)} %)`;
-  var kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Fans ");
+  var kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Zus. ");
   var besuchsname = (wb, h, a) => `${wb}.${h}.${a}`;
   function merkeBesuch(S, m) {
     if (m.zu) (S.besuch ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = [m.zu, plaetze(m)];

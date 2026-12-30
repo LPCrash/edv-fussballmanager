@@ -46,9 +46,9 @@ const auslastung = (zu, cap) => (ausverkauft(zu, cap) ? 100 : Math.min(99, Math.
 /** „24.300 (81 %)“, das Prozentzeichen rutscht nicht allein in die nächste Zeile. */
 export const besuchstext = (zu, cap) => `${zu.toLocaleString("de")} (${auslastung(zu, cap)}\u00a0%)`;
 
-/** Für die Kopfzeile während des Spiels. „Fans“ statt „Zuschauer“, damit es auf dem Handy neben
+/** Für die Kopfzeile während des Spiels. „Zus.“ statt „Zuschauer“, damit es auf dem Handy neben
     „1. Liga, 12. Spieltag“ in eine Zeile passt. */
-export const kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Fans ");
+export const kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Zus. ");
 
 /** Unter diesem Namen steht eine Partie in `S.besuch`. Jede Paarung mit diesem Heimrecht gibt es je
     Wettbewerb und Saison nur einmal. */
