@@ -1,6 +1,7 @@
 /* Vorsaison: Abschlusstabellen, Meister, Pokalsieger, Auf- und Absteiger der letzten Saison */
 import { mische } from "./helfer.js";
-import { deutschesFinale, spieleAuslandspokale, spielePokaleDurch } from "./europa.js";
+import { deutschesFinale, spielePokaleDurch } from "./europa.js";
+import { landessieger } from "./landespokale.js";
 import {
   AMATEURE,
   AUFSTEIGER,
@@ -33,7 +34,7 @@ export const rueckblick = (S) =>
     Object.fromEntries(S.ligen.map((l) => [l.id, berechneTabelle(S, l)])),
     aufUndAbstieg(S),
     S.eu,
-    (S.auslandspokal ??= spieleAuslandspokale(S)),
+    landessieger(S),
   );
 
 /** Setzt Auf- und Absteiger auf ihre Plätze. Die Vereine tauschen nur die Zeilen, deshalb bleibt es
@@ -86,7 +87,7 @@ export function erfindeVorsaison(S) {
   }
   spielePokaleDurch(damals);
   return {
-    vor: saisonrueckblick(S.season - 1, tab, wechsel, damals.eu, spieleAuslandspokale(damals)),
+    vor: saisonrueckblick(S.season - 1, tab, wechsel, damals.eu, landessieger(damals)),
     damals,
   };
 }

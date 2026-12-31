@@ -115,7 +115,7 @@ function titelseite(ende, wechsel) {
  <div class="box"><h2>Ausland</h2><ul class="titel">${ausland
    .map(
      (l) =>
-       `<li>${trophaee(l.id)}<div><small>${ligadaten(l.id).land}: ${trophaeenname(l.id)}</small>Meister ${verein(ende.tab[l.id][0].i)}, Pokalsieger ${verein(ende.pokal[l.id][0])}</div></li>`,
+       zeile(l.id, ligadaten(l.id).land, ende.tab[l.id][0].i) + zeile(`pokal-${l.id}`, ligadaten(l.id).pokal.name, ende.pokal[l.id]?.[0]),
    )
    .join("")}</ul></div></div></div>`;
 }

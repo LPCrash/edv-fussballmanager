@@ -50,12 +50,12 @@ function spieltag(S, d) {
 }
 
 test("Jede Liga und jeder Pokal hat eine eigene Trophäe", () => {
-  assert.deepEqual(Object.keys(TROPHAEEN).sort(), [...LIGEN.map((l) => l.id), ...Object.keys(POKALE)].sort());
-  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.name)).size, 16);
-  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.bild.join())).size, 16);
+  assert.deepEqual(Object.keys(TROPHAEEN).sort(), [...LIGEN.map((l) => l.id), ...LIGEN.filter((l) => l.pokal).map((l) => `pokal-${l.id}`), ...Object.keys(POKALE)].sort());
+  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.name)).size, 25);
+  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.bild.join())).size, 25);
   for (const [id, { bild, farben, hoch = [] }] of Object.entries(TROPHAEEN)) {
     /* Im Ausland arbeitet kein Manager, dort wird keine Trophäe übergeben */
-    assert.ok(hoch.length >= 2 || LIGEN.some((l) => l.id === id && !DEUTSCHE_LIGEN.includes(id)), id);
+    assert.ok(hoch.length >= 2 || LIGEN.some((l) => l.pokal && id.endsWith(l.id)), id);
     for (const t of hoch) assert.doesNotMatch(t.replace(/{[av]}/g, ""), /[{}]/);
     assert.ok(bild.every((z) => z.length === bild[0].length));
     for (const z of new Set(bild.join(""))) assert.ok(z === "." || /^#[0-9a-f]{6}$/.test(farben[z]), z);
@@ -193,8 +193,9 @@ test("Stats: Das Fragezeichen zeigt die Trophäe jeder Liga und jedes Pokals", (
   stand(0, () => 1);
   zustand.hilfe = true;
   for (const [k, t] of Object.entries(TROPHAEEN)) {
-    zustand.wettbewerb = k;
+    zustand.wettbewerb = k.replace("pokal-", "");
+    zustand.tabellenteil = k.startsWith("pokal-") ? "pokal" : "tabelle";
     assert.ok(stats().includes(`</small>${t.name}</div>`), k);
   }
-  Object.assign(zustand, { hilfe: false, wettbewerb: null });
+  Object.assign(zustand, { hilfe: false, wettbewerb: null, tabellenteil: "tabelle" });
 });

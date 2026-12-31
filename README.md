@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.1** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.2** (Beta)
 
 | Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,17 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.16.2"></a>
+
+### 0.2.16.2 (31. Dezember 2026)
+
+- **Landespokale im Ausland:** Neun Länder spielen ihren Pokal jetzt Runde für Runde über die Saison, vom BUG-Cup in England bis zum MHZ-Cup in Schottland. 18 Erstligisten und 14 Amateurvereine treten an, von der 1. Runde bis zum Finale am selben Abend wie der DAU-Pokal
+- **Zum Nachschauen:** Unter „Stats“, „Ausland“ gibt es den Knopf „Pokal“ mit allen Runden, auch für vergangene Saisons
+- **Neun neue Trophäen**, vom Käfer mit Melone bis zu Nessie am Druckerkabel, hinter dem Fragezeichen, in der Ehrentafel und im Saisonabschluss
+- **126 neue Amateurvereine**, darunter Dolmaspor, Pub Quiz Wanderers und SV Dreisprachig
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel. Bereits vergangene Pokalrunden werden dort nachgeholt.
 
 <a id="v0.2.16.1"></a>
 

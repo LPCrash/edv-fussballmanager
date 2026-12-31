@@ -17,6 +17,7 @@ import { zieheEreignis } from "./ereignisse.js";
 import { neueVertraege, neuesKassenbuch, uebernimmVertraege } from "./finanzen.js";
 import { verabschiedeLiebling, vergissAlteLieblinge } from "./fans.js";
 import { neuePokalsaison } from "./europa.js";
+import { ergaenzeLandespokale, spieleLandespokale } from "./landespokale.js";
 import { uebernimmVerein, umzug } from "./amt.js";
 import { wirkeRede } from "./saisonfeier.js";
 import { schnellePartie } from "./spielberechnung.js";
@@ -262,11 +263,13 @@ export function neueSaison(S) {
   const wechsel = aufUndAbstieg(S),
     neu = new Map(),
     archiv = archivVon(S);
+  spieleLandespokale(S, Infinity);
   S.vor = rueckblick(S);
   archiv.push(packeSaison(S, S.vor));
   delete S.besuch;
   delete S.noten;
   delete S.auslandspokal;
+  delete S.landespokale;
   delete S.rauf;
   delete S.feiern;
   delete S.seite;
@@ -388,6 +391,8 @@ export function aktualisiereSpielstand(S) {
   if (S.v < 11) verteileTalent(S);
   if (S.v < 12) aufVersion12(S);
   S.v = Math.max(S.v, 12);
+  /* Neue Vereine stehen in der Datenbank immer am Ende */
+  S.clubs.push(...VEREINE.slice(S.clubs.length).map(neuerVerein));
   S.clubs.forEach(ergaenzeSysteme);
   S.schiris ??= neueSchiris();
   S.euschiris ??= neueEuroschiris();
@@ -396,6 +401,7 @@ export function aktualisiereSpielstand(S) {
     const land = auslandVon(id);
     if (land) for (const i of cl) S.clubs[i].land ??= land;
   }
+  ergaenzeLandespokale(S);
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);
   return S;

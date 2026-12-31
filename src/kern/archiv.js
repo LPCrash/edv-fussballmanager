@@ -1,5 +1,6 @@
 /* Archiv: jede beendete Saison mit allen Spieltagen, Pokalrunden und Torjägern, platzsparend im Spielstand */
 import { DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle } from "./liga.js";
+import { entpackeLandespokale, packeLandespokale } from "./landespokale.js";
 import { rueckblick } from "./vorsaison.js";
 
 /** So viele Torjäger stehen je Liga in der Liste. */
@@ -81,6 +82,7 @@ export function packeSaison(S, { tab, ...vor }) {
     hum: S.hum.map((h) => [h.club, h.n]),
     ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
     eu: packePokale(S.eu),
+    ...(S.landespokale && { land: packeLandespokale(S.landespokale) }),
     /* Zuschauer und Plätze der Partien mit Manager, siehe `merkeBesuch` */
     ...(S.besuch && { besuch: S.besuch }),
     /* Tore und Noten derselben Partien, siehe `vergibNoten` */
@@ -117,6 +119,7 @@ export function beendeteSaison(S, season) {
       ...a,
       ligen,
       tab: Object.fromEntries(ligen.map((l) => [l.id, berechneTabelle(S, l)])),
+      landespokale: a.land && entpackeLandespokale(a.land),
       eu: entpackePokale(a.eu, a.sieger, a.frueh, a.spaet),
     });
   }

@@ -37,10 +37,10 @@ import {
   rundenname,
   rundennummer,
   siegerVon,
-  spieleAuslandspokale,
   stehtImEndspiel,
   trageEuropaEin,
 } from "./europa.js";
+import { spieleLandespokale } from "./landespokale.js";
 import { finalbericht } from "./finale.js";
 import { stelleInSchrank } from "./schrank.js";
 import { bereiteFeiernVor } from "./saisonfeier.js";
@@ -212,10 +212,8 @@ export function schliesseSpieltagAb(S, day) {
   S.turn = 0;
   /* Vor dem Saisonabschluss kommen noch die Endspiele */
   S.phase = S.rd >= SPIELTAGE && !offeneEndspiele(S).length ? "end" : "result";
-  if (S.rd >= SPIELTAGE) {
-    S.auslandspokal = spieleAuslandspokale(S);
-    loseAufsteiger(S);
-  }
+  if (S.rd >= SPIELTAGE) loseAufsteiger(S);
+  if (S.phase === "end") spieleLandespokale(S, Infinity);
   S.ergebnis = null;
   bereiteFeiernVor(S, day);
   if (rueckrundeBeginnt(S))
@@ -269,6 +267,7 @@ function nachDenEndspielen(S) {
     planeGegner(S);
   } else {
     S.phase = "end";
+    spieleLandespokale(S, Infinity);
     S.rd = SPIELTAGE;
     S.turn = 0;
   }
@@ -287,6 +286,7 @@ export function schliesseEuropawocheAb(S, d) {
   const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
     sieger = trageEuropaEin(S, d);
+  spieleLandespokale(S);
   for (const x of d.flatMap((m) => m.s)) if (x.hu) delete x.c.gruende;
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
   for (const m of d)

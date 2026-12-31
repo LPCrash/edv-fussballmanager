@@ -8,6 +8,7 @@ import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
 import { vergissPokaltore } from "./torzaehler.js";
 import { pokalzuschauer } from "./zuschauer.js";
+import { neueLandespokale, spieleLandespokale } from "./landespokale.js";
 import { spieleNach } from "./nachspielzeit.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { DEUTSCHE_LIGEN, amateure, deutscheVereine } from "./liga.js";
@@ -29,7 +30,7 @@ const EUROPA = [
 /** Nach diesen Liga-Spieltagen wird unter der Woche gespielt: je Runde ein Spiel oder Hin- und Rückspiel.
     Deutscher Pokal und Europapokale teilen sich keinen Termin. Die Tage ab 34 sind die Endspiele nach dem
     letzten Spieltag, jedes an einem eigenen Abend: Ein Verein kann in zweien stehen. */
-const TERMINE = {
+export const TERMINE = {
   P: [[0], [6], [15], [19], [26], [35]],
   L: [...EUROPA.slice(1), [37]],
   C: [...EUROPA.slice(1), [36]],
@@ -142,6 +143,7 @@ export function neuePokalsaison(S, vor) {
     S.eu[k] = { runden: [], sieger: null, spaet: 1, ...(k === "P" && { frueh: 1 }) };
     losaus(S, k, feld);
   }
+  neueLandespokale(S, vor.tab);
 }
 
 /** Spielklasse eines deutschen Vereins: 1 bis 3, Amateure 4. `saison` braucht nur `ligen`. */
@@ -156,7 +158,7 @@ export function spielklasse(saison, i) {
 function losaus(S, k, feld) {
   const e = S.eu[k],
     erste = !e.runden.length,
-    land = (i) => S.ligen.find((l) => l.cl.includes(i))?.id || S.clubs[i].land;
+    land = (i) => S.clubs[i].land || "Deutschland";
   let t;
   if (k === "P") {
     t = mische(feld);
@@ -412,6 +414,7 @@ export function spielePokaleDurch(S) {
   neuePokalsaison(S);
   for (S.rd = 0; S.rd <= Math.max(...Object.values(TERMINE).flat(2)); S.rd++)
     trageEuropaEin(S, spieleDurch(S, starteEuropa(S)));
+  spieleLandespokale(S, Infinity);
 }
 
 /** [Sieger, Finalist] des deutschen Pokals, solange er nicht entschieden ist undefined. */
@@ -420,27 +423,6 @@ export function deutschesFinale(eu) {
   if (e?.sieger == null) return undefined;
   const { a, b } = e.runden.at(-1)[0];
   return e.sieger === a ? [a, b] : [b, a];
-}
-
-/** Die Landespokale im Ausland laufen in einem Rutsch ohne Anzeige, mit 16 der 18 Erstligisten.
-    Liefert je Liga [Sieger, Finalist]. */
-export function spieleAuslandspokale(S) {
-  return Object.fromEntries(
-    LIGEN.filter((l) => l.land !== "Deutschland").map(({ id }) => {
-      let feld = mische(S.ligen.find((l) => l.id === id).cl).slice(0, 16);
-      for (;;) {
-        const d = [];
-        for (let i = 0; i < feld.length; i += 2)
-          d.push({
-            ...schnellePartie(S, id, feld[i], feld[i + 1], feld.length === 2),
-            pokal: { spiel: 1, einzeln: true },
-          });
-        const sieger = spieleDurch(S, d).map((m) => m.s[siegerVon(m)].ci);
-        if (sieger.length === 1) return [id, [sieger[0], feld.find((i) => i !== sieger[0])]];
-        feld = sieger;
-      }
-    }),
-  );
 }
 
 /* ---------- Eintragen ---------- */
@@ -495,6 +477,7 @@ export function pruefeEuropawoche(S) {
         }
     return [];
   }
+  spieleLandespokale(S);
   if (!partien.length) return [];
   const d = spieleDurch(S, starteEuropa(S));
   /* Auch ohne Manager sitzt ein Spieler hier seine Sperre ab */

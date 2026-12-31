@@ -11,6 +11,7 @@ import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAus
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
 import { alsNote, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { landesrunde } from "../kern/landespokale.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
 /** Pokale ohne die Runden, die noch in der Lostrommel liegen. Die stehen in `verdeckt`, für Termine ohne Gegner. */
@@ -38,6 +39,8 @@ function gezeigteSaison() {
       laufend: true,
       ligen: S.ligen,
       eu: gezogenePokale(S),
+      /* Auch im Ausland wird erst nach der ersten Woche der Vorbereitung gelost */
+      landespokale: vorErsterAuslosung(S) ? null : S.landespokale,
       besuch: S.besuch,
       noten: S.noten,
       hum,
@@ -76,13 +79,13 @@ const EHRENTAFEL = Object.fromEntries([
     "ehre-eu",
     { name: "Europa", titel: ["L", "C", "U"].map((k) => [POKALE[k].kurz, (e) => e.sieger[k], k]) },
   ],
-  ...LIGEN.filter((l) => !istDeutsch(l.id)).map(({ id, land }) => [
+  ...LIGEN.filter((l) => !istDeutsch(l.id)).map(({ id, land, pokal }) => [
     `ehre-${id}`,
     {
       name: land,
       titel: [
         ["Meister", (e) => e.meister[id], id],
-        ["Pokal", (e) => e.pokal[id]?.[0]],
+        [pokal.name, (e) => e.pokal[id]?.[0], `pokal-${id}`],
       ],
     },
   ]),
@@ -330,10 +333,12 @@ function ansichtLiga(id) {
     liga = blatt.ligen?.find((l) => l.id === id),
     teile = { tabelle: "Tabelle" };
   if (liga) teile.spieltag = "Spieltag";
+  if (!istDeutsch(id)) teile.pokal = "Pokal";
   /* Im Ausland laufen die Spiele ohne einzelne Schützen */
   if (liga && istDeutsch(id)) teile.tore = "Torjäger";
-  const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle",
-    gespielt = liga?.res.length ?? 0,
+  const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle";
+  if (teil === "pokal") return `${zeitwahl()}${reiter("teil", teil, Object.entries(teile))}${ansichtLandespokal(id)}`;
+  const gespielt = liga?.res.length ?? 0,
     /* Eine Tabelle gibt es nur für gespielte Tage, Paarungen für alle */
     tage = !liga || teil === "tore" ? 0 : teil === "spieltag" ? SPIELTAGE : gespielt,
     tag = Math.min(zustand.spieltag ?? (gespielt || 1), tage),
@@ -352,6 +357,51 @@ function ansichtLiga(id) {
 
 /* ---------- Pokale ---------- */
 
+/** Die Runden eines Pokals zum Aufklappen, die neueste oben. */
+const rundenliste = (runden, aktuell, name, paarungen, weg = () => false) =>
+  runden
+    .map((r, i) => {
+      const offen = zustand.runden[i] ?? i === aktuell,
+        /* Eigene Spiele der aktuellen Runde stehen schon oben */
+        liste = i === aktuell ? r.filter((q) => !weg(q)) : r;
+      return liste.length
+        ? `<button class="runde" data-a="runde" data-v="${i}" aria-expanded="${offen}"><span>${name(i)}</span><span>${offen ? "−" : "+"}</span></button>${offen ? paarungen(i, liste) : ""}`
+        : "";
+    })
+    .reverse()
+    .join("");
+
+/** Der Landespokal einer Auslandsliga. */
+function ansichtLandespokal(id) {
+  const { name, untertitel } = ligadaten(id).pokal,
+    e = blatt.landespokale?.[id],
+    fertig = blatt.pokal?.[id],
+    vorher = blatt.davor?.pokal?.[id]?.[0],
+    kopf = `<h2>${name} <small>${untertitel}</small></h2>${
+      zustand.hilfe
+        ? `<div class="hilfe">${preis(`pokal-${id}`, "Für den Sieger")}<p>Der Pokal in ${LAND_MIT_ARTIKEL[id] || ligadaten(id).land}.</p><p class="dim">18 Erstligisten und 14 Amateurvereine, ein Spiel pro Runde an denselben Abenden wie im ${POKALE.P.kurz}. Amateure spielen gegen Erstligisten immer zu Hause. Bei Gleichstand Verlängerung und Elfmeterschießen.${HILFE_POKAL.finale} Der Sieger spielt im ${POKALE.C.kurz}.</p></div>`
+        : ""
+    }`;
+  if (!e)
+    return `${kopf}${
+      fertig
+        ? `${pokalsieger(fertig)}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`
+        : "<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>"
+    }`;
+  return `${kopf}${
+    e.sieger != null
+      ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>`
+      : vorher != null
+        ? `<p>Titelverteidiger: ${vereinsname(vorher, "n", "c")}</p>`
+        : ""
+  }${rundenliste(e.runden, letzteRunde(e), landesrunde, (_, liste) => liste.map((q) => pokalpaarung(q, id, true)).join(""))}`;
+}
+
+/** Im Ausland ist immer die neueste Runde aufgeklappt. */
+const letzteRunde = ({ runden }) => runden.length - 1;
+
+const LAND_MIT_ARTIKEL = { nl: "den Niederlanden", tr: "der Türkei" };
+
 function pokalpaarung(p, k, einzeln) {
   const S = zustand.spiel,
     marke = markierer(eigeneVereine()),
@@ -359,6 +409,7 @@ function pokalpaarung(p, k, einzeln) {
        Amateurverein, der seither aufgestiegen sein kann. */
     herkunft = (i) => {
       const l = ligaVon(blatt, i);
+      if (!POKALE[k]) return l ? "" : "Amateure";
       return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
     },
     zeile = (i, hin, rueck, zus) =>
@@ -422,17 +473,7 @@ function ansichtPokal(k) {
     e.sieger != null
       ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>`
       : verteidiger
-  }${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${e.runden
-    .map((r, i) => {
-      const offen = zustand.runden[i] ?? i === aktuell,
-        /* Eigene Spiele der aktuellen Runde stehen schon oben */
-        liste = i === aktuell ? r.filter((q) => !eigene(q)) : r;
-      return liste.length
-        ? `<button class="runde" data-a="runde" data-v="${i}" aria-expanded="${offen}"><span>${rundenname(k, i)}</span><span>${offen ? "−" : "+"}</span></button>${offen ? paarungen(i, liste) : ""}`
-        : "";
-    })
-    .reverse()
-    .join("")}`;
+  }${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${rundenliste(e.runden, aktuell, (i) => rundenname(k, i), paarungen, eigene)}`;
 }
 
 /* ---------- Spiele eines Vereins ---------- */
@@ -552,6 +593,6 @@ export const aktionen = {
     zustand.hilfe = !zustand.hilfe;
   },
   runde(v) {
-    zustand.runden[v] = !(zustand.runden[v] ?? +v === aktuelleRunde(gezeigt));
+    zustand.runden[v] = !(zustand.runden[v] ?? +v === (POKALE[gezeigt] ? aktuelleRunde(gezeigt) : letzteRunde(blatt.landespokale[gezeigt])));
   },
 };
