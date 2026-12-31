@@ -39,6 +39,22 @@ export const streicheGelb = (p, konto) => (p[KONTEN[konto].gelb] = Math.max(0, g
 /** Sperrt mindestens für so viele Spiele, etwa nach einem Ereignis im Büro. */
 export const sperre = (p, konto, spiele) => (p[KONTEN[konto].sperre] = Math.max(sperreVon(p, konto), spiele));
 
+/** Merkt sich an der Mannschaft `x` die Minute einer Karte, `platz` ist 0 für Gelb und 1 für Platzverweise. */
+export const merkeKarte = (x, p, platz, min) => (((x.wann ??= {})[p.id] ??= [])[platz] = min);
+
+/** Alle Karten der Mannschaft `x` im laufenden Spiel nach Minuten: [Name, Art, Minute], Art ist "gelb",
+    "gelbrot" oder "rot". Bei Gelb-Rot entfällt die erste Gelbe. Die Minute ist null, wenn das Spiel vor 0.2.16.5
+    begonnen hat. Nur gültig, bis `verbucheKarten` lief. */
+export function kartenIm(x) {
+  const zeile = (p, art) => [p.n, art, x.wann?.[p.id]?.[art === "gelb" ? 0 : 1] ?? null];
+  return x.c.pl
+    .flatMap((p) => {
+      const rot = x.off.includes(p.id) && p.red && (p.red === "gelbrot" ? "gelbrot" : "rot");
+      return [...(x.yel.includes(p.id) && rot !== "gelbrot" ? [zeile(p, "gelb")] : []), ...(rot ? [zeile(p, rot)] : [])];
+    })
+    .sort((a, b) => a[2] - b[2]);
+}
+
 export const waehleVergehen = (p) =>
   waehleNachGewicht({ ...VERGEHEN, ...("MS".includes(p.pos) && { notbremse: NOTBREMSE_VORN }) });
 

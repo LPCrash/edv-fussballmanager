@@ -75,6 +75,20 @@ export function zeichne(keep) {
   scrollTo(0, keep ? y : 0);
 }
 
+/** Hält das angetippte Spiel unter „Stats“ nach dem Zeichnen an seiner Stelle `oben`, auch wenn darüber ein anderes
+    zugeklappt ist. Passen seine Einzelheiten nicht mehr über die Fußleiste, rückt es so weit wie nötig hoch. */
+export function haltSpielImBlick(name, oben) {
+  const RAND = 8,
+    knopf = app.querySelector(`[data-a="spieldetails"][data-v="${name}"]`);
+  if (!knopf) return;
+  const lage = knopf.getBoundingClientRect(),
+    details = knopf.getAttribute("aria-expanded") === "true" ? knopf.nextElementSibling : knopf,
+    ziel = Math.max(RAND, oben),
+    ende = details.getBoundingClientRect().bottom - lage.top + ziel,
+    zuTief = Math.max(0, ende + RAND - app.querySelector(".foot").getBoundingClientRect().top);
+  scrollBy(0, lage.top - Math.max(RAND, ziel - zuTief));
+}
+
 export const aktionen = {
   tab(v) {
     zustand.reiter = v;

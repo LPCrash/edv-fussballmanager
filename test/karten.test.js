@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { KURZTEXTE, MITARBEITER, SPIELTEXTE } from "../src/datenbank/index.js";
 import { besteElf, ergaenzeElf } from "../src/kern/aufstellung.js";
 import { naechstesKonto, pruefeEuropawoche, spieleDurch, starteEuropa } from "../src/kern/europa.js";
-import { SPERREN, gelbeVon, kontoVon, sperreVon, verbucheKarten, waehleVergehen } from "../src/kern/karten.js";
+import { SPERREN, gelbeVon, kartenIm, kontoVon, merkeKarte, sperreVon, verbucheKarten, waehleVergehen } from "../src/kern/karten.js";
 import { berechneTabelle, neueSaison, neuesSpiel, platzwechsel, spieleHintergrund } from "../src/kern/liga.js";
 import { bankspieler, neuePartie, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { entpackePartie, packePartie } from "../src/kern/unterbrechung.js";
@@ -23,6 +23,37 @@ function bisZumPokal(S) {
   while (!S.europawoche) schliesseSpieltagAb(S, starteSpieltag(S));
   S.phase = "office";
 }
+
+test("Kartenliste eines Spiels: nach Minuten, bei Gelb-Rot ohne die erste Gelbe", () => {
+  const [a, b, c, d] = [{ id: 1, n: "A" }, { id: 2, n: "B", red: "gelbrot" }, { id: 3, n: "C", red: "foul" }, { id: 4, n: "D" }],
+    x = { c: { pl: [a, b, c, d] }, yel: [1, 2, 3], off: [2, 3, 4] };
+  merkeKarte(x, a, 0, 70);
+  merkeKarte(x, b, 0, 10);
+  merkeKarte(x, b, 1, 50);
+  merkeKarte(x, c, 0, 20);
+  merkeKarte(x, c, 1, 60);
+  assert.deepEqual(kartenIm(x), [["C", "gelb", 20], ["B", "gelbrot", 50], ["C", "rot", 60], ["A", "gelb", 70]]);
+  /* Spiele, die vor 0.2.16.5 begonnen haben, kennen keine Minuten */
+  delete x.wann;
+  assert.ok(kartenIm(x).length === 4 && kartenIm(x).every((k) => k[2] === null));
+});
+
+test("Echte Spieltage merken sich zu jeder Karte die Minute", () => {
+  const S = spiel();
+  let karten = 0;
+  for (let t = 0; t < 3; t++) {
+    const d = starteSpieltag(S);
+    for (let min = 1; min <= 92; min++) for (const m of d) spieleMinute(S, m, min);
+    const liste = d.flatMap((m) => m.s.flatMap(kartenIm));
+    assert.ok(liste.every(([, , min]) => min >= 1 && min <= 92));
+    karten += liste.length;
+    schliesseSpieltagAb(S, d);
+    S.phase = "office";
+  }
+  assert.ok(karten > 0);
+  const gemerkt = Object.values(S.noten).flatMap((q) => q.k);
+  assert.ok(gemerkt.length >= 6);
+});
 
 test("Jeder Wettbewerb hat sein eigenes Konto", () => {
   assert.deepEqual(["d1", "d3", "P", "L", "C", "U", "test"].map(kontoVon), ["L", "L", "P", "E", "E", "E", "L"]);

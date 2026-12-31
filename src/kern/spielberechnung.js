@@ -2,7 +2,7 @@
 import { LIGEN, POKALE, SZENEN } from "../datenbank/index.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
-import { gibGelb, kontoVon, streicheGelb, waehleVergehen } from "./karten.js";
+import { gibGelb, kontoVon, merkeKarte, streicheGelb, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
 import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { dorfchancen, dorflagen, dorfmuede, dorftreffer, dorfzuschlag, holperer, zwischenfall } from "./dorfplatz.js";
@@ -602,6 +602,7 @@ export function spieleMinute(S, m, min) {
     if (ohr && !x.yel.includes(ohr.id)) {
       x.yel.push(ohr.id);
       gibGelb(ohr, x.konto);
+      merkeKarte(x, ohr, 0, min);
       say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
     }
     if (zufall() < 0.016 * einsatz(x.tac).karten * (ruf?.karten || 1) * schirilaune(m, i)) {
@@ -617,6 +618,7 @@ export function spieleMinute(S, m, min) {
           a.red = glatt ? waehleVergehen(a) : "gelbrot";
           if (!glatt) streicheGelb(a, x.konto);
           merke(x, a, "rot");
+          merkeKarte(x, a, 1, min);
           say(
             "rot" + a.red,
             {
@@ -632,6 +634,7 @@ export function spieleMinute(S, m, min) {
           x.yel.push(a.id);
           gibGelb(a, x.konto);
           merke(x, a, "gelb");
+          merkeKarte(x, a, 0, min);
           say(
             "gelb",
             {

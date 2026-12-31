@@ -1,6 +1,6 @@
 /* Start des Spiels: Klicks und Eingaben annehmen, erste Seite zeichnen */
 import { $, app } from "./oberflaeche/bausteine.js";
-import { aktionen as anzeige, zeichne } from "./oberflaeche/anzeige.js";
+import { aktionen as anzeige, haltSpielImBlick, zeichne } from "./oberflaeche/anzeige.js";
 import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zustand } from "./oberflaeche/zustand.js";
 import { aktualisiereSpielstand } from "./kern/liga.js";
 import { aktionen as auslosung } from "./bereiche/auslosung.js";
@@ -25,6 +25,7 @@ const OHNE_SPRUNG = [
   "farbe",
   "bankseite",
   "spielplan",
+  "spieldetails",
   "start",
   "sumb",
   "sfrag",
@@ -96,9 +97,11 @@ app.addEventListener("click", (e) => {
   const a = knopf.dataset.a;
   if (istDoppeltipp(e)) return;
   if (!OHNE_SPRUNG.includes(a)) letzterWechsel = { zeit: e.timeStamp, x: e.clientX, y: e.clientY };
+  const oben = knopf.getBoundingClientRect().top;
   AKTIONEN[a](knopf.dataset.v);
   if (zustand.spiel) speicher.set();
   zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
+  if (a === "spieldetails") haltSpielImBlick(knopf.dataset.v, oben);
   if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
 });
 

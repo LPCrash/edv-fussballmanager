@@ -3,6 +3,7 @@
    `x.erl` zusammen, siehe uebung.js. `x.tag` ist je Spieler [Tagesform, Eindruck], `x.dauer` seine Minuten. */
 import { NOTEN, SPIELTEXTE } from "../datenbank/index.js";
 import { begrenze, zufall } from "./helfer.js";
+import { kartenIm } from "./karten.js";
 import { blickDesCoTrainers, mitarbeiterAuf } from "./mitarbeiter.js";
 import { spielerVon } from "./spieler.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
@@ -90,15 +91,16 @@ const gerundet = (n) => (n == null ? null : begrenze(Math.round(2 * n) / 2, 1, 6
 /** Schulnote in halben Schritten, 1 ist die beste. */
 export const noteVon = (x, p, d) => gerundet(rohnote(x, p, d));
 
-/** Alle mit Note, erst die Elf nach Plätzen, dann die Ausgewechselten: { p, note, roh, raus }. */
-export const notenblatt = (x, d) =>
+/** Alle mit Note, erst die Elf nach Plätzen, dann die Ausgewechselten: { p, note, roh, raus }. Wessen Name in
+    `auch` steht, ist auch ohne Note dabei. */
+export const notenblatt = (x, d, auch = []) =>
   [...x.xi, ...x.off]
     .map((id, i) => ({ p: spielerVon(x.c, id), raus: i >= x.xi.length }))
     .filter(({ p }) => p)
     .map((z) => ({ ...z, roh: rohnote(x, z.p, d), note: noteVon(x, z.p, d) }))
-    .filter((z) => z.note != null);
+    .filter((z) => z.note != null || auch.includes(z.p.n));
 
-/** Zum Speichern und Anzeigen: [Position, Name, Note, 1 für Ausgewechselte]. */
+/** Zum Speichern und Anzeigen: [Position, Name, Note oder null, 1 für Ausgewechselte]. */
 export const alsZeile = ({ p, note, raus }) => [p.pos, p.n, note, ...(raus ? [1] : [])];
 
 export const bester = (blatt) => blatt.reduce((a, b) => (!a || b.roh < a.roh ? b : a), null);
@@ -111,7 +113,8 @@ export function spielerDesSpiels(m, [a, b] = m.g) {
 
 /** Nach dem Abpfiff, solange noch alle müde sind: `m.noten` für die Zeitung und unter demselben Namen wie in
     `S.besuch` ein Eintrag in `S.noten` für die Saisonspiele: { t: Tore je Seite, h: [Name, Seite, Note] des
-    Besten, e: Noten je Seite, 0 für Mannschaften ohne Manager }. */
+    Besten, e: Noten je Seite, 0 für Mannschaften ohne Manager, k: Karten je Seite, siehe `kartenIm`, fehlt in
+    Spielen vor 0.2.16.5 }. Wer eine Karte sah, steht auch nach einem Kurzeinsatz ohne Note in `e`. */
 export function vergibNoten(S, m) {
   if (!m.s.some((x) => x.hu)) return;
   m.s.forEach(zeigeNoten);
@@ -121,10 +124,12 @@ export function vergibNoten(S, m) {
     tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length,
     sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
   m.noten = { n: p.n, seite, note, spruch: waehleFrisch(NOTEN.held[sorte]) };
+  const karten = m.s.map(kartenIm);
   (S.noten ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = {
     t: torschuetzen(m),
     h: [p.n, seite, note],
-    e: m.s.map((x, i) => (x.hu ? notenblatt(x, m.g[i] - m.g[1 - i]).map(alsZeile) : 0)),
+    e: m.s.map((x, i) => (x.hu ? notenblatt(x, m.g[i] - m.g[1 - i], karten[i].map(([n]) => n)).map(alsZeile) : 0)),
+    k: karten,
   };
 }
 

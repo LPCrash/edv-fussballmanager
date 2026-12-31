@@ -18,6 +18,7 @@ import { WACKELT, uebbar } from "../kern/uebung.js";
 import { aktuellerManager, aktuellerVerein, standname, zustand } from "./zustand.js";
 import { bankansicht, gezeigt, merkeVor } from "../kern/bank.js";
 import { gelbeVon, istVorbelastet, kontoname, sperreVon } from "../kern/karten.js";
+import { torminute } from "../kern/spielzeit.js";
 import { naechstesKonto, spielklasse } from "../kern/europa.js";
 import { reinerText } from "../kern/spieltexte.js";
 import { markierer } from "./markierung.js";
@@ -189,10 +190,21 @@ export const alsNote = (n) => String(n).replace(".", ",");
 /** Schulnote in Farbe: gute grün, schlechte rot. */
 export const notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" : n >= 5 ? "r" : ""}">${n == null ? "–" : alsNote(n)}</i>`;
 
-/** Überschrift und je Spieler eine Zeile mit [Position, Name, Note, ausgewechselt]. */
-export const notenliste = (titel, zeilen) =>
+const KARTEN = { gelb: "Gelb", gelbrot: "Gelb-Rot", rot: "Rot" };
+
+/** Kleine Karte mit Minute für eine Karte aus `kartenIm`. */
+export const kartenzeichen = ([, art, min]) =>
+  `<span class="karte ${art}" role="img" aria-label="${KARTEN[art]}" title="${KARTEN[art]}"></span>${min == null ? "" : ` <small>${torminute(min)}</small>`}`;
+
+/** Überschrift und je Spieler eine Zeile mit [Position, Name, Note, ausgewechselt]. `karten` siehe `kartenIm`. */
+export const notenliste = (titel, zeilen, karten = []) =>
   `<h3>${sicher(titel)}</h3><ul>${zeilen
-    .map(([pos, n, note, raus]) => `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`)
+    .map(([pos, n, note, raus]) => {
+      const seine = karten.filter(([name]) => name === n),
+        /* Beim Platzverweis sagt die Karte schon, warum er fehlt */
+        wechsel = raus && !seine.some(([, art]) => art !== "gelb");
+      return `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${seine.map((k) => ` ${kartenzeichen(k)}`).join("")}${wechsel ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`;
+    })
     .join("")}</ul>`;
 
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */

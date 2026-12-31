@@ -116,6 +116,19 @@ test("Statistik und Trainerbank zeigen die eigene Elf, vom Gegner nur den Besten
   assert.ok(!tabelle().includes("spieldetails\">"));
   tabellenaktionen.spieldetails(spiel.name);
   assert.match(tabelle(), /class="spieldetails">[^]*Spieler des Spiels[^]*class="note /);
+  /* Karten: eigene hinter dem Namen, die des Gegners darüber, alte Spiele haben keine */
+  const seite = spiel.noten.e.findIndex(Boolean),
+    [, name] = spiel.noten.e[seite][0],
+    echte = spiel.noten.k;
+  assert.equal(echte.length, 2);
+  spiel.noten.k = [];
+  spiel.noten.k[seite] = [[name, "gelb", 23], [name, "rot", 91]];
+  spiel.noten.k[1 - seite] = [["X. Grob", "gelbrot", 60]];
+  assert.match(tabelle(), /Karten beim Gegner: <span class="gesehen">X\. Grob <span class="karte gelbrot"[^>]*><\/span> <small>60\.</);
+  assert.match(tabelle(), /class="karte gelb"[^>]*><\/span> <small>23\.<\/small> <span class="karte rot"[^>]*><\/span> <small>90\.\+1</);
+  delete spiel.noten.k;
+  assert.doesNotMatch(tabelle(), /class="karte/);
+  spiel.noten.k = echte;
   tabellenaktionen.spieldetails(spiel.name);
   assert.equal(zustand.spieldetails, null);
   /* Auch in späteren Jahren */

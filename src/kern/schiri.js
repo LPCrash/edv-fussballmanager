@@ -5,7 +5,7 @@
    Freistöße und Elfmeter, meist unter 1) sowie eine Art Fehler, die `stark` selten und eine, die `schwach` oft passiert. */
 import { SCHIRIS, SPIELTEXTE, SZENEN } from "../datenbank/index.js";
 import { begrenze, waehle, waehleNachGewicht, zufall, zufallszahl } from "./helfer.js";
-import { gibGelb } from "./karten.js";
+import { gibGelb, merkeKarte } from "./karten.js";
 import { spielerVon } from "./spieler.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
 import { elfmeterquote, schuetzeFuer } from "./standards.js";
@@ -237,6 +237,7 @@ function spieleFehler(S, m, min, art, i) {
   if (art === "gelb") {
     x.yel.push(a.id);
     gibGelb(a, x.konto);
+    merkeKarte(x, a, 0, min);
     return [auf, zeile(f.ende, 1, 3000, { end: 1, k: "y", wen: a.id, fehler: opfer, kurz })];
   }
   if (art === "abseits")

@@ -242,6 +242,13 @@ canvas {
   outline: 1px solid #000;
   vertical-align: -0.04em;
 }
+.karte.rot {
+  background: var(--red);
+}
+/* Schräg geteilt wie auf der Anzeigetafel */
+.karte.gelbrot {
+  background: linear-gradient(to bottom right, var(--yel) 50%, var(--red) 50%);
+}
 .hilfe .karte {
   margin-left: 0;
 }
@@ -528,6 +535,10 @@ button.spiel {
 .spieldetails {
   padding: 4px 0 12px;
   border-bottom: 2px solid var(--dim);
+}
+/* Name, Karte und Minute bleiben in einer Zeile */
+.spieldetails .gesehen {
+  white-space: nowrap;
 }
 .spieldetails .noten {
   margin-top: 0;
@@ -12873,6 +12884,14 @@ button.breit {
   var gibGelb = (p, konto2) => p[KONTEN[konto2].gelb] = gelbeVon(p, konto2) + 1;
   var streicheGelb = (p, konto2) => p[KONTEN[konto2].gelb] = Math.max(0, gelbeVon(p, konto2) - 1);
   var sperre = (p, konto2, spiele) => p[KONTEN[konto2].sperre] = Math.max(sperreVon(p, konto2), spiele);
+  var merkeKarte = (x, p, platz, min) => ((x.wann ??= {})[p.id] ??= [])[platz] = min;
+  function kartenIm(x) {
+    const zeile4 = (p, art) => [p.n, art, x.wann?.[p.id]?.[art === "gelb" ? 0 : 1] ?? null];
+    return x.c.pl.flatMap((p) => {
+      const rot = x.off.includes(p.id) && p.red && (p.red === "gelbrot" ? "gelbrot" : "rot");
+      return [...x.yel.includes(p.id) && rot !== "gelbrot" ? [zeile4(p, "gelb")] : [], ...rot ? [zeile4(p, rot)] : []];
+    }).sort((a, b) => a[2] - b[2]);
+  }
   var waehleVergehen = (p) => waehleNachGewicht({ ...VERGEHEN, ..."MS".includes(p.pos) && { notbremse: NOTBREMSE_VORN } });
   function verbucheKarten(p, konto2) {
     const { gelb, sperre: s, rot, grenze } = KONTEN[konto2];
@@ -14257,7 +14276,7 @@ button.breit {
   }
   var gerundet = (n) => n == null ? null : begrenze(Math.round(2 * n) / 2, 1, 6);
   var noteVon = (x, p, d) => gerundet(rohnote(x, p, d));
-  var notenblatt = (x, d) => [...x.xi, ...x.off].map((id, i) => ({ p: spielerVon(x.c, id), raus: i >= x.xi.length })).filter(({ p }) => p).map((z) => ({ ...z, roh: rohnote(x, z.p, d), note: noteVon(x, z.p, d) })).filter((z) => z.note != null);
+  var notenblatt = (x, d, auch = []) => [...x.xi, ...x.off].map((id, i) => ({ p: spielerVon(x.c, id), raus: i >= x.xi.length })).filter(({ p }) => p).map((z) => ({ ...z, roh: rohnote(x, z.p, d), note: noteVon(x, z.p, d) })).filter((z) => z.note != null || auch.includes(z.p.n));
   var alsZeile = ({ p, note, raus }) => [p.pos, p.n, note, ...raus ? [1] : []];
   var bester = (blatt2) => blatt2.reduce((a, b) => !a || b.roh < a.roh ? b : a, null);
   function spielerDesSpiels(m, [a, b] = m.g) {
@@ -14271,10 +14290,12 @@ button.breit {
     if (!held) return;
     const { p, note, seite } = held, tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length, sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
     m.noten = { n: p.n, seite, note, spruch: waehleFrisch(noten_default.held[sorte]) };
+    const karten = m.s.map(kartenIm);
     (S.noten ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = {
       t: torschuetzen(m),
       h: [p.n, seite, note],
-      e: m.s.map((x, i) => x.hu ? notenblatt(x, m.g[i] - m.g[1 - i]).map(alsZeile) : 0)
+      e: m.s.map((x, i) => x.hu ? notenblatt(x, m.g[i] - m.g[1 - i], karten[i].map(([n]) => n)).map(alsZeile) : 0),
+      k: karten
     };
   }
   var NEBEN_SICH = 5;
@@ -14506,6 +14527,7 @@ button.breit {
     if (art === "gelb") {
       x.yel.push(a.id);
       gibGelb(a, x.konto);
+      merkeKarte(x, a, 0, min);
       return [auf, zeile4(f.ende, 1, 3e3, { end: 1, k: "y", wen: a.id, fehler: opfer, kurz })];
     }
     if (art === "abseits")
@@ -15051,6 +15073,7 @@ button.breit {
       if (ohr && !x.yel.includes(ohr.id)) {
         x.yel.push(ohr.id);
         gibGelb(ohr, x.konto);
+        merkeKarte(x, ohr, 0, min);
         say("schwalbe", { a: ohr.n }, "y", 0, { wen: ohr.id });
       }
       if (zufall() < 0.016 * einsatz(x.tac).karten * (ruf?.karten || 1) * schirilaune(m, i)) {
@@ -15064,6 +15087,7 @@ button.breit {
             a.red = glatt ? waehleVergehen(a) : "gelbrot";
             if (!glatt) streicheGelb(a, x.konto);
             merke(x, a, "rot");
+            merkeKarte(x, a, 1, min);
             say(
               "rot" + a.red,
               {
@@ -15079,6 +15103,7 @@ button.breit {
             x.yel.push(a.id);
             gibGelb(a, x.konto);
             merke(x, a, "gelb");
+            merkeKarte(x, a, 0, min);
             say(
               "gelb",
               {
@@ -18125,7 +18150,12 @@ button.breit {
   var lieblingsmarke = (c, p) => c.lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "";
   var alsNote = (n) => String(n).replace(".", ",");
   var notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" : n >= 5 ? "r" : ""}">${n == null ? "–" : alsNote(n)}</i>`;
-  var notenliste = (titel2, zeilen) => `<h3>${sicher(titel2)}</h3><ul>${zeilen.map(([pos, n, note, raus]) => `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`).join("")}</ul>`;
+  var KARTEN = { gelb: "Gelb", gelbrot: "Gelb-Rot", rot: "Rot" };
+  var kartenzeichen = ([, art, min]) => `<span class="karte ${art}" role="img" aria-label="${KARTEN[art]}" title="${KARTEN[art]}"></span>${min == null ? "" : ` <small>${torminute(min)}</small>`}`;
+  var notenliste = (titel2, zeilen, karten = []) => `<h3>${sicher(titel2)}</h3><ul>${zeilen.map(([pos, n, note, raus]) => {
+    const seine = karten.filter(([name]) => name === n), wechsel = raus && !seine.some(([, art]) => art !== "gelb");
+    return `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${seine.map((k) => ` ${kartenzeichen(k)}`).join("")}${wechsel ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`;
+  }).join("")}</ul>`;
   function spielerzeile(p, slot, { dis, passt: passt2, note } = {}) {
     const hinweise = [
       slot && slot !== p.pos ? kannPosition(p, slot) ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>` : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
@@ -19143,9 +19173,9 @@ __(_)______(_)___(_)_(_)__
   }
   var AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] };
   var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
-  function spieldetails({ name, noten: { t, h, e } }, club) {
-    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].n, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club);
-    return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite]) : ""}</div></div>`;
+  function spieldetails({ name, noten: { t, h, e, k } }, club) {
+    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].n, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club), gegner = (k?.[1 - seite] || []).map((z) => `<span class="gesehen">${sicher(z[0])} ${kartenzeichen(z)}</span>`).join(", ");
+    return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${gegner ? `<p>Karten beim Gegner: ${gegner}</p>` : ""}${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite], k?.[seite]) : ""}</div></div>`;
   }
   function spielzeile(s) {
     const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""], offen = zustand.spieldetails === s.name, [auf, zu] = s.noten ? [`<button data-a="spieldetails" data-v="${s.name}" aria-expanded="${offen}" class="spiel">`, "</button>"] : [`<div class="spiel ${s.erg ? "" : "offen"}">`, "</div>"];
@@ -19155,7 +19185,7 @@ __(_)______(_)___(_)_(_)__
   function ansichtSpiele() {
     const S = zustand.spiel, nr = gezeigterManager(), wahl = S.hum.length > 1 ? `<div class="row wer" role="group" aria-label="Manager">${S.hum.map(
       (h, i) => `<button data-a="spielplan" data-v="${i}" aria-pressed="${i === nr}" ${i === nr ? `class="me" style="--mf:${managerfarbe(i)}"` : ""}>${sicher(h.n)}</button>`
-    ).join("")}</div>` : "", club = gezeigterVerein(), hilfe = zustand.hilfe ? `<div class="hilfe"><p class="dim">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.</p><p class="dim">Hinter den Zuschauern steht, wie voll das Stadion war. Ein Tipp auf ein Spiel mit Noten zeigt Tore und Noten.</p><p class="dim">Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung.</p></div>` : "", kopf3 = `${wahl}${zeitwahl()}${hilfe}`;
+    ).join("")}</div>` : "", club = gezeigterVerein(), hilfe = zustand.hilfe ? `<div class="hilfe"><p class="dim">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.</p><p class="dim">Hinter den Zuschauern steht, wie voll das Stadion war. Ein Tipp auf ein Spiel mit Noten zeigt Tore, Karten und Noten.</p><p class="dim">Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung.</p></div>` : "", kopf3 = `${wahl}${zeitwahl()}${hilfe}`;
     if (club == null) return `${kopf3}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
     if (!blatt.ligen) return `${kopf3}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
     const spiele = saisonspiele(blatt, club), gespielt = spiele.filter((s) => s.erg), offen = spiele.filter((s) => !s.erg);
@@ -20717,6 +20747,12 @@ __(_)______(_)___(_)_(_)__
     passeZeitungskopfAn();
     scrollTo(0, keep ? y : 0);
   }
+  function haltSpielImBlick(name, oben) {
+    const RAND = 8, knopf2 = app.querySelector(`[data-a="spieldetails"][data-v="${name}"]`);
+    if (!knopf2) return;
+    const lage2 = knopf2.getBoundingClientRect(), details = knopf2.getAttribute("aria-expanded") === "true" ? knopf2.nextElementSibling : knopf2, ziel = Math.max(RAND, oben), ende = details.getBoundingClientRect().bottom - lage2.top + ziel, zuTief = Math.max(0, ende + RAND - app.querySelector(".foot").getBoundingClientRect().top);
+    scrollBy(0, lage2.top - Math.max(RAND, ziel - zuTief));
+  }
   var aktionen13 = {
     tab(v) {
       zustand.reiter = v;
@@ -20755,6 +20791,7 @@ __(_)______(_)___(_)_(_)__
     "farbe",
     "bankseite",
     "spielplan",
+    "spieldetails",
     "start",
     "sumb",
     "sfrag",
@@ -20817,9 +20854,11 @@ __(_)______(_)___(_)_(_)__
     const a = knopf2.dataset.a;
     if (istDoppeltipp(e)) return;
     if (!OHNE_SPRUNG.includes(a)) letzterWechsel = { zeit: e.timeStamp, x: e.clientX, y: e.clientY };
+    const oben = knopf2.getBoundingClientRect().top;
     AKTIONEN[a](knopf2.dataset.v);
     if (zustand.spiel) speicher.set();
     zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
+    if (a === "spieldetails") haltSpielImBlick(knopf2.dataset.v, oben);
     if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
   });
   app.addEventListener("input", (e) => {

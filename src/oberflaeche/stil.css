@@ -236,6 +236,13 @@ canvas {
   outline: 1px solid #000;
   vertical-align: -0.04em;
 }
+.karte.rot {
+  background: var(--red);
+}
+/* Schräg geteilt wie auf der Anzeigetafel */
+.karte.gelbrot {
+  background: linear-gradient(to bottom right, var(--yel) 50%, var(--red) 50%);
+}
 .hilfe .karte {
   margin-left: 0;
 }
@@ -522,6 +529,10 @@ button.spiel {
 .spieldetails {
   padding: 4px 0 12px;
   border-bottom: 2px solid var(--dim);
+}
+/* Name, Karte und Minute bleiben in einer Zeile */
+.spieldetails .gesehen {
+  white-space: nowrap;
 }
 .spieldetails .noten {
   margin-top: 0;

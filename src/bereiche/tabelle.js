@@ -10,7 +10,7 @@ import { besuchstext } from "../kern/zuschauer.js";
 import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
-import { alsNote, listenname, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { alsNote, kartenzeichen, listenname, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 import { landesrunde } from "../kern/landespokale.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
@@ -483,13 +483,15 @@ function ansichtPokal(k) {
 const AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] },
   ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
 
-/** Aufgeklapptes Spiel: Torschützen, Spieler des Spiels und die Noten der eigenen Elf. */
-function spieldetails({ name, noten: { t, h, e } }, club) {
+/** Aufgeklapptes Spiel: Torschützen, Spieler des Spiels, Karten des Gegners und die Noten der eigenen Elf mit ihren
+    Karten. */
+function spieldetails({ name, noten: { t, h, e, k } }, club) {
   const vereine = name.split(".").slice(1).map(Number),
     kurz = (i) => zustand.spiel.clubs[vereine[i]].n,
     tore = t.filter(Boolean).map(sicher).join(" – "),
-    seite = vereine.indexOf(club);
-  return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite]) : ""}</div></div>`;
+    seite = vereine.indexOf(club),
+    gegner = (k?.[1 - seite] || []).map((z) => `<span class="gesehen">${sicher(z[0])} ${kartenzeichen(z)}</span>`).join(", ");
+  return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${gegner ? `<p>Karten beim Gegner: ${gegner}</p>` : ""}${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite], k?.[seite]) : ""}</div></div>`;
 }
 
 /** Ein Spiel in zwei Zeilen: Datum und Wettbewerb, darunter Ort, Gegner und Ergebnis. Gibt es Noten, klappt ein
@@ -517,7 +519,7 @@ function ansichtSpiele() {
         : "",
     club = gezeigterVerein(),
     hilfe = zustand.hilfe
-      ? `<div class="hilfe"><p class="dim">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.</p><p class="dim">Hinter den Zuschauern steht, wie voll das Stadion war. Ein Tipp auf ein Spiel mit Noten zeigt Tore und Noten.</p><p class="dim">Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung.</p></div>`
+      ? `<div class="hilfe"><p class="dim">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.</p><p class="dim">Hinter den Zuschauern steht, wie voll das Stadion war. Ein Tipp auf ein Spiel mit Noten zeigt Tore, Karten und Noten.</p><p class="dim">Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung.</p></div>`
       : "",
     kopf = `${wahl}${zeitwahl()}${hilfe}`;
   if (club == null) return `${kopf}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
