@@ -1,6 +1,6 @@
 /* Ligen: Spielplan, Tabelle, neues Spiel, neue Saison mit Auf- und Abstieg */
 import { beginneTorzaehler } from "./torzaehler.js";
-import { LIGEN, VEREINE } from "../datenbank/index.js";
+import { LIGEN, UMBENANNT, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, packeSaison } from "./archiv.js";
 import { ergaenzeTitel } from "./schrank.js";
@@ -387,6 +387,7 @@ function tauscheMitAmateuren(S, { auf, ab }, neu) {
     Älteren Ständen fehlt auch die Vorsaison `vor`; sie wird ab dem nächsten Saisonende festgehalten. */
 export function aktualisiereSpielstand(S) {
   if (!S) return S;
+  benenneUm(S);
   if (S.v < 9) aufVersion9(S);
   if (S.v < 11) verteileTalent(S);
   if (S.v < 12) aufVersion12(S);
@@ -405,6 +406,15 @@ export function aktualisiereSpielstand(S) {
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);
   return S;
+}
+
+/** Umbenannte Vereine heißen auch in laufenden Spielständen neu. `umbenannt.json` führt vom alten Namen zur
+    `id`. Das muss zuerst geschehen, weil die übrigen Schritte Vereine am Namen erkennen. */
+function benenneUm(S) {
+  for (const c of S.clubs) {
+    const v = UMBENANNT[c.n] && VEREINE.find((d) => d.id === UMBENANNT[c.n]);
+    if (v) Object.assign(c, { n: v.name, s: v.kurz });
+  }
 }
 
 function aufVersion12(S) {
