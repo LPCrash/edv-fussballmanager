@@ -13,6 +13,9 @@ globalThis.localStorage = {
   removeItem: (k) => inhalt.delete(k),
 };
 globalThis.document = { querySelector: () => null };
+/* Das Claude-Artefakt lädt über die Umgebung herunter */
+let antwort;
+globalThis.claude = { use: async () => ({ save: async (d) => antwort(d) }) };
 const { SPEICHERNAMEN, UNLESBAR, speicher, standname, zustand } = await import("../src/oberflaeche/zustand.js"),
   { aktionen, ansicht } = await import("../src/bereiche/start.js"),
   { aktionen: bueroaktionen, ansicht: buero } = await import("../src/bereiche/buero.js"),
@@ -145,5 +148,30 @@ test("Ein beschädigter Spielstand gilt nie als frei und weicht nur auf Wunsch",
     aktionen.sweg("0");
     assert.equal(zustand.gespeichert[0], null);
   }
+  inhalt.clear();
+});
+
+test("Herunterladen liefert den gespeicherten Text Zeichen für Zeichen, auch den nicht lesbaren", async () => {
+  const S = neuesSpiel([{ n: "Jörg", club: 0 }]);
+  S.name = "Mit: Freunden/!";
+  inhalt.set(SPEICHERNAMEN[0], JSON.stringify(S));
+  inhalt.set(SPEICHERNAMEN[1], '{"kaputt\ud800');
+  inhalt.set(SPEICHERNAMEN[2], "");
+  const vorher = [...inhalt];
+  speicher.liesAlle();
+  let datei;
+  antwort = (d) => (datei = d);
+  for (const [platz, name] of [`Mit-Freunden-Saison-${S.season}`, "nicht-lesbar", "nicht-lesbar"].entries()) {
+    await aktionen.sdatei(String(platz));
+    assert.equal(datei.filename, `EDV-Platz-${platz + 1}-${name}.json`);
+    /* Einmal durch UTF-8, wie auf der Festplatte */
+    assert.equal(JSON.parse(Buffer.from(datei.data).toString()).inhalt, inhalt.get(SPEICHERNAMEN[platz]));
+    assert.match(ansicht(), new RegExp(`id="datei${platz}"[^>]*>Datei: EDV-Platz-${platz + 1}`));
+  }
+  assert.deepEqual([...inhalt], vorher);
+
+  antwort = () => Promise.reject({ code: "declined" });
+  await aktionen.sdatei("0");
+  assert.match(ansicht(), /Nicht heruntergeladen/);
   inhalt.clear();
 });

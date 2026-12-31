@@ -4,7 +4,8 @@ import { begrenze } from "../kern/helfer.js";
 import { DEUTSCHE_LIGEN, SPIELTAGE, neuesSpiel } from "../kern/liga.js";
 import { praesident } from "../kern/vorstand.js";
 import { istWinter } from "../kern/vorbereitung.js";
-import { sicher } from "../oberflaeche/bausteine.js";
+import { ladeHerunter } from "../oberflaeche/ausgabe.js";
+import { $, sicher } from "../oberflaeche/bausteine.js";
 import { MANAGERFARBEN, farbwahl } from "../oberflaeche/markierung.js";
 import {
   NAME_MAX,
@@ -37,13 +38,19 @@ export function chefzeile(verein) {
   return `Präsident ${sicher(p.name)}: <span class="c">${p.titel}</span>. <span class="dim">${p.regel}</span>`;
 }
 
+/** Knopf zum Herunterladen, darunter das Ergebnis. */
+const herunterladen = (i) =>
+  `<button data-a="sdatei" data-v="${i}" class="breit">Herunterladen</button><p id="datei${i}" role="status" class="c">${
+    zustand.ausgabe?.platz === i ? sicher(zustand.ausgabe.text) : ""
+  }</p>`;
+
 /** Ein Platz, dessen Spielstand sich nicht lesen lässt. Frei wird er nur, wenn der Spieler es bestätigt. */
 function unlesbarerPlatz(i) {
   const offen = zustand.umbau?.platz === i;
   return `<div class="akte"><p class="r">Platz ${i + 1}: nicht lesbar</p><p class="dim">Hier liegt ein Spielstand, den das Spiel nicht öffnen kann. Er bleibt unberührt, vielleicht klappt es mit der nächsten Version wieder.</p>${
     offen
       ? `<p class="r">Wirklich freigeben? Der Spielstand ist dann für immer weg.</p><div class="row"><button data-a="sweg" data-v="${i}">Ja, freigeben</button><button data-a="szu" data-v="${i}" class="go">Behalten</button></div>`
-      : `<button data-a="sfrag" data-v="${i}" class="breit">Platz freigeben</button>`
+      : `${herunterladen(i)}<button data-a="sfrag" data-v="${i}" class="breit">Platz freigeben</button>`
   }</div>`;
 }
 
@@ -60,7 +67,7 @@ function speicherplatz(S, i) {
       ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf("sname", "Übernehmen", "go")}${knopf("szu", "Abbrechen")}</div>`
       : offen === "weg"
         ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf("sweg", "Ja, löschen")}${knopf("szu", "Behalten", "go")}</div>`
-        : `${knopf("load", "Weiterspielen", "go breit")}<div class="row">${knopf("sumb", "Umbenennen")}${knopf("sfrag", "Löschen")}</div>`
+        : `${knopf("load", "Weiterspielen", "go breit")}<div class="row">${knopf("sumb", "Umbenennen")}${knopf("sfrag", "Löschen")}</div>${herunterladen(i)}`
   }</div>`;
 }
 
@@ -95,7 +102,7 @@ export function ansicht() {
 
 /** Ein anderes Spiel beginnt: Nichts von der Anzeige des vorigen bleibt übrig. */
 function beginne() {
-  Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null });
+  Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null, ausgabe: null });
   neueMarktseite();
   ordneTabellenseite();
 }
@@ -124,8 +131,15 @@ export const aktionen = {
   },
   sweg(v) {
     speicher.loesche(+v);
-    zustand.umbau = null;
+    zustand.umbau = zustand.ausgabe = null;
     speicher.liesAlle();
+  },
+  /** Die Antwort kommt später. Bis dahin tippt vielleicht schon jemand einen Namen, deshalb ändert sich nur die Zeile. */
+  async sdatei(v) {
+    const ausgabe = (zustand.ausgabe = { platz: +v, text: "" });
+    ausgabe.text = await ladeHerunter(+v);
+    const zeile = zustand.ausgabe === ausgabe && $("#datei" + v);
+    if (zeile) zeile.textContent = ausgabe.text;
   },
   /** Zurück zur Startseite, um einen anderen Spielstand zu wählen. */
   menue() {

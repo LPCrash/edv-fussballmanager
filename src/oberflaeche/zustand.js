@@ -52,6 +52,8 @@ export const zustand = {
   platz: 0,
   /** Startseite: Spielstand, der gerade umbenannt oder gelöscht wird: { art, platz, name } */
   umbau: null,
+  /** Startseite: Ergebnis des letzten Herunterladens: { platz, text } */
+  ausgabe: null,
   /** Der Browser konnte zuletzt nicht speichern */
   ungesichert: false,
 };

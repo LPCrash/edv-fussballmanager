@@ -18721,6 +18721,8 @@ button.breit {
     platz: 0,
     /** Startseite: Spielstand, der gerade umbenannt oder gelöscht wird: { art, platz, name } */
     umbau: null,
+    /** Startseite: Ergebnis des letzten Herunterladens: { platz, text } */
+    ausgabe: null,
     /** Der Browser konnte zuletzt nicht speichern */
     ungesichert: false
   };
@@ -21044,11 +21046,47 @@ __(_)______(_)___(_)_(_)__
       fflate: "^0.8.4",
       "playwright-core": "^1.63.0"
     },
-    version: "0.2.16.8"
+    version: "0.2.16.9"
   };
 
   // src/version.js
   var VERSION = package_default.version;
+
+  // src/oberflaeche/ausgabe.js
+  var artefakt = globalThis.claude?.use ? Promise.resolve(globalThis.claude.use("downloads")).catch(() => null) : null;
+  function spielstandDatei(platz, jetzt = /* @__PURE__ */ new Date()) {
+    const inhalt = localStorage.getItem(SPEICHERNAMEN[platz]);
+    if (inhalt == null) return null;
+    const S = zustand.gespeichert[platz], name = !S || S === UNLESBAR ? "nicht lesbar" : `${standname(S)} Saison ${S.season}`, sauber = name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    return {
+      name: `EDV-Platz-${platz + 1}-${sauber}.json`,
+      text: JSON.stringify({ spiel: "EDV", version: VERSION, platz: platz + 1, datum: jetzt.toISOString(), inhalt })
+    };
+  }
+  function ueberLink({ name, text }) {
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" })), a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }
+  async function ladeHerunter(platz) {
+    try {
+      const datei = spielstandDatei(platz);
+      if (!datei) return "Auf diesem Platz liegt nichts mehr.";
+      if (artefakt) {
+        const downloads = await artefakt;
+        if (!downloads) return "Hier lässt sich gerade nichts herunterladen.";
+        await downloads.save({ filename: datei.name, data: datei.text });
+      } else ueberLink(datei);
+      return `Datei: ${datei.name}`;
+    } catch (e) {
+      if (e?.code === "declined") return "Nicht heruntergeladen.";
+      if (e?.code === "rate_limited") return "Einen Moment bitte, dann noch einmal tippen.";
+      if (e?.code === "host_unavailable") return "Diese App kann keine Dateien speichern. Öffne das Spiel im Browser.";
+      return "Das Herunterladen hat nicht geklappt.";
+    }
+  }
 
   // src/bereiche/start.js
   var PATCHNOTES = `https://github.com/LPCrash/edv-fussballmanager/blob/main/README.md#v${VERSION}`;
@@ -21063,15 +21101,16 @@ __(_)______(_)___(_)_(_)__
     const p = praesident(verein2);
     return `Präsident ${sicher(p.name)}: <span class="c">${p.titel}</span>. <span class="dim">${p.regel}</span>`;
   }
+  var herunterladen = (i2) => `<button data-a="sdatei" data-v="${i2}" class="breit">Herunterladen</button><p id="datei${i2}" role="status" class="c">${zustand.ausgabe?.platz === i2 ? sicher(zustand.ausgabe.text) : ""}</p>`;
   function unlesbarerPlatz(i2) {
     const offen = zustand.umbau?.platz === i2;
-    return `<div class="akte"><p class="r">Platz ${i2 + 1}: nicht lesbar</p><p class="dim">Hier liegt ein Spielstand, den das Spiel nicht öffnen kann. Er bleibt unberührt, vielleicht klappt es mit der nächsten Version wieder.</p>${offen ? `<p class="r">Wirklich freigeben? Der Spielstand ist dann für immer weg.</p><div class="row"><button data-a="sweg" data-v="${i2}">Ja, freigeben</button><button data-a="szu" data-v="${i2}" class="go">Behalten</button></div>` : `<button data-a="sfrag" data-v="${i2}" class="breit">Platz freigeben</button>`}</div>`;
+    return `<div class="akte"><p class="r">Platz ${i2 + 1}: nicht lesbar</p><p class="dim">Hier liegt ein Spielstand, den das Spiel nicht öffnen kann. Er bleibt unberührt, vielleicht klappt es mit der nächsten Version wieder.</p>${offen ? `<p class="r">Wirklich freigeben? Der Spielstand ist dann für immer weg.</p><div class="row"><button data-a="sweg" data-v="${i2}">Ja, freigeben</button><button data-a="szu" data-v="${i2}" class="go">Behalten</button></div>` : `${herunterladen(i2)}<button data-a="sfrag" data-v="${i2}" class="breit">Platz freigeben</button>`}</div>`;
   }
   function speicherplatz(S, i2) {
     if (!S) return `<div class="akte"><p class="dim">Platz ${i2 + 1}: frei</p></div>`;
     if (S === UNLESBAR) return unlesbarerPlatz(i2);
     const { art, platz, name } = zustand.umbau || {}, offen = platz === i2 ? art : "", knopf2 = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i2}" class="${klasse}">${text}</button>`, vereine = S.hum.map((h) => `${sicher(h.n)} (${sicher(S.clubs[h.club].s)})`).join(", ");
-    return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${istWinter(S) ? "Winterpause" : S.vorb ? "Vorbereitung" : S.rd < SPIELTAGE ? `Spieltag ${S.rd + 1}` : S.phase === "end" ? "Saisonabschluss" : "Endspiele"}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${offen === "name" ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf2("sname", "Übernehmen", "go")}${knopf2("szu", "Abbrechen")}</div>` : offen === "weg" ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf2("sweg", "Ja, löschen")}${knopf2("szu", "Behalten", "go")}</div>` : `${knopf2("load", "Weiterspielen", "go breit")}<div class="row">${knopf2("sumb", "Umbenennen")}${knopf2("sfrag", "Löschen")}</div>`}</div>`;
+    return `<div class="akte"><p class="y">${sicher(standname(S))}</p><p>Saison ${S.season}, ${istWinter(S) ? "Winterpause" : S.vorb ? "Vorbereitung" : S.rd < SPIELTAGE ? `Spieltag ${S.rd + 1}` : S.phase === "end" ? "Saisonabschluss" : "Endspiele"}${S.live ? ', <span class="c">Spiel unterbrochen</span>' : ""}</p><p class="dim">${vereine}</p>${offen === "name" ? `<label for="umbau">Neuer Name</label><input id="umbau" maxlength="${NAME_MAX}" value="${sicher(name)}"><div class="row">${knopf2("sname", "Übernehmen", "go")}${knopf2("szu", "Abbrechen")}</div>` : offen === "weg" ? `<p class="r">Wirklich löschen? Das lässt sich nicht rückgängig machen.</p><div class="row">${knopf2("sweg", "Ja, löschen")}${knopf2("szu", "Behalten", "go")}</div>` : `${knopf2("load", "Weiterspielen", "go breit")}<div class="row">${knopf2("sumb", "Umbenennen")}${knopf2("sfrag", "Löschen")}</div>${herunterladen(i2)}`}</div>`;
   }
   function ansicht5() {
     const belegt = zustand.gespeichert.some(Boolean), frei = freierPlatz();
@@ -21094,7 +21133,7 @@ __(_)______(_)___(_)_(_)__
  <p class="dim" style="margin-top:10px">Wenige Sterne: kleines Stadion, aber auch bescheidenere Ziele. Wer aus der 3. Liga absteigt, ist seinen Job los. Alle Vereine und Personen sind erfunden.</p></div>`}`;
   }
   function beginne2() {
-    Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null });
+    Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null, ausgabe: null });
     neueMarktseite();
     ordneTabellenseite();
   }
@@ -21122,8 +21161,15 @@ __(_)______(_)___(_)_(_)__
     },
     sweg(v) {
       speicher.loesche(+v);
-      zustand.umbau = null;
+      zustand.umbau = zustand.ausgabe = null;
       speicher.liesAlle();
+    },
+    /** Die Antwort kommt später. Bis dahin tippt vielleicht schon jemand einen Namen, deshalb ändert sich nur die Zeile. */
+    async sdatei(v) {
+      const ausgabe = zustand.ausgabe = { platz: +v, text: "" };
+      ausgabe.text = await ladeHerunter(+v);
+      const zeile4 = zustand.ausgabe === ausgabe && $("#datei" + v);
+      if (zeile4) zeile4.textContent = ausgabe.text;
     },
     /** Zurück zur Startseite, um einen anderen Spielstand zu wählen. */
     menue() {
@@ -21671,6 +21717,7 @@ __(_)______(_)___(_)_(_)__
     "szu",
     "sname",
     "sweg",
+    "sdatei",
     "spon",
     "geraeumt",
     "bande",

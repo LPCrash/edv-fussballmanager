@@ -32,6 +32,7 @@ const OHNE_SPRUNG = [
   "szu",
   "sname",
   "sweg",
+  "sdatei",
   "spon",
   "geraeumt",
   "bande",

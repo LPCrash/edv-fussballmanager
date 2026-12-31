@@ -244,6 +244,12 @@ async function festerAblauf() {
     await seite.evaluate((k) => localStorage.setItem(k, "kaputt"), SPEICHERNAMEN[1]);
     await seite.reload();
     pruefe(await steht("Platz 2: nicht lesbar"), "Ein beschädigter Spielstand wird nicht gemeldet");
+    for (const [platz, name] of [[0, /^EDV-Platz-1-Klicktest-Saison-\d+\.json$/], [1, /^EDV-Platz-2-nicht-lesbar\.json$/]]) {
+      const [datei] = await Promise.all([seite.waitForEvent("download"), druecke("sdatei", platz)]),
+        { inhalt } = JSON.parse(await readFile(await datei.path(), "utf8"));
+      pruefe(name.test(datei.suggestedFilename()), `Die Datei heißt „${datei.suggestedFilename()}“`);
+      pruefe(inhalt === (await seite.evaluate((k) => localStorage.getItem(k), SPEICHERNAMEN[platz])), "Die Datei enthält nicht den Spielstand");
+    }
     await seite.fill("#nm0", "Cleo");
     await druecke("start");
     const kaputt = () => seite.evaluate((k) => localStorage.getItem(k), SPEICHERNAMEN[1]);
