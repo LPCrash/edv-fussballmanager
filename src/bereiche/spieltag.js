@@ -292,6 +292,8 @@ function naechsterAbschnitt() {
       entscheideNebenan();
       return false;
     }
+    const ende = P.max,
+      bisZuletzt = P.hg.some((g) => 90 + (P.d[g].nach ?? Infinity) >= ende);
     P.abschnitt = 1;
     [P.min, P.max] = VERLAENGERUNG;
     setzeAnlass("verlaengerung");
@@ -300,7 +302,9 @@ function naechsterAbschnitt() {
       P.show = g[0];
       P.pause = !P.skip;
       P.note = anlass(P.d[g[0]].pokal.einzeln ? "verlaengerungsonst" : "verlaengerunghinrueck");
-      P.lines.push({ min: 90, k: "y", t: "Verlängerung!" });
+      /* Wer schon früher fertig war, hat seine Zeile von `pfeifeAb` */
+      if (bisZuletzt) P.lines.push({ min: ende, k: "y", t: "Abpfiff!" });
+      P.lines.push({ min: ende, k: "y", t: "Verlängerung!" });
     }
     return true;
   }

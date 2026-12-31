@@ -70,6 +70,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 - **Nachspielzeit mit Grund:** Sie wird nicht mehr ausgewürfelt. Der Schiri rechnet Verletzungen, Platzverweise, Tore, Wechsel und Zeitspiel zusammen, mit ein bisschen Augenmaß. Heraus kommen 1 bis 6 Minuten
 - **Jeder Platz pfeift für sich ab:** Dein Spiel kann aus sein, während die Konkurrenz noch zittert. In der Tabelle kann sich bis zum letzten Abpfiff also noch etwas tun
+- Vor der Verlängerung steht jetzt auch der Abpfiff im Ticker, samt Nachspielzeit
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel.
 

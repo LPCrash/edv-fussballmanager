@@ -85,3 +85,28 @@ test("Die Plätze enden verschieden, der Spieltag mit dem letzten", () => {
   }
   assert.ok(frueher > 0);
 });
+
+test("Vor der Verlängerung steht der Abpfiff mit der Nachspielzeit im Ticker", () => {
+  let geprueft = 0;
+  for (let i = 0; i < 60 && geprueft < 6; i++) {
+    zustand.spiel = neuesSpiel([{ n: "Anna", club: 0 }]);
+    zustand.spiel.vorb = 0;
+    zustand.spiel.europawoche = true;
+    anpfiff();
+    const P = zustand.partie,
+      g = P.hg[0],
+      m = P.d[g];
+    bis(P, () => P.min >= 90 && !P.q.length);
+    m.g = [1, 1];
+    P.sc[g] = [1, 1];
+    bis(P, () => P.end || P.abschnitt);
+    if (P.abschnitt !== 1) continue;
+    geprueft++;
+    const ab = P.lines.filter((l) => /^Abpfiff/.test(l.t)),
+      weiter = P.lines.at(-1);
+    assert.deepEqual(ab.map((l) => l.min), [90 + m.nach]);
+    assert.equal(weiter.t, "Verlängerung!");
+    assert.ok(weiter.min >= ab[0].min);
+  }
+  assert.ok(geprueft);
+});

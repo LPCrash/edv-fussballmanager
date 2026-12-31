@@ -18015,6 +18015,7 @@ __(_)______(_)___(_)_(_)__
         entscheideNebenan();
         return false;
       }
+      const ende = P.max, bisZuletzt = P.hg.some((g2) => 90 + (P.d[g2].nach ?? Infinity) >= ende);
       P.abschnitt = 1;
       [P.min, P.max] = VERLAENGERUNG;
       setzeAnlass("verlaengerung");
@@ -18023,7 +18024,8 @@ __(_)______(_)___(_)_(_)__
         P.show = g[0];
         P.pause = !P.skip;
         P.note = anlass(P.d[g[0]].pokal.einzeln ? "verlaengerungsonst" : "verlaengerunghinrueck");
-        P.lines.push({ min: 90, k: "y", t: "Verlängerung!" });
+        if (bisZuletzt) P.lines.push({ min: ende, k: "y", t: "Abpfiff!" });
+        P.lines.push({ min: ende, k: "y", t: "Verlängerung!" });
       }
       return true;
     }
