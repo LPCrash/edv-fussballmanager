@@ -46,7 +46,7 @@ export const dorfplatzVon = (S, k, heim, neutral) =>
 
 /** Spielt Seite `i` gerade bergab? Der Gast beginnt oben, zur Pause werden die Seiten getauscht. */
 function bergab(i, min) {
-  const zweite = min > VERLAENGERUNG[0] ? min > VERLAENGERUNG[0] + 15 : min > 45;
+  const zweite = min > VERLAENGERUNG[0] ? min > VERLAENGERUNG[0] + 15 : min >= 46;
   return (i === 1) !== zweite;
 }
 

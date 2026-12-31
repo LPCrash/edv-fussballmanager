@@ -638,7 +638,7 @@ export function spieleMinute(S, m, min) {
         }
       }
     }
-    if (zufall() < 0.0022 * einsatz(y.tac).verletzt) {
+    if (zufall() < 0.00215 * einsatz(y.tac).verletzt) {
       const pool = x.xi.map((d) => spielerVon(x.c, d)).filter((p) => p && !p.inj);
       let a = waehle(pool);
       const g = pool.find((p) => p.t === "glas");

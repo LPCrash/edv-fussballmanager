@@ -11,6 +11,7 @@
   "verletzte": [0.36, 0.45],
   "fehlende": [0.55, 0.75],
   "platzverweise": [0.27, 0.35],
+  "vorpause": [0.8, 1.4],
   "nachspielzeit": [2.3, 2.9],
   "entlassungen": [0.05, 0.4],
   "amateure": [0, 0.2],

@@ -472,6 +472,17 @@
       "Halbzeit. Die Orangen sind alle, die Ausreden auch.",
       "Halbzeit. Der Schiri hat sich kurz hingesetzt."
     ],
+    "nachspielzeitpause": [
+      "Der Pausentee muss noch ziehen. Es geht weiter.",
+      "Der Schiri legt vor der Pause noch etwas drauf.",
+      "Kleiner Nachschlag vor der Pause. Ohne Senf.",
+      "Der Zeugwart hat schon aufgeschlossen. Zu früh."
+    ],
+    "nachspielzeitverlaengert": [
+      "Auch die Verlängerung hat eine Verlängerung.",
+      "Der Schiri findet noch Zeit. Keiner dankt es ihm.",
+      "Nachschlag nach dem Nachschlag. Die Waden protestieren."
+    ],
     "nachspielzeitverletzt": [
       "Nachspielzeit! Der Physio hat Kilometergeld verdient.",
       "Nachspielzeit! Die Trage hatte heute Auslauf.",

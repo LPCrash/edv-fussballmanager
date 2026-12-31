@@ -83,19 +83,26 @@ const wechsleVerletzte = (partien) => {
 function spieleLiga(S) {
   for (const h of S.hum) zaehle("fehlende", S.clubs[h.club].pl.filter((p) => p.inj).length);
   const partien = spiel.starteSpieltag(S);
-  for (let min = 1; min <= (nachspielzeit.setzeNachspielzeit ? 90 : MINUTEN); min++) {
-    for (const m of partien) spiel.spieleMinute(S, m, min);
-    wechsleVerletzte(partien);
-  }
-  /* Ab 0.2.15.9 hat jede Partie ihre eigene Nachspielzeit */
-  if (nachspielzeit.setzeNachspielzeit)
-    for (const m of partien) {
-      const ende = 90 + nachspielzeit.setzeNachspielzeit(m);
-      zaehle("nachspielzeit", ende - 90);
-      for (let min = 91; min <= ende; min++) {
-        spiel.spieleMinute(S, m, min);
-        wechsleVerletzte([m]);
+  const minute = (gruppe, min) => {
+      for (const m of gruppe) spiel.spieleMinute(S, m, min);
+      wechsleVerletzte(gruppe);
+    },
+    /* Ab 0.2.15.9 hat jede Partie ihre eigene Nachspielzeit */
+    nach = nachspielzeit.setzeNachspielzeit;
+  for (let min = 1; min <= (nach ? 90 : MINUTEN); min++) {
+    minute(partien, min);
+    if (nach && min === 45)
+      for (const m of partien) {
+        const n = nach(m, "pause");
+        zaehle("vorpause", n);
+        for (let i = 1; i <= n; i++) minute([m], 45 + i / 100);
       }
+  }
+  if (nach)
+    for (const m of partien) {
+      const n = nach(m, "nach");
+      zaehle("nachspielzeit", n);
+      for (let i = 1; i <= n; i++) minute([m], 90 + i);
     }
   for (const m of partien) {
     const alle = m.s.flatMap((x) => x.c.pl);
