@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.9** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.10** (Beta)
 
-| Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Noten | Tabelle | Finale | Feier | Schrank |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Taktik mit acht Spielsystemen, Spielweise und Ausrichtung](bilder/taktik.png) | ![Trainerbank mit sechs Rufen und Anzeigetafel](bilder/trainerbank.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Stadionauslastung und Uhr und Platzverweisen auf der Anzeigetafel, Tabellenplätzen und Reitern für Ticker, Spieltag, Tabelle und Statistik](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen, Zuschauern und den nächsten Gegnern](bilder/tabelle.png) | ![Aufgeklapptes Spiel mit Torschützen, Karten mit Minute und Schulnoten der eigenen Elf](bilder/noten.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
+| Start | Büro | Training | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Noten | Tabelle | Finale | Feier | Schrank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Teamseite nach dem Training mit Fitness und Stärke der Elf vorher und nachher](bilder/training.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Taktik mit acht Spielsystemen, Spielweise und Ausrichtung](bilder/taktik.png) | ![Trainerbank mit sechs Rufen und Anzeigetafel](bilder/trainerbank.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Stadionauslastung und Uhr und Platzverweisen auf der Anzeigetafel, Tabellenplätzen und Reitern für Ticker, Spieltag, Tabelle und Statistik](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen, Zuschauern und den nächsten Gegnern](bilder/tabelle.png) | ![Aufgeklapptes Spiel mit Torschützen, Karten mit Minute und Schulnoten der eigenen Elf](bilder/noten.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
 
 ## Das steckt drin
 
@@ -29,7 +29,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
-- **Training:** Acht Trainings, darunter Standards und Zweikampf. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
+- **Training:** Acht Trainings, darunter Standards und Zweikampf. Erst wird trainiert, dann aufgestellt. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
 - **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 224 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
@@ -66,6 +66,15 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.16.10"></a>
+
+### 0.2.16.10 (31. Dezember 2026)
+
+- **Erst trainieren, dann aufstellen:** Im Büro führt der Knopf unten jetzt zum Training. Danach öffnet sich „Team“ und zeigt, was es gebracht hat: Fitness und Stärke der Elf vorher und nachher, wer etwas gelernt hat und wer müde Beine hat. Dann stellst du auf. Das Training steht danach bis zum Spiel fest. In der Vorbereitung und in der Winterpause bleibt alles wie bisher
+- **Pokalgegner in der Zeitung:** Nach der Auslosung meldet der „Abstauber“ euren nächsten Gegner mit Runde, Datum und Spielort
+
+Laufende Spielstände gehen weiter.
 
 <a id="v0.2.16.9"></a>
 
