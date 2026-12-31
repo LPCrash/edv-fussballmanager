@@ -188,6 +188,20 @@ export function ansicht() {
   return `<div class="head"><span class="y">Pokalauslosung</span><span>Saison ${S.season}</span></div><div class="box auslosung"><h1>${POKALE[k].name}</h1><p class="c">${POKALE[k].untertitel}</p><p>Auslosung: ${runde}, <span class="fest">${pokaldatum(termine(k).tage[0])}</span></p>${los.alles ? alle(los, eigene) : ziehung(los, eigene)}</div>`;
 }
 
+/** Meldet jedem Manager, der noch dabei ist, seinen Gegner in der Zeitung. */
+function meldeGegner(k) {
+  const S = zustand.spiel,
+    { tage, einzeln, neutral } = termine(k),
+    was = `${rundenname(k, rundennummer(S, k))} im ${POKALE[k].name}, ${einzeln ? "" : "Hinspiel "}${pokaldatum(tage[0])}`;
+  for (const h of S.hum) {
+    const p = S.eu[k].runden.at(-1).find((q) => q.a === h.club || q.b === h.club);
+    if (!p) continue;
+    const heim = p.a === h.club,
+      g = heim ? p.b : p.a;
+    h.news.push(`${was}: ${neutral ? "gegen" : heim ? "zu Hause gegen" : "auswärts bei"} ${S.clubs[g].n} (${herkunft(k, g)}).`);
+  }
+}
+
 export const aktionen = {
   losziehen() {
     const los = aktuell();
@@ -205,6 +219,7 @@ export const aktionen = {
   },
   losfertig() {
     const { k } = aktuell();
+    meldeGegner(k);
     zustand.spiel.lose = zustand.spiel.lose.filter((q) => q !== k);
     zustand.los = null;
   },

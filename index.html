@@ -21502,6 +21502,15 @@ __(_)______(_)___(_)_(_)__
     const S = zustand.spiel, los = aktuell(), { k } = los, eigene2 = eigenePaarungen(S, k), runde = rundenname(k, rundennummer(S, k));
     return `<div class="head"><span class="y">Pokalauslosung</span><span>Saison ${S.season}</span></div><div class="box auslosung"><h1>${pokale_default[k].name}</h1><p class="c">${pokale_default[k].untertitel}</p><p>Auslosung: ${runde}, <span class="fest">${pokaldatum(termine(k).tage[0])}</span></p>${los.alles ? alle(los, eigene2) : ziehung(los, eigene2)}</div>`;
   }
+  function meldeGegner(k) {
+    const S = zustand.spiel, { tage, einzeln, neutral } = termine(k), was = `${rundenname(k, rundennummer(S, k))} im ${pokale_default[k].name}, ${einzeln ? "" : "Hinspiel "}${pokaldatum(tage[0])}`;
+    for (const h of S.hum) {
+      const p = S.eu[k].runden.at(-1).find((q) => q.a === h.club || q.b === h.club);
+      if (!p) continue;
+      const heim = p.a === h.club, g = heim ? p.b : p.a;
+      h.news.push(`${was}: ${neutral ? "gegen" : heim ? "zu Hause gegen" : "auswärts bei"} ${S.clubs[g].n} (${herkunft(k, g)}).`);
+    }
+  }
   var aktionen12 = {
     losziehen() {
       const los = aktuell();
@@ -21519,6 +21528,7 @@ __(_)______(_)___(_)_(_)__
     },
     losfertig() {
       const { k } = aktuell();
+      meldeGegner(k);
       zustand.spiel.lose = zustand.spiel.lose.filter((q) => q !== k);
       zustand.los = null;
     }

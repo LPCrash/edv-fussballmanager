@@ -54,7 +54,19 @@ test("Los für Los: erst der eigene Verein, dann der Gegner, zuletzt alle Paarun
       assert.equal(ansicht().split('class="gm').length - 1, S.eu[k].runden[0].length);
       const klassen = ansicht().match(/<small>\([123A]\)<\/small>/g) || [];
       assert.equal(klassen.length, k === "P" ? 64 : 0);
+      const vorher = S.hum.map((h) => h.news.length);
       aktionen.losfertig();
+      /* Danach steht der Gegner in der Zeitung, aber nur bei denen, die dabei sind */
+      S.hum.forEach((h, i) => {
+        const p = eigene.find((q) => q.a === h.club || q.b === h.club),
+          neue = h.news.slice(vorher[i]);
+        assert.equal(neue.length, p ? 1 : 0);
+        if (!p) return;
+        const heim = p.a === h.club;
+        assert.ok(neue[0].includes(`${POKALE[k].name}, `) && neue[0].includes(`${heim ? "zu Hause gegen" : "auswärts bei"} ${S.clubs[heim ? p.b : p.a].n} (`), neue[0]);
+        assert.equal(neue[0].includes("Hinspiel"), k !== "P");
+        assert.doesNotMatch(neue[0], /undefined|null/);
+      });
     }
     assert.ok(pokale >= 1 && pokale <= 4);
   }
@@ -132,4 +144,22 @@ test("Nach der Runde: Verdeckte Lose verrät die Ergebnisseite nicht, wer raus i
     aktionen.losfertig();
     assert.match(tabelle("P"), /2\. Runde/);
   }
+});
+
+test("In jeder Runde jedes Pokals steht der Gegner in der Zeitung, im Finale ohne Heimrecht", () => {
+  const S = neu(0),
+    h = S.hum[0];
+  for (const [k, { teilnehmer }] of Object.entries(POKALE))
+    for (let paare = teilnehmer / 2, nr = 0; paare >= 1; paare /= 2, nr++) {
+      const eigene = { a: 1, b: 0 },
+        rest = Array.from({ length: paare - 1 }, () => ({ a: 2, b: 3 }));
+      S.eu[k].runden = [...Array(nr).fill([]), [eigene, ...rest]];
+      S.lose = [k];
+      zustand.los = null;
+      h.news = [];
+      aktionen.losfertig();
+      assert.equal(h.news.length, 1);
+      assert.match(h.news[0], new RegExp(`^${paare === 1 ? "Finale" : ".+"} im ${POKALE[k].name}, .*\\d+\\. [A-Za-zä]+: ${paare === 1 ? "gegen" : "auswärts bei"} `));
+      if (process.env.ZEIG) console.log(h.news[0]);
+    }
 });

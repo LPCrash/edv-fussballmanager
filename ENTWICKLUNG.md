@@ -43,6 +43,7 @@ Technik und Spielregeln für alle, die am Spiel bauen. Für Spieler gibt es die 
 
 - **Wann:** nach der ersten Woche der Sommervorbereitung und nach jeder Runde, bevor das Büro öffnet, aber nur für Pokale, in denen noch ein Manager dabei ist. `losaus` in `europa.js` lost sofort aus und merkt den Pokal in `S.lose` vor. `src/bereiche/auslosung.js` zeigt nur, was feststeht, und ändert nichts an den Paarungen.
 - **Ablauf:** je Paarung eines Managers erst der eigene Verein, dann der Gegner, zuletzt alle Paarungen. Treffen zwei Manager aufeinander, ist es ein Los. Nach dem Neuladen beginnt der laufende Pokal von vorn, mit denselben Paarungen.
+- **Zeitung:** Nach „Alle Paarungen“ steht bei jedem Manager, der noch dabei ist, Runde, Termin und Gegner in der Zeitung (`meldeGegner`).
 - **Nichts verraten:** Solange ein Los verdeckt ist, lässt „Stats“ die neue Runde bei den Pokalen weg (`gezogenePokale` in `tabelle.js`), unter „Spiele“ fehlt nur der Gegner. In der ersten Woche (`vorErsterAuslosung`) steht dort bei allen Pokalen nur ein Hinweis.
 - **Weiter-Knöpfe** nennen überall die Seite, die wirklich als Nächstes kommt: „Weiter zur Auslosung“, „Zum Büro“, „Zu den Ergebnissen“, „Zum Saisonende“, „Zum Spieltag“. Den Pokal nennt erst der Knopf im Büro.
 - **Doppeltipp:** Nach einem Seitenwechsel ignoriert `main.js` eine halbe Sekunde lang einen zweiten Tipp an derselben Stelle. Sonst überspringt er zum Beispiel das Testspielergebnis vor der Auslosung.
