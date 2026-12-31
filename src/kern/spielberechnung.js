@@ -624,7 +624,7 @@ export function spieleMinute(S, m, min) {
             },
             "r",
             0,
-            { wen: a.id },
+            { wen: a.id, rot: a.red },
           );
           const um = !x.hu && ordneNachRot(x, y, frei);
           if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });

@@ -8,7 +8,7 @@ globalThis.document = { querySelector: (q) => (q === "#app" ? app : null), activ
 globalThis.scrollY = 0;
 globalThis.scrollTo = () => {};
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  { aktionen, anpfiff, taktgeber, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
+  { aktionen, anpfiff, taktgeber, zeichneSpieltag, zeigeZeile } = await import("../src/bereiche/spieltag.js"),
   { aktionen: buero } = await import("../src/bereiche/buero.js"),
   { neuesSpiel } = await import("../src/kern/liga.js");
 
@@ -132,4 +132,38 @@ test("In der Übersicht stehen die Spiele aller Manager oben, auch aus anderen L
     assert.ok(rest);
   }
   aktionen.nebenan("ticker");
+});
+
+test("Platzverweise stehen über dem Spielstand, aber erst mit ihrer Szene", () => {
+  zustand.spiel = neuesSpiel([{ n: "M", club: 0 }]);
+  delete zustand.spiel.vorb;
+  anpfiff();
+  const P = zustand.partie,
+    g = P.show,
+    m = P.d[g],
+    tafel = () => (zeichneSpieltag(), app.innerHTML.split('class="stand">')[1].split("<b>")[0]),
+    zeile = (i, rot) => {
+      const x = m.s[i],
+        p = x.c.pl.find((q) => q.id === x.xi[4 + x.off.length]);
+      x.xi[x.xi.indexOf(p.id)] = null;
+      x.off.push(p.id);
+      p.red = rot;
+      return { g, hu: true, ci: x.ci, k: "r", t: "Rot", wen: p.id, rot, p };
+    };
+  clearTimeout(P.tm);
+  P.q = [];
+  assert.equal(tafel(), "");
+  const heim = zeile(0, "gelbrot"),
+    gast = zeile(1, "foul");
+  assert.equal(tafel(), "", "vor der Szene verrät die Tafel nichts");
+  zeigeZeile(heim);
+  zeigeZeile(gast);
+  const [links, rechts] = tafel().split("</div><div>");
+  assert.ok(links.includes(`Gelb-Rot für ${heim.p.n}`));
+  assert.ok(rechts.includes(`"Rot für ${gast.p.n}`));
+  /* Älterer Spielstand mitten im Spiel: Es zählt, wer schon vom Platz ist, und keiner doppelt */
+  const vorher = tafel();
+  delete P.verweise;
+  zeigeZeile(gast);
+  assert.equal(tafel(), vorher);
 });

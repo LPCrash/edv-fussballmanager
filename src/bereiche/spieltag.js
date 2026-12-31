@@ -101,6 +101,8 @@ export function anpfiff() {
     sz: null,
     ball: d.map(() => 50),
     schuesse: d.map(() => [0, 0]),
+    /** Je Partie und Seite die gezeigten Platzverweise: { id, art } */
+    verweise: d.map(() => [[], []]),
     /** Je Partie eines Managers der Spruch für ruhige Minuten: { seit, zeile } */
     leer: {},
   };
@@ -254,12 +256,26 @@ function naechsteMinute() {
   return nachspiel ? zusatzminute(P.min, 1) : Math.floor(P.min) + 1;
 }
 
+/** Gezeigte Platzverweise der Partie `g`, je Seite. Ein Spielstand von vor 0.2.16.4 mitten im Spiel hat sie
+    sich nicht gemerkt, dann zählt, wer schon vom Platz ist. */
+function verweiseIn(g) {
+  const P = zustand.partie;
+  P.verweise ??= P.d.map((m) =>
+    m.s.map((x) => x.off.map((id) => ({ id, art: spielerVon(x.c, id)?.red })).filter((v) => v.art)),
+  );
+  return P.verweise[g];
+}
+
 export function zeigeZeile(l) {
   if (l.sc) {
     zustand.partie.sc[l.g] = l.sc;
     zustand.partie.nw = l.g;
   }
   if (l.schuesse) zustand.partie.schuesse[l.g] = l.schuesse;
+  if (l.rot && l.hu) {
+    const liste = verweiseIn(l.g)[seiteVon(l)];
+    if (!liste.some((v) => v.id === l.wen)) liste.push({ id: l.wen, art: l.rot });
+  }
   if (l.es) zustand.partie.elf[l.g] = l.es;
   if (l.kurz) {
     const { min, g, hu, ci, k } = l;
@@ -770,6 +786,19 @@ export function unterzeile(S, m, i, live) {
   return `${live.tabelle.findIndex((t) => t.i === i) + 1}. Platz${pfeil && " " + pfeil}`;
 }
 
+/** Karten über dem Spielstand, links die der Heimelf, rechts die der Gäste: eine rote für Rot, eine gelbe mit
+    einer roten davor für Gelb-Rot. Ohne Platzverweis steht dort nichts. */
+function verweiskarten(g) {
+  const seiten = verweiseIn(g);
+  if (!seiten.some((s) => s.length)) return "";
+  const karte = (c, { id, art }) => {
+    const gelbrot = art === "gelbrot",
+      text = `${gelbrot ? "Gelb-Rot" : "Rot"} für ${sicher(spielerVon(c, id)?.n || "einen Spieler")} (${sicher(c.s)})`;
+    return `<i class="${gelbrot ? "gelbrot" : ""}" role="img" aria-label="${text}" title="${text}"></i>`;
+  };
+  return `<div class="verweise">${seiten.map((s, i) => `<div>${s.map((v) => karte(zustand.partie.d[g].s[i].c, v)).join("")}</div>`).join("")}</div>`;
+}
+
 /** Die Uhr unter dem Spielstand. Kurz gehalten, damit sie den Vereinsnamen keinen Platz wegnimmt. */
 function uhr() {
   const { end, abschnitt, min } = zustand.partie;
@@ -903,7 +932,7 @@ export function zeichneSpieltag() {
       const u = unterzeile(zustand.spiel, m, x.ci, live);
       return `<span>${sh(t)}${listenname(x.c)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
-  const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
+  const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand">${verweiskarten(show)}<b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,
     top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${kopfzuschauer(m)}</span>` : ""}</div>${board}`;
   let h;

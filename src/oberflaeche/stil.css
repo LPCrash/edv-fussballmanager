@@ -698,6 +698,40 @@ button.spiel {
 .score small span {
   font-size: inherit;
 }
+/* Platzverweise über dem Spielstand, jede Seite über ihren Toren. Sie liegen im oberen Rand der Tafel, damit
+   die Knöpfe darunter nicht wegrutschen, wenn eine Karte kommt. */
+.stand {
+  position: relative;
+}
+.verweise {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  /* Viele Karten ragen nach beiden Seiten gleich weit hinaus */
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.verweise div {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.verweise i {
+  flex: none;
+  width: 11px;
+  height: 15px;
+  background: var(--red);
+  outline: 1px solid #fff;
+}
+/* Gelb-Rot: die gelbe Karte schaut hinter der roten hervor */
+.verweise .gelbrot {
+  width: 17px;
+  background: linear-gradient(90deg, var(--yel) 6px, #000 6px 7px, var(--red) 7px);
+}
 /* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
 .score .uhr {
   display: flex;

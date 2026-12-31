@@ -704,6 +704,40 @@ button.spiel {
 .score small span {
   font-size: inherit;
 }
+/* Platzverweise über dem Spielstand, jede Seite über ihren Toren. Sie liegen im oberen Rand der Tafel, damit
+   die Knöpfe darunter nicht wegrutschen, wenn eine Karte kommt. */
+.stand {
+  position: relative;
+}
+.verweise {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  /* Viele Karten ragen nach beiden Seiten gleich weit hinaus */
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  min-width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.verweise div {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.verweise i {
+  flex: none;
+  width: 11px;
+  height: 15px;
+  background: var(--red);
+  outline: 1px solid #fff;
+}
+/* Gelb-Rot: die gelbe Karte schaut hinter der roten hervor */
+.verweise .gelbrot {
+  width: 17px;
+  background: linear-gradient(90deg, var(--yel) 6px, #000 6px 7px, var(--red) 7px);
+}
 /* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
 .score .uhr {
   display: flex;
@@ -15039,7 +15073,7 @@ button.breit {
               },
               "r",
               0,
-              { wen: a.id }
+              { wen: a.id, rot: a.red }
             );
             const um = !x.hu && ordneNachRot(x, y, frei);
             if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
@@ -19355,6 +19389,8 @@ __(_)______(_)___(_)_(_)__
       sz: null,
       ball: d.map(() => 50),
       schuesse: d.map(() => [0, 0]),
+      /** Je Partie und Seite die gezeigten Platzverweise: { id, art } */
+      verweise: d.map(() => [[], []]),
       /** Je Partie eines Managers der Spruch für ruhige Minuten: { seit, zeile } */
       leer: {}
     };
@@ -19458,12 +19494,23 @@ __(_)______(_)___(_)_(_)__
     const P = zustand.partie, nachspiel = P.min >= 45 && P.min < 46 && !P.half && !istPausenreif() || P.min >= VERLAENGERUNG[1];
     return nachspiel ? zusatzminute(P.min, 1) : Math.floor(P.min) + 1;
   }
+  function verweiseIn(g) {
+    const P = zustand.partie;
+    P.verweise ??= P.d.map(
+      (m) => m.s.map((x) => x.off.map((id) => ({ id, art: spielerVon(x.c, id)?.red })).filter((v) => v.art))
+    );
+    return P.verweise[g];
+  }
   function zeigeZeile(l) {
     if (l.sc) {
       zustand.partie.sc[l.g] = l.sc;
       zustand.partie.nw = l.g;
     }
     if (l.schuesse) zustand.partie.schuesse[l.g] = l.schuesse;
+    if (l.rot && l.hu) {
+      const liste = verweiseIn(l.g)[seiteVon(l)];
+      if (!liste.some((v) => v.id === l.wen)) liste.push({ id: l.wen, art: l.rot });
+    }
     if (l.es) zustand.partie.elf[l.g] = l.es;
     if (l.kurz) {
       const { min, g, hu, ci, k } = l;
@@ -19836,6 +19883,15 @@ __(_)______(_)___(_)_(_)__
     const pfeil2 = platzpfeil(live.wechsel?.get(i));
     return `${live.tabelle.findIndex((t) => t.i === i) + 1}. Platz${pfeil2 && " " + pfeil2}`;
   }
+  function verweiskarten(g) {
+    const seiten = verweiseIn(g);
+    if (!seiten.some((s) => s.length)) return "";
+    const karte = (c, { id, art }) => {
+      const gelbrot = art === "gelbrot", text = `${gelbrot ? "Gelb-Rot" : "Rot"} für ${sicher(spielerVon(c, id)?.n || "einen Spieler")} (${sicher(c.s)})`;
+      return `<i class="${gelbrot ? "gelbrot" : ""}" role="img" aria-label="${text}" title="${text}"></i>`;
+    };
+    return `<div class="verweise">${seiten.map((s, i) => `<div>${s.map((v) => karte(zustand.partie.d[g].s[i].c, v)).join("")}</div>`).join("")}</div>`;
+  }
   function uhr() {
     const { end, abschnitt, min } = zustand.partie;
     if (inPause(zustand.partie.show)) return "Halbzeit";
@@ -19902,7 +19958,7 @@ __(_)______(_)___(_)_(_)__
       const u = unterzeile(zustand.spiel, m, x.ci, live);
       return `<span>${sh(t)}${listenname(x.c)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
-    const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
+    const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand">${verweiskarten(show)}<b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
     const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${kopfzuschauer(m)}</span>` : ""}</div>${board}`;
     let h;
     if (zustand.partie.bench) {
