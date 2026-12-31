@@ -179,14 +179,14 @@ test("Tabelle zeigt hinter jedem Gegner einen Punkt in der Farbe des Managers", 
       { n: "B", club: 1, farbe: 1 },
     ]),
     liga = S.ligen.find((l) => l.fx[0].flat().includes(0)),
-    /* [Kurzname, Farbe] je Punkt, in der Reihenfolge der Tabelle */
+    /* [Vereinsname, Farbe] je Punkt, in der Reihenfolge der Tabelle */
     punkte = () =>
-      [...ansicht(liga.id).matchAll(/<td>([^<]*)<i class="gegner" style="--gf:(#\w+)"/g)].map((m) => [m[1], m[2]]),
+      [...ansicht(liga.id).matchAll(/<td><span class="voll">([^<]*)<\/span><i class="gegner" style="--gf:(#\w+)"/g)].map((m) => [m[1].replaceAll("&shy;", ""), m[2]]),
     erwartet = (tag) =>
       S.hum
         .map(({ club, farbe }) => {
           const p = liga.fx[tag - 1].find((q) => q.includes(club));
-          return p && [S.clubs[p[0] === club ? p[1] : p[0]].s, MANAGERFARBEN[farbe][1]];
+          return p && [S.clubs[p[0] === club ? p[1] : p[0]].n, MANAGERFARBEN[farbe][1]];
         })
         .filter(Boolean);
   Object.assign(zustand, { spiel: S, saison: null, spieltag: null, wettbewerb: null, tabellenteil: "tabelle" });

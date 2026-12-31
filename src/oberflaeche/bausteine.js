@@ -35,12 +35,10 @@ const SILBEN = new Map(VEREINE.filter((v) => v.silben).map((v) => [v.kurz, v.sil
 /** Vereinsname, der bei Platzmangel an der richtigen Stelle umbricht: „Schwarzwald-heim“. */
 export const trennbar = (name) => (SILBEN.get(name) || name).split("|").map(sicher).join("&shy;");
 
-/** Vereinsname in Tabellen und Ergebnissen: im Ausland der volle („Drizzle City“), weil der kurze dort allein
-    wie eine Ortsangabe wirkt. Er steht etwas kleiner und bricht bei Platzmangel um. */
-export function listenname({ n, s, land }, deutsch = sicher) {
-  if (!land || land === "Amateure") return deutsch(s);
-  return `<span class="voll">${sicher(n)}</span>`;
-}
+/** Voller Vereinsname für Tabellen, Ergebnisse und Anzeigetafel („Drizzle City“). Er steht etwas kleiner und bricht
+    bei Platzmangel um, lange Wörter an ihrer Trennstelle. Alte Spielberichte kennen nur den kurzen Namen. */
+export const listenname = ({ n, s }) =>
+  `<span class="voll">${n ? sicher(n).replace(sicher(s), () => trennbar(s)) : trennbar(s)}</span>`;
 
 /** Stärke, überall mit einer Nachkommastelle. */
 export const alsStaerke = (s) => s.toFixed(1).replace(".", ",");
@@ -362,7 +360,7 @@ export function ergebnisliste(zeilen, eigene) {
       return `<small>(${k > 3 ? "A" : k})</small>`;
     },
     verein = (i, wb) =>
-      `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga(i)}` : listenname(zustand.spiel.clubs[i])}</span>`;
+      `<span ${marke(i)}>${wb === "P" ? `<i>${listenname(zustand.spiel.clubs[i])}</i>${liga(i)}` : listenname(zustand.spiel.clubs[i])}</span>`;
   return zeilen
     .map(
       ({ h, a, erg, neu, wb, aus }) =>

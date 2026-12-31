@@ -340,10 +340,16 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
-/* Volle Namen der ausländischen Vereine */
+/* Volle Vereinsnamen */
 .voll {
   overflow-wrap: anywhere;
   font-size: 0.8em;
+}
+/* Mit Platzpfeilen ist die ganze Tabelle schon kleiner */
+@media (max-width: 430px) {
+  .mit-pfeil .voll {
+    font-size: 0.9em;
+  }
 }
 .gm .voll,
 .ko .voll {

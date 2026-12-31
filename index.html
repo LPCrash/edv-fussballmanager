@@ -346,10 +346,16 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
-/* Volle Namen der ausländischen Vereine */
+/* Volle Vereinsnamen */
 .voll {
   overflow-wrap: anywhere;
   font-size: 0.8em;
+}
+/* Mit Platzpfeilen ist die ganze Tabelle schon kleiner */
+@media (max-width: 430px) {
+  .mit-pfeil .voll {
+    font-size: 0.9em;
+  }
 }
 .gm .voll,
 .ko .voll {
@@ -14126,7 +14132,7 @@ button.breit {
   var torschuetzen = (m) => [0, 1].map((i) => schuetzen(m, i));
   var spielbericht = (m, anlass2, i) => ({
     anlass: anlass2,
-    s: m.s.map(({ c }) => ({ n: c.n, s: c.s, land: c.land, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
+    s: m.s.map(({ c }) => ({ n: c.n, s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
     g: [...m.g],
     /** Fehlt bei Testspielen */
     zu: m.zu,
@@ -18026,10 +18032,7 @@ button.breit {
   var sicher = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
   var SILBEN = new Map(vereine_default.filter((v) => v.silben).map((v) => [v.kurz, v.silben]));
   var trennbar = (name) => (SILBEN.get(name) || name).split("|").map(sicher).join("&shy;");
-  function listenname({ n, s, land }, deutsch = sicher) {
-    if (!land || land === "Amateure") return deutsch(s);
-    return `<span class="voll">${sicher(n)}</span>`;
-  }
+  var listenname = ({ n, s }) => `<span class="voll">${n ? sicher(n).replace(sicher(s), () => trennbar(s)) : trennbar(s)}</span>`;
   var alsStaerke = (s) => s.toFixed(1).replace(".", ",");
   var namensschild = (name, trikot2) => `<span class="schild" style="${trikotfarben(trikot2)}">${sicher(name)}</span>`;
   var PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
@@ -18182,7 +18185,7 @@ button.breit {
     const marke = markierer(eigene2), liga3 = (i) => {
       const k = spielklasse(zustand.spiel, i);
       return `<small>(${k > 3 ? "A" : k})</small>`;
-    }, verein2 = (i, wb) => `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga3(i)}` : listenname(zustand.spiel.clubs[i])}</span>`;
+    }, verein2 = (i, wb) => `<span ${marke(i)}>${wb === "P" ? `<i>${listenname(zustand.spiel.clubs[i])}</i>${liga3(i)}` : listenname(zustand.spiel.clubs[i])}</span>`;
     return zeilen.map(
       ({ h, a, erg, neu, wb, aus }) => `<div class="gm ${neu ? "new" : aus ? "aus" : ""} ${wb === "P" ? "klasse" : ""}">${verein2(h, wb)}<b>${erg.join(":")}</b>${verein2(a, wb)}</div>`
     ).join("");
@@ -18699,7 +18702,7 @@ __(_)______(_)___(_)_(_)__
   }
   function ergebniskasten(b) {
     if (!b) return "";
-    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${listenname(b.s[i], trennbar)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – "), { held } = b;
+    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${listenname(b.s[i])}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – "), { held } = b;
     return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)}${held.s ? ` (${sicher(held.s)})` : ""}, Note ${alsNote(held.note)}. ${held.spruch}</p>` : ""}</div>`;
   }
   function cheftermin(h) {
@@ -18734,7 +18737,7 @@ __(_)______(_)___(_)_(_)__
   var SPINNE = '<span class="spinne" aria-hidden="true">/\\(oo)/\\</span>';
   function schrank(h) {
     const { hum, clubs, season } = zustand.spiel, titel2 = h.titel || [], andere = hum.filter((x) => x !== h), leer = schrank_default.leer[(season + hum.indexOf(h)) % schrank_default.leer.length], inhalt = titel2.length ? regal(titel2) : `${SPINNE}<span>${leer}</span>`, liste = titel2.map(
-      ([id, saison, club]) => `<li>${trophaee(id)}<div>${trophaeenname(id)}<small>Saison ${saison}, ${pokale_default[id]?.name || ligadaten(id).name}, ${sicher(clubs[club].s)}</small></div></li>`
+      ([id, saison, club]) => `<li>${trophaee(id)}<div>${trophaeenname(id)}<small>Saison ${saison}, ${pokale_default[id]?.name || ligadaten(id).name}, ${sicher(clubs[club].n)}</small></div></li>`
     ).reverse().join(""), vergleich3 = andere.map((x) => `<div class="nebenan"><span class="c">${sicher(x.n)}:</span> ${x.titel?.length ? regal(x.titel) : `${SPINNE} <span class="dim">leer</span>`}</div>`).join(""), mehr = `${titel2.length ? `<ul class="titel">${liste}</ul>` : ""}${titel2.length === 1 ? `<p class="dim">${schrank_default.erster}</p>` : ""}${vergleich3 ? `<p class="y">Bei den anderen</p>${vergleich3}` : ""}`;
     return `<div class="box"><h2>Trophäenschrank</h2>${mehr ? `<button data-a="schrank" aria-expanded="${zustand.schrank}" class="schrank">${inhalt}</button>${zustand.schrank ? `<div class="akte">${mehr}</div>` : ""}` : `<p class="schrank">${inhalt}</p>`}</div>`;
   }
@@ -18930,7 +18933,7 @@ __(_)______(_)___(_)_(_)__
   function titel(k) {
     if (k === "spiele") {
       const club = gezeigterVerein();
-      return [club == null ? "Ohne Verein" : sicher(zustand.spiel.clubs[club].s), "Saisonspiele"];
+      return [club == null ? "Ohne Verein" : sicher(zustand.spiel.clubs[club].n), "Saisonspiele"];
     }
     if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
     if (pokale_default[k]) return [pokale_default[k].name, k === "P" ? "Deutschland" : "Europa"];
@@ -19034,7 +19037,7 @@ __(_)______(_)___(_)_(_)__
       blatt.ligen.find((l) => l.id === id)
     ) : blatt.tore?.[id] || [], marke = markierer(eigeneVereine());
     return liste.length ? liste.map(
-      ([name, verein2, tore]) => `<div class="schuetze"><div ${marke(verein2)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein2].s)}</span></span><span class="y">${tore}</span></div></div>`
+      ([name, verein2, tore]) => `<div class="schuetze"><div ${marke(verein2)}><span>${sicher(name)} <span class="dim">${listenname(zustand.spiel.clubs[verein2])}</span></span><span class="y">${tore}</span></div></div>`
     ).join("") : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
   }
   function spieltag(liga3, tag) {
@@ -19109,7 +19112,7 @@ __(_)______(_)___(_)_(_)__
   var AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] };
   var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
   function spieldetails({ name, noten: { t, h, e } }, club) {
-    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].s, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club);
+    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].n, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club);
     return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite]) : ""}</div></div>`;
   }
   function spielzeile(s) {
@@ -19897,7 +19900,7 @@ __(_)______(_)___(_)_(_)__
     }
     const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, show = zustand.partie.show, [ta, tb] = zustand.partie.trikots[show], sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n), l = zustand.partie.sz, live = m.pokal ? null : livetabelle(zustand.spiel, zustand.partie, m.wb), seite = (x, t) => {
       const u = unterzeile(zustand.spiel, m, x.ci, live);
-      return `<span>${sh(t)}${listenname(x.c, trennbar)}${u ? `<small>${u}</small>` : ""}</span>`;
+      return `<span>${sh(t)}${listenname(x.c)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
     const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
     const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${kopfzuschauer(m)}</span>` : ""}</div>${board}`;

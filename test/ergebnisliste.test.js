@@ -49,9 +49,9 @@ test("Tabelle, Spieltag, Torjäger, Pokal und Ehre markieren die Vereine von dam
     return ansicht();
   };
   /* Platzpfeile stehen zwischen Zeilenanfang und Name und stören nur beim Suchen */
-  const ohnePfeile = (html) => html.replace(/<td>(<span [^>]*role="img"[^>]*>[▲▼]\d+<\/span>)?<\/td>/g, ""),
+  const ohnePfeile = (html) => html.replace(/<td>(<span [^>]*role="img"[^>]*>[▲▼]\d+<\/span>)?<\/td>|<span class="voll">|&shy;/g, ""),
     marke = (html, club) =>
-      new RegExp(`--mf:(#\\w+)"(?:(?!<span)[^]){0,60}?>${S.clubs[club].s}\\b`).exec(ohnePfeile(html))?.[1];
+      new RegExp(`--mf:(#\\w+)"(?:(?!<span)[^]){0,60}?>${S.clubs[club].n}<`).exec(ohnePfeile(html))?.[1];
   for (const teil of ["tabelle", "spieltag"]) {
     const html = zeige("d1", teil);
     assert.equal(marke(html, 0), GELB, teil);
@@ -87,11 +87,11 @@ test("Unter „Stats“ stehen beim Spieltag die Spiele der Manager oben", () =>
   assert.ok(!zeige("d2", 7).includes("managerspiele"), "ohne Manager keine Linie");
 });
 
-test("Vereine aus dem Ausland stehen mit vollem Namen in den Ergebnissen, deutsche mit kurzem", () => {
+test("Alle Vereine stehen mit vollem Namen in den Ergebnissen", () => {
   zustand.spiel = spiel();
   const { clubs } = zustand.spiel,
     fremd = clubs.findIndex((c) => c.land === "England"),
     html = ergebnisliste([{ h: 0, a: fremd, erg: [1, 0] }], []);
   assert.ok(html.includes(`>${clubs[fremd].n}<`) && clubs[fremd].n !== clubs[fremd].s);
-  assert.ok(html.includes(`>${clubs[0].s}<`) && !html.includes(clubs[0].n));
+  assert.ok(html.replaceAll("&shy;", "").includes(`>${clubs[0].n}<`));
 });

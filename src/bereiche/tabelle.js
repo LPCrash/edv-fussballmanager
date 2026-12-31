@@ -116,7 +116,7 @@ const gezeigterManager = () => zustand.spielplan ?? zustand.spiel.turn;
 function titel(k) {
   if (k === "spiele") {
     const club = gezeigterVerein();
-    return [club == null ? "Ohne Verein" : sicher(zustand.spiel.clubs[club].s), "Saisonspiele"];
+    return [club == null ? "Ohne Verein" : sicher(zustand.spiel.clubs[club].n), "Saisonspiele"];
   }
   if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
   if (POKALE[k]) return [POKALE[k].name, k === "P" ? "Deutschland" : "Europa"];
@@ -308,7 +308,7 @@ function torjaegerliste(id) {
     ? liste
         .map(
           ([name, verein, tore]) =>
-            `<div class="schuetze"><div ${marke(verein)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein].s)}</span></span><span class="y">${tore}</span></div></div>`,
+            `<div class="schuetze"><div ${marke(verein)}><span>${sicher(name)} <span class="dim">${listenname(zustand.spiel.clubs[verein])}</span></span><span class="y">${tore}</span></div></div>`,
         )
         .join("")
     : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
@@ -486,7 +486,7 @@ const AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] },
 /** Aufgeklapptes Spiel: Torschützen, Spieler des Spiels und die Noten der eigenen Elf. */
 function spieldetails({ name, noten: { t, h, e } }, club) {
   const vereine = name.split(".").slice(1).map(Number),
-    kurz = (i) => zustand.spiel.clubs[vereine[i]].s,
+    kurz = (i) => zustand.spiel.clubs[vereine[i]].n,
     tore = t.filter(Boolean).map(sicher).join(" – "),
     seite = vereine.indexOf(club);
   return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite]) : ""}</div></div>`;

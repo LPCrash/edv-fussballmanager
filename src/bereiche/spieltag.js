@@ -9,7 +9,6 @@ import {
   kuerzel,
   tauschhinweis,
   listenname,
-  trennbar,
   fussleiste,
   kachelleiste,
   mannschaftszeile,
@@ -902,7 +901,7 @@ export function zeichneSpieltag() {
     live = m.pokal ? null : livetabelle(zustand.spiel, zustand.partie, m.wb),
     seite = (x, t) => {
       const u = unterzeile(zustand.spiel, m, x.ci, live);
-      return `<span>${sh(t)}${listenname(x.c, trennbar)}${u ? `<small>${u}</small>` : ""}</span>`;
+      return `<span>${sh(t)}${listenname(x.c)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
   const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
   const y = scrollY,

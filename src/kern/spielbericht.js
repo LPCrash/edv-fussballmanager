@@ -22,7 +22,7 @@ export const torschuetzen = (m) => [0, 1].map((i) => schuetzen(m, i));
     die Seite des Managers. */
 export const spielbericht = (m, anlass, i) => ({
   anlass,
-  s: m.s.map(({ c }) => ({ n: c.n, s: c.s, land: c.land, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
+  s: m.s.map(({ c }) => ({ n: c.n, s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
   g: [...m.g],
   /** Fehlt bei Testspielen */
   zu: m.zu,
