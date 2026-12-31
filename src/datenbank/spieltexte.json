@@ -451,6 +451,16 @@
     "{n} hustet ein Codewort. Die Lösung liegt auf der Trainerbank.",
     "{n} hält sich beim Reden die Hand vor den Mund. Mehr auf der Trainerbank."
   ],
+  "coausfall": [
+    "{n} schüttelt den Kopf: {a} steht heute völlig neben sich.",
+    "{n} fragt vorsichtig, ob {a} überhaupt schon da ist.",
+    "{n} hat {a} seit zehn Minuten nicht mehr gesehen. {a} den Ball auch nicht.",
+    "{n} hält {a} eine Banane hin. Das hilft wohl auch nicht mehr.",
+    "{n} schaut zur Bank, dann zu {a}, dann wieder zur Bank.",
+    "{n} seufzt: „{a} hat heute zwei linke Füße, und beide sind müde.“",
+    "{n} legt schon mal eine Trainingsjacke für {a} bereit.",
+    "{n} meint, {a} wäre heute besser bei der Bratwurst aufgehoben."
+  ],
   "coratlos": [
     "{n} kratzt sich am Kopf. Entweder ist das ein Geheimplan oder gar keiner.",
     "{n} murmelt: „Die spielen Fußball. Mehr weiß ich noch nicht.“",

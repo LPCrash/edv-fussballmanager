@@ -791,6 +791,12 @@ p .me {
   grid-template-columns: 28px minmax(0, 1fr) 42px 26px 16px 38px;
   column-gap: 4px;
 }
+.pl.mit.spiel {
+  grid-template-columns: 28px minmax(0, 1fr) 36px 28px 16px 38px;
+}
+.pl.spiel .note {
+  text-align: left;
+}
 #sz {
   position: relative;
   height: 196px;
@@ -1049,6 +1055,31 @@ p .me {
 }
 .vergleich + .vergleich {
   margin-top: 12px;
+}
+/* Schulnoten unter der Statistik */
+.noten {
+  margin-top: 14px;
+}
+.noten h3 {
+  margin: 12px 0 4px;
+  color: var(--cyan);
+  font-size: inherit;
+  font-weight: 400;
+}
+.noten ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.noten li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: 1px solid #2a3190;
+}
+.noten i {
+  font-style: normal;
 }
 #tick p {
   padding: 2px 6px;

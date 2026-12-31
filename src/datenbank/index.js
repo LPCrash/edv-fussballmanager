@@ -18,6 +18,7 @@ import LIGEN from "./ligen.json" with { type: "json" };
 import MITARBEITER from "./mitarbeiter.json" with { type: "json" };
 import NACHNAMEN from "./nachnamen.json" with { type: "json" };
 import NAMEN_EUROPA from "./namen-europa.json" with { type: "json" };
+import NOTEN from "./noten.json" with { type: "json" };
 import POKALE from "./pokale.json" with { type: "json" };
 import RUFE from "./rufe.json" with { type: "json" };
 import SCHLAGZEILEN from "./schlagzeilen.json" with { type: "json" };
@@ -57,6 +58,7 @@ export {
   MITARBEITER,
   NACHNAMEN,
   NAMEN_EUROPA,
+  NOTEN,
   POKALE,
   RUFE,
   SAISON,

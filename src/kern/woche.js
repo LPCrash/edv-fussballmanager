@@ -1,4 +1,5 @@
 /* Was zwischen zwei Spieltagen passiert: Geld, Erholung, Stimmung, Ereignisse */
+import { vergibNoten } from "./noten.js";
 import { POKALE, SCHLAGZEILEN } from "../datenbank/index.js";
 import { uebernimmVerein, umzug } from "./amt.js";
 import { arbeite, behandle, macke, milderung, personalkosten, verlernfaktor } from "./mitarbeiter.js";
@@ -141,6 +142,7 @@ function urteile(S, h, tb, letzter) {
 
 /** Bucht nach dem Abpfiff Ergebnisse, Geld, Erholung und Stimmung. */
 export function schliesseSpieltagAb(S, day) {
+  day.forEach(vergibNoten);
   for (const l of S.ligen) {
     const partien = day.filter((m) => m.wb === l.id);
     if (partien.length) l.res.push(partien.map((m) => [...m.g]));
@@ -194,7 +196,7 @@ export function schliesseSpieltagAb(S, day) {
       if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price, "Karten zu teuer");
       if (rk === 1 && S.rd === SPIELTAGE - 1) stelleInSchrank(S, h, m.wb);
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
-      h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`);
+      h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`, i);
       h.news = [schlagzeile(d, c, o, h), ...fehlerbericht(m, i), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
       h.fehler = m.fehler?.length ? (m.fehler.at(-1)[2] === i ? "opfer" : "nutzen") : null;
       const panne = macke(S, h);
@@ -281,6 +283,7 @@ function meldePokalsieger(S, sieger) {
 
 /** Bucht einen Pokalabend: Einnahmen, Prämien, Stimmung, müde Beine. */
 export function schliesseEuropawocheAb(S, d) {
+  d.forEach(vergibNoten);
   const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
     sieger = trageEuropaEin(S, d);
@@ -343,6 +346,7 @@ export function schliesseEuropawocheAb(S, d) {
         ]
           .filter(Boolean)
           .join(" · "),
+        i,
       );
       h.news = [
         ...(sensation || (finale ? finalbericht(m, { gewonnen: w === i, c, o, h, pokal: pokal.name }) : [schlagzeile(tore, c, o, h)])),

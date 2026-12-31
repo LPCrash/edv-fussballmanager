@@ -178,8 +178,14 @@ const gezeigtesKonto = () =>
 /** Kennzeichen für den Publikumsliebling des Vereins `c`, leer bei allen anderen. */
 export const lieblingsmarke = (c, p) => (c.lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "");
 
+/** „2,5“ */
+export const alsNote = (n) => String(n).replace(".", ",");
+
+/** Schulnote in Farbe: gute grün, schlechte rot. */
+export const notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" : n >= 5 ? "r" : ""}">${n == null ? "–" : alsNote(n)}</i>`;
+
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
-export function spielerzeile(p, slot, { dis, passt } = {}) {
+export function spielerzeile(p, slot, { dis, passt, note } = {}) {
   const hinweise = [
     slot && slot !== p.pos
       ? kannPosition(p, slot)
@@ -191,20 +197,20 @@ export function spielerzeile(p, slot, { dis, passt } = {}) {
   ]
     .filter(Boolean)
     .join(" ");
-  /* Während eines Spiels zählt das Talent nicht */
-  const talent = zustand.partie ? "" : talentsterne(p, "co"),
+  /* Während eines Spiels zählt nicht das Talent, sondern die Note */
+  const talent = zustand.partie ? notenfeld(note) : talentsterne(p, "co"),
     verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
-  return `<button class="pl ${talent ? "mit" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
+  return `<button class="pl mit ${zustand.partie ? "spiel" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
 }
 
 export const listenkopf = (t) =>
-  `<div class="pl hd ${zustand.partie ? "" : "mit"}"><span></span><span>${t}</span>${zustand.partie ? "" : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+  `<div class="pl hd mit ${zustand.partie ? "spiel" : ""}"><span></span><span>${t}</span>${zustand.partie ? '<i class="note" title="Schulnote für dieses Spiel">Note</i>' : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
 
 /** Knopf „?“, der die Erklärung einer Seite auf- und zuklappt. */
 export const hilfeknopf = () =>
   `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
 
-const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+const hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}${zustand.partie ? `<p><span class="y">Note</span>: Schulnote für dieses Spiel von 1 bis 6, ab einer Viertelstunde auf dem Platz. Sie kann täuschen: Manchmal ist es nur Pech.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
 
 /** Wer zum angetippten Spieler oder zur angetippten Lücke passt, als Prüfung für jede Kennung. */
 function passendZu(xi, sl, c) {
@@ -240,7 +246,8 @@ export function tauschhinweis(xi, sl, c, bn, dis) {
 const lueckenzeile = (kennung, slot, passt) =>
   `<button class="pl platz-${slot} ${zustand.markiert === kennung ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${kennung}">${kuerzel(slot)}<span><span class="r">unbesetzt, ${POSITIONEN[slot]} fehlt</span>${passt ? ' <span class="passend">passt</span>' : ""}<small>Lücke verschieben</small></span></button>`;
 
-export function aufstellungsliste(xi, sl, c, bn, dis) {
+/** `note(p)` liefert während eines Spiels die Schulnote. */
+export function aufstellungsliste(xi, sl, c, bn, dis, note = () => null) {
   const passt = passendZu(xi, sl, c),
     elf = xi
       .map((id, i) => {
@@ -251,7 +258,7 @@ export function aufstellungsliste(xi, sl, c, bn, dis) {
             ? `<h3 class="teil platz-${slot}">${MANNSCHAFTSTEILE[slot]} <small>${sl.filter((x) => x === slot).length} × ${POSITIONEN[slot]}</small></h3>`
             : "") +
           (p
-            ? spielerzeile(p, slot, { passt: passt(id) })
+            ? spielerzeile(p, slot, { passt: passt(id), note: note(p) })
             : lueckenzeile(kennungAnPlatz(xi, i), slot, passt(kennungAnPlatz(xi, i))))
         );
       })

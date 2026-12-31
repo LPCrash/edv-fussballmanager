@@ -47,6 +47,7 @@ import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
 import { fehlentscheidung, schirilaune, schirilinie, teileEin } from "./schiri.js";
+import { tagesform, wuerfleTagesform } from "./noten.js";
 import { torbedeutung, zaehleTor } from "./torzaehler.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
@@ -97,6 +98,9 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
     shots: 0,
     yel: [],
     played: new Set(c.xi),
+    /** Tagesform und Minuten je Spieler, siehe noten.js */
+    tag: wuerfleTagesform(c.pl),
+    dauer: {},
   };
   if (hu)
     nimmStandardsMit(
@@ -221,7 +225,7 @@ export function mannschaftswerte(x, y) {
   x.xi.forEach((id, i) => {
     const p = spielerVon(x.c, id);
     if (!p) return;
-    const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p) + (x.dorf ? dorfzuschlag(p) : 0);
+    const e = effektiveStaerke(p, x.sl[i]) + zuschlag(x, p) + tagesform(x, p) + (x.dorf ? dorfzuschlag(p) : 0);
     v[x.sl[i]] += e;
     /* Was ein Abräumer sonst zum Angriff beitrüge */
     if (p.t === "abr") hintenGeblieben += e * VORN[x.sl[i]];
@@ -276,6 +280,7 @@ function merkeChance(x, y, art, { a, b, k }, tor) {
     if (tor) merke(x, spielerVon(x.c, x.xi[0]), "abwurftor");
   }
   merke(y, k, (art === "kopf" ? "kopf" : "") + (tor ? "drin" : "gehalten"));
+  if (tor) y.xi.forEach((id, j) => y.sl[j] === "A" && merke(y, spielerVon(y.c, id), "gegentor"));
 }
 
 /** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
@@ -518,7 +523,8 @@ export function spieleMinute(S, m, min) {
         m.g[i]++;
         const eigentor = istEigentor(wendung),
           wer = eigentor ? o.d : a.n;
-        if (!eigentor) merkeChance(x, y, ty, { a, b, k }, true);
+        if (eigentor) merke(y, y.xi.map((id) => spielerVon(y.c, id)).find((p) => p?.n === wer), "eigentor");
+        else merkeChance(x, y, ty, { a, b, k }, true);
         m.sc.push([min, i, wer + (eigentor ? " (Eigentor)" : "")]);
         const zaehler = eigentor ? "" : zaehleTor(S, m, x, a, m.sc.filter((t) => t[1] === i && t[2] === wer).length, sichtbar);
         zeige(
@@ -664,16 +670,17 @@ export function spieleMinute(S, m, min) {
     merkeMinute(x);
     for (const id of x.xi) {
       const p = spielerVon(x.c, id);
-      if (p)
-        p.fit = Math.max(
-          30,
-          p.fit -
-            0.17 *
-              laufpensum(x.tac) *
-              dorfmuede(m) *
-              (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) *
-              (p.pos === "T" ? 0.3 : 1),
-        );
+      if (!p) continue;
+      if (x.dauer) x.dauer[id] = (x.dauer[id] || 0) + 1;
+      p.fit = Math.max(
+        30,
+        p.fit -
+          0.17 *
+            laufpensum(x.tac) *
+            dorfmuede(m) *
+            (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) *
+            (p.pos === "T" ? 0.3 : 1),
+      );
     }
   }
   if (!out.length && sichtbar) out.push(...fehlentscheidung(S, m, min));

@@ -3,6 +3,7 @@
    `standards`  was der Manager selbst gewählt hat: Aufgabe → [Erster, Zweiter]
    `vorschlag`  was der Co-Trainer meint, für alle Aufgaben, die in `standards` fehlen
    Computervereine haben beides nicht und nehmen immer ihren Besten. */
+import { tagesform } from "./noten.js";
 import { STANDARDS } from "../datenbank/index.js";
 import { positionenIn } from "./aufstellung.js";
 import { flankenfaktor, trefferfaktor } from "./eigenschaften.js";
@@ -48,7 +49,7 @@ export const nervenstaerke = (x, p) => (p ? begrenze(vorsprung(x, p) * NERVEN, -
 export const elfmeterquote = (x, p) => ELFMETER + nervenstaerke(x, p);
 
 /** Faktor auf einen Schuss: Ein starker Schütze trifft öfter. */
-export const schusskraft = (x, p) => 0.6 + (0.4 * effektiveStaerke(p, "")) / Math.max(3, x.c.base);
+export const schusskraft = (x, p) => 0.6 + (0.4 * (effektiveStaerke(p, "") + tagesform(x, p))) / Math.max(3, x.c.base);
 
 /** Faktor auf den Kopfball nach einer Flanke aus dem Stand, noch ohne Fähigkeiten. */
 export const ballgefuehl = (x, p) => 1 + begrenze(vorsprung(x, p) * GEFUEHL, -GEFUEHL_MAX, GEFUEHL_MAX);

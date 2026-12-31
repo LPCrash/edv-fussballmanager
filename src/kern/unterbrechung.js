@@ -42,6 +42,8 @@ export function entpackePartie(S) {
       /* Fehlt in Spielen, die mit 0.2.11.1 oder früher begonnen haben */
       x.konto ??= kontoVon(m.wb);
       if (x.played) x.played = new Set(x.played);
+      /* Fehlt in Spielen, die vor 0.2.16 begonnen haben. Dort zählen die Minuten ab jetzt. */
+      if (x.xi) x.dauer ??= {};
       /* Fehlt in Spielen, die vor der Schützenwahl begonnen haben */
       const h = x.hu && !x.vorschlag && S.hum.find((q) => q.club === x.ci);
       if (h) {

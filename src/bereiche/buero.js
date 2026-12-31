@@ -2,7 +2,7 @@
 import { DORFPLATZ, EIGENSCHAFTEN, FANS, MITARBEITER, POKALE, SCHRANK, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { zuschauertext } from "../kern/zuschauer.js";
-import { $, alsMark, alsStaerke, eingespieltzeile, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
+import { $, alsMark, alsNote, alsStaerke, eingespieltzeile, hilfeknopf, kuerzel, launegruende, launezeile, scoutbericht, sicher, spielstandwahl, talentsterne, trennbar, uebungsangabe, wirkungstext } from "../oberflaeche/bausteine.js";
 import { BANKSEITEN, bankseite } from "../oberflaeche/einstellungen.js";
 import { farbnummer, farbwahl } from "../oberflaeche/markierung.js";
 import { trikotfarben, trikots } from "../oberflaeche/trikot.js";
@@ -194,8 +194,9 @@ function ergebniskasten(b) {
   const farben = trikots(...b.s),
     streifen = (i) => `<i style="${trikotfarben(farben[i])}"></i>`,
     name = (i) => `<span>${trennbar(b.s[i].s)}</span>`,
-    tore = b.tore.filter(Boolean).map(sicher).join(" – ");
-  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}</div>`;
+    tore = b.tore.filter(Boolean).map(sicher).join(" – "),
+    { held, elf } = b.noten || {};
+  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)} (${sicher(held.s)}), Note ${alsNote(held.note)}. ${held.spruch}</p><p>Noten: ${elf.map(([n, note]) => `<span class="fest">${sicher(n)} (${alsNote(note)})</span>`).join(", ")}</p>` : ""}</div>`;
 }
 
 /** Der Präsident hat den Manager einbestellt: Punkte versprechen oder aussitzen. */

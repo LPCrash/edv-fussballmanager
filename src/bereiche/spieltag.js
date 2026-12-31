@@ -3,6 +3,7 @@ import {
   $,
   app,
   alsStaerke,
+  alsNote,
   aufstellungsliste,
   faehigkeitszeile,
   kuerzel,
@@ -17,10 +18,11 @@ import {
   systemwahl,
   sicher,
   spieluebersicht,
+  notenfeld,
   taktikwahl,
   zeilentext,
 } from "../oberflaeche/bausteine.js";
-import { POKALE, RUFE } from "../datenbank/index.js";
+import { NOTEN, POKALE, RUFE } from "../datenbank/index.js";
 import {
   elfmeterschiessen,
   elfmeterschiessenMaximum,
@@ -50,6 +52,7 @@ import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
+import { bester, meldeAusfall, merkeNotenstand, noteVon, notenblatt, spielerDesSpiels, zeigeNoten } from "../kern/noten.js";
 import { schlussminute, setzeNachspielzeit, spieleNach } from "../kern/nachspielzeit.js";
 import { VERLAENGERUNG, spielminute, zusatzminute } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
@@ -167,6 +170,18 @@ function setzeSchlusswort() {
     if (P.leer[g].schluss !== P.sc[g].join()) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
 }
 
+/** Je Partie eines Managers der Spieler des Spiels. */
+function meldeHelden() {
+  const P = zustand.partie;
+  for (const g of P.hg) {
+    const held = spielerDesSpiels(P.d[g]);
+    if (held) P.lines.push({ min: P.max, k: "y", t: `Spieler des Spiels: ${held.p.n} (${P.d[g].s[held.seite].c.s}), Note ${alsNote(held.note)}` });
+  }
+}
+
+/** Beide Mannschaften jeder Partie eines Managers. */
+const inPartienDerManager = (f) => zustand.partie.hg.forEach((g) => zustand.partie.d[g].s.forEach(f));
+
 /** Die letzte Zeile im Ticker. */
 function meldeAbpfiff() {
   const P = zustand.partie,
@@ -260,7 +275,10 @@ export function zeigeZeile(l) {
   const x = l.hu && l.ci != null && zustand.partie.d[l.g].s.find((q) => q.ci === l.ci);
   if (x) enthuelle(x, l);
   if (l.hu) for (const q of zustand.partie.d[l.g].s) if (q.hu) merkeAnlass(q, l);
-  if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
+  if (!zustand.partie.q.length) {
+    fuerManager(enthuelleAlles);
+    inPartienDerManager(zeigeNoten);
+  }
   /* „Zum Abpfiff“: Der Co-Trainer wechselt nach der Szene. Sonst entfällt die Frage, wenn der Verletzte
      ohnehin schon ausgewechselt werden soll. */
   if (l.stop && !zustand.partie.skip && (l.wen == null || bankansicht(l.stop).xi.includes(l.wen))) {
@@ -366,6 +384,7 @@ function naechsterAbschnitt() {
 function starteElfmeter() {
   const P = zustand.partie;
   P.elfwahl = null;
+  inPartienDerManager(merkeNotenstand);
   P.d.forEach((m, g) => {
     if (siegerVon(m) !== -1) return;
     P.q.push(...elfmeterschiessen(m, P.max).map((l) => ({ ...l, g, hu: menschlich(g) })));
@@ -395,10 +414,14 @@ export function berechneMinute() {
   }
   if (zustand.partie.hg.every(vorbei)) zustand.partie.wait = ZITTERMINUTE;
   fuerManager(merkeStand);
+  inPartienDerManager(merkeNotenstand);
   zustand.partie.d.forEach((m, g) => {
     if (m.aus || vorbei(g) || inPause(g)) return;
     const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
-    if (menschlich(g)) ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
+    if (menschlich(g)) {
+      ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
+      if (!ls.length) ls.push(...meldeAusfall(zustand.spiel, m, zustand.partie.min));
+    }
     zustand.partie.ball[g] = m.ball;
     const hu = menschlich(g);
     for (const l of ls) {
@@ -419,7 +442,10 @@ export function berechneMinute() {
       }
     }
   });
-  if (!zustand.partie.q.length) fuerManager(enthuelleAlles);
+  if (!zustand.partie.q.length) {
+    fuerManager(enthuelleAlles);
+    inPartienDerManager(zeigeNoten);
+  }
 }
 
 /** Stürzt der Browser ab, fehlen höchstens so viele Millisekunden. Nicht bei jedem Schritt, das würde
@@ -451,6 +477,7 @@ export function naechsterSchritt() {
     zustand.partie.end = true;
     zustand.partie.sz = null;
     setzeSchlusswort();
+    meldeHelden();
     meldeAbpfiff();
   } else if (!zustand.partie.pause) {
     zustand.partie.nw = -1;
@@ -809,7 +836,29 @@ function vergleich(name, [a, b], [ta, tb]) {
 /** Zahlen zur Partie auf der Anzeigetafel, nur was schon zu sehen war. Neue Werte kommen als weitere Zeile dazu. */
 function statistik() {
   const { schuesse, show, trikots: t } = zustand.partie;
-  return vergleich("Torschüsse", schuesse[show], t[show]);
+  return vergleich("Torschüsse", schuesse[show], t[show]) + noten(show);
+}
+
+/** Tore Vorsprung der Seite `i`, wie sie auf der Anzeigetafel stehen. */
+const vorsprung = (g, i) => zustand.partie.sc[g][i] - zustand.partie.sc[g][1 - i];
+
+/** Die eigene Elf mit Schulnoten, vom Gegner nur der Beste. Im Duell zweier Manager steht bis zum Abpfiff von
+    beiden nur der Beste da, der andere schaut ja mit. */
+function noten(g) {
+  const { d, end } = zustand.partie,
+    m = d[g],
+    duell = m.s.every((x) => x.hu),
+    zeile = ({ p, note, raus }) => `<li class="${raus ? "dim" : ""}">${kuerzel(p.pos)}<span>${sicher(p.n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`,
+    blaetter = m.s.map((x, i) => notenblatt(gezeigt(x), vorsprung(g, i)));
+  if (!blaetter.some((b) => b.length)) return `<p class="dim noten">${NOTEN.warten}</p>`;
+  const held = end && spielerDesSpiels(m),
+    kasten = (x, i) => {
+      const ganz = x.hu && (end || !duell),
+        blatt = ganz ? blaetter[i] : [bester(blaetter[i])].filter(Boolean);
+      return blatt.length ? `<h3>${ganz ? "Noten" : "Bester"}, ${sicher(x.c.s)}</h3><ul>${blatt.map(zeile).join("")}</ul>` : "";
+    },
+    folge = m.s[0].hu ? [0, 1] : [1, 0];
+  return `<div class="noten">${held ? `<p>Spieler des Spiels: <span class="y">${sicher(held.p.n)}</span></p>` : ""}${folge.map((i) => kasten(m.s[i], i)).join("")}</div>`;
 }
 
 /** Alle Spiele im Wettbewerb der gezeigten Partie. Ganz oben stehen die der Manager, auch aus anderen Ligen. */
@@ -865,7 +914,7 @@ export function zeichneSpieltag() {
       v = bankansicht(x);
     h =
       top +
-      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl(x.tac)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs)}${standardsAufDerBank(v, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
+      `<div class="box"><h2>${nm(x)}, Trainerbank</h2>${scoutbericht(zustand.spiel.hum.find((h) => h.club === x.ci))}${gegnerblick(x)}${m.dorf ? platzbericht(m.dorf) : ""}</div><div class="box">${rufwahl(x)}${zustand.partie.note && !x.tribuene ? `<p class="${x.echo ? "g" : "r"}" role="status">${sicher(zustand.partie.note)}</p>` : ""}</div><div class="box"><h2>Taktik</h2><p>Spielsystem</p>${systemwahl(v.tac.f, (f) => eingespieltImSpiel(x.c, f))}${systemhinweis(x, v)}${taktikwahl(x.tac)}</div><div class="box"><h2>Wechsel</h2><p class="y">Noch ${v.subs} Wechsel. ${tauschhinweis(v.xi, v.sl, v.c, bankspieler(v), !v.subs) || "Zwei Spieler antippen zum Tauschen oder Einwechseln."}</p>${vorgemerkt(x, v)}</div>${aufstellungsliste(v.xi, v.sl, v.c, bankspieler(v), !v.subs, (p) => noteVon(v, p, vorsprung(show, m.s.indexOf(x))))}${standardsAufDerBank(v, managerVon(x))}${fussleiste('<button class="go" data-a="back">Zurück zum Spiel</button>')}`;
   } else
     h =
       top +

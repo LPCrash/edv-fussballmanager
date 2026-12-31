@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.15.10** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16** (Beta)
 
 | Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Vorstand und Fans:** Fünf Typen von Präsidenten, vom Gemütlichen bis zum Schleudersitz. Die Fans erwarten je nach Gegner mehr oder weniger, machen dein Stadion zum Hexenkessel oder mähen lieber den Rasen.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen. In der Liga läuft auf Wunsch die Tabelle live mit.
 - **Taktik:** Acht Spielsysteme, vier Spielweisen, dazu Pressing, Mauern oder Zeitschinden. Von der Trainerbank stellst du auch mitten im Spiel um, rufst aufs Feld und hältst in der Pause eine von sechs Ansprachen. Zur falschen Zeit geht das nach hinten los. Die Gegner stellen ebenfalls um.
+- **Schulnoten:** Jeder Spieler erwischt mal einen guten und mal einen schlechten Tag. Die Note auf der Trainerbank verrät, wer glänzt und wer besser bei der Bratwurst aufgehoben wäre. Danach kürt der „Abstauber“ den Spieler des Spiels.
 - **Schiedsrichter:** Jeder hat einen Namen und seine Eigenheiten. Manche übersehen mehr als andere, für dich und gegen dich. Einen Videobeweis gibt es nicht, der Videorekorder ist noch kaputt.
 - **Standards:** Du bestimmst, wer Elfmeter, direkte Freistöße, Freistoßflanken und Ecken übernimmt, samt Ersatzmann. Wer keine Lust hat, überlässt es dem Co-Trainer. Der ist mit mehr Sternen treffsicherer, aber nie unfehlbar. Im Elfmeterschießen suchst du deine fünf Schützen extra aus.
 - **Karten und Verletzungen:** Gelbe zählen in Liga und Pokalen getrennt, und Rot kostet je nach Vergehen ein bis vier Spiele. Wer verletzt war, dem fehlt danach Kondition, und nach längerer Pause sucht er erst mal den Ball.
@@ -63,6 +64,20 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.16"></a>
+
+### 0.2.16 (31. Dezember 2026)
+
+Das Notenpaket:
+
+- **Tagesform:** Jeder Spieler erwischt pro Spiel einen guten, normalen oder schlechten Tag, Diven stärker als andere. Zu sehen ist das nie direkt
+- **Schulnoten im Spiel:** Nach einer Viertelstunde bekommt jeder eine Note von 1 bis 6, auch halbe. Tore, Vorlagen, Paraden, Patzer, Karten und müde Beine zählen mit. Manchmal ist eine schlechte Note auch nur Pech
+- Auf der **Trainerbank** steht die Note neben dem Namen, unter **Statistik** deine ganze Elf und vom Gegner der Beste. Spielen zwei Manager gegeneinander, ist dort bis zum Abpfiff nur der Beste jeder Mannschaft zu sehen
+- **Co-Trainer:** Steht jemand völlig neben sich, sagt er manchmal Bescheid
+- **Spieler des Spiels:** Nach dem Abpfiff steht er im Ticker und mit allen Noten im „Abstauber“
+
+Laufende Spielstände gehen weiter. Wer mitten im Spiel war, bekommt seine Noten etwas später.
 
 <a id="v0.2.15.10"></a>
 

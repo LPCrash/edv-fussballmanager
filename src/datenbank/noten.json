@@ -1,0 +1,35 @@
+{
+  "warten": "Noten gibt es nach einer Viertelstunde. Noch spitzt der Reporter den Bleistift.",
+  "held": {
+    "torwart": [
+      "Der Kasten war vernagelt, der Hammer fehlt seitdem.",
+      "Er hielt alles fest, auch die Eckfahne.",
+      "Die Handschuhe kommen ins Heimatmuseum.",
+      "Sogar die Tauben machten einen Bogen um sein Tor."
+    ],
+    "torjaeger": [
+      "Das Tornetz hat Schmerzensgeld beantragt.",
+      "Er traf öfter als der Lottokönig von nebenan.",
+      "Den Spielball gibt er nur gegen Pfand zurück.",
+      "Der Mann an der Anzeigetafel wollte Überstunden bezahlt haben."
+    ],
+    "torschuetze": [
+      "Ein Tor, ein Jubel, eine zerrissene Hose.",
+      "Er war zur Stelle. Zu Hause ist er das nie.",
+      "Heute zahlt er sein Bier nicht selbst.",
+      "Seine Mutter hat schon fünfmal in der Redaktion angerufen."
+    ],
+    "abwehr": [
+      "An ihm kam nur der Wind vorbei, und der auch nur knapp.",
+      "Er räumte alles ab, am Ende auch das Buffet.",
+      "Der gegnerische Sturm sucht noch den Ausgang.",
+      "So sauber wird sonst nur die Kabine nie geputzt."
+    ],
+    "sonst": [
+      "Überall zu finden, außer auf dem Mannschaftsfoto.",
+      "Er lief so viel, dass der Platzwart Maut verlangte.",
+      "Der Rasen kennt ihn jetzt mit Vornamen.",
+      "Kein Tor, aber drei Heiratsanträge aus der Kurve."
+    ]
+  }
+}
