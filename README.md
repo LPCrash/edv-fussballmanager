@@ -72,6 +72,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Landespokale im Ausland:** Neun Länder spielen ihren Pokal jetzt Runde für Runde über die Saison, vom BUG-Cup in England bis zum MHZ-Cup in Schottland. 18 Erstligisten und 14 Amateurvereine treten an, von der 1. Runde bis zum Finale am selben Abend wie der DAU-Pokal
 - **Zum Nachschauen:** Unter „Stats“, „Ausland“ gibt es den Knopf „Pokal“ mit allen Runden, auch für vergangene Saisons
 - **Neun neue Trophäen**, vom Käfer mit Melone bis zu Nessie am Druckerkabel, hinter dem Fragezeichen, in der Ehrentafel und im Saisonabschluss
+- **Aufgeräumte „Stats“:** Jede Seite hat jetzt eine Überschrift mit einer kleinen Zeile darunter, der Rest ist Inhalt. Erklärungen und die Langfassung der Pokalnamen stehen hinter dem Fragezeichen, das es jetzt auch unter „Spiele“ gibt
 - **126 neue Amateurvereine**, darunter Dolmaspor, Pub Quiz Wanderers und SV Dreisprachig
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel. Bereits vergangene Pokalrunden werden dort nachgeholt.

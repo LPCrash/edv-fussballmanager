@@ -123,10 +123,10 @@ test("Reiter „Spiele“ zeigt jeden Manager, auch in früheren Saisons", () =>
   ]));
   ordneTabellenseite();
   tabelle.gruppe("spiele");
-  assert.match(ansicht(), new RegExp(S.clubs[0].n));
+  assert.match(ansicht(), new RegExp(S.clubs[0].s + "<small>Saisonspiele"));
   assert.match(ansicht(), /Kommende Spiele/);
   tabelle.spielplan("1");
-  assert.match(ansicht(), new RegExp(S.clubs[20].n));
+  assert.match(ansicht(), new RegExp(S.clubs[20].s + "<small>Saisonspiele"));
   tabelle.saisonwahl("0");
   assert.match(ansicht(), /nicht im Amt/);
   spielePokaleDurch(S);

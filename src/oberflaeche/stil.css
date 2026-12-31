@@ -1563,8 +1563,25 @@ tr.me td:first-child {
   padding-left: 12px;
   width: 40px;
 }
-.eigen {
-  margin: 10px 0 0;
+/* Unter „Stats“ ist nur der Kopf groß, alles darunter sind kleine Zwischenzeilen */
+.stats .blatt {
+  min-height: 48px;
+}
+.stats > h2,
+.stats .ehre h2 {
+  margin: 12px 0 2px;
+  font-size: inherit;
+  line-height: 1.2;
+  color: var(--cyan);
+}
+.stats .ehre h2 {
+  margin-top: 0;
+}
+@media (max-width: 430px) {
+  .stats .reiter button,
+  .stats .schritt select {
+    font-size: 0.88em;
+  }
 }
 .runde {
   display: flex;

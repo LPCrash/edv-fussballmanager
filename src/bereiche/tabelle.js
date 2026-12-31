@@ -112,13 +112,16 @@ export const reiter = (aktion, aktiv, liste) =>
 /** Nummer des Managers, dessen Spiele zu sehen sind. */
 const gezeigterManager = () => zustand.spielplan ?? zustand.spiel.turn;
 
-/** Name des Wettbewerbs und, falls nötig, eine zweite Zeile. */
+/** Die einzige große Überschrift jeder Seite: worum es geht, darunter immer eine kleine zweite Zeile. */
 function titel(k) {
-  if (k === "spiele") return ["Saisonspiele", ""];
+  if (k === "spiele") {
+    const club = gezeigterVerein();
+    return [club == null ? "Ohne Verein" : sicher(zustand.spiel.clubs[club].s), "Saisonspiele"];
+  }
   if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
-  if (POKALE[k]) return [POKALE[k].name, POKALE[k].untertitel || ""];
+  if (POKALE[k]) return [POKALE[k].name, k === "P" ? "Deutschland" : "Europa"];
   const l = ligadaten(k);
-  return istDeutsch(k) ? [l.name, ""] : [l.land, l.name];
+  return istDeutsch(k) ? [l.name, l.land] : [l.land, zustand.tabellenteil === "pokal" ? l.pokal.name : l.name];
 }
 
 function kopf(k) {
@@ -134,7 +137,7 @@ function kopf(k) {
     "gruppe",
     g,
     Object.entries(GRUPPEN).map(([id, { name }]) => [id, name]),
-  )}<div class="blatt">${ids.length > 1 ? pfeil(-1, "&lt;") : ""}<h2>${name}${zusatz ? `<small>${zusatz}</small>` : ""}</h2>${ids.length > 1 ? pfeil(1, "&gt;") : ""}${g === "ehre" || g === "spiele" ? "" : hilfeknopf()}</div>`;
+  )}<div class="blatt">${ids.length > 1 ? pfeil(-1, "&lt;") : ""}<h2>${name}<small>${zusatz}</small></h2>${ids.length > 1 ? pfeil(1, "&gt;") : ""}${g === "ehre" ? "" : hilfeknopf()}</div>`;
 }
 
 /** Pfeile und Auswahlliste für Saison oder Spieltag. `liste` sind Paare aus Wert und Text. */
@@ -316,7 +319,7 @@ function spieltag(liga, tag) {
   const vereine = eigeneVereine(),
     spiele = liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
     istEigenes = ({ h, a }) => vereine.includes(h) || vereine.includes(a);
-  return `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${spieluebersicht(
+  return `<p class="dim">${ligadatum(tag)}</p>${spieluebersicht(
     spiele.filter(istEigenes),
     spiele.filter((q) => !istEigenes(q)),
     vereine,
@@ -373,22 +376,21 @@ const rundenliste = (runden, aktuell, name, paarungen, weg = () => false) =>
 
 /** Der Landespokal einer Auslandsliga. */
 function ansichtLandespokal(id) {
-  const { name, untertitel } = ligadaten(id).pokal,
-    e = blatt.landespokale?.[id],
+  const e = blatt.landespokale?.[id],
     fertig = blatt.pokal?.[id],
     vorher = blatt.davor?.pokal?.[id]?.[0],
-    kopf = `<h2>${name} <small>${untertitel}</small></h2>${
+    hilfe = `${
       zustand.hilfe
-        ? `<div class="hilfe">${preis(`pokal-${id}`, "Für den Sieger")}<p>Der Pokal in ${LAND_MIT_ARTIKEL[id] || ligadaten(id).land}.</p><p class="dim">18 Erstligisten und 14 Amateurvereine, ein Spiel pro Runde an denselben Abenden wie im ${POKALE.P.kurz}. Amateure spielen gegen Erstligisten immer zu Hause. Bei Gleichstand Verlängerung und Elfmeterschießen.${HILFE_POKAL.finale} Der Sieger spielt im ${POKALE.C.kurz}.</p></div>`
+        ? `<div class="hilfe">${preis(`pokal-${id}`, "Für den Sieger")}<p class="c">${ligadaten(id).pokal.untertitel}</p><p>Der Pokal in ${LAND_MIT_ARTIKEL[id] || ligadaten(id).land}.</p><p class="dim">18 Erstligisten und 14 Amateurvereine, ein Spiel pro Runde an denselben Abenden wie im ${POKALE.P.kurz}. Amateure spielen gegen Erstligisten immer zu Hause. Bei Gleichstand Verlängerung und Elfmeterschießen.${HILFE_POKAL.finale} Der Sieger spielt im ${POKALE.C.kurz}.</p></div>`
         : ""
     }`;
   if (!e)
-    return `${kopf}${
+    return `${hilfe}${
       fertig
         ? `${pokalsieger(fertig)}<p class="dim">Die einzelnen Runden dieser Saison sind nicht erhalten.</p>`
         : "<p>Die Kugeln sind noch in der Trommel. Ausgelost wird nach der ersten Woche der Vorbereitung.</p>"
     }`;
-  return `${kopf}${
+  return `${hilfe}${
     e.sieger != null
       ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>`
       : vorher != null
@@ -439,7 +441,7 @@ function ansichtPokal(k) {
     e = blatt.eu?.[k],
     hu = new Set(eigeneVereine()),
     hilfe = zustand.hilfe
-      ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${k !== "U" || e?.spaet ? HILFE_POKAL.finale : ""}</p></div>`
+      ? `<div class="hilfe">${preis(k, "Für den Sieger")}<p class="c">${p.untertitel}</p><p>${p.art}</p><p class="dim">${HILFE_POKAL[k] || HILFE_POKAL.europa}${k !== "U" || e?.spaet ? HILFE_POKAL.finale : ""}</p></div>`
       : "";
   if (!e)
     return `${zeitwahl()}${hilfe}${
@@ -473,7 +475,7 @@ function ansichtPokal(k) {
     e.sieger != null
       ? `<p>Sieger: ${vereinsname(e.sieger, "n", "y")}</p>`
       : verteidiger
-  }${raus.join("")}${meine.length ? `<h2 class="eigen">${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${rundenliste(e.runden, aktuell, (i) => rundenname(k, i), paarungen, eigene)}`;
+  }${raus.join("")}${meine.length ? `<h2>${meine.length > 1 ? "Eure Spiele" : hu.size > 1 ? "Euer Spiel" : "Dein Spiel"}, ${rundenname(k, aktuell)}</h2>${paarungen(aktuell, meine)}` : ""}${rundenliste(e.runden, aktuell, (i) => rundenname(k, i), paarungen, eigene)}`;
 }
 
 /* ---------- Spiele eines Vereins ---------- */
@@ -514,13 +516,16 @@ function ansichtSpiele() {
             .join("")}</div>`
         : "",
     club = gezeigterVerein(),
-    kopf = `${wahl}${zeitwahl()}`;
+    hilfe = zustand.hilfe
+      ? `<div class="hilfe"><p class="dim">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.</p><p class="dim">Hinter den Zuschauern steht, wie voll das Stadion war. Ein Tipp auf ein Spiel mit Noten zeigt Tore und Noten.</p><p class="dim">Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung.</p></div>`
+      : "",
+    kopf = `${wahl}${zeitwahl()}${hilfe}`;
   if (club == null) return `${kopf}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
   if (!blatt.ligen) return `${kopf}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
   const spiele = saisonspiele(blatt, club),
     gespielt = spiele.filter((s) => s.erg),
     offen = spiele.filter((s) => !s.erg);
-  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${gespielt.some((s) => s.noten) ? " Ein Tipp auf ein Spiel zeigt Tore und Noten." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
+  return `${kopf}${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2>Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}`;
 }
 
 /* ---------- Ehrentafel ---------- */
@@ -558,7 +563,7 @@ let gezeigt = null;
 export function ansicht(wb) {
   blatt = gezeigteSaison();
   const k = (gezeigt = zustand.wettbewerb || wb || eigeneLiga());
-  return `<div class="box tafel">${kopf(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
+  return `<div class="box tafel stats">${kopf(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
 }
 
 function waehle(k) {
