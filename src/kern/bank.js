@@ -14,6 +14,7 @@ export function merkeStand(x) {
     pl: x.c.pl.map((p) => ({ ...p })),
     xi: [...x.xi],
     yel: [...x.yel],
+    off: [...x.off],
     hinweise: [...(x.hinweise || [])],
     erkannt: x.erkannt,
   };
@@ -28,6 +29,7 @@ export function enthuelle(x, l) {
   D.pl = D.pl.map((p) => (p.id === l.wen ? { ...spielerVon(x.c, p.id) } : p));
   if (!x.xi.includes(l.wen)) D.xi = D.xi.map((id) => (id === l.wen ? null : id));
   if (x.yel.includes(l.wen) && !D.yel.includes(l.wen)) D.yel = [...D.yel, l.wen];
+  if (x.off.includes(l.wen) && D.off && !D.off.includes(l.wen)) D.off = [...D.off, l.wen];
 }
 
 /** Alle Zeilen der Minute sind gezeigt. */

@@ -33,6 +33,8 @@ test("Kartenliste eines Spiels: nach Minuten, bei Gelb-Rot ohne die erste Gelbe"
   merkeKarte(x, c, 0, 20);
   merkeKarte(x, c, 1, 60);
   assert.deepEqual(kartenIm(x), [["C", "gelb", 20], ["B", "gelbrot", 50], ["C", "rot", 60], ["A", "gelb", 70]]);
+  /* Vor der 50. Minute ist von Gelb-Rot noch nichts zu sehen, nur die erste Gelbe */
+  assert.deepEqual(kartenIm(x, 50), [["B", "gelb", 10], ["C", "gelb", 20]]);
   /* Spiele, die vor 0.2.16.5 begonnen haben, kennen keine Minuten */
   delete x.wann;
   assert.ok(kartenIm(x).length === 4 && kartenIm(x).every((k) => k[2] === null));
@@ -40,19 +42,21 @@ test("Kartenliste eines Spiels: nach Minuten, bei Gelb-Rot ohne die erste Gelbe"
 
 test("Echte Spieltage merken sich zu jeder Karte die Minute", () => {
   const S = spiel();
-  let karten = 0;
-  for (let t = 0; t < 3; t++) {
+  let karten = 0,
+    eigene = 0;
+  for (let t = 0; t < 5; t++) {
     const d = starteSpieltag(S);
     for (let min = 1; min <= 92; min++) for (const m of d) spieleMinute(S, m, min);
-    const liste = d.flatMap((m) => m.s.flatMap(kartenIm));
+    const liste = d.flatMap((m) => m.s.flatMap((x) => kartenIm(x)));
     assert.ok(liste.every(([, , min]) => min >= 1 && min <= 92));
     karten += liste.length;
+    eigene += d.filter((m) => m.s.some((x) => x.hu)).flatMap((m) => m.s.flatMap((x) => kartenIm(x))).length;
     schliesseSpieltagAb(S, d);
     S.phase = "office";
   }
   assert.ok(karten > 0);
   const gemerkt = Object.values(S.noten).flatMap((q) => q.k);
-  assert.ok(gemerkt.length >= 6);
+  assert.equal(gemerkt.flat().length, eigene, "alle Karten der eigenen Spiele sind gespeichert");
 });
 
 test("Jeder Wettbewerb hat sein eigenes Konto", () => {

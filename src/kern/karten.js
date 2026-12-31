@@ -44,13 +44,14 @@ export const merkeKarte = (x, p, platz, min) => (((x.wann ??= {})[p.id] ??= [])[
 
 /** Alle Karten der Mannschaft `x` im laufenden Spiel nach Minuten: [Name, Art, Minute], Art ist "gelb",
     "gelbrot" oder "rot". Bei Gelb-Rot entfällt die erste Gelbe. Die Minute ist null, wenn das Spiel vor 0.2.16.5
-    begonnen hat. Nur gültig, bis `verbucheKarten` lief. */
-export function kartenIm(x) {
-  const zeile = (p, art) => [p.n, art, x.wann?.[p.id]?.[art === "gelb" ? 0 : 1] ?? null];
+    begonnen hat. Karten ab der Minute `vor` fehlen. Nur gültig, bis `verbucheKarten` lief. */
+export function kartenIm(x, vor = Infinity) {
+  const minute = (p, platz) => x.wann?.[p.id]?.[platz] ?? null,
+    zeile = (p, art) => [p.n, art, minute(p, art === "gelb" ? 0 : 1)];
   return x.c.pl
     .flatMap((p) => {
-      const rot = x.off.includes(p.id) && p.red && (p.red === "gelbrot" ? "gelbrot" : "rot");
-      return [...(x.yel.includes(p.id) && rot !== "gelbrot" ? [zeile(p, "gelb")] : []), ...(rot ? [zeile(p, rot)] : [])];
+      const rot = x.off.includes(p.id) && p.red && minute(p, 1) < vor && (p.red === "gelbrot" ? "gelbrot" : "rot");
+      return [...(x.yel.includes(p.id) && minute(p, 0) < vor && rot !== "gelbrot" ? [zeile(p, "gelb")] : []), ...(rot ? [zeile(p, rot)] : [])];
     })
     .sort((a, b) => a[2] - b[2]);
 }

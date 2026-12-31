@@ -2,6 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NOTEN } from "../src/datenbank/index.js";
+import { enthuelle, merkeStand } from "../src/kern/bank.js";
+import { merkeKarte } from "../src/kern/karten.js";
 import { bester, meldeAusfall, merkeNotenstand, notenblatt, noteVon, spielerDesSpiels, tagesform, vergibNoten, wuerfleTagesform, zeigeNoten } from "../src/kern/noten.js";
 import { mannschaftswerte } from "../src/kern/spielberechnung.js";
 import { merke } from "../src/kern/uebung.js";
@@ -137,6 +139,38 @@ test("Statistik und Trainerbank zeigen die eigene Elf, vom Gegner nur den Besten
   neueSaison(S);
   assert.equal(S.noten, undefined);
   assert.deepEqual(saisonspiele(beendeteSaison(S, 1), 0).find((q) => q.name === spiel.name).noten, spiel.noten);
+  zustand.nebenan = "ticker";
+});
+
+test("Statistik am Spieltag zeigt Karten beider Mannschaften, aber nichts vor der Szene", () => {
+  const { P, m } = starte(),
+    x = m.s.find((q) => q.hu),
+    y = m.s.find((q) => q !== x),
+    seite = () => {
+      zeichneSpieltag();
+      return app.innerHTML;
+    };
+  zustand.nebenan = "statistik";
+  bis(P, () => P.min >= 30 && !P.q.length);
+  /* Zufällige Karten der ersten halben Stunde vergessen */
+  for (const q of m.s) {
+    Object.assign(q, { yel: [], wann: {} });
+    for (const p of q.c.pl) delete p.red;
+  }
+  const [a, b] = [x, y].map((q) => q.c.pl.find((p) => q.xi.includes(p.id)));
+  assert.doesNotMatch(seite(), /class="karte/);
+  merkeStand(x);
+  P.q = [{}];
+  for (const [q, p] of [[x, a], [y, b]]) {
+    q.yel.push(p.id);
+    merkeKarte(q, p, 0, P.min);
+  }
+  assert.doesNotMatch(seite(), /class="karte/, "Szene läuft noch");
+  enthuelle(x, { wen: a.id });
+  assert.equal(seite().match(/class="karte gelb"/g).length, 1);
+  P.q = [];
+  assert.equal(seite().match(/class="karte gelb"/g).length, 2);
+  assert.ok(app.innerHTML.includes(`<p>Karten, ${y.c.s}: <span class="gesehen">${b.n} `));
   zustand.nebenan = "ticker";
 });
 

@@ -18,6 +18,7 @@ import {
   systemwahl,
   sicher,
   spieluebersicht,
+  kartenzeile,
   notenliste,
   taktikwahl,
   zeilentext,
@@ -52,6 +53,7 @@ import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
+import { kartenIm } from "../kern/karten.js";
 import { alsZeile, bester, meldeAusfall, merkeNotenstand, noteVon, notenblatt, spielerDesSpiels, zeigeNoten } from "../kern/noten.js";
 import { schlussminute, setzeNachspielzeit, spieleNach } from "../kern/nachspielzeit.js";
 import { VERLAENGERUNG, spielminute, zusatzminute } from "../kern/spielzeit.js";
@@ -871,21 +873,31 @@ function statistik() {
 /** Tore Vorsprung der Seite `i`, wie sie auf der Anzeigetafel stehen. */
 const vorsprung = (g, i) => zustand.partie.sc[g][i] - zustand.partie.sc[g][1 - i];
 
-/** Die eigene Elf mit Schulnoten, vom Gegner nur der Beste. Im Duell zweier Manager steht bis zum Abpfiff von
+/** Karten je Seite, nur was schon zu sehen war. Computervereine haben keinen Stand vor der Minute, ihre Karten
+    erscheinen deshalb erst, wenn alle Zeilen der Minute durch sind. */
+function gezeigteKarten(m) {
+  const { q, min } = zustand.partie;
+  return m.s.map((x) => (x.hu ? kartenIm(gezeigt(x)) : kartenIm(x, q.length ? min : Infinity)));
+}
+
+/** Die eigene Elf mit Schulnoten und Karten, vom Gegner nur der Beste und die Karten. Im Duell zweier Manager steht bis zum Abpfiff von
     beiden nur der Beste da, der andere schaut ja mit. */
 function noten(g) {
   const { d, end } = zustand.partie,
     m = d[g],
     duell = m.s.every((x) => x.hu),
-    blaetter = m.s.map((x, i) => notenblatt(gezeigt(x), vorsprung(g, i)));
-  if (!blaetter.some((b) => b.length)) return `<p class="dim noten">${NOTEN.warten}</p>`;
+    karten = gezeigteKarten(m),
+    blatt = (i, auch) => notenblatt(gezeigt(m.s[i]), vorsprung(g, i), auch),
+    folge = m.s[0].hu ? [0, 1] : [1, 0];
+  if (!folge.some((i) => blatt(i).length))
+    return `<div class="noten"><p class="dim">${NOTEN.warten}</p>${folge.map((i) => kartenzeile(`Karten, ${sicher(m.s[i].c.s)}`, karten[i])).join("")}</div>`;
   const held = end && spielerDesSpiels(m),
     kasten = (x, i) => {
-      const ganz = x.hu && (end || !duell),
-        blatt = ganz ? blaetter[i] : [bester(blaetter[i])].filter(Boolean);
-      return blatt.length ? notenliste(`${ganz ? "Noten" : "Bester"}, ${x.c.s}`, blatt.map(alsZeile)) : "";
-    },
-    folge = m.s[0].hu ? [0, 1] : [1, 0];
+      if (x.hu && (end || !duell))
+        return notenliste(`Noten, ${x.c.s}`, blatt(i, karten[i].map(([n]) => n)).map(alsZeile), karten[i]);
+      const beste = [bester(blatt(i))].filter(Boolean);
+      return `${beste.length ? notenliste(`Bester, ${x.c.s}`, beste.map(alsZeile)) : ""}${kartenzeile(`Karten, ${sicher(x.c.s)}`, karten[i])}`;
+    };
   return `<div class="noten">${held ? `<p>Spieler des Spiels: <span class="y">${sicher(held.p.n)}</span></p>` : ""}${folge.map((i) => kasten(m.s[i], i)).join("")}</div>`;
 }
 

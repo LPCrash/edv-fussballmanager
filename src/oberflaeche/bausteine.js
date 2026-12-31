@@ -193,8 +193,12 @@ export const notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" 
 const KARTEN = { gelb: "Gelb", gelbrot: "Gelb-Rot", rot: "Rot" };
 
 /** Kleine Karte mit Minute für eine Karte aus `kartenIm`. */
-export const kartenzeichen = ([, art, min]) =>
+const kartenzeichen = ([, art, min]) =>
   `<span class="karte ${art}" role="img" aria-label="${KARTEN[art]}" title="${KARTEN[art]}"></span>${min == null ? "" : ` <small>${torminute(min)}</small>`}`;
+
+/** „Karten beim Gegner: K. Higgins ▮ 74.“, leer ohne Karten */
+export const kartenzeile = (titel, karten) =>
+  karten?.length ? `<p>${titel}: ${karten.map((k) => `<span class="gesehen">${sicher(k[0])} ${kartenzeichen(k)}</span>`).join(", ")}</p>` : "";
 
 /** Überschrift und je Spieler eine Zeile mit [Position, Name, Note, ausgewechselt]. `karten` siehe `kartenIm`. */
 export const notenliste = (titel, zeilen, karten = []) =>

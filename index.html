@@ -537,7 +537,7 @@ button.spiel {
   border-bottom: 2px solid var(--dim);
 }
 /* Name, Karte und Minute bleiben in einer Zeile */
-.spieldetails .gesehen {
+.noten .gesehen {
   white-space: nowrap;
 }
 .spieldetails .noten {
@@ -1191,7 +1191,8 @@ button.spiel {
   font-size: 16px;
   border-top: 1px solid #2a3190;
 }
-/* Minutenspalte breit genug für „90+2.“, damit der Text immer an derselben Stelle beginnt */
+/* Minutenspalte breit genug für „90+2.“, damit der Text immer an derselben Stelle beginnt. Bei großer
+   Handyschrift wächst sie mit, sonst ragt die Minute in den Farbstreifen. */
 #tick .heim,
 #tick .gast {
   display: grid;
@@ -1199,14 +1200,14 @@ button.spiel {
   align-items: baseline;
 }
 #tick .heim {
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: minmax(36px, max-content) minmax(0, 1fr);
   padding-left: 10px;
   box-shadow:
     inset 5px 0 var(--fl),
     inset 6px 0 var(--sc);
 }
 #tick .gast {
-  grid-template-columns: minmax(0, 1fr) 36px;
+  grid-template-columns: minmax(0, 1fr) minmax(36px, max-content);
   padding-right: 10px;
   text-align: right;
   box-shadow:
@@ -12885,11 +12886,11 @@ button.breit {
   var streicheGelb = (p, konto2) => p[KONTEN[konto2].gelb] = Math.max(0, gelbeVon(p, konto2) - 1);
   var sperre = (p, konto2, spiele) => p[KONTEN[konto2].sperre] = Math.max(sperreVon(p, konto2), spiele);
   var merkeKarte = (x, p, platz, min) => ((x.wann ??= {})[p.id] ??= [])[platz] = min;
-  function kartenIm(x) {
-    const zeile4 = (p, art) => [p.n, art, x.wann?.[p.id]?.[art === "gelb" ? 0 : 1] ?? null];
+  function kartenIm(x, vor = Infinity) {
+    const minute = (p, platz) => x.wann?.[p.id]?.[platz] ?? null, zeile4 = (p, art) => [p.n, art, minute(p, art === "gelb" ? 0 : 1)];
     return x.c.pl.flatMap((p) => {
-      const rot = x.off.includes(p.id) && p.red && (p.red === "gelbrot" ? "gelbrot" : "rot");
-      return [...x.yel.includes(p.id) && rot !== "gelbrot" ? [zeile4(p, "gelb")] : [], ...rot ? [zeile4(p, rot)] : []];
+      const rot = x.off.includes(p.id) && p.red && minute(p, 1) < vor && (p.red === "gelbrot" ? "gelbrot" : "rot");
+      return [...x.yel.includes(p.id) && minute(p, 0) < vor && rot !== "gelbrot" ? [zeile4(p, "gelb")] : [], ...rot ? [zeile4(p, rot)] : []];
     }).sort((a, b) => a[2] - b[2]);
   }
   var waehleVergehen = (p) => waehleNachGewicht({ ...VERGEHEN, ..."MS".includes(p.pos) && { notbremse: NOTBREMSE_VORN } });
@@ -14290,7 +14291,7 @@ button.breit {
     if (!held) return;
     const { p, note, seite } = held, tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length, sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
     m.noten = { n: p.n, seite, note, spruch: waehleFrisch(noten_default.held[sorte]) };
-    const karten = m.s.map(kartenIm);
+    const karten = m.s.map((x) => kartenIm(x));
     (S.noten ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = {
       t: torschuetzen(m),
       h: [p.n, seite, note],
@@ -17963,6 +17964,7 @@ button.breit {
       pl: x.c.pl.map((p) => ({ ...p })),
       xi: [...x.xi],
       yel: [...x.yel],
+      off: [...x.off],
       hinweise: [...x.hinweise || []],
       erkannt: x.erkannt
     };
@@ -17975,6 +17977,7 @@ button.breit {
     D.pl = D.pl.map((p) => p.id === l.wen ? { ...spielerVon(x.c, p.id) } : p);
     if (!x.xi.includes(l.wen)) D.xi = D.xi.map((id) => id === l.wen ? null : id);
     if (x.yel.includes(l.wen) && !D.yel.includes(l.wen)) D.yel = [...D.yel, l.wen];
+    if (x.off.includes(l.wen) && D.off && !D.off.includes(l.wen)) D.off = [...D.off, l.wen];
   }
   var enthuelleAlles = (x) => delete x.davor;
   function gezeigt(x) {
@@ -18152,6 +18155,7 @@ button.breit {
   var notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" : n >= 5 ? "r" : ""}">${n == null ? "–" : alsNote(n)}</i>`;
   var KARTEN = { gelb: "Gelb", gelbrot: "Gelb-Rot", rot: "Rot" };
   var kartenzeichen = ([, art, min]) => `<span class="karte ${art}" role="img" aria-label="${KARTEN[art]}" title="${KARTEN[art]}"></span>${min == null ? "" : ` <small>${torminute(min)}</small>`}`;
+  var kartenzeile = (titel2, karten) => karten?.length ? `<p>${titel2}: ${karten.map((k) => `<span class="gesehen">${sicher(k[0])} ${kartenzeichen(k)}</span>`).join(", ")}</p>` : "";
   var notenliste = (titel2, zeilen, karten = []) => `<h3>${sicher(titel2)}</h3><ul>${zeilen.map(([pos, n, note, raus]) => {
     const seine = karten.filter(([name]) => name === n), wechsel = raus && !seine.some(([, art]) => art !== "gelb");
     return `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${seine.map((k) => ` ${kartenzeichen(k)}`).join("")}${wechsel ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`;
@@ -19174,8 +19178,8 @@ __(_)______(_)___(_)_(_)__
   var AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] };
   var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
   function spieldetails({ name, noten: { t, h, e, k } }, club) {
-    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].n, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club), gegner = (k?.[1 - seite] || []).map((z) => `<span class="gesehen">${sicher(z[0])} ${kartenzeichen(z)}</span>`).join(", ");
-    return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${gegner ? `<p>Karten beim Gegner: ${gegner}</p>` : ""}${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite], k?.[seite]) : ""}</div></div>`;
+    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].n, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club);
+    return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${kartenzeile("Karten beim Gegner", k?.[1 - seite])}${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite], k?.[seite]) : ""}</div></div>`;
   }
   function spielzeile(s) {
     const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""], offen = zustand.spieldetails === s.name, [auf, zu] = s.noten ? [`<button data-a="spieldetails" data-v="${s.name}" aria-expanded="${offen}" class="spiel">`, "</button>"] : [`<div class="spiel ${s.erg ? "" : "offen"}">`, "</div>"];
@@ -19959,13 +19963,20 @@ __(_)______(_)___(_)_(_)__
     return vergleich2("Torschüsse", schuesse[show], t[show]) + noten(show);
   }
   var vorsprung3 = (g, i) => zustand.partie.sc[g][i] - zustand.partie.sc[g][1 - i];
+  function gezeigteKarten(m) {
+    const { q, min } = zustand.partie;
+    return m.s.map((x) => x.hu ? kartenIm(gezeigt(x)) : kartenIm(x, q.length ? min : Infinity));
+  }
   function noten(g) {
-    const { d, end } = zustand.partie, m = d[g], duell = m.s.every((x) => x.hu), blaetter = m.s.map((x, i) => notenblatt(gezeigt(x), vorsprung3(g, i)));
-    if (!blaetter.some((b) => b.length)) return `<p class="dim noten">${noten_default.warten}</p>`;
+    const { d, end } = zustand.partie, m = d[g], duell = m.s.every((x) => x.hu), karten = gezeigteKarten(m), blatt2 = (i, auch) => notenblatt(gezeigt(m.s[i]), vorsprung3(g, i), auch), folge = m.s[0].hu ? [0, 1] : [1, 0];
+    if (!folge.some((i) => blatt2(i).length))
+      return `<div class="noten"><p class="dim">${noten_default.warten}</p>${folge.map((i) => kartenzeile(`Karten, ${sicher(m.s[i].c.s)}`, karten[i])).join("")}</div>`;
     const held = end && spielerDesSpiels(m), kasten2 = (x, i) => {
-      const ganz = x.hu && (end || !duell), blatt2 = ganz ? blaetter[i] : [bester(blaetter[i])].filter(Boolean);
-      return blatt2.length ? notenliste(`${ganz ? "Noten" : "Bester"}, ${x.c.s}`, blatt2.map(alsZeile)) : "";
-    }, folge = m.s[0].hu ? [0, 1] : [1, 0];
+      if (x.hu && (end || !duell))
+        return notenliste(`Noten, ${x.c.s}`, blatt2(i, karten[i].map(([n]) => n)).map(alsZeile), karten[i]);
+      const beste = [bester(blatt2(i))].filter(Boolean);
+      return `${beste.length ? notenliste(`Bester, ${x.c.s}`, beste.map(alsZeile)) : ""}${kartenzeile(`Karten, ${sicher(x.c.s)}`, karten[i])}`;
+    };
     return `<div class="noten">${held ? `<p>Spieler des Spiels: <span class="y">${sicher(held.p.n)}</span></p>` : ""}${folge.map((i) => kasten2(m.s[i], i)).join("")}</div>`;
   }
   function uebersicht(wb) {

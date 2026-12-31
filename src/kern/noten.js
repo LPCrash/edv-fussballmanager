@@ -124,7 +124,7 @@ export function vergibNoten(S, m) {
     tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length,
     sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
   m.noten = { n: p.n, seite, note, spruch: waehleFrisch(NOTEN.held[sorte]) };
-  const karten = m.s.map(kartenIm);
+  const karten = m.s.map((x) => kartenIm(x));
   (S.noten ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = {
     t: torschuetzen(m),
     h: [p.n, seite, note],

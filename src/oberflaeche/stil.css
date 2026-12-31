@@ -531,7 +531,7 @@ button.spiel {
   border-bottom: 2px solid var(--dim);
 }
 /* Name, Karte und Minute bleiben in einer Zeile */
-.spieldetails .gesehen {
+.noten .gesehen {
   white-space: nowrap;
 }
 .spieldetails .noten {
@@ -1185,7 +1185,8 @@ button.spiel {
   font-size: 16px;
   border-top: 1px solid #2a3190;
 }
-/* Minutenspalte breit genug für „90+2.“, damit der Text immer an derselben Stelle beginnt */
+/* Minutenspalte breit genug für „90+2.“, damit der Text immer an derselben Stelle beginnt. Bei großer
+   Handyschrift wächst sie mit, sonst ragt die Minute in den Farbstreifen. */
 #tick .heim,
 #tick .gast {
   display: grid;
@@ -1193,14 +1194,14 @@ button.spiel {
   align-items: baseline;
 }
 #tick .heim {
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: minmax(36px, max-content) minmax(0, 1fr);
   padding-left: 10px;
   box-shadow:
     inset 5px 0 var(--fl),
     inset 6px 0 var(--sc);
 }
 #tick .gast {
-  grid-template-columns: minmax(0, 1fr) 36px;
+  grid-template-columns: minmax(0, 1fr) minmax(36px, max-content);
   padding-right: 10px;
   text-align: right;
   box-shadow:
