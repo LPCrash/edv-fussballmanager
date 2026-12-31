@@ -786,8 +786,8 @@ export function unterzeile(S, m, i, live) {
   return `${live.tabelle.findIndex((t) => t.i === i) + 1}. Platz${pfeil && " " + pfeil}`;
 }
 
-/** Karten über dem Spielstand, links die der Heimelf, rechts die der Gäste: eine rote für Rot, eine gelbe mit
-    einer roten davor für Gelb-Rot. Ohne Platzverweis steht dort nichts. */
+/** Karten über dem Spielstand, links die der Heimelf, rechts die der Gäste: eine rote für Rot, eine
+    schräg geteilte für Gelb-Rot. Ohne Platzverweis steht dort nichts. */
 function verweiskarten(g) {
   const seiten = verweiseIn(g);
   if (!seiten.some((s) => s.length)) return "";

@@ -732,10 +732,9 @@ button.spiel {
   height: 12px;
   background: var(--red);
 }
-/* Gelb-Rot: die gelbe Karte schaut hinter der roten hervor */
+/* Gelb-Rot: gleich groß wie Rot, schräg geteilt */
 .verweise .gelbrot {
-  width: 11px;
-  background: linear-gradient(90deg, var(--yel) 4px, #000 4px 5px, var(--red) 5px);
+  background: linear-gradient(to bottom right, var(--yel) 50%, var(--red) 50%);
 }
 /* Die Uhr ragt notfalls in den Abstand, statt die Spalten der Vereinsnamen schmaler zu machen */
 .score .uhr {
