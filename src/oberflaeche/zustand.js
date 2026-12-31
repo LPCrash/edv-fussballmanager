@@ -1,5 +1,6 @@
 /* Zustand der Sitzung und Spielstand im Browser */
 
+import { raeumeArchiv } from "../kern/archiv.js";
 import { aktualisiereSpielstand } from "../kern/liga.js";
 import { entpackePartie, packePartie } from "../kern/unterbrechung.js";
 
@@ -45,7 +46,7 @@ export const zustand = {
   /** Unten am Spieltag: "ticker", "konferenz", "tabelle" oder "statistik" */
   nebenan: "ticker",
   hinweis: "",
-  /** Inhalt der Speicherplätze, null für einen freien */
+  /** Inhalt der Speicherplätze: Spielstand, null für einen freien Platz oder UNLESBAR */
   gespeichert: [],
   /** Nummer des Speicherplatzes, auf dem gerade gespielt wird */
   platz: 0,
@@ -101,15 +102,30 @@ export function setzeSpiel(S) {
   if (!P.bench) P.note ||= "Das Spiel war unterbrochen. Der Schiri hat so lange auf den Ball aufgepasst.";
 }
 
+/** Steht für einen belegten Platz, dessen Inhalt sich nicht lesen lässt. Er zählt nie als frei, denn vielleicht kann
+    ihn eine spätere Version wieder lesen. */
+export const UNLESBAR = { unlesbar: true };
+
+function lies(text) {
+  try {
+    const S = aktualisiereSpielstand(JSON.parse(text));
+    /* Das Mindeste, was die Startseite braucht */
+    return S.hum.length && S.hum.every((h) => S.clubs[h.club].s) && S.season ? S : UNLESBAR;
+  } catch {
+    return UNLESBAR;
+  }
+}
+
 export const speicher = {
+  /** Spielstand auf einem Platz, null für einen freien oder UNLESBAR. */
   get(platz = zustand.platz) {
+    let text;
     try {
-      return aktualisiereSpielstand(JSON.parse(localStorage.getItem(SPEICHERNAMEN[platz])));
-    } catch {
-      return null;
-    }
+      text = localStorage.getItem(SPEICHERNAMEN[platz]);
+    } catch {}
+    return text == null ? null : lies(text);
   },
-  /** Ist der Speicher des Browsers voll, weichen die ältesten Saisons aus dem Archiv. */
+  /** Ist der Speicher des Browsers voll, weicht das Älteste aus dem Archiv, siehe `raeumeArchiv`. */
   set(S = zustand.spiel, platz = zustand.platz) {
     for (;;)
       try {
@@ -118,8 +134,7 @@ export const speicher = {
         return;
       } catch (e) {
         zustand.ungesichert = true;
-        if (e?.name !== "QuotaExceededError" || !(S?.archiv?.length > 1)) return;
-        S.archiv.shift();
+        if (e?.name !== "QuotaExceededError" || !raeumeArchiv(S)) return;
       }
   },
   loesche(platz) {

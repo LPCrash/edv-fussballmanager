@@ -9,7 +9,7 @@ import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
 import { zaehleTorflaute } from "./torzaehler.js";
 import { PUBLIKUM } from "./eigenschaften.js";
-import { bewerteErgebnis, erwartung, feiereLiebling, liebling, pokalerwartung, waehleLiebling } from "./fans.js";
+import { bewerteErgebnis, erwartung, feiereLiebling, liebling, murreUeberPreise, pokalerwartung, waehleLiebling } from "./fans.js";
 import { aendereStimmung } from "./verein.js";
 import {
   bucheAbrechnung,
@@ -193,7 +193,7 @@ export function schliesseSpieltagAb(S, day) {
       bucheAbrechnung(S, h, b);
       bewerteErgebnis(c, d, e, { serie: siegesserie(S, x.ci) });
       if (!i) feiereLiebling(c, x.played, fehlten.get(x.ci));
-      if (c.price > 18) aendereStimmung(c, "fan", 18 - c.price, "Karten zu teuer");
+      if (!i) murreUeberPreise(c);
       if (rk === 1 && S.rd === SPIELTAGE - 1) stelleInSchrank(S, h, m.wb);
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`, i);
@@ -331,6 +331,7 @@ export function schliesseEuropawocheAb(S, d) {
           "eintritt",
         ]);
       }
+      if (!i && !m.pokal.neutral) murreUeberPreise(c);
       if (!nr && m.pokal.spiel === 1) b.push(["Startgeld", pokal.praemien[0], "pokal"]);
       const tv = pokalfernsehgeld(m.wb, nr);
       if (tv) b.push(["Fernsehen", tv, "tv"]);

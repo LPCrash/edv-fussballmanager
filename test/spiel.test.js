@@ -74,8 +74,10 @@ test("Drei Saisons mit allen Ligen und Europapokalen laufen durch", () => {
     assert.equal(new Set(start[0]).size, 64);
 
     const europawochen = spieleSaison(spiel);
+    /* Wird Anna vorher entlassen, spielt ihr alter Verein ohne Manager weiter, und die Europawochen entfallen */
+    const annaBlieb = spiel.hum[0].club === 0;
     assert.ok(
-      europawochen >= 1 + 2 * (saison === 1 && europa.includes(0)),
+      europawochen >= 1 + 2 * (saison === 1 && annaBlieb && europa.includes(0)),
       "DAU-Pokal und, wenn Anna dabei ist, Europa",
     );
     pruefeEndstand(spiel);

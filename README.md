@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.7** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.8** (Beta)
 
 | Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Noten | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,17 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.16.8"></a>
+
+### 0.2.16.8 (31. Dezember 2026)
+
+- **Karrieren sind besser geschützt:** Lässt sich ein Spielstand nicht öffnen, steht auf der Startseite „nicht lesbar“, und kein neues Spiel überschreibt ihn. Frei wird der Platz nur, wenn du es selbst bestätigst
+- **Platz für lange Karrieren:** Beendete Saisons brauchen nur noch ein Siebtel des Speichers. Wird es im Browser trotzdem eng, verschwinden zuerst die ältesten Noten, Karten und Torschützen, Tabellen und Ergebnisse zuletzt. Das Büro sagt dann Bescheid
+- **Teure Karten:** Die Fans murren ab 19 Mark nur noch nach Heimspielen, jetzt auch im Pokal, dafür doppelt so laut wie bisher
+- **Spieler des Spiels:** Er steht auch dann im Ticker, wenn du mit „Abpfiff“ ans Ende springst
+
+Laufende Spielstände gehen weiter.
 
 <a id="v0.2.16.7"></a>
 

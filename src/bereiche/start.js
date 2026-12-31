@@ -8,6 +8,7 @@ import { sicher } from "../oberflaeche/bausteine.js";
 import { MANAGERFARBEN, farbwahl } from "../oberflaeche/markierung.js";
 import {
   NAME_MAX,
+  UNLESBAR,
   neueMarktseite,
   ordneTabellenseite,
   setzeSpiel,
@@ -36,9 +37,20 @@ export function chefzeile(verein) {
   return `Präsident ${sicher(p.name)}: <span class="c">${p.titel}</span>. <span class="dim">${p.regel}</span>`;
 }
 
+/** Ein Platz, dessen Spielstand sich nicht lesen lässt. Frei wird er nur, wenn der Spieler es bestätigt. */
+function unlesbarerPlatz(i) {
+  const offen = zustand.umbau?.platz === i;
+  return `<div class="akte"><p class="r">Platz ${i + 1}: nicht lesbar</p><p class="dim">Hier liegt ein Spielstand, den das Spiel nicht öffnen kann. Er bleibt unberührt, vielleicht klappt es mit der nächsten Version wieder.</p>${
+    offen
+      ? `<p class="r">Wirklich freigeben? Der Spielstand ist dann für immer weg.</p><div class="row"><button data-a="sweg" data-v="${i}">Ja, freigeben</button><button data-a="szu" data-v="${i}" class="go">Behalten</button></div>`
+      : `<button data-a="sfrag" data-v="${i}" class="breit">Platz freigeben</button>`
+  }</div>`;
+}
+
 /** Ein Speicherplatz: Name, Stand der Dinge und Knöpfe, auf Wunsch zum Umbenennen oder Löschen. */
 function speicherplatz(S, i) {
   if (!S) return `<div class="akte"><p class="dim">Platz ${i + 1}: frei</p></div>`;
+  if (S === UNLESBAR) return unlesbarerPlatz(i);
   const { art, platz, name } = zustand.umbau || {},
     offen = platz === i ? art : "",
     knopf = (a, text, klasse = "") => `<button data-a="${a}" data-v="${i}" class="${klasse}">${text}</button>`,
@@ -69,7 +81,7 @@ export function ansicht() {
   return `<div style="margin:0 -16px"><canvas id="pix" width="240" height="120" role="img" aria-label="Pixelbild: Trainer im Trenchcoat vor einem Flutlichtstadion"></canvas></div>
  <div class="box" style="margin-top:0"><h1><span style="display:block;font-size:clamp(96px,30vw,150px);line-height:.8;letter-spacing:.06em">EDV</span><span style="display:block;font-size:clamp(25px,7vw,40px);color:#fff;margin-top:8px">Elfmeter, Dusel, Verlängerung</span></h1><p style="margin-top:8px">Der Fußballmanager für Leute, die Videotext vermissen.</p><p class="c"><a class="version" href="${PATCHNOTES}" target="_blank" rel="noopener">Version ${VERSION}</a>. Bitte Diskette 2 einlegen.</p></div>
  ${belegt ? `<div class="box"><h2>Spielstände</h2>${zustand.gespeichert.map(speicherplatz).join("")}</div>` : ""}
- <div class="box"><h2>Neues Spiel</h2>${frei < 0 ? `<p>Alle drei Speicherplätze sind belegt. Lösche oben einen Spielstand, wenn du neu anfangen willst.</p></div>` : `<label for="stand">Name des Spielstands</label><input id="stand" maxlength="${NAME_MAX}" placeholder="${belegt ? "z. B. Mit Freunden" : "z. B. Meine Karriere"}" value="${sicher(zustand.einrichtung.stand || "")}" style="margin-bottom:14px"><p>Wie viele Manager spielen abwechselnd?</p><div class="row" style="margin:8px 0 14px">${[1, 2, 3, 4].map((n) => `<button data-a="num" data-v="${n}" class="${n === zustand.einrichtung.n ? "on" : ""}">${n}</button>`).join("")}</div>
+ <div class="box"><h2>Neues Spiel</h2>${frei < 0 ? `<p>Alle drei Speicherplätze sind belegt. Mach oben einen frei, wenn du neu anfangen willst.</p></div>` : `<label for="stand">Name des Spielstands</label><input id="stand" maxlength="${NAME_MAX}" placeholder="${belegt ? "z. B. Mit Freunden" : "z. B. Meine Karriere"}" value="${sicher(zustand.einrichtung.stand || "")}" style="margin-bottom:14px"><p>Wie viele Manager spielen abwechselnd?</p><div class="row" style="margin:8px 0 14px">${[1, 2, 3, 4].map((n) => `<button data-a="num" data-v="${n}" class="${n === zustand.einrichtung.n ? "on" : ""}">${n}</button>`).join("")}</div>
  <div class="club">${Array.from(
    {
      length: zustand.einrichtung.n,

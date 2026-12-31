@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EREIGNISSE, MITARBEITER, VEREINE } from "../src/datenbank/index.js";
-import { torjaeger } from "../src/kern/archiv.js";
+import { beendeteSaison, torjaeger } from "../src/kern/archiv.js";
 import { elfmeterschiessen, schuetzenfolge } from "../src/kern/europa.js";
 import { neueEreigniswoche } from "../src/kern/ereignisse.js";
 import { JE_POSITION, KADER_MIN, anzahl, entferne, fehlendeSpieler, lasseToreDa } from "../src/kern/kader.js";
@@ -213,7 +213,7 @@ test("Tore bleiben in der Liga, in der sie gefallen sind", () => {
   assert.ok(torjaeger(S, eins).some((z) => z[2] === 3), "Auch bei einem Verkauf ins Ausland");
   vorspulen(S, SPIELTAGE);
   neueSaison(S);
-  assert.deepEqual(S.archiv.at(-1).tore.d1[0], [p.n, a, 40]);
+  assert.deepEqual(beendeteSaison(S, S.season - 1).tore.d1[0], [p.n, a, 40]);
   assert.equal(torjaeger(S, S.ligen[0]).length, 0);
 });
 

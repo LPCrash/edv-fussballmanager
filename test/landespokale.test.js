@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 globalThis.document = { querySelector: () => null };
 const { VEREINE } = await import("../src/datenbank/index.js"),
   { aktualisiereSpielstand, neueSaison, neuesSpiel, spieleHintergrund } = await import("../src/kern/liga.js"),
-  { beendeteSaison } = await import("../src/kern/archiv.js"),
+  { beendeteSaison, komprimiere } = await import("../src/kern/archiv.js"),
+  { entpacke } = await import("../src/kern/packer.js"),
   { TERMINE, europafelder } = await import("../src/kern/europa.js"),
   { entpackeLandespokale, landessieger, packeLandespokale, pokallaender, spieleLandespokale } = await import("../src/kern/landespokale.js"),
   { ansicht } = await import("../src/bereiche/tabelle.js"),
@@ -88,7 +89,7 @@ test("Stats: Der Knopf „Pokal“ zeigt Runden, im Archiv auch ohne Runden den 
   spieleLandespokale(S, Infinity);
   assert.match(zeige(null), /Sieger:[^]*Finale[^]*Halbfinale[^]*Achtelfinale[^]*1\. Runde/);
   assert.match(zeige(0), /Sieger:[^]*Finale/);
-  S.archiv[0] = { ...S.archiv[0], land: undefined };
+  S.archiv[0] = komprimiere({ ...entpacke(S.archiv[0].z), land: undefined });
   assert.match(zeige(0), /Pokalsieger:[^]*nicht erhalten/);
   Object.assign(zustand, { wettbewerb: null, tabellenteil: "tabelle", saison: null });
 });

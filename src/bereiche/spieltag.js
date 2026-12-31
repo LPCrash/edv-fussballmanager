@@ -538,6 +538,7 @@ export function springeZumAbpfiff() {
   zustand.partie.sz = null;
   setzeSchlusswort();
   zustand.partie.pause = false;
+  meldeHelden();
   meldeAbpfiff();
   zeichneSpieltag();
 }

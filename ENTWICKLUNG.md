@@ -110,6 +110,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - **Erwartung** (`erwartung` in `src/kern/fans.js`): −1 (chancenlos) bis 1 (Pflichtsieg) aus Stärke der besten Elf, Heimrecht und ab dem 5. Spieltag dem Abstand in der Tabelle vor dem Spiel. Fans und Vorstand benutzen dieselbe Zahl. Das Büro nennt sie beim nächsten Spiel in Worten. Im Pokal (`pokalerwartung`) erwarten die Fans im Hinspiel eine gute Ausgangslage, danach das Weiterkommen; jedes Tor aus dem Hinspiel zählt dabei wie 0,7 Punkte Stärke. Fällt die Entscheidung, zählt für ihre Laune das Weiterkommen, nicht das Ergebnis des Rückspiels.
 - **Ergebnisse** (`bewerteErgebnis`): Liga ±4, Pokalspiel ±3, minus Erwartung mal 3 oder 2. Ab drei Toren Unterschied ±2, ab dem dritten Ligasieg in Folge +1. Ab 70 ist die Kurve verwöhnt, dann zählt ein gutes Ergebnis nur halb.
+- **Eintrittspreis** (`murreUeberPreise`): Ab 19 Mark kostet jedes Heimspiel in Liga und Pokal 2 Punkte je Mark über 18, auswärts und im neutralen Finale nichts. Bis 0.2.16.7 war es 1 Punkt nach jedem Ligaspiel, auch auswärts.
 - **Fünf Stufen** (`GRENZEN`, Namen in `fans.json`) ab 0, 15, 35, 55 und 88, im Code Boykott, Pfiffe, Skepsis, gute Laune, Ekstase. Boykott: 25 % weniger Andrang. Ekstase: 25 % mehr für Wurst, Bier, Schals.
 - **Heimspiel** (`HEIMSPIEL`): Die Stufe ändert die Chancen der Heimelf, ab Minute 76 stärker: Boykott −5/−12 %, Pfiffe −3/−9 %, Ekstase +3/+14 %. Auf neutralem Platz gilt nichts davon. Computervereine bleiben bei 60, also ohne Wirkung. Simuliert mit je 2.700 Spielen: 41,6 % Heimsiege normal, 44,0 % in Ekstase, 39,5 % beim Boykott.
 - **Publikumsliebling** (`c.lieb`): gewählt nach dem 5. Spieltag, nach einem Verkauf erst wieder nach dem 22. oder in der nächsten Saison. Es zählen Tore, Stärke, Vereinsurgestein und eigene Jugend (`p.eigen`). Spielt er zu Hause, +1, sitzt er gesund auf der Bank, −1. Geht er, −10. Hört er im Sommer auf, meldet es die Zeitung, und die Stimmung bleibt. Ohne Liebling sagt das Büro, wann die Kurve wählt (`ohneLiebling`). Gekennzeichnet ist er unter „Team“, auf der Trainerbank und im Markt unter „Verkaufen“, in Angeboten und in Geboten der Kollegen.
@@ -286,10 +287,11 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Archiv
 
-- `archiv` im Spielstand enthält jede beendete Saison: alle Spieltage und Pokalrunden, die 15 besten Torjäger je deutscher Liga und die Vereine der Manager. Gepackt und gelesen wird es nur in `src/kern/archiv.js`, eine Saison braucht rund 17 KB. Die Tabelle eines Spieltags wird beim Anzeigen berechnet.
+- `archiv` im Spielstand enthält jede beendete Saison: alle Spieltage und Pokalrunden, die 15 besten Torjäger je deutscher Liga und die Vereine der Manager. Gepackt und gelesen wird es nur in `src/kern/archiv.js`. Die Tabelle eines Spieltags wird beim Anzeigen berechnet.
+- **Komprimiert** (`src/kern/packer.js`, Deflate aus der Bibliothek `fflate`, 15 Bit je Zeichen): Ein Eintrag ist `{ season, z, n }`. `n` enthält Noten, Karten und Torschützen je Spiel, `z` alles andere. Mit vier Managern braucht eine Saison rund 12.000 statt 83.000 Zeichen, je etwa zur Hälfte `z` und `n`. Lesen nur über `beendeteSaison` und `ehrentafel`, die merken sich das Ausgepackte. Ältere Spielstände komprimiert `aktualisiereSpielstand` beim Laden.
 - Neue Spiele beginnen mit einer vollständigen Saison 0, nur ohne Torjäger. Spielstände bis Version 0.2.5 kennen aus ihrer letzten Saison nur den Rückblick (`vor`).
 - Die Ehrentafel (`ehrentafel` in `src/kern/archiv.js`) liest Meister und Pokalsieger aller Saisons aus dem Archiv.
-- Ist der Speicher des Browsers voll, löscht `speicher.set` die ältesten Saisons dieses Spielstands, damit das Spiel weiter speichern kann.
+- Ist der Speicher des Browsers voll, ruft `speicher.set` so lange `raeumeArchiv` auf, bis das Speichern klappt: erst fällt `n` der ältesten Saison weg (dann steht `ohne` im Eintrag), und wenn keine mehr eines hat, die ältesten ganzen Saisons. `S.geraeumt` merkt sich, was weg ist, bis im Büro jemand „Verstanden“ tippt.
 
 ## Leerlauf
 
@@ -300,6 +302,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 ## Spielstände
 
 - Drei Plätze im `localStorage` (`SPEICHERNAMEN` in `src/oberflaeche/zustand.js`). Der erste trägt den Schlüssel aus Version 0.1.0 und darf nie anders heißen.
+- **Nicht lesbar:** Scheitert das Lesen oder Aktualisieren, liefert `speicher.get` `UNLESBAR` statt null. Der Platz gilt als belegt, sein Inhalt bleibt unverändert, bis der Spieler ihn auf der Startseite selbst freigibt. Nie einen solchen Platz von selbst löschen: Vielleicht liegt der Fehler in der neuen Version.
 - `S.name` ist der Name, ohne ihn stehen die Namen der Manager da. Ein neues Spiel nimmt den ersten freien Platz und überschreibt nie etwas. Sind alle belegt, muss erst einer gelöscht werden.
 - **Laufendes Spiel:** `S.live` enthält die Partien ab dem Anpfiff (`src/kern/unterbrechung.js`). Gesichert wird nach jedem Knopfdruck, während des Spiels alle zwei Sekunden und beim Verlassen der Seite (warum nicht bei `pagehide`, steht in `src/main.js`). „Weiterspielen“ setzt das Spiel pausiert an derselben Stelle fort. In `zustand.spiel` steht `live` nie, nur im Speicher.
 - Bekommt `zustand.partie` ein Feld, das auf Vereine, Spieler oder Mannschaften verweist, muss `packePartie` es durch eine Nummer ersetzen. Passen alte unterbrochene Spiele nicht mehr, `FORMAT` erhöhen: Dann beginnt der Spieltag wieder im Büro.
@@ -311,9 +314,18 @@ Einmalig `npm install`, danach:
 ```
 npm run build   # erzeugt index.html (und dist/artefakt.html für das Claude-Artefakt)
 npm test
+node werkzeug/klicktest.js # klickt index.html im Browser durch, rund eine Minute, braucht Chrome
 node werkzeug/balance.js # Balance-Simulation, ein bis vier Minuten
 node werkzeug/balance.js --taktik # Taktiken im Vergleich, ein bis zwei Minuten
 ```
+
+## Klicktest
+
+Die Tests prüfen Regeln, aber kaum Knöpfe. Das macht `werkzeug/klicktest.js` am fertigen `index.html`, vor jeder Veröffentlichung.
+
+- **Fester Ablauf:** drückt der Reihe nach die wichtigen Knöpfe von der Startseite bis zur Ergebnisseite und prüft die Wirkung im Spielstand. Ein neuer wichtiger Knopf bekommt hier eine Zeile.
+- **Streifzüge:** Vier Spielstände (Vorbereitung, Hinrunde, Winterpause, Saisonende) mit je 700 zufälligen Klicks. Fehler sind Abstürze, „undefined“ oder „NaN“ im Text, Seiten breiter als 360 Pixel, Sackgassen und Knöpfe, die nie etwas tun. `--knoepfe` zeigt, welche Knöpfe dran waren.
+- Chrome wird gesucht, sonst hilft die Umgebungsvariable `CHROME` mit dem Pfad zum Programm.
 
 ## Balance-Simulation
 
@@ -351,6 +363,6 @@ Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel no
   | 7 | etwas Vorhandenes besser wird: Fehler, Balance, Texte, Anzeige, kleine Extras | Physio, Uhr, Live-Tabelle |
 
   Faustregel: Müsste man Freunden erklären, dass es etwas ganz Neues gibt, zählt die dritte Zahl. Reicht „läuft jetzt runder“, zählt die vierte. Zählt eine Stelle hoch, beginnen die dahinter wieder bei null. Im Zweifel gilt die vierte Zahl, vor einer höheren wird Gernot gefragt. Was gleichzeitig fertig wird, kommt zusammen in eine Version.
-- Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README samt Sprungmarke `<a id="v0.2.8"></a>` ergänzen (die Versionsnummer auf der Startseite führt dorthin), `npm run build`, `npm test`, `node werkzeug/balance.js`, alles zusammen committen. Meldet die Simulation einen Wert außerhalb des Rahmens, erst klären, dann veröffentlichen. Die Tests prüfen, ob die README die aktuelle Version nennt.
+- Ablauf: `npm version 0.2.8 --no-git-tag-version` (vier Zahlen lehnt der Befehl ab, dann die Nummer in `package.json` und zweimal in `package-lock.json` von Hand ändern), Abschnitt unter „Versionen“ in der README samt Sprungmarke `<a id="v0.2.8"></a>` ergänzen (die Versionsnummer auf der Startseite führt dorthin), `npm run build`, `npm test`, `node werkzeug/klicktest.js`, `node werkzeug/balance.js`, alles zusammen committen. Meldet die Simulation einen Wert außerhalb des Rahmens, erst klären, dann veröffentlichen. Die Tests prüfen, ob die README die aktuelle Version nennt.
 - GitHub Pages veröffentlicht den Branch `main`. Was dort landet, sehen alle Spieler nach wenigen Minuten.
 - Ändert sich der Spielstand, muss `aktualisiereSpielstand` in `src/kern/liga.js` ältere Stände umstellen. Die Beispiele `test/spielstand-v1.json` und `test/spielstand-v2.json` prüfen das.

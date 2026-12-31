@@ -5,7 +5,7 @@
    node werkzeug/balance.js --spiele 36          mehr Spielstände, genauere Zahlen (am besten Vielfache von 18)
    node werkzeug/balance.js --taktik             was jedes System, jede Spielweise usw. für sich bringt */
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -126,6 +126,8 @@ async function hole(name) {
     ordner = await mkdtemp(join(tmpdir(), "edv-balance-"));
   git("archive", "-o", join(ordner, "fassung.tar"), commit, "src", "package.json");
   execFileSync("tar", ["-xf", "fassung.tar"], { cwd: ordner });
+  /* Seit 0.2.16.8 braucht das Archiv eine Bibliothek */
+  await symlink(join(wurzel, "node_modules"), join(ordner, "node_modules"), "junction");
   return ordner;
 }
 

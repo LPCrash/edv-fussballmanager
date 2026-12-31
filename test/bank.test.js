@@ -123,6 +123,15 @@ test("„Zum Abpfiff“ zeigt erst die Szene und führt dann den Wechsel aus", (
   assert.ok(P.end && x.off.includes(a.id) && !x.vor);
 });
 
+test("Auch „Zum Abpfiff“ nennt im Ticker den Spieler des Spiels", () => {
+  const { P } = beginne();
+  P.min = 50;
+  springeZumAbpfiff();
+  const [held, ende] = P.lines.slice(-2);
+  assert.match(held.t, /^Spieler des Spiels: .+ Note \d/);
+  assert.match(ende.t, /Abpfiff|Schluss/);
+});
+
 test("In der letzten Minute geht der Wechsel nicht verloren", () => {
   const { P, x, g } = beginne(),
     a = szeneMitTor({ P, x, g }),

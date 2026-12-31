@@ -15,6 +15,7 @@ import {
 import { tabellenplatz } from "../kern/liga.js";
 import { personalkosten } from "../kern/mitarbeiter.js";
 import { gehaelter } from "../kern/verein.js";
+import { MURRPREIS } from "../kern/fans.js";
 
 const AUSBAU = 350;
 
@@ -74,7 +75,7 @@ export function ansicht() {
   const c = aktuellerVerein(),
     h = aktuellerManager();
   return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div>
- <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab 19 Mark wird gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
+ <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab ${MURRPREIS + 1} Mark wird nach jedem Heimspiel gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
  <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht(h)}</div></div>`;
 }
 

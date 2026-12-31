@@ -204,6 +204,16 @@ function cheftermin(h) {
   return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
 }
 
+/** Bei vollem Speicher sind alte Daten gewichen. Das steht da, bis es jemand gelesen hat. */
+function speicherhinweis() {
+  const g = zustand.spiel.geraeumt;
+  if (!g) return "";
+  const bis = (n) => (n ? `bis Saison ${n}` : "der Saison 0");
+  return `<div class="box verwarnung"><h2>Speicher voll</h2><p>Der Browser hat keinen Platz mehr. Damit es weitergeht, hat der Zeugwart das Archiv entrümpelt.</p>${
+    g.noten == null ? "" : `<p>Weg sind Noten, Karten und Torschützen ${bis(g.noten)}.${g.saison == null ? " Tabellen und Ergebnisse sind noch da." : ""}</p>`
+  }${g.saison == null ? "" : `<p>Ganz weg sind die Saisons ${bis(g.saison)}.</p>`}<p class="dim">Wer einen Spielstand löscht, den er nicht mehr braucht, schafft wieder Platz.</p><button data-a="geraeumt" class="breit">Verstanden</button></div>`;
+}
+
 /** Steht der Vorstand auf der untersten Stufe oder läuft ein Versprechen, fällt das oben im Büro auf. */
 function chefwarnung(h, c) {
   const w = versprechen(h),
@@ -285,7 +295,7 @@ export function ansicht() {
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
     .join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
- ${chefwarnung(h, c)}${
+ ${speicherhinweis()}${chefwarnung(h, c)}${
    !c.sp && h.angebote
      ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote
          .map(
@@ -311,6 +321,9 @@ export function ansicht() {
 }
 
 export const aktionen = {
+  geraeumt() {
+    delete zustand.spiel.geraeumt;
+  },
   spon(v) {
     waehleSponsor(zustand.spiel, aktuellerManager(), +v);
   },

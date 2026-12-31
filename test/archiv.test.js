@@ -3,7 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../src/kern/archiv.js";
 import { spielePokaleDurch } from "../src/kern/europa.js";
-import { berechneTabelle, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
+import { entpacke, packe } from "../src/kern/packer.js";
+import { aktualisiereSpielstand, berechneTabelle, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 
 const kopie = (x) => JSON.parse(JSON.stringify(x));
 
@@ -90,4 +91,28 @@ test("Die Ehrentafel nennt alle Meister und Pokalsieger, auch die der laufenden 
   assert.deepEqual(ehrentafel(S), vorher, "Aus dem Archiv kommt dasselbe wie am Saisonende");
   delete S.archiv;
   assert.deepEqual(ehrentafel(S)[0].meister, vorher[0].meister);
+});
+
+test("Packen und Auspacken ändern nichts, auch nicht als JSON", () => {
+  for (const x of [null, "", "ä„“😀\u0000", [1.5, -3], { a: { b: [] } }, ...Array.from({ length: 40 }, (_, n) => "x7é".repeat(n) + Math.random())])
+    assert.deepEqual(entpacke(JSON.parse(JSON.stringify(packe(x)))), x);
+});
+
+test("Saisons aus älteren Spielständen werden beim Laden komprimiert und bleiben gleich", () => {
+  const S = neuesSpiel([{ n: "Anna", club: 0 }]);
+  spieleSaison(S);
+  S.noten = { "d1.0.1": { t: ["Müller 12."], h: ["Müller", 0, 1.5], e: [[["Müller", 1.5]], null] } };
+  neueSaison(S);
+  /* So lag das Archiv bis 0.2.16.7 im Spielstand */
+  const alt = kopie(S);
+  alt.archiv = S.archiv.map((a) => ({ ...entpacke(a.z), ...(a.n && { noten: entpacke(a.n) }) }));
+  const offen = kopie(alt),
+    neu = aktualisiereSpielstand(alt);
+  assert.ok(neu.archiv.every((a) => a.z && !a.ligen));
+  assert.deepEqual(neu.archiv, S.archiv);
+  assert.ok(JSON.stringify(neu.archiv).length < JSON.stringify(offen.archiv).length / 3);
+  for (const n of [0, 1]) assert.deepEqual(beendeteSaison(neu, n), beendeteSaison(offen, n));
+  assert.deepEqual(beendeteSaison(neu, 1).noten, offen.archiv[1].noten);
+  assert.deepEqual(ehrentafel(neu), ehrentafel(offen));
+  assert.deepEqual(aktualisiereSpielstand(kopie(neu)).archiv, neu.archiv, "Zweimal laden ändert nichts");
 });

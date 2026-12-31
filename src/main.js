@@ -33,6 +33,7 @@ const OHNE_SPRUNG = [
   "sname",
   "sweg",
   "spon",
+  "geraeumt",
   "bande",
   "ev",
   "chef",

@@ -130,6 +130,18 @@ test("Neue Trainings gelten genau ein Spiel, Zweikampf nimmt dem Gegner Chancen"
   assert.ok(chancen(1) < chancen(0));
 });
 
+test("Lauftraining macht fit und kostet etwas Form, Erholung hilft den Beinen, Balltraining der Form", () => {
+  const nach = (t, kraft) => {
+    const c = { tac: { f: "4-4-2" }, pl: [{ s: 5, age: 28, fit: 60, form: 0 }] };
+    trainiere(c, t, kraft);
+    return [c.pl[0].fit, c.pl[0].form];
+  };
+  assert.deepEqual(nach("lauf"), [69, -0.2]);
+  assert.deepEqual(nach("lauf", 0.5), [64.5, -0.1]);
+  assert.deepEqual(nach("erholung"), [65, 0]);
+  assert.deepEqual(nach("ball"), [60, 0.3]);
+});
+
 test("In der Pokalwoche wirkt das Training halb, und nichts rostet", () => {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]),
     c = S.clubs[0],

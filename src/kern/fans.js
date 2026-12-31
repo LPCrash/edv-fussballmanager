@@ -92,6 +92,18 @@ export function bewerteErgebnis(c, d, e, { pokal, weiter = null, finale, serie =
   ]);
 }
 
+/* ---------- Eintrittspreis ---------- */
+
+/** Bis zu diesem Preis sagt niemand etwas. */
+export const MURRPREIS = 18;
+/** Punkte Fanstimmung je Mark darüber. */
+const JE_MARK = 2;
+
+/** Nach jedem Heimspiel, in Liga und Pokal. Auswärts und auf neutralem Platz verkauft der Verein keine Karten. */
+export function murreUeberPreise(c) {
+  if (c.price > MURRPREIS) aendereStimmung(c, "fan", (MURRPREIS - c.price) * JE_MARK, "Karten zu teuer");
+}
+
 /* ---------- Stufen ---------- */
 
 const GRENZEN = [15, 35, 55, 88];

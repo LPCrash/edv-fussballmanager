@@ -16,12 +16,12 @@ import {
   trauereUmLiebling,
   waehleLiebling,
 } from "../src/kern/fans.js";
-import { naechstePartie, pokalpartien } from "../src/kern/europa.js";
+import { naechstePartie, pokalpartien, spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { aktualisiereSpielstand, berechneTabelle, loseAufsteiger, neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
 import { fuerSpeicher } from "../src/oberflaeche/zustand.js";
 import { praesident, vorstandsstufe } from "../src/kern/vorstand.js";
-import { schliesseSpieltagAb } from "../src/kern/woche.js";
+import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../src/kern/woche.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
@@ -265,4 +265,29 @@ test("Das Büro nennt vor einem Europapokalspiel keinen Punkt als Ziel", () => {
   for (const p of S.eu[k].runden[0]) p.hin = [1, 1];
   S.rd = tag[1];
   assert.ok(Object.values(FANS.pokal.weiter).includes(naechstePartie(S, 0).erwartet));
+});
+
+test("Teure Karten ärgern die Fans nur nach Heimspielen, in der Liga und im Pokal", () => {
+  const murren = (S, i) => S.clubs[i].gruende?.fan?.find(([t]) => t === "Karten zu teuer")?.[1],
+    liga = (preis) => {
+      const S = spiel(0),
+        [heim, gast] = S.ligen[0].fx[0][0];
+      S.hum = [heim, gast].map((club, i) => ({ ...S.hum[0], n: "M" + i, club }));
+      for (const i of [heim, gast]) S.clubs[i].price = preis;
+      S.europawoche = false;
+      schliesseSpieltagAb(S, starteSpieltag(S));
+      return [murren(S, heim), murren(S, gast)];
+    };
+  assert.deepEqual(liga(25), [-14, undefined]);
+  assert.deepEqual(liga(18), [undefined, undefined]);
+
+  const S = spiel(0),
+    { a, b } = S.eu.P.runden[0][0];
+  S.hum = [a, b].map((club, i) => ({ ...S.hum[0], n: "M" + i, club }));
+  for (const i of [a, b]) S.clubs[i].price = 25;
+  S.europawoche = true;
+  const d = spieleDurch(S, starteEuropa(S)),
+    { s } = d.find((m) => m.s.some((x) => x.ci === a));
+  schliesseEuropawocheAb(S, d);
+  assert.deepEqual([murren(S, s[0].ci), murren(S, s[1].ci)], [-14, undefined]);
 });

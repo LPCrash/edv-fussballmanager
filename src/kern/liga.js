@@ -2,7 +2,7 @@
 import { beginneTorzaehler } from "./torzaehler.js";
 import { LIGEN, UMBENANNT, VEREINE } from "../datenbank/index.js";
 import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
-import { archivVon, packeSaison } from "./archiv.js";
+import { archivVon, komprimiereArchiv, packeSaison } from "./archiv.js";
 import { ergaenzeTitel } from "./schrank.js";
 import { besteElf } from "./aufstellung.js";
 import { altereEuroschiris, altereSchiris, neueEuroschiris, neueSchiris } from "./schiri.js";
@@ -402,6 +402,7 @@ export function aktualisiereSpielstand(S) {
     const land = auslandVon(id);
     if (land) for (const i of cl) S.clubs[i].land ??= land;
   }
+  komprimiereArchiv(S);
   ergaenzeLandespokale(S);
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);

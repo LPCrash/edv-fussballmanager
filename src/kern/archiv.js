@@ -1,6 +1,7 @@
 /* Archiv: jede beendete Saison mit allen Spieltagen, Pokalrunden und Torjägern, platzsparend im Spielstand */
 import { DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle } from "./liga.js";
 import { entpackeLandespokale, packeLandespokale } from "./landespokale.js";
+import { entpacke, packe } from "./packer.js";
 import { rueckblick } from "./vorsaison.js";
 
 /** So viele Torjäger stehen je Liga in der Liste. */
@@ -74,10 +75,18 @@ const entpackePokale = (eu, sieger, frueh, spaet) =>
     ]),
   );
 
+/** Komprimiert eine Saison: `z` enthält alles außer Noten, Karten und Torschützen je Spiel. Die stehen in `n`, damit
+    sie bei vollem Speicher einzeln weichen können. Der bloße Rückblick alter Spielstände bleibt, wie er ist. */
+export function komprimiere(a) {
+  if (!a.ligen) return a;
+  const { noten, ...rest } = a;
+  return { season: a.season, z: packe(rest), ...(noten && { n: packe(noten) }) };
+}
+
 /** Packt eine beendete Saison. `S` braucht nur Vereine, Ligen, Pokale und Manager, `vor` ist ihr
     Rückblick aus vorsaison.js. */
 export function packeSaison(S, { tab, ...vor }) {
-  return {
+  return komprimiere({
     ...vor,
     hum: S.hum.map((h) => [h.club, h.n]),
     ligen: Object.fromEntries(S.ligen.map((l) => [l.id, packeLiga(l, tab[l.id])])),
@@ -93,7 +102,28 @@ export function packeSaison(S, { tab, ...vor }) {
     tore: Object.fromEntries(
       S.ligen.filter((l) => DEUTSCHE_LIGEN.includes(l.id)).map((l) => [l.id, torjaeger(S, l)]),
     ),
-  };
+  });
+}
+
+/** Spielstände bis Version 0.2.16.7 haben ihre Saisons noch nicht komprimiert. */
+export function komprimiereArchiv(S) {
+  if (S.archiv) S.archiv = S.archiv.map(komprimiere);
+}
+
+/** Schafft Platz, wenn der Speicher des Browsers voll ist: erst Noten, Karten und Torschützen der ältesten Saison,
+    die noch welche hat, danach ganze Saisons bis auf die letzte. `S.geraeumt` merkt sich bis zu welcher, für den Hinweis im
+    Büro. Liefert false, wenn nichts mehr zu holen ist. */
+export function raeumeArchiv(S) {
+  const alt = S?.archiv?.find((a) => a.n);
+  if (alt) {
+    delete alt.n;
+    alt.ohne = 1;
+    S.geraeumt = { ...S.geraeumt, noten: alt.season };
+    return true;
+  }
+  if (!(S?.archiv?.length > 1)) return false;
+  S.geraeumt = { ...S.geraeumt, saison: S.archiv.shift().season };
+  return true;
 }
 
 /* ---------- Lesen ---------- */
@@ -106,31 +136,42 @@ export const archivVon = (S) => (S.archiv ??= S.vor ? [S.vor] : []);
 export const saisons = (S) => [...archivVon(S).map((a) => a.season), S.season];
 
 /* Beim Zeichnen wird dieselbe Saison oft gelesen */
-const gelesen = new WeakMap();
+const gelesen = new WeakMap(),
+  ausgepackt = new WeakMap();
+
+/** Eine Saison aus dem Archiv ohne Noten, Karten und Torschützen je Spiel. */
+function packeAus(a) {
+  if (!a.z) return a;
+  if (!ausgepackt.has(a)) ausgepackt.set(a, entpacke(a.z));
+  return ausgepackt.get(a);
+}
 
 /** Eine beendete Saison mit Tabellen `tab`, Ligen und Pokalen im selben Aufbau wie die laufende.
     `ligen` und `eu` fehlen, wenn nur der Rückblick vorhanden ist. */
 export function beendeteSaison(S, season) {
-  const a = archivVon(S).find((x) => x.season === season);
+  const eintrag = archivVon(S).find((x) => x.season === season),
+    a = eintrag && packeAus(eintrag);
   if (!a?.ligen) return a;
-  if (!gelesen.has(a)) {
+  if (!gelesen.has(eintrag)) {
     const ligen = Object.entries(a.ligen).map(([id, l]) => entpackeLiga(id, l));
-    gelesen.set(a, {
+    gelesen.set(eintrag, {
       ...a,
+      ...(eintrag.n && { noten: entpacke(eintrag.n) }),
+      ...(eintrag.ohne && { ohneNoten: true }),
       ligen,
       tab: Object.fromEntries(ligen.map((l) => [l.id, berechneTabelle(S, l)])),
       landespokale: a.land && entpackeLandespokale(a.land),
       eu: entpackePokale(a.eu, a.sieger, a.frueh, a.spaet),
     });
   }
-  return gelesen.get(a);
+  return gelesen.get(eintrag);
 }
 
 /** Alle Titel, die neueste Saison zuerst: `meister` je Liga, `sieger` je Pokal der Datenbank, `pokal` je
     Land als [Sieger, Finalist]. Die laufende Saison ist dabei, sobald ein Titel vergeben ist. */
 export function ehrentafel(S) {
   const erste = (ligen, f) => Object.fromEntries(Object.entries(ligen).map(([id, l]) => [id, f(l)])),
-    tafel = archivVon(S).map((a) => ({
+    tafel = archivVon(S).map(packeAus).map((a) => ({
       season: a.season,
       hum: a.hum || [],
       sieger: a.sieger,

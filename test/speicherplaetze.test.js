@@ -13,9 +13,9 @@ globalThis.localStorage = {
   removeItem: (k) => inhalt.delete(k),
 };
 globalThis.document = { querySelector: () => null };
-const { SPEICHERNAMEN, speicher, standname, zustand } = await import("../src/oberflaeche/zustand.js"),
+const { SPEICHERNAMEN, UNLESBAR, speicher, standname, zustand } = await import("../src/oberflaeche/zustand.js"),
   { aktionen, ansicht } = await import("../src/bereiche/start.js"),
-  { ansicht: buero } = await import("../src/bereiche/buero.js"),
+  { aktionen: bueroaktionen, ansicht: buero } = await import("../src/bereiche/buero.js"),
   { neuesSpiel } = await import("../src/kern/liga.js");
 
 function beginne(name, manager) {
@@ -75,22 +75,75 @@ test("Kann der Browser nicht speichern, bleibt das Spiel offen und warnt", () =>
   assert.equal(zustand.spiel, null);
 });
 
-test("Ist der Speicher voll, weichen die ältesten Saisons aus dem Archiv", () => {
-  const S = { hum: [], archiv: [0, 1, 2, 3].map((season) => ({ season, ligen: "x".repeat(1000) })) },
-    { setItem } = localStorage;
+/** Führt `tu` aus, während der Browser höchstens `grenze` Zeichen annimmt. */
+function mitGrenze(grenze, tu) {
+  const { setItem } = localStorage;
   localStorage.setItem = (k, text) => {
-    if (text.length > 2500) throw Object.assign(new Error("voll"), { name: "QuotaExceededError" });
+    if (text.length > grenze) throw Object.assign(new Error("voll"), { name: "QuotaExceededError" });
     setItem.call(localStorage, k, text);
   };
   try {
-    speicher.set(S, 2);
+    tu();
   } finally {
     localStorage.setItem = setItem;
   }
-  assert.deepEqual(
-    S.archiv.map((a) => a.season),
-    [2, 3],
-  );
+}
+
+test("Ist der Speicher voll, weichen erst die Noten, dann ganze Saisons, und das Büro sagt es", () => {
+  const S = neuesSpiel([{ n: "Anna", club: 0 }]),
+    { z } = S.archiv[0];
+  S.archiv = [0, 1, 2, 3].map((season) => ({ season, z, ...(season && { n: "x".repeat(5000) }) }));
+  const ganz = JSON.stringify(S).length;
+
+  mitGrenze(ganz - 8000, () => speicher.set(S, 2));
+  assert.deepEqual(S.archiv.map((a) => [a.season, !!a.n]), [[0, false], [1, false], [2, false], [3, true]]);
+  assert.deepEqual(S.geraeumt, { noten: 2 });
   assert.equal(zustand.ungesichert, false);
+  zustand.spiel = S;
+  assert.match(buero(), /Weg sind Noten, Karten und Torschützen bis Saison 2\. Tabellen und Ergebnisse sind noch da/);
+
+  mitGrenze(ganz - 15000 - z.length, () => speicher.set(S, 2));
+  assert.deepEqual(S.archiv.map((a) => a.season), [2, 3]);
+  assert.match(buero(), /Ganz weg sind die Saisons bis Saison 1\./);
+  assert.deepEqual(JSON.parse(inhalt.get(SPEICHERNAMEN[2])).geraeumt, { noten: 3, saison: 1 });
+
+  bueroaktionen.geraeumt();
+  assert.doesNotMatch(buero(), /Speicher voll/);
+
+  mitGrenze(10, () => speicher.set(S, 2));
+  assert.deepEqual(S.archiv.map((a) => a.season), [3], "Die letzte Saison bleibt");
+  assert.equal(zustand.ungesichert, true);
+  zustand.spiel = null;
+  zustand.ungesichert = false;
   localStorage.removeItem(SPEICHERNAMEN[2]);
+});
+
+test("Ein beschädigter Spielstand gilt nie als frei und weicht nur auf Wunsch", () => {
+  const ganz = JSON.stringify(neuesSpiel([{ n: "Anna", club: 0 }]));
+  for (const kaputt of [ganz.slice(0, 5000), "", "null", "{}", '{"v":12,"clubs":[],"hum":[{"club":3}],"ligen":[]}']) {
+    inhalt.clear();
+    inhalt.set(SPEICHERNAMEN[0], kaputt);
+    speicher.liesAlle();
+    assert.equal(zustand.gespeichert[0], UNLESBAR);
+    assert.match(ansicht(), /Platz 1: nicht lesbar[^]*Platz 2: frei/);
+
+    beginne("Neu", "Bernd");
+    assert.equal(zustand.platz, 1, "Das neue Spiel nimmt den nächsten freien Platz");
+    aktionen.menue();
+    beginne("Neuer", "Carla");
+    aktionen.menue();
+    beginne("Zu viel", "Dora");
+    assert.equal(zustand.spiel, null);
+    assert.match(ansicht(), /Alle drei Speicherplätze sind belegt/);
+    assert.equal(inhalt.get(SPEICHERNAMEN[0]), kaputt, "Der Inhalt bleibt Zeichen für Zeichen");
+
+    aktionen.sfrag("0");
+    assert.match(ansicht(), /Wirklich freigeben/);
+    aktionen.szu();
+    assert.equal(inhalt.get(SPEICHERNAMEN[0]), kaputt);
+    aktionen.sfrag("0");
+    aktionen.sweg("0");
+    assert.equal(zustand.gespeichert[0], null);
+  }
+  inhalt.clear();
 });

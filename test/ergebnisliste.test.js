@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spielePokaleDurch } from "../src/kern/europa.js";
 import { neueSaison, neuesSpiel, spieleHintergrund } from "../src/kern/liga.js";
+import { komprimiere } from "../src/kern/archiv.js";
+import { entpacke } from "../src/kern/packer.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
@@ -64,7 +66,9 @@ test("Tabelle, Spieltag, Torjäger, Pokal und Ehre markieren die Vereine von dam
   assert.ok(runden);
   zustand.runden = { 0: true, 1: true };
   assert.match(ansicht(), new RegExp(`--mf:(${GELB}|${TUERKIS})`));
-  zustand.spiel.archiv.at(-1).hum[0][0] = zustand.spiel.vor.tab.d1[0].i;
+  const saison = entpacke(runden.z);
+  saison.hum[0][0] = zustand.spiel.vor.tab.d1[0].i;
+  zustand.spiel.archiv.splice(-1, 1, komprimiere(saison));
   assert.match(zeige("ehre-de", "tabelle"), new RegExp(`--mf:${GELB}`));
 });
 

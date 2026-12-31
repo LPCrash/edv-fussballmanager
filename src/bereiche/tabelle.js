@@ -526,7 +526,7 @@ function ansichtSpiele() {
   const spiele = saisonspiele(blatt, club),
     gespielt = spiele.filter((s) => s.erg),
     offen = spiele.filter((s) => !s.erg);
-  return `${kopf}${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2>Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}`;
+  return `${kopf}${blatt.ohneNoten ? '<p class="dim">Noten, Karten und Torschützen dieser Saison mussten weichen, weil der Speicher des Browsers voll war.</p>' : ""}${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2>Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}`;
 }
 
 /* ---------- Ehrentafel ---------- */
