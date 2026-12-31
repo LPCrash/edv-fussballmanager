@@ -1,6 +1,6 @@
 /* Der Ticker fasst jedes Ereignis in einer kurzen Zeile zusammen. Die ausführlichen Texte gehören der Szene. */
 import { KURZTEXTE } from "../datenbank/index.js";
-import { fuelle } from "./spieltexte.js";
+import { fuelle, reinerText } from "./spieltexte.js";
 
 /** Wie eine Chance endete, abgelesen am gezeigten Text. Der erste Treffer gilt. */
 const AUSGAENGE = [
@@ -46,3 +46,9 @@ export function kurzesTor(szene, eigentor, namen, seite) {
 /** Zusammenfassung von Karten, Verletzungen, Umstellungen und Elfmeterschießen. */
 export const kurzesEreignis = (sorte, namen, seite) =>
   KURZTEXTE.ereignisse[sorte] && fuelle(KURZTEXTE.ereignisse[sorte], namen, seite);
+
+/** Ein Wechsel mit Pfeilen: ▲ für den neuen, ▼ für den ausgewechselten Spieler. */
+export function kurzerWechsel(rein, raus, seite) {
+  const teile = [{ n: rein, s: seite, pfeil: "rein" }, " ", { n: raus, s: seite, pfeil: "raus" }];
+  return { t: reinerText(teile), teile };
+}

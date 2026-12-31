@@ -4,7 +4,7 @@ import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { gibGelb, kontoVon, merkeKarte, streicheGelb, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
-import { kurzeAbwehr, kurzeChance, kurzesEreignis, kurzesTor } from "./kurztexte.js";
+import { kurzeAbwehr, kurzeChance, kurzerWechsel, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { dorfchancen, dorflagen, dorfmuede, dorftreffer, dorfzuschlag, holperer, zwischenfall } from "./dorfplatz.js";
 import { SCHLUSSPHASE, heimwirkung, schlussphasentext } from "./fans.js";
 import { denkeNach, merkeMinute } from "./gegnertrainer.js";
@@ -47,7 +47,7 @@ import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
 import { fehlentscheidung, schirilaune, schirilinie, teileEin } from "./schiri.js";
-import { tagesform, wuerfleTagesform } from "./noten.js";
+import { noteVon, tagesform, wuerfleTagesform } from "./noten.js";
 import { torbedeutung, zaehleTor } from "./torzaehler.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
@@ -320,8 +320,9 @@ function jubelart(m, i, eigentor) {
 
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
     im Ticker nur Zeilen mit der Zusammenfassung `kurz`. `wen` ist die Nummer des Spielers, für den sich
-    dadurch etwas ändert (Tor, Karte, Verletzung), siehe bank.js. `ersatz` nennt { rein, raus }, wenn ein
-    Computerverein seinen Verletzten gleich auswechselt. */
+    dadurch etwas ändert (Tor, Karte, Verletzung), siehe bank.js. Wechsel der
+    Computervereine stehen in `wechsel` als { ci, rein, raus }: an der Zeile, nach der sie kommen, oder an
+    der Liste selbst, wenn in dieser Minute vorher nichts war. */
 export function spieleMinute(S, m, min) {
   if (m.schnell)
     return m.tore
@@ -343,6 +344,9 @@ export function spieleMinute(S, m, min) {
     const x = m.s[i],
       y = m.s[1 - i],
       melde = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }),
+      merkeWechsel = (liste) => {
+        if (liste.length) (out.at(-1) || out).wechsel = [...((out.at(-1) || out).wechsel || []), ...liste.map((w) => ({ ci: x.ci, rein: w.rein.n, raus: w.raus.n }))];
+      },
       namen = (o) => ({ v: x.c.s, g: y.c.s, ...o }),
       say = (k, o, cls, sc, ex) =>
         melde(spieltext(k, namen(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
@@ -398,7 +402,7 @@ export function spieleMinute(S, m, min) {
     if (!x.hu) {
       /* Ob der Gegner das merkt, liegt an seinem Co-Trainer, siehe `beobachte` */
       const umgestellt = denkeNach(x, y, m.g[i] - m.g[1 - i], min, ordnung);
-      if (min === 70 || (umgestellt && min > 60)) wechsleAutomatisch(x);
+      if (min === 70 || (umgestellt && min > 60)) merkeWechsel(wechsleAutomatisch(x, m.g[i] - m.g[1 - i]));
     }
     /* Zu Hause entscheidet die Laune der Fans über die Schlussphase mit */
     if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
@@ -630,7 +634,8 @@ export function spieleMinute(S, m, min) {
             { wen: a.id, rot: a.red },
           );
           const um = !x.hu && ordneNachRot(x, y, frei);
-          if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
+          if (um && y.hu) 
+            say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n }, "", 0, um.rein && { kurz: kurzerWechsel(um.rein.n, um.a.n, i) });
         } else if (!x.yel.includes(a.id)) {
           x.yel.push(a.id);
           gibGelb(a, x.konto);
@@ -668,10 +673,7 @@ export function spieleMinute(S, m, min) {
           { wen: a.id },
         );
         if (x.hu) out[out.length - 1].stop = x;
-        else {
-          const ersatz = wechsleAutomatisch(x).find((w) => w.raus === a);
-          if (ersatz) out[out.length - 1].ersatz = { rein: ersatz.rein.n, raus: a.n };
-        }
+        else merkeWechsel(wechsleAutomatisch(x, m.g[i] - m.g[1 - i]));
       }
     }
     merkeMinute(x);
@@ -766,17 +768,29 @@ export function ersetzeVerletzte(x) {
   return wechsel;
 }
 
-/** Computervereine bringen Ersatz für Verletzte und deutlich Schwächere. Liefert [{ raus, rein }]. */
-export function wechsleAutomatisch(x) {
-  const wechsel = [];
-  x.xi.forEach((id, i) => {
-    const p = spielerVon(x.c, id);
-    if (!p || !x.subs) return;
-    const q = ersatzFuer(x, i);
-    if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3)) {
-      wechsle(x, i, q.id);
-      wechsel.push({ raus: p, rein: q });
-    }
-  });
+/** So viel stärker muss der Neue sein. Eine Note schlechter als `NOTE_NORMAL` zählt dabei wie `NOTE_WERT`
+    Punkte Stärke weniger, eine bessere wie mehr. */
+const WECHSEL_AB = 0.3,
+  NOTE_NORMAL = 3.5,
+  NOTE_WERT = 0.5;
+
+/** Was der Trainer an der Note sieht, bei Vorsprung `d`. Ohne Note nichts, den Torwart lässt er in Ruhe. */
+const notenabzug = (x, p, d) => (p.pos === "T" ? 0 : ((noteVon(x, p, d) ?? NOTE_NORMAL) - NOTE_NORMAL) * NOTE_WERT);
+
+/** Computervereine bringen Ersatz für Verletzte, dann für alle, bei denen er sich lohnt, das Nötigste
+    zuerst. `d` ist ihr Vorsprung. Liefert [{ raus, rein }]. */
+export function wechsleAutomatisch(x, d) {
+  const wechsel = ersetzeVerletzte(x),
+    gewinn = (id, i) => {
+      const raus = spielerVon(x.c, id),
+        rein = raus && !raus.inj && ersatzFuer(x, i);
+      return rein && { i, raus, rein, plus: effektiveStaerke(rein, x.sl[i]) - effektiveStaerke(raus, x.sl[i]) + notenabzug(x, raus, d) };
+    };
+  while (x.subs > 0) {
+    const best = x.xi.map(gewinn).filter((w) => w && w.plus > WECHSEL_AB).sort((v, w) => w.plus - v.plus)[0];
+    if (!best) break;
+    wechsle(x, best.i, best.rein.id);
+    wechsel.push({ raus: best.raus, rein: best.rein });
+  }
   return wechsel;
 }

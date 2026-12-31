@@ -69,7 +69,8 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 ### 0.2.16.7 (31. Dezember 2026)
 
-- **Wechsel beim Gegner:** Verletzt sich beim Computer ein Spieler, zeigt der Ticker jetzt auch, wer für ihn kommt: ▲ kommt, ▼ geht
+- **Wechsel beim Gegner:** Der Ticker zeigt jetzt auch, wen der Computer auswechselt, ob nach einer Verletzung oder in der Schlussphase: ▲ kommt, ▼ geht
+- **Der Computer liest die Noten mit:** Wer beim Gegner eine schwache Note hat, muss eher runter, wer glänzt, darf eher bleiben. Verletzte ersetzt er immer zuerst
 
 Laufende Spielstände gehen weiter.
 

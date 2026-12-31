@@ -51,7 +51,7 @@ import { livetabelle } from "../kern/livetabelle.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
-import { reinerText } from "../kern/spieltexte.js";
+import { kurzerWechsel } from "../kern/kurztexte.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { kartenIm } from "../kern/karten.js";
@@ -283,11 +283,10 @@ export function zeigeZeile(l) {
   if (l.kurz) {
     const { min, g, hu, ci, k } = l;
     zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
-    /* Der Gegner ersetzt seinen Verletzten: eigene Zeile, Minute wie bei der Verletzung */
-    if (l.ersatz) zustand.partie.lines.push({ min, g, hu, ci, k: "", ...ersatzzeile(l) });
     /* Danach stimmt der alte Spruch vielleicht nicht mehr */
     if (hu) neuerLeerlauf(g);
   }
+  if (l.hu) zeigeGegnerwechsel(l.g, l.min, l.wechsel);
   if (l.hu) zustand.partie.show = l.g;
   if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
   zustand.partie.wait = l.hu ? lesezeit(l) : l.w || 500;
@@ -318,11 +317,12 @@ function fuerManager(f) {
 const wechselnamen = ({ raus, rein, f }) =>
   f ? [`Umstellung auf ${f}`] : [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
 
-/** Tickertext zum Wechsel eines Computervereins, siehe `ersatz` in `spieleMinute`. */
-function ersatzzeile(l) {
-  const s = seiteVon(l),
-    teile = wechselnamen({ rein: { n: l.ersatz.rein }, raus: { n: l.ersatz.raus } }).map((q) => (q.n == null ? q : { ...q, s }));
-  return { t: reinerText(teile), teile };
+/** Tickerzeilen zu Wechseln von Computervereinen, siehe `wechsel` in `spieleMinute`. */
+function zeigeGegnerwechsel(g, min, wechsel = []) {
+  for (const w of wechsel) {
+    const s = zustand.partie.d[g].s.findIndex((x) => x.ci === w.ci);
+    zustand.partie.lines.push({ min, g, hu: true, ci: w.ci, k: "", ...kurzerWechsel(w.rein, w.raus, s) });
+  }
 }
 
 /** Die Szene ist vorbei, das Spiel unterbrochen: Jetzt kommen die vorgemerkten Wechsel. Wer zum Abpfiff
@@ -447,6 +447,7 @@ export function berechneMinute() {
     if (m.aus || vorbei(g) || inPause(g)) return;
     const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
     if (menschlich(g)) {
+      zeigeGegnerwechsel(g, zustand.partie.min, ls.wechsel);
       ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
       if (!ls.length) ls.push(...meldeAusfall(zustand.spiel, m, zustand.partie.min));
     }

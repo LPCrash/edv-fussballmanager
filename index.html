@@ -5115,7 +5115,6 @@ button.breit {
       rotfoul: "ROT {a}, grobes Foul",
       rottaetlich: "ROT {a}, Tätlichkeit",
       verl: "Verletzt: {a}",
-      rotwechsel: "Neu: {b} für {a}",
       rotruecken: "{a} rückt um",
       elfdrin: "{a} trifft",
       elfnix: "{a} vergibt",
@@ -13190,6 +13189,10 @@ button.breit {
     );
   }
   var kurzesEreignis = (sorte, namen2, seite) => kurztexte_default.ereignisse[sorte] && fuelle(kurztexte_default.ereignisse[sorte], namen2, seite);
+  function kurzerWechsel(rein, raus, seite) {
+    const teile = [{ n: rein, s: seite, pfeil: "rein" }, " ", { n: raus, s: seite, pfeil: "raus" }];
+    return { t: reinerText(teile), teile };
+  }
 
   // src/kern/spielweise.js
   var WERTE = {
@@ -14884,7 +14887,9 @@ button.breit {
       });
     const out = [], r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])), eig = m.s.map(eigenschaftenVon), anlaesse = m.s.map((x, i) => [...anlaesseVon(m), ...taktikanlaesse(x, m.s[1 - i])]), fremd = istInternational(m), sichtbar = m.s.some((x) => x.hu), gerufen = m.s.map((x) => x.ruf);
     for (const i of [0, 1]) {
-      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), namen2 = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen2(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
+      const x = m.s[i], y = m.s[1 - i], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x.ci, k: cls || "", sc, ...ex, ...text }), merkeWechsel = (liste) => {
+        if (liste.length) (out.at(-1) || out).wechsel = [...(out.at(-1) || out).wechsel || [], ...liste.map((w) => ({ ci: x.ci, rein: w.rein.n, raus: w.raus.n }))];
+      }, namen2 = (o) => ({ v: x.c.s, g: y.c.s, ...o }), say = (k, o, cls, sc, ex) => melde2(spieltext(k, namen2(o), i, sichtbar), cls, sc, { kurz: kurzesEreignis(k, o, i), ...ex });
       const schuesse = () => m.s.map((q) => q.shots);
       const rahmen = (j) => ({ pokal: m.pokal, finale: m.finale, europa: fremd, reise: fremd && (j || m.neutral), dorf: dorflagen(m, j, min) });
       const scheinangriff = (o) => {
@@ -14927,7 +14932,7 @@ button.breit {
       verhalle(x, min);
       if (!x.hu) {
         const umgestellt = denkeNach(x, y, m.g[i] - m.g[1 - i], min, ordnung);
-        if (min === 70 || umgestellt && min > 60) wechsleAutomatisch(x);
+        if (min === 70 || umgestellt && min > 60) merkeWechsel(wechsleAutomatisch(x, m.g[i] - m.g[1 - i]));
       }
       if (!i && !m.neutral && sichtbar && min === SCHLUSSPHASE && schlussphasentext(x.c)) say(schlussphasentext(x.c), {});
       const pc = 0.0588 * (r[i].M / r[1 - i].M) ** GEWICHT.chancen * schongang(m.g[i] - m.g[1 - i]) * chancenfaktor(x, y, m.g[i] - m.g[1 - i]) * eigenschaftenChancen(eig[i], eig[1 - i]) * trainiert("zweikampf", y.c.zwk) * (ruf?.chancen || 1) * dorfchancen(m, i, min) * (gerufen[1 - i]?.gegner ?? 1) * (i || m.neutral ? 1 : 1.18 * heimwirkung(x.c, min));
@@ -15099,7 +15104,8 @@ button.breit {
               { wen: a.id, rot: a.red }
             );
             const um = !x.hu && ordneNachRot(x, y, frei);
-            if (um && y.hu) say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n });
+            if (um && y.hu)
+              say(um.rein ? "rotwechsel" : "rotruecken", { a: um.a.n, b: um.rein?.n }, "", 0, um.rein && { kurz: kurzerWechsel(um.rein.n, um.a.n, i) });
           } else if (!x.yel.includes(a.id)) {
             x.yel.push(a.id);
             gibGelb(a, x.konto);
@@ -15137,10 +15143,7 @@ button.breit {
             { wen: a.id }
           );
           if (x.hu) out[out.length - 1].stop = x;
-          else {
-            const ersatz = wechsleAutomatisch(x).find((w) => w.raus === a);
-            if (ersatz) out[out.length - 1].ersatz = { rein: ersatz.rein.n, raus: a.n };
-          }
+          else merkeWechsel(wechsleAutomatisch(x, m.g[i] - m.g[1 - i]));
         }
       }
       merkeMinute(x);
@@ -15203,17 +15206,21 @@ button.breit {
     });
     return wechsel;
   }
-  function wechsleAutomatisch(x) {
-    const wechsel = [];
-    x.xi.forEach((id, i) => {
-      const p = spielerVon(x.c, id);
-      if (!p || !x.subs) return;
-      const q = ersatzFuer(x, i);
-      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3)) {
-        wechsle(x, i, q.id);
-        wechsel.push({ raus: p, rein: q });
-      }
-    });
+  var WECHSEL_AB = 0.3;
+  var NOTE_NORMAL = 3.5;
+  var NOTE_WERT = 0.5;
+  var notenabzug = (x, p, d) => p.pos === "T" ? 0 : ((noteVon(x, p, d) ?? NOTE_NORMAL) - NOTE_NORMAL) * NOTE_WERT;
+  function wechsleAutomatisch(x, d) {
+    const wechsel = ersetzeVerletzte(x), gewinn = (id, i) => {
+      const raus = spielerVon(x.c, id), rein = raus && !raus.inj && ersatzFuer(x, i);
+      return rein && { i, raus, rein, plus: effektiveStaerke(rein, x.sl[i]) - effektiveStaerke(raus, x.sl[i]) + notenabzug(x, raus, d) };
+    };
+    while (x.subs > 0) {
+      const best = x.xi.map(gewinn).filter((w) => w && w.plus > WECHSEL_AB).sort((v, w) => w.plus - v.plus)[0];
+      if (!best) break;
+      wechsle(x, best.i, best.rein.id);
+      wechsel.push({ raus: best.raus, rein: best.rein });
+    }
     return wechsel;
   }
 
@@ -19554,9 +19561,9 @@ __(_)______(_)___(_)_(_)__
     if (l.kurz) {
       const { min, g, hu, ci, k } = l;
       zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
-      if (l.ersatz) zustand.partie.lines.push({ min, g, hu, ci, k: "", ...ersatzzeile(l) });
       if (hu) neuerLeerlauf(g);
     }
+    if (l.hu) zeigeGegnerwechsel(l.g, l.min, l.wechsel);
     if (l.hu) zustand.partie.show = l.g;
     if (l.hu && l.ball) zustand.partie.ball[l.g] = l.ball;
     zustand.partie.wait = l.hu ? lesezeit(l) : l.w || 500;
@@ -19583,9 +19590,11 @@ __(_)______(_)___(_)_(_)__
     }
   }
   var wechselnamen = ({ raus, rein, f }) => f ? [`Umstellung auf ${f}`] : [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
-  function ersatzzeile(l) {
-    const s = seiteVon(l), teile = wechselnamen({ rein: { n: l.ersatz.rein }, raus: { n: l.ersatz.raus } }).map((q) => q.n == null ? q : { ...q, s });
-    return { t: reinerText(teile), teile };
+  function zeigeGegnerwechsel(g, min, wechsel = []) {
+    for (const w of wechsel) {
+      const s = zustand.partie.d[g].s.findIndex((x) => x.ci === w.ci);
+      zustand.partie.lines.push({ min, g, hu: true, ci: w.ci, k: "", ...kurzerWechsel(w.rein, w.raus, s) });
+    }
   }
   function wechsleJetzt() {
     const P = zustand.partie;
@@ -19691,6 +19700,7 @@ __(_)______(_)___(_)_(_)__
       if (m.aus || vorbei(g) || inPause(g)) return;
       const ls = spieleMinute(zustand.spiel, m, zustand.partie.min);
       if (menschlich(g)) {
+        zeigeGegnerwechsel(g, zustand.partie.min, ls.wechsel);
         ls.push(...beobachte(zustand.spiel, m, zustand.partie.min));
         if (!ls.length) ls.push(...meldeAusfall(zustand.spiel, m, zustand.partie.min));
       }
