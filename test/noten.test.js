@@ -70,7 +70,7 @@ test("Die Tagesform ist klein, im Schnitt null, bei Diven größer, und zählt a
     breite = (w) => w.reduce((s, v) => s + Math.abs(v), 0) / w.length,
     normal = wuerfe("");
   assert.ok(Math.abs(normal.reduce((s, v) => s + v, 0) / 4000) < 0.05);
-  assert.ok(Math.max(...normal) <= 0.9 && breite(wuerfe("diva")) > 1.4 * breite(normal));
+  assert.ok(Math.max(...normal) <= 1.6 && breite(wuerfe("diva")) > 1.2 * breite(normal));
   const { m, x } = elf(),
     y = m.s.find((q) => q !== x),
     vorher = mannschaftswerte(x, y).M;

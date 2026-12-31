@@ -10,8 +10,8 @@ import { torschuetzen } from "./spielbericht.js";
 import { besuchsname } from "./zuschauer.js";
 
 /** Größter Ausschlag der Tagesform in Punkten Stärke, meistens ist es viel weniger. Diven schwanken stärker. */
-const AUSSCHLAG = 0.9,
-  LAUNISCH = 1.7;
+const AUSSCHLAG = 1.6,
+  LAUNISCH = 1.4;
 
 /** Ein Wurf zwischen -1 und 1, kleine Werte sind häufiger. */
 const wurf = () => zufall() + zufall() - 1;
@@ -28,7 +28,7 @@ export const ERSTE_NOTE = 15;
 /** Womit jeder anfängt, und was Tagesform, Eindruck, müde Beine und ein Tor Vorsprung ausmachen. Der Eindruck
     ist Glück: Er verschiebt nur die Note, nicht die Leistung. */
 const START = 3.4,
-  TAGESFORM = 1.5,
+  TAGESFORM = 0.85,
   EINDRUCK = 0.6,
   MUEDE_AB = 65,
   MUEDE = 25,

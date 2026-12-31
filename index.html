@@ -12764,14 +12764,14 @@ button.breit {
   var zuschauerspruch = (m) => `${zuschauertext(m)}. ${waehleFrisch(zuschauer_default[lage(m)])}`;
 
   // src/kern/noten.js
-  var AUSSCHLAG = 0.9;
-  var LAUNISCH = 1.7;
+  var AUSSCHLAG = 1.6;
+  var LAUNISCH = 1.4;
   var wurf = () => zufall() + zufall() - 1;
   var wuerfleTagesform = (pl) => Object.fromEntries(pl.map((p) => [p.id, [AUSSCHLAG * wurf() * (p.t === "diva" ? LAUNISCH : 1), wurf()].map((v) => +v.toFixed(2))]));
   var tagesform = (x, p) => x.tag?.[p.id]?.[0] || 0;
   var ERSTE_NOTE = 15;
   var START = 3.4;
-  var TAGESFORM = 1.5;
+  var TAGESFORM = 0.85;
   var EINDRUCK = 0.6;
   var MUEDE_AB = 65;
   var MUEDE = 25;
