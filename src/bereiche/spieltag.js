@@ -50,7 +50,7 @@ import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
-import { schlussminute, setzeNachspielzeit } from "../kern/nachspielzeit.js";
+import { schlussminute, setzeNachspielzeit, spieleNach } from "../kern/nachspielzeit.js";
 import { VERLAENGERUNG, spielminute, zusatzminute } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
 import { halteAnsprache, merkeAnlass, rufe } from "../kern/rufe.js";
@@ -170,7 +170,7 @@ function setzeSchlusswort() {
 /** Die letzte Zeile im Ticker. */
 function meldeAbpfiff() {
   const P = zustand.partie,
-    alleFrueher = P.hg.every((g) => !P.d[g].nv && P.max > schlussminute(P.d[g], "nach"));
+    alleFrueher = P.hg.every((g) => !P.d[g].elf && P.max > schlussminute(P.d[g], P.d[g].nv ? "verlaengert" : "nach"));
   P.lines.push({ min: P.max, k: "y", t: alleFrueher ? "Jetzt ist überall Schluss!" : "Abpfiff!" });
 }
 
@@ -186,18 +186,14 @@ const vorbei = (g) => {
 const paarung = (m) => m.s.map((x) => x.c.s).join(" – ");
 
 /** Am Ende eines Abschnitts: Jeder Schiri zeigt an, wie lange es bei ihm noch dauert. Liefert die längste
-    Nachspielzeit, auf die gewartet wird. Nach der 90. Minute zählt jede Partie, die ein Manager in der
-    Konferenz sieht, sonst nur die der Manager. */
+    Nachspielzeit, auf die gewartet wird. Es zählt jede Partie, die ein Manager in der Konferenz sieht. */
 function zeigeNachspielzeit(art) {
   const P = zustand.partie,
     dran = P.d.filter((m) => !m.aus),
     eigene = P.hg.filter((g) => !P.d[g].aus),
     zu = new Set(eigene.map((g) => P.d[g].wb));
   for (const m of dran) setzeNachspielzeit(m, art);
-  const laengste = Math.max(
-    art === "nach" ? 1 : 0,
-    ...(art === "nach" ? dran.filter((m) => zu.has(m.wb)) : eigene.map((g) => P.d[g])).map((m) => m[art]),
-  );
+  const laengste = Math.max(...dran.filter((m) => zu.has(m.wb)).map((m) => m[art]));
   for (const m of dran) m[art] = Math.min(m[art], laengste);
   for (const g of eigene) {
     const m = P.d[g],
@@ -221,7 +217,7 @@ function pfeifeAb(g, art) {
     min = schlussminute(m, art),
     bei = P.hg.length > 1 ? ` bei ${paarung(m)}` : "",
     warten = (t) => ({ seit: P.min, zeile: { t } });
-  P.lines.push({ min, k: "y", t: art === "pause" ? `Halbzeit${bei}!` : bei ? `Abpfiff${bei}!` : "Abpfiff! Andere spielen noch." });
+  P.lines.push({ min, k: "y", t: `${art === "pause" ? "Halbzeit" : "Abpfiff"}${bei || "! Andere spielen noch."}${bei && "!"}` });
   if (art === "pause") P.leer[g] = warten("Halbzeit! Der Tee ist schon da, die anderen noch nicht.");
   else if (siegerVon(m) === -1)
     P.leer[g] = warten(art === "nach" ? "Unentschieden. Gleich geht es in die Verlängerung." : "Unentschieden. Gleich geht es zum Elfmeterschießen.");
@@ -312,6 +308,7 @@ function entscheideNebenan() {
   P.d.forEach((m, g) => {
     if (m.aus) return;
     for (let min = VERLAENGERUNG[0] + 1; min <= VERLAENGERUNG[1]; min++) spieleMinute(zustand.spiel, m, min);
+    spieleNach(zustand.spiel, [m], "verlaengert");
     P.sc[g] = [...m.g];
     if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
   });
@@ -448,7 +445,7 @@ export function naechsterSchritt() {
     zustand.partie.lines.push({
       min: zustand.partie.min,
       k: "y",
-      t: "Halbzeit!",
+      t: zustand.partie.hg.every((g) => zustand.partie.d[g].pfiff === "pause") ? "Jetzt ist überall Halbzeit!" : "Halbzeit!",
     });
   } else if (zustand.partie.min >= zustand.partie.max && !naechsterAbschnitt()) {
     zustand.partie.end = true;

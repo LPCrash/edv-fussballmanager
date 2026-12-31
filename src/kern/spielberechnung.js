@@ -160,7 +160,7 @@ export const schnellePartie = (S, wb, h, a, neutral) => ({
   g: [0, 0],
   ball: 50,
   sc: [],
-  tore: schnelleTore(S, h, a, neutral, 1, 90),
+  tore: schnelleTore(S.clubs[h], S.clubs[a], neutral, 1, 90),
 });
 
 /** Wie stark der Unterschied zwischen zwei Mannschaften durchschlägt, als Exponent auf das Verhältnis
@@ -174,8 +174,8 @@ const KLARE_FUEHRUNG = 3,
 const schongang = (vorsprung) => (vorsprung >= KLARE_FUEHRUNG ? SCHONGANG : 1);
 
 /** Tore als [Minute, Seite], ohne einzelne Spieler. */
-export function schnelleTore(S, h, a, neutral, von, bis) {
-  const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** GEWICHT.schnell,
+export function schnelleTore(heim, gast, neutral, von, bis) {
+  const q = (vereinsstaerke(heim) / vereinsstaerke(gast)) ** GEWICHT.schnell,
     stand = [0, 0],
     tore = [];
   for (let min = von; min <= bis; min++)

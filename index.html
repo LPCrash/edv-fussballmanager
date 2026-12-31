@@ -14582,14 +14582,14 @@ button.breit {
     g: [0, 0],
     ball: 50,
     sc: [],
-    tore: schnelleTore(S, h, a, neutral, 1, 90)
+    tore: schnelleTore(S.clubs[h], S.clubs[a], neutral, 1, 90)
   });
   var GEWICHT = { chancen: 0.62, treffer: 1.1, schnell: 1.93 };
   var KLARE_FUEHRUNG = 3;
   var SCHONGANG = 0.67;
   var schongang = (vorsprung3) => vorsprung3 >= KLARE_FUEHRUNG ? SCHONGANG : 1;
-  function schnelleTore(S, h, a, neutral, von, bis) {
-    const q = (vereinsstaerke(S.clubs[h]) / vereinsstaerke(S.clubs[a])) ** GEWICHT.schnell, stand = [0, 0], tore = [];
+  function schnelleTore(heim, gast, neutral, von, bis) {
+    const q = (vereinsstaerke(heim) / vereinsstaerke(gast)) ** GEWICHT.schnell, stand = [0, 0], tore = [];
     for (let min = von; min <= bis; min++)
       [q * (neutral ? 1 : 1.18), 1 / q].forEach((k, i) => {
         if (zufall() >= Math.min(0.05, 0.014 * k) * schongang(stand[i] - stand[1 - i])) return;
@@ -15653,6 +15653,46 @@ button.breit {
   }
   var platzansage = (m) => fuelle(waehleFrisch(dorfplatz_default.macken[m.dorf].ansagen), { v: m.s[0].c.s, g: m.s[1].c.s }, 0);
 
+  // src/kern/nachspielzeit.js
+  var KOSTET = { verletzt: 0.8, rot: 0.6, tore: 0.25, wechsel: 0.1, schinden: 0.7 };
+  var NACHSPIEL = {
+    pause: { min: 0, max: 3, sockel: -0.2, zufall: 1.2 },
+    nach: { min: 1, max: 6, sockel: 0.7, zufall: 1.4 },
+    verlaengert: { min: 0, max: 2, sockel: -0.2, zufall: 1.2 }
+  };
+  var UNGESEHEN = { pause: 0.4, nach: 1, verlaengert: 0.4 };
+  var AUFFAELLIG = 0.75;
+  var nachspielminute = (art, n) => art === "nach" ? 90 + n : zusatzminute(art === "pause" ? 45 : VERLAENGERUNG[1], n);
+  var bisher = (m) => {
+    if (m.schnell) return { tore: m.g[0] + m.g[1] };
+    const summe2 = (f) => m.s.reduce((s, x) => s + f(x), 0);
+    return {
+      verletzt: m.verletzte || 0,
+      rot: summe2((x) => x.off.filter((id) => spielerVon(x.c, id)?.red).length),
+      tore: m.sc.length,
+      wechsel: summe2((x) => x.on.length)
+    };
+  };
+  function setzeNachspielzeit(m, art = "nach") {
+    const { min, max, sockel, zufall: streuung } = NACHSPIEL[art], jetzt = bisher(m), zeit = Object.fromEntries(Object.entries(jetzt).map(([k, n]) => [k, KOSTET[k] * (n - (m.gezaehlt?.[k] || 0))]));
+    m.gezaehlt = jetzt;
+    zeit.schinden = m.schnell ? 2 * UNGESEHEN[art] * zufall() : KOSTET.schinden * m.s.filter((x) => x.tac.ein === ABGEZOCKT).length;
+    const [grund, laenge] = Object.entries(zeit).sort((a, b) => b[1] - a[1])[0], alles = Object.values(zeit).reduce((a, b) => a + b, sockel + streuung * zufall());
+    m[art] = begrenze(Math.round(alles), min, max);
+    if (m.schnell)
+      m.tore.push(...schnelleTore(m.s[0].c, m.s[1].c, m.neutral, 1, m[art]).map(([n, i]) => [nachspielminute(art, n), i]));
+    m.nachgrund = m[art] <= 1 ? "kurz" : laenge >= AUFFAELLIG && grund !== "wechsel" ? grund : "";
+    return m[art];
+  }
+  var schlussminute = (m, art) => m[art] == null ? Infinity : nachspielminute(art, m[art]);
+  function spieleNach(S, d, art) {
+    for (const m of d) {
+      if (m.aus) continue;
+      const n = setzeNachspielzeit(m, art);
+      for (let i = 1; i <= n; i++) spieleMinute(S, m, nachspielminute(art, i));
+    }
+  }
+
   // src/kern/europa.js
   var EUROPA2 = [
     [2, 4],
@@ -15843,7 +15883,7 @@ button.breit {
     for (const m of offen) {
       m.nv = true;
       if (m.schnell)
-        m.tore = schnelleTore(S, m.s[0].ci, m.s[1].ci, m.neutral, VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+        m.tore = schnelleTore(m.s[0].c, m.s[1].c, m.neutral, VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
     }
     return offen.length > 0;
   }
@@ -15895,8 +15935,14 @@ button.breit {
     const laufe = (von, bis) => {
       for (let min = von; min <= bis; min++) for (const m of d) if (!m.aus) spieleMinute(S, m, min);
     };
-    laufe(1, 90);
-    if (starteVerlaengerung(S, d)) laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+    laufe(1, 45);
+    spieleNach(S, d, "pause");
+    laufe(46, 90);
+    spieleNach(S, d, "nach");
+    if (starteVerlaengerung(S, d)) {
+      laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+      spieleNach(S, d, "verlaengert");
+    }
     for (const m of d) if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
     return d;
   }
@@ -17726,35 +17772,6 @@ __(_)______(_)___(_)_(_)__
     return { liga: liga3, spiele, tabelle: berechneTabelle(S, live), wechsel: platzwechsel(S, live, S.rd + 1) };
   }
 
-  // src/kern/nachspielzeit.js
-  var KOSTET = { verletzt: 0.8, rot: 0.6, tore: 0.25, wechsel: 0.1, schinden: 0.7 };
-  var NACHSPIEL = {
-    pause: { min: 0, max: 3, sockel: -0.2, zufall: 1.2 },
-    nach: { min: 1, max: 6, sockel: 0.7, zufall: 1.4 },
-    verlaengert: { min: 0, max: 2, sockel: -0.2, zufall: 1.2 }
-  };
-  var AUFFAELLIG = 0.75;
-  var bisher = (m) => {
-    const summe2 = (f) => m.s.reduce((s, x) => s + f(x), 0);
-    return {
-      verletzt: m.verletzte || 0,
-      rot: summe2((x) => x.off.filter((id) => spielerVon(x.c, id)?.red).length),
-      tore: m.sc.length,
-      wechsel: summe2((x) => x.on.length)
-    };
-  };
-  function setzeNachspielzeit(m, art = "nach") {
-    if (m.schnell) return m[art] = 0;
-    const { min, max, sockel, zufall: streuung } = NACHSPIEL[art], jetzt = bisher(m), zeit = Object.fromEntries(Object.entries(jetzt).map(([k, n]) => [k, KOSTET[k] * (n - (m.gezaehlt?.[k] || 0))]));
-    m.gezaehlt = jetzt;
-    zeit.schinden = KOSTET.schinden * m.s.filter((x) => x.tac.ein === ABGEZOCKT).length;
-    const [grund, laenge] = Object.entries(zeit).sort((a, b) => b[1] - a[1])[0], alles = Object.values(zeit).reduce((a, b) => a + b, sockel + streuung * zufall());
-    m[art] = begrenze(Math.round(alles), min, max);
-    m.nachgrund = m[art] <= 1 ? "kurz" : laenge >= AUFFAELLIG && grund !== "wechsel" ? grund : "";
-    return m[art];
-  }
-  var schlussminute = (m, art) => m[art] == null ? Infinity : art === "nach" ? 90 + m.nach : zusatzminute(art === "pause" ? 45 : 230, m[art]);
-
   // src/kern/leerlauf.js
   var LAGE2 = 0.55;
   var RUHE3 = 200;
@@ -17965,7 +17982,7 @@ __(_)______(_)___(_)_(_)__
       if (P.leer[g].schluss !== P.sc[g].join()) P.leer[g] = { seit: P.min, zeile: { ...schlusswort(P.d[g], P.sc[g]), g } };
   }
   function meldeAbpfiff() {
-    const P = zustand.partie, alleFrueher = P.hg.every((g) => !P.d[g].nv && P.max > schlussminute(P.d[g], "nach"));
+    const P = zustand.partie, alleFrueher = P.hg.every((g) => !P.d[g].elf && P.max > schlussminute(P.d[g], P.d[g].nv ? "verlaengert" : "nach"));
     P.lines.push({ min: P.max, k: "y", t: alleFrueher ? "Jetzt ist überall Schluss!" : "Abpfiff!" });
   }
   var fertig = (g, art) => zustand.partie.min > schlussminute(zustand.partie.d[g], art);
@@ -17978,10 +17995,7 @@ __(_)______(_)___(_)_(_)__
   function zeigeNachspielzeit(art) {
     const P = zustand.partie, dran = P.d.filter((m) => !m.aus), eigene2 = P.hg.filter((g) => !P.d[g].aus), zu = new Set(eigene2.map((g) => P.d[g].wb));
     for (const m of dran) setzeNachspielzeit(m, art);
-    const laengste = Math.max(
-      art === "nach" ? 1 : 0,
-      ...(art === "nach" ? dran.filter((m) => zu.has(m.wb)) : eigene2.map((g) => P.d[g])).map((m) => m[art])
-    );
+    const laengste = Math.max(...dran.filter((m) => zu.has(m.wb)).map((m) => m[art]));
     for (const m of dran) m[art] = Math.min(m[art], laengste);
     for (const g of eigene2) {
       const m = P.d[g], minuten = `${m[art]} Minute${m[art] > 1 ? "n" : ""}`, spruch3 = art !== "nach" ? anlass("nachspielzeit" + art) : m.finale ? anlass("nachspielzeit", m) : anlass("nachspielzeit" + m.nachgrund);
@@ -17997,7 +18011,7 @@ __(_)______(_)___(_)_(_)__
   }
   function pfeifeAb(g, art) {
     const P = zustand.partie, m = P.d[g], min = schlussminute(m, art), bei = P.hg.length > 1 ? ` bei ${paarung(m)}` : "", warten = (t) => ({ seit: P.min, zeile: { t } });
-    P.lines.push({ min, k: "y", t: art === "pause" ? `Halbzeit${bei}!` : bei ? `Abpfiff${bei}!` : "Abpfiff! Andere spielen noch." });
+    P.lines.push({ min, k: "y", t: `${art === "pause" ? "Halbzeit" : "Abpfiff"}${bei || "! Andere spielen noch."}${bei && "!"}` });
     if (art === "pause") P.leer[g] = warten("Halbzeit! Der Tee ist schon da, die anderen noch nicht.");
     else if (siegerVon(m) === -1)
       P.leer[g] = warten(art === "nach" ? "Unentschieden. Gleich geht es in die Verlängerung." : "Unentschieden. Gleich geht es zum Elfmeterschießen.");
@@ -18068,6 +18082,7 @@ __(_)______(_)___(_)_(_)__
     P.d.forEach((m, g) => {
       if (m.aus) return;
       for (let min = VERLAENGERUNG[0] + 1; min <= VERLAENGERUNG[1]; min++) spieleMinute(zustand.spiel, m, min);
+      spieleNach(zustand.spiel, [m], "verlaengert");
       P.sc[g] = [...m.g];
       if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
     });
@@ -18189,7 +18204,7 @@ __(_)______(_)___(_)_(_)__
       zustand.partie.lines.push({
         min: zustand.partie.min,
         k: "y",
-        t: "Halbzeit!"
+        t: zustand.partie.hg.every((g) => zustand.partie.d[g].pfiff === "pause") ? "Jetzt ist überall Halbzeit!" : "Halbzeit!"
       });
     } else if (zustand.partie.min >= zustand.partie.max && !naechsterAbschnitt()) {
       zustand.partie.end = true;
@@ -18622,7 +18637,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.15.9"
+    version: "0.2.15.10"
   };
 
   // src/version.js

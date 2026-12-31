@@ -7,7 +7,7 @@ import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { denkeNach } from "../src/kern/gegnertrainer.js";
 import { RUFE_PRO_SPIEL, halteAnsprache, merkeAnlass, rufe, stimmwirkung, verhalle, waereFalsch } from "../src/kern/rufe.js";
 import { mannschaftswerte, spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
-import { beschreibeTaktik, chancenfaktor, mittelGegen, planDesComputers } from "../src/kern/spielweise.js";
+import { PRESSING, beschreibeTaktik, chancenfaktor, mittelGegen, planDesComputers } from "../src/kern/spielweise.js";
 
 function partie() {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]);
@@ -61,7 +61,7 @@ test("Konter lebt von „Alle vor“, Kurzpass von Eingespieltheit", () => {
 test("Computervereine planen und reagieren auf den Spielstand", () => {
   const { S, x, y } = partie(),
     plan = planDesComputers(S, y.ci, x.ci);
-  assert.ok(SPIELWEISEN[plan.sw] && [-1, 0, 1].includes(plan.aus));
+  assert.ok(SPIELWEISEN[plan.sw] && [-1, 0, 1, PRESSING].includes(plan.aus));
   x.tac.sw = "kurz";
   y.tac = { ...y.tac, sw: "lang", aus: 0 };
   for (let n = 0; n < 50; n++) denkeNach(y, x, -1, 70, () => 0);

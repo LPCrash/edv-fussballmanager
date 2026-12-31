@@ -154,8 +154,8 @@ test("Vor der Pause wartet ein Manager auf den anderen, danach geht es gemeinsam
       assert.deepEqual(P.d[g].g, tore, "in der Pause fällt kein Tor");
     }
     assert.equal(P.min, P.pausenende);
-    assert.equal(P.lines.at(-1).t, "Halbzeit!");
-    assert.equal(P.min, Math.max(...P.hg.map((q) => schlussminute(P.d[q], "pause"))));
+    assert.equal(P.lines.at(-1).t, P.hg.every((q) => P.d[q].pfiff) ? "Jetzt ist überall Halbzeit!" : "Halbzeit!");
+    assert.equal(P.min, Math.max(...P.d.map((q) => schlussminute(q, "pause"))));
     bis(P, () => P.min >= 46);
     assert.equal(P.min, 46);
   }
@@ -180,9 +180,41 @@ test("Verlängerung: Nachspielzeit am Ende, dann Elfmeterschießen oder Schluss"
       aktionen.skip();
       aktionen.abpfeifen();
     } else bis(P, () => P.abschnitt === 2);
-    assert.equal(P.max, schlussminute(m, "verlaengert"));
+    assert.equal(P.max, Math.max(...P.d.filter((q) => !q.aus && q.wb === m.wb).map((q) => schlussminute(q, "verlaengert"))));
     assert.ok(m.sc.every(([min]) => min <= P.max));
     enden.add(m.verlaengert);
   }
   assert.ok(enden.size > 1, [...enden].join());
+});
+
+test("Pokalspiele der Computervereine haben in jedem Abschnitt Nachspielzeit, mit Toren", () => {
+  const spaet = { pause: 0, nach: 0, verlaengert: 0 },
+    laengen = { pause: new Set(), nach: new Set(), verlaengert: new Set() };
+  for (let i = 0; i < 25; i++) {
+    zustand.spiel = neuesSpiel([{ n: "Anna", club: 0 }]);
+    zustand.spiel.vorb = 0;
+    zustand.spiel.europawoche = true;
+    anpfiff();
+    const P = zustand.partie;
+    let stand;
+    bis(P, () => {
+      const jetzt = P.d.map((m) => m.g[0] + m.g[1]);
+      stand?.forEach((n, g) => {
+        const m = P.d[g];
+        if (jetzt[g] === n || P.hg.includes(g) || P.abschnitt === 2) return;
+        const art = P.abschnitt ? "verlaengert" : P.half ? "nach" : "pause";
+        assert.ok(P.min <= schlussminute(m, art), "kein Tor nach dem Pfiff");
+        if (P.min > (art === "nach" ? 90 : art === "pause" ? 45 : 230)) spaet[art] += jetzt[g] - n;
+      });
+      stand = jetzt;
+      return P.end;
+    });
+    P.d.forEach((m, g) => {
+      if (!m.schnell) return;
+      assert.deepEqual(P.sc[g], m.g, "die Anzeige stimmt");
+      for (const art in laengen) if (m[art] != null) laengen[art].add(m[art]);
+    });
+  }
+  assert.ok(spaet.pause && spaet.nach, JSON.stringify(spaet));
+  for (const art in laengen) assert.ok(laengen[art].size > 1, art);
 });

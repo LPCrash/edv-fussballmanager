@@ -8,6 +8,7 @@ import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
 import { vergissPokaltore } from "./torzaehler.js";
 import { pokalzuschauer } from "./zuschauer.js";
+import { spieleNach } from "./nachspielzeit.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
 import { DEUTSCHE_LIGEN, amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
@@ -318,7 +319,7 @@ export function starteVerlaengerung(S, d) {
   for (const m of offen) {
     m.nv = true;
     if (m.schnell)
-      m.tore = schnelleTore(S, m.s[0].ci, m.s[1].ci, m.neutral, VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+      m.tore = schnelleTore(m.s[0].c, m.s[1].c, m.neutral, VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
   }
   return offen.length > 0;
 }
@@ -394,8 +395,14 @@ export function spieleDurch(S, d) {
   const laufe = (von, bis) => {
     for (let min = von; min <= bis; min++) for (const m of d) if (!m.aus) spieleMinute(S, m, min);
   };
-  laufe(1, 90);
-  if (starteVerlaengerung(S, d)) laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+  laufe(1, 45);
+  spieleNach(S, d, "pause");
+  laufe(46, 90);
+  spieleNach(S, d, "nach");
+  if (starteVerlaengerung(S, d)) {
+    laufe(VERLAENGERUNG[0] + 1, VERLAENGERUNG[1]);
+    spieleNach(S, d, "verlaengert");
+  }
   for (const m of d) if (siegerVon(m) === -1) elfmeterschiessen(m, 120);
   return d;
 }
