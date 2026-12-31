@@ -8,7 +8,6 @@ import {
   kuerzel,
   tauschhinweis,
   trennbar,
-  ergebnisliste,
   fussleiste,
   kachelleiste,
   mannschaftszeile,
@@ -17,6 +16,7 @@ import {
   scoutbericht,
   systemwahl,
   sicher,
+  spieluebersicht,
   taktikwahl,
   zeilentext,
 } from "../oberflaeche/bausteine.js";
@@ -818,10 +818,9 @@ function statistik() {
 /** Alle Spiele im Wettbewerb der gezeigten Partie. Ganz oben stehen die der Manager, auch aus anderen Ligen. */
 function uebersicht(wb) {
   const { d, sc, nw, hg } = zustand.partie,
-    zeilen = (nummern) =>
-      ergebnisliste(nummern.map((g) => ({ wb: d[g].wb, h: d[g].s[0].ci, a: d[g].s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }))),
+    zeile = (g) => ({ wb: d[g].wb, h: d[g].s[0].ci, a: d[g].s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }),
     andere = d.map((_, g) => g).filter((g) => d[g].wb === wb && !menschlich(g));
-  return `<div class="managerspiele">${zeilen(hg)}</div>${zeilen(andere)}`;
+  return spieluebersicht(hg.map(zeile), andere.map(zeile));
 }
 
 /** Unter den Knöpfen: Ticker, Spieltag (alle Partien), in der Liga die Live-Tabelle und die Statistik. Am Handy schaltet man

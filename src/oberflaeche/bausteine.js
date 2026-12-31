@@ -351,6 +351,10 @@ export function ergebnisliste(zeilen, eigene) {
     .join("");
 }
 
+/** Eine Ergebnisliste, in der die Spiele der Manager oben stehen, durch eine Linie vom Rest getrennt. */
+export const spieluebersicht = (managerspiele, andere, eigene) =>
+  `${managerspiele.length ? `<div class="managerspiele">${ergebnisliste(managerspiele, eigene)}</div>` : ""}${ergebnisliste(andere, eigene)}`;
+
 /** Name des Spielstands und der Weg zurück zur Startseite. */
 export const spielstandwahl = () =>
   `<p class="dim">Spielstand: ${sicher(standname(zustand.spiel))}. ${zustand.ungesichert ? '<span class="r">Der Browser speichert gerade nicht. Vielleicht ist sein Speicher voll oder das Fenster privat.</span>' : "Gespeichert wird von selbst."}</p><button data-a="menue" class="breit">Spielstand wechseln</button>`;

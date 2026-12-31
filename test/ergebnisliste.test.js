@@ -67,3 +67,22 @@ test("Tabelle, Spieltag, Torjäger, Pokal und Ehre markieren die Vereine von dam
   zustand.spiel.archiv.at(-1).hum[0][0] = zustand.spiel.vor.tab.d1[0].i;
   assert.match(zeige("ehre-de", "tabelle"), new RegExp(`--mf:${GELB}`));
 });
+
+test("Unter „Stats“ stehen beim Spieltag die Spiele der Manager oben", () => {
+  const S = (zustand.spiel = spiel());
+  for (const l of S.ligen) while (l.res.length < 20) spieleHintergrund(S, l);
+  const zeige = (wettbewerb, spieltag) => {
+    ordneTabellenseite();
+    Object.assign(zustand, { wettbewerb, tabellenteil: "spieltag", spieltag });
+    return ansicht();
+  };
+  for (const tag of [1, 7, 20]) {
+    const [oben, rest] = zeige("d1", tag).split('class="managerspiele">')[1].split("</div></div>"),
+      duell = S.ligen[0].fx[tag - 1].some((p) => p.includes(0) && p.includes(3)),
+      zahl = (t) => (t.match(/class="gm /g) || []).length;
+    assert.equal(zahl(oben), duell ? 1 : 2);
+    assert.equal(zahl(oben) + zahl(rest), 9);
+    assert.ok(!rest.includes("--mf"));
+  }
+  assert.ok(!zeige("d2", 7).includes("managerspiele"), "ohne Manager keine Linie");
+});

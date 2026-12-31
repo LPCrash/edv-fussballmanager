@@ -16750,6 +16750,7 @@ button.breit {
       ({ h, a, erg, neu, wb, aus }) => `<div class="gm ${neu ? "new" : aus ? "aus" : ""} ${wb === "P" ? "klasse" : ""}">${verein2(h, wb)}<b>${erg.join(":")}</b>${verein2(a, wb)}</div>`
     ).join("");
   }
+  var spieluebersicht = (managerspiele, andere, eigene2) => `${managerspiele.length ? `<div class="managerspiele">${ergebnisliste(managerspiele, eigene2)}</div>` : ""}${ergebnisliste(andere, eigene2)}`;
   var spielstandwahl = () => `<p class="dim">Spielstand: ${sicher(standname(zustand.spiel))}. ${zustand.ungesichert ? '<span class="r">Der Browser speichert gerade nicht. Vielleicht ist sein Speicher voll oder das Fenster privat.</span>' : "Gespeichert wird von selbst."}</p><button data-a="menue" class="breit">Spielstand wechseln</button>`;
   function fussleiste(b) {
     return `<div class="foot"><div>${b}</div></div>`;
@@ -17593,10 +17594,14 @@ __(_)______(_)___(_)_(_)__
       ([name, verein2, tore]) => `<div class="schuetze"><div ${marke(verein2)}><span>${sicher(name)} <span class="dim">${sicher(zustand.spiel.clubs[verein2].s)}</span></span><span class="y">${tore}</span></div></div>`
     ).join("") : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
   }
-  var spieltag = (liga3, tag) => `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${ergebnisliste(
-    liga3.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga3.res[tag - 1]?.[i] || ["–", "–"] })),
-    eigeneVereine()
-  )}`;
+  function spieltag(liga3, tag) {
+    const vereine = eigeneVereine(), spiele = liga3.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga3.res[tag - 1]?.[i] || ["–", "–"] })), istEigenes = ({ h, a }) => vereine.includes(h) || vereine.includes(a);
+    return `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${spieluebersicht(
+      spiele.filter(istEigenes),
+      spiele.filter((q) => !istEigenes(q)),
+      vereine
+    )}`;
+  }
   var pokalsieger2 = ([sieger, finalist]) => {
     return `<p>Pokalsieger: ${vereinsname(sieger, "n", "y")}${finalist == null ? "" : ` <span class="dim">(Finale gegen ${vereinsname(finalist, "s")})</span>`}</p>`;
   };
@@ -18412,8 +18417,8 @@ __(_)______(_)___(_)_(_)__
     return vergleich2("Torschüsse", schuesse[show], t[show]);
   }
   function uebersicht(wb) {
-    const { d, sc, nw, hg } = zustand.partie, zeilen = (nummern) => ergebnisliste(nummern.map((g) => ({ wb: d[g].wb, h: d[g].s[0].ci, a: d[g].s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }))), andere = d.map((_, g) => g).filter((g) => d[g].wb === wb && !menschlich(g));
-    return `<div class="managerspiele">${zeilen(hg)}</div>${zeilen(andere)}`;
+    const { d, sc, nw, hg } = zustand.partie, zeile4 = (g) => ({ wb: d[g].wb, h: d[g].s[0].ci, a: d[g].s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }), andere = d.map((_, g) => g).filter((g) => d[g].wb === wb && !menschlich(g));
+    return spieluebersicht(hg.map(zeile4), andere.map(zeile4));
   }
   function unten(m, live) {
     const teile = (tabelle) => [["konferenz", "Spieltag"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;

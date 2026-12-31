@@ -10,7 +10,7 @@ import { besuchstext } from "../kern/zuschauer.js";
 import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
-import { ergebnisliste, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
 /** Pokale ohne die Runden, die noch in der Lostrommel liegen. Die stehen in `verdeckt`, für Termine ohne Gegner. */
@@ -307,12 +307,17 @@ function torjaegerliste(id) {
     : `<p>${blatt.laufend ? "Noch hat niemand getroffen." : "Die Torschützen dieser Saison hat niemand aufgeschrieben."}</p>`;
 }
 
-/** Ergebnisse eines Spieltags, vor dem Anpfiff nur die Paarungen. */
-const spieltag = (liga, tag) =>
-  `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${ergebnisliste(
-    liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
-    eigeneVereine(),
+/** Ergebnisse eines Spieltags, vor dem Anpfiff nur die Paarungen. Die Spiele der Manager stehen oben. */
+function spieltag(liga, tag) {
+  const vereine = eigeneVereine(),
+    spiele = liga.fx[tag - 1].map(([h, a], i) => ({ h, a, erg: liga.res[tag - 1]?.[i] || ["–", "–"] })),
+    istEigenes = ({ h, a }) => vereine.includes(h) || vereine.includes(a);
+  return `<h2>${tag}. Spieltag <small>${ligadatum(tag)}</small></h2>${spieluebersicht(
+    spiele.filter(istEigenes),
+    spiele.filter((q) => !istEigenes(q)),
+    vereine,
   )}`;
+}
 
 /** Sieger und Finalist eines Pokals, wenn seine Runden nicht zu sehen sind. */
 const pokalsieger = ([sieger, finalist]) => {
