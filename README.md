@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.1** (Beta)
 
 | Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Drei Ligen:** 54 Vereine, je drei Auf- und Absteiger. Unter der 3. Liga warten die Amateure. Du kannst in jeder Liga anfangen.
 - **Vier Pokale:** DAU-Pokal (Dorfplatz, Amateure, Underdogs) in Deutschland, dazu ESC-, EPS- und IDE-Pokal in Europa. Vor jeder Runde zieht eine Losfee eure Gegner aus der Lostrommel. Neun ausländische Ligen spielen im Hintergrund mit.
 - **Dorfplatz und Finale:** Bei Amateuren lauern Maulwürfe, ein tiefer Acker oder ein Traktor als Flutlicht. Im Finale gibt es Einlauf, Hymne und eine Siegerehrung, bei der auch mal der Pokal herunterfällt.
-- **Feiern und Trophäen:** Meister werden mit Bierdusche, Autokorso und Rede gefeiert, auch Aufstieg und Rettung. Jede deutsche Liga und jeder Pokal hat eine eigene Trophäe, von der goldenen Festplatte bis zum Nadeldrucker. Deine stehen im Trophäenschrank im Büro.
+- **Feiern und Trophäen:** Meister werden mit Bierdusche, Autokorso und Rede gefeiert, auch Aufstieg und Rettung. Jede Liga und jeder Pokal hat eine eigene Trophäe, von der goldenen Festplatte bis zum Diskettenspieß. Deine stehen im Trophäenschrank im Büro.
 - **Vorstand und Fans:** Fünf Typen von Präsidenten, vom Gemütlichen bis zum Schleudersitz. Die Fans erwarten je nach Gegner mehr oder weniger, machen dein Stadion zum Hexenkessel oder mähen lieber den Rasen.
 - **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen. In der Liga läuft auf Wunsch die Tabelle live mit.
 - **Taktik:** Acht Spielsysteme, vier Spielweisen, dazu Pressing, Mauern oder Zeitschinden. Von der Trainerbank stellst du auch mitten im Spiel um, rufst aufs Feld und hältst in der Pause eine von sechs Ansprachen. Zur falschen Zeit geht das nach hinten los. Die Gegner stellen ebenfalls um.
@@ -64,6 +64,14 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.16.1"></a>
+
+### 0.2.16.1 (31. Dezember 2026)
+
+- **Trophäen fürs Ausland:** Alle neun ausländischen Ligen haben jetzt eine eigene, von der Teetasse mit Mausanschluss bis zum Diskettenspieß. Du findest sie unter „Stats“ hinter dem Fragezeichen der Liga, in der Ehrentafel und im Saisonabschluss
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel.
 
 <a id="v0.2.16"></a>
 

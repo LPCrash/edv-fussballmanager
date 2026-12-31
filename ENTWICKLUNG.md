@@ -263,7 +263,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Feiern, Trophäen, Saisonabschluss
 
-- **Trophäen** (`trophaeen.json`, `src/oberflaeche/trophaeen.js`): Jede deutsche Liga und jeder Pokal hat ein eigenes Pixelbild mit Namen, alle aus der Computerwelt, dazu eigene Sprüche für die Übergabe (`hoch`, in der Hälfte der Fälle). Schlüssel ist die Kennung der Liga oder des Pokals. Zu sehen bei Siegerehrung und Meisterfeier, im Saisonabschluss, hinter dem Fragezeichen unter „Stats“, in der Ehrentafel und im Trophäenschrank.
+- **Trophäen** (`trophaeen.json`, `src/oberflaeche/trophaeen.js`): Jede Liga, auch im Ausland, und jeder Pokal hat ein eigenes Pixelbild mit Namen, alle aus der Computerwelt. Wo Manager gewinnen können, gibt es eigene Sprüche für die Übergabe (`hoch`, in der Hälfte der Fälle). Schlüssel ist die Kennung der Liga oder des Pokals. Zu sehen bei Siegerehrung und Meisterfeier, im Saisonabschluss, hinter dem Fragezeichen unter „Stats“, in der Ehrentafel und im Trophäenschrank.
 - **Trophäenschrank** (`src/kern/schrank.js`, `schrank.json`, Büro): `h.titel` sammelt die Titel des Managers als [Trophäe, Saison, Verein] und bleibt ihm nach einer Entlassung. Ältere Spielstände bekommen ihre Titel beim Laden aus dem Archiv. Wer nach einem Titel noch in derselben Saison den Verein wechselte, dem fehlt dieser eine.
 - **Feiern** (`src/kern/saisonfeier.js`, `saison.json`): Nach jedem Ligaspieltag prüft `feieranlass`, ob ein Manager vorzeitig oder am Ende Meister ist, aufsteigt, absteigt oder sich am letzten Spieltag rettet. Gerettet heißt: vorher auf einem Abstiegsplatz oder weniger als drei Punkte davor. Die fertigen Texte liegen in `S.feiern` und kommen vor der Ergebnisseite oder dem Saisonabschluss. Entlassene feiern nicht.
 - **Vorzeitiger Titel:** Bierdusche sofort, Übergabe erst am letzten Spieltag, dann ohne zweite Dusche.
@@ -332,7 +332,7 @@ Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel no
 - **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.
 - Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.
 - Spielstände merken sich Vereine und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Ereignisse nur am Ende anfügen. Firmen dürfen sich ändern, laufende Verträge stehen im Spielstand. Firmennamen sind erfunden, keine echten Marken.
-- Jede Liga hat genau 18 Vereine. Neue Vereine nur am Ende anfügen. Eine weitere Auslandsliga braucht einen Eintrag in `ligen.json`, 18 Vereine und Nachnamen in `namen-europa.json`. Wer Vereine ergänzt, muss `aktualisiereSpielstand` in `src/kern/liga.js` für laufende Spielstände erweitern.
+- Jede Liga hat genau 18 Vereine. Neue Vereine nur am Ende anfügen. Eine weitere Auslandsliga braucht einen Eintrag in `ligen.json`, 18 Vereine und Nachnamen in `namen-europa.json`, dazu eine Trophäe in `trophaeen.json`. Wer Vereine ergänzt, muss `aktualisiereSpielstand` in `src/kern/liga.js` für laufende Spielstände erweitern.
 
 ## Version und Veröffentlichung
 

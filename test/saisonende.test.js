@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 globalThis.document = { querySelector: () => null };
-const { POKALE, SAISON, TROPHAEEN } = await import("../src/datenbank/index.js"),
+const { LIGEN, POKALE, SAISON, TROPHAEEN } = await import("../src/datenbank/index.js"),
   { DEUTSCHE_LIGEN, SPIELTAGE, aktualisiereSpielstand, ligaVon, neueSaison, neuesSpiel, spieleHintergrund } = await import("../src/kern/liga.js"),
   { feieranlass } = await import("../src/kern/saisonfeier.js"),
   { starteSpieltag } = await import("../src/kern/spielberechnung.js"),
@@ -49,12 +49,13 @@ function spieltag(S, d) {
   schliesseSpieltagAb(S, day);
 }
 
-test("Jede deutsche Liga und jeder Pokal hat eine eigene Trophäe", () => {
-  assert.deepEqual(Object.keys(TROPHAEEN).sort(), [...DEUTSCHE_LIGEN, ...Object.keys(POKALE)].sort());
-  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.name)).size, 7);
-  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.bild.join())).size, 7);
-  for (const { bild, farben, hoch } of Object.values(TROPHAEEN)) {
-    assert.ok(hoch.length >= 2);
+test("Jede Liga und jeder Pokal hat eine eigene Trophäe", () => {
+  assert.deepEqual(Object.keys(TROPHAEEN).sort(), [...LIGEN.map((l) => l.id), ...Object.keys(POKALE)].sort());
+  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.name)).size, 16);
+  assert.equal(new Set(Object.values(TROPHAEEN).map((t) => t.bild.join())).size, 16);
+  for (const [id, { bild, farben, hoch = [] }] of Object.entries(TROPHAEEN)) {
+    /* Im Ausland arbeitet kein Manager, dort wird keine Trophäe übergeben */
+    assert.ok(hoch.length >= 2 || LIGEN.some((l) => l.id === id && !DEUTSCHE_LIGEN.includes(id)), id);
     for (const t of hoch) assert.doesNotMatch(t.replace(/{[av]}/g, ""), /[{}]/);
     assert.ok(bild.every((z) => z.length === bild[0].length));
     for (const z of new Set(bild.join(""))) assert.ok(z === "." || /^#[0-9a-f]{6}$/.test(farben[z]), z);
@@ -188,7 +189,7 @@ test("Trophäenschrank: Titel gehören dem Manager und kommen in alten Spielstä
   zustand.schrank = false;
 });
 
-test("Stats: Das Fragezeichen zeigt die Trophäe jeder deutschen Liga und jedes Pokals", () => {
+test("Stats: Das Fragezeichen zeigt die Trophäe jeder Liga und jedes Pokals", () => {
   stand(0, () => 1);
   zustand.hilfe = true;
   for (const [k, t] of Object.entries(TROPHAEEN)) {

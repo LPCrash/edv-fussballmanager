@@ -112,12 +112,12 @@ function titelseite(ende, wechsel) {
     .map(([k, p]) => zeile(k, p.name, S.eu?.[k]?.sieger))
     .join("")}</ul></div>
  <div><div class="box"><h2>Auf und Ab</h2>${wechsel.map((w) => `<p class="c">${ligadaten(w.oben).name} / ${ligadaten(w.unten)?.name || "Amateure"}</p><p><span class="g">▲</span> ${namen(w.auf)}</p><p style="margin-bottom:8px"><span class="r">▼</span> ${namen(w.ab)}</p>`).join("")}</div>
- <div class="box"><h2>Ausland</h2>${ausland
+ <div class="box"><h2>Ausland</h2><ul class="titel">${ausland
    .map(
      (l) =>
-       `<p><span class="c">${ligadaten(l.id).land}</span>: Meister ${verein(ende.tab[l.id][0].i)}, Pokalsieger ${verein(ende.pokal[l.id][0])}</p>`,
+       `<li>${trophaee(l.id)}<div><small>${ligadaten(l.id).land}: ${trophaeenname(l.id)}</small>Meister ${verein(ende.tab[l.id][0].i)}, Pokalsieger ${verein(ende.pokal[l.id][0])}</div></li>`,
    )
-   .join("")}</div></div></div>`;
+   .join("")}</ul></div></div></div>`;
 }
 
 export function ansichtSaisonende() {

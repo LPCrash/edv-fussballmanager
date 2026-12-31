@@ -1484,6 +1484,7 @@ h2 small {
   padding: 0 4px;
 }
 .ehre small {
+  grid-column: 2;
   font-size: 18px;
   color: var(--dim);
 }

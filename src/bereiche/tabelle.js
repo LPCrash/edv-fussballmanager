@@ -81,7 +81,7 @@ const EHRENTAFEL = Object.fromEntries([
     {
       name: land,
       titel: [
-        ["Meister", (e) => e.meister[id]],
+        ["Meister", (e) => e.meister[id], id],
         ["Pokal", (e) => e.pokal[id]?.[0]],
       ],
     },
@@ -211,7 +211,7 @@ function streifen(id, tabelle, abschluss) {
   });
 }
 
-/** Um welche Trophäe es geht, auch wenn sie noch niemand gewonnen hat. Auslandsligen haben keine. */
+/** Um welche Trophäe es geht, auch wenn sie noch niemand gewonnen hat. */
 const preis = (k, wer) =>
   `<div class="preis">${trophaee(k)}<div><small>${wer}</small>${trophaeenname(k)}</div></div>`;
 
@@ -235,7 +235,7 @@ function hilfeLiga(id, tabelle, farben) {
     text.push(
       `Der Meister spielt im ${POKALE.L.kurz}, der ${pokal} im ${POKALE.C.kurz}. Ist er schon Meister, rückt der Finalist nach. Die nächsten ${europaplaetze} ohne Startplatz spielen im ${POKALE.U.kurz}. Titelverteidiger sind immer dabei.`,
     );
-  return `<div class="hilfe">${istDeutsch(id) ? preis(id, "Für den Meister") : ""}${streifenlegende(farben)}${
+  return `<div class="hilfe">${preis(id, "Für den Meister")}${streifenlegende(farben)}${
     da.size
       ? `<p class="legende"><span class="dim">Saison ${blatt.davor.season}:</span> ${Object.keys(ERFOLGE)
           .filter((k) => da.has(k))
