@@ -111,3 +111,25 @@ test("Allein steht die Trainerbank rechts neben Abpfiff und Schneller, zu mehrer
   assert.equal(knoepfe(0), "bench fast skip", "nach Wahl im Büro gespiegelt");
   assert.equal(knoepfe(0, 1), "bench bench skip fast");
 });
+
+test("In der Übersicht stehen die Spiele aller Manager oben, auch aus anderen Ligen, und keines doppelt", () => {
+  zustand.spiel = neuesSpiel([0, 5, 20].map((club) => ({ n: "M" + club, club })));
+  delete zustand.spiel.vorb;
+  anpfiff();
+  const P = zustand.partie;
+  clearTimeout(P.tm);
+  aktionen.nebenan("konferenz");
+  for (const g of P.hg) {
+    P.show = g;
+    P.sz = null;
+    zeichneSpieltag();
+    const [oben, rest] = app.innerHTML.split('class="managerspiele">')[1].split("</div></div>"),
+      zahl = (t) => (t.match(/class="gm /g) || []).length,
+      liga = P.d.filter((m) => m.wb === P.d[g].wb).length,
+      eigene = P.hg.filter((q) => P.d[q].wb === P.d[g].wb).length;
+    assert.equal(zahl(oben), P.hg.length);
+    assert.equal(zahl(app.innerHTML), P.hg.length + liga - eigene);
+    assert.ok(rest);
+  }
+  aktionen.nebenan("ticker");
+});

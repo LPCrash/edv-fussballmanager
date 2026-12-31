@@ -1160,6 +1160,12 @@ p .me {
   color: var(--yel);
   font-weight: 400;
 }
+/* Oben in der Spieltagsübersicht, getrennt vom Rest */
+.managerspiele:not(:last-child) {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--dim);
+}
 /* Schon abgepfiffen, während anderswo noch gespielt wird */
 .gm.aus b {
   color: var(--ink);
@@ -18405,11 +18411,13 @@ __(_)______(_)___(_)_(_)__
     const { schuesse, show, trikots: t } = zustand.partie;
     return vergleich2("Torschüsse", schuesse[show], t[show]);
   }
+  function uebersicht(wb) {
+    const { d, sc, nw, hg } = zustand.partie, zeilen = (nummern) => ergebnisliste(nummern.map((g) => ({ wb: d[g].wb, h: d[g].s[0].ci, a: d[g].s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }))), andere = d.map((_, g) => g).filter((g) => d[g].wb === wb && !menschlich(g));
+    return `<div class="managerspiele">${zeilen(hg)}</div>${zeilen(andere)}`;
+  }
   function unten(m, live) {
-    const { d, sc, nw } = zustand.partie, teile = (tabelle) => [["konferenz", "Spieltag"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
-    return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${rechts === "tabelle" ? liveansicht(m.wb, live) : rechts === "statistik" ? statistik() : ergebnisliste(
-      d.map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) })).filter((z) => z.wb === m.wb)
-    )}</div></div>`;
+    const teile = (tabelle) => [["konferenz", "Spieltag"], ...live ? [["tabelle", tabelle]] : [], ["statistik", "Statistik"]], teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan, rechts = teil === "ticker" ? "konferenz" : teil;
+    return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${rechts === "tabelle" ? liveansicht(m.wb, live) : rechts === "statistik" ? statistik() : uebersicht(m.wb)}</div></div>`;
   }
   function zeichneSpieltag() {
     if (zustand.partie.ehrung) {
@@ -18575,7 +18583,7 @@ __(_)______(_)___(_)_(_)__
       ([k, namen2]) => `<button data-a="bande" data-v="${k}" class="angebot"><span class="y">${banden_default.arten[k].name}</span><small>${sicher(namen2.join(", "))}</small>${sicher(bandentext(k))}</button>`
     ).join("")}`}<p class="c" style="margin-top:10px">Trikotsponsor</p><p>${c.sp ? `${sicher(c.sp.name)}: ${sicher(vertragstext(c.sp))}` : "Noch keiner, die Angebote liegen im Büro."}</p><p class="c" style="margin-top:10px">Fernsehen</p><p>${tv.toLocaleString("de")} T pro Spieltag auf Platz ${platz}. Weiter oben gibt es mehr, im Pokal extra.</p></div>`;
   }
-  function uebersicht(h) {
+  function uebersicht2(h) {
     const { buch, vorbuch } = h, dabei = Object.keys(POSTEN).filter((k) => buch.posten[k] || vorbuch?.posten[k]), zelle = (v) => `<td class="${v ? farbe(v) : "dim"}">${v ? Math.round(v).toLocaleString("de").replace("-", "−") : "–"}</td>`, reihe = (name, wert) => `<td>${name}</td>${zelle(wert(buch))}${vorbuch ? zelle(wert(vorbuch)) : ""}`;
     return `<div class="box"><h2>Saisonübersicht</h2>${dabei.length ? `<table class="buch"><thead><tr><th>in T</th><th>${vorbuch ? "Jetzt" : "Saison " + buch.season}</th>${vorbuch ? "<th>Vorsaison</th>" : ""}</tr></thead><tbody>${dabei.map((k) => `<tr>${reihe(POSTEN[k], (b) => b.posten[k] || 0)}</tr>`).join("")}<tr class="summe">${reihe("Unterm Strich", (b) => summe(Object.values(b.posten)))}</tr></tbody></table>` : '<p class="dim">Noch keine Mark bewegt.</p>'}${buch.ab > 1 ? `<p class="dim" style="margin-top:8px">Gezählt ab dem ${buch.ab}. Spieltag.</p>` : ""}</div>`;
   }
@@ -18583,7 +18591,7 @@ __(_)______(_)___(_)_(_)__
     const c = aktuellerVerein(), h = aktuellerManager();
     return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div>
  <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab 19 Mark wird gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
- <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht(h)}</div></div>`;
+ <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht2(h)}</div></div>`;
   }
   var aktionen7 = {
     bau() {

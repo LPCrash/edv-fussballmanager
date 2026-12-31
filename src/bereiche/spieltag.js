@@ -815,12 +815,20 @@ function statistik() {
   return vergleich("Torschüsse", schuesse[show], t[show]);
 }
 
+/** Alle Spiele im Wettbewerb der gezeigten Partie. Ganz oben stehen die der Manager, auch aus anderen Ligen. */
+function uebersicht(wb) {
+  const { d, sc, nw, hg } = zustand.partie,
+    zeilen = (nummern) =>
+      ergebnisliste(nummern.map((g) => ({ wb: d[g].wb, h: d[g].s[0].ci, a: d[g].s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }))),
+    andere = d.map((_, g) => g).filter((g) => d[g].wb === wb && !menschlich(g));
+  return `<div class="managerspiele">${zeilen(hg)}</div>${zeilen(andere)}`;
+}
+
 /** Unter den Knöpfen: Ticker, Spieltag (alle Partien), in der Liga die Live-Tabelle und die Statistik. Am Handy schaltet man
     zwischen allen um. Auf breiten Schirmen steht der Ticker immer links, umgeschaltet wird nur rechts daneben.
     Welche Teile zu sehen sind, regelt `.spielteile` in stil.css. */
 function unten(m, live) {
-  const { d, sc, nw } = zustand.partie,
-    teile = (tabelle) => [["konferenz", "Spieltag"], ...(live ? [["tabelle", tabelle]] : []), ["statistik", "Statistik"]],
+  const teile = (tabelle) => [["konferenz", "Spieltag"], ...(live ? [["tabelle", tabelle]] : []), ["statistik", "Statistik"]],
     teil = !live && zustand.nebenan === "tabelle" ? "konferenz" : zustand.nebenan,
     rechts = teil === "ticker" ? "konferenz" : teil;
   return `<div class="cols spielteile ${teil === "ticker" ? "zeigt-ticker" : ""}"><div class="reiter-schmal">${reiter("nebenan", teil, [["ticker", "Ticker"], ...teile("Tabelle")])}</div>${ticker()}<div class="box daneben"><div class="reiter-breit">${reiter("nebenan", rechts, teile("Live-Tabelle"))}</div>${
@@ -828,11 +836,7 @@ function unten(m, live) {
       ? liveansicht(m.wb, live)
       : rechts === "statistik"
         ? statistik()
-        : ergebnisliste(
-            d
-              .map((q, g) => ({ wb: q.wb, h: q.s[0].ci, a: q.s[1].ci, erg: sc[g], neu: nw === g, aus: vorbei(g) }))
-              .filter((z) => z.wb === m.wb),
-          )
+        : uebersicht(m.wb)
   }</div></div>`;
 }
 

@@ -1154,6 +1154,12 @@ p .me {
   color: var(--yel);
   font-weight: 400;
 }
+/* Oben in der Spieltagsübersicht, getrennt vom Rest */
+.managerspiele:not(:last-child) {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--dim);
+}
 /* Schon abgepfiffen, während anderswo noch gespielt wird */
 .gm.aus b {
   color: var(--ink);

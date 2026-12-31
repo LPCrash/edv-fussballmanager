@@ -71,6 +71,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Nachspielzeit mit Grund:** Sie wird nicht mehr ausgewürfelt. Der Schiri rechnet Verletzungen, Platzverweise, Tore, Wechsel und Zeitspiel zusammen, mit ein bisschen Augenmaß. Heraus kommen 1 bis 6 Minuten, vor der Pause bis zu 3 und nach der Verlängerung bis zu 2
 - **Jeder Platz pfeift für sich ab:** Dein Spiel kann aus sein, während die Konkurrenz noch zittert. In der Tabelle kann sich bis zum letzten Abpfiff also noch etwas tun
 - Auch die Pause beginnt je nach Spiel früher oder später. Spielen mehrere Manager, wartet der eine mit dem Pausentee auf den anderen
+- **Managerspiele zuerst:** In der Übersicht am Spieltag stehen eure Spiele immer ganz oben, auch wenn ihr in verschiedenen Ligen spielt
 - Vor der Verlängerung steht jetzt auch der Abpfiff im Ticker, samt Nachspielzeit
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel.
