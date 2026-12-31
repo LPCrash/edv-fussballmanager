@@ -6,11 +6,11 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.4** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.5** (Beta)
 
-| Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Tabelle | Finale | Feier | Schrank |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Taktik mit acht Spielsystemen, Spielweise und Ausrichtung](bilder/taktik.png) | ![Trainerbank mit sechs Rufen und Anzeigetafel](bilder/trainerbank.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Stadionauslastung und Uhr und Platzverweisen auf der Anzeigetafel, Tabellenplätzen und Reitern für Ticker, Spieltag, Tabelle und Statistik](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen, Zuschauern und den nächsten Gegnern](bilder/tabelle.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
+| Start | Büro | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Noten | Tabelle | Finale | Feier | Schrank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![Startbildschirm mit Trainer im Trenchcoat vor dem Stadion](bilder/start.png) | ![Büro mit Zeitung, letztem Ergebnis und Ereignis](bilder/buero.png) | ![Aufstellung mit farbigen Mannschaftsteilen, Talentsternen und Fähigkeiten](bilder/team.png) | ![Taktik mit acht Spielsystemen, Spielweise und Ausrichtung](bilder/taktik.png) | ![Trainerbank mit sechs Rufen und Anzeigetafel](bilder/trainerbank.png) | ![Kasten Standards mit je zwei Schützen für Elfmeter, Freistöße und Ecken](bilder/standards.png) | ![Transfermarkt mit einer laufenden Verhandlung](bilder/markt.png) | ![Pokalauslosung mit Lostrommel, eigenem Verein und Gegner](bilder/auslosung.png) | ![Spieltag mit Stadionauslastung und Uhr und Platzverweisen auf der Anzeigetafel, Tabellenplätzen und Reitern für Ticker, Spieltag, Tabelle und Statistik](bilder/spieltag.png) | ![Live-Tabelle am Spieltag mit Zwischenständen und Pfeilen seit dem Anpfiff](bilder/live-tabelle.png) | ![Saisonspiele mit Datum, Ergebnissen, Zuschauern und den nächsten Gegnern](bilder/tabelle.png) | ![Aufgeklapptes Spiel mit Torschützen, Karten mit Minute und Schulnoten der eigenen Elf](bilder/noten.png) | ![Tabelle mit Pfeilen für gewonnene und verlorene Plätze und einem Farbpunkt hinter jedem Gegner](bilder/liga.png) | ![Siegerehrung nach dem Pokalfinale mit Trophäe](bilder/finale.png) | ![Meisterfeier mit der goldenen Festplatte](bilder/feier.png) | ![Trophäenschrank im Büro mit gewonnenen Titeln](bilder/schrank.png) |
 
 ## Das steckt drin
 
@@ -64,6 +64,16 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.16.5"></a>
+
+### 0.2.16.5 (31. Dezember 2026)
+
+- **Karten zum Nachschlagen:** Unter „Stats“, „Spiele“ zeigt ein aufgeklapptes Spiel jetzt auch Gelbe, Gelb-Rote und Rote Karten mit Minute, deine hinter dem Namen, die des Gegners in einer eigenen Zeile. Am Spieltag stehen sie genauso unter „Statistik“
+- **Kein Sprung mehr:** Wer unter „Spiele“ ein Spiel antippt, landet nicht mehr oben auf der Seite, sondern bleibt bei seinem Spiel
+- **Ticker:** Minuten der Nachspielzeit ragen bei großer Handyschrift nicht mehr in den Farbstreifen
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel. Karten gibt es für Spiele ab dieser Version, bei älteren hat sie niemand mitgeschrieben.
 
 <a id="v0.2.16.4"></a>
 
