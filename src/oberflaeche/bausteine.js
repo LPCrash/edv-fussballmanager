@@ -184,6 +184,12 @@ export const alsNote = (n) => String(n).replace(".", ",");
 /** Schulnote in Farbe: gute grün, schlechte rot. */
 export const notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" : n >= 5 ? "r" : ""}">${n == null ? "–" : alsNote(n)}</i>`;
 
+/** Überschrift und je Spieler eine Zeile mit [Position, Name, Note, ausgewechselt]. */
+export const notenliste = (titel, zeilen) =>
+  `<h3>${sicher(titel)}</h3><ul>${zeilen
+    .map(([pos, n, note, raus]) => `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`)
+    .join("")}</ul>`;
+
 /** Zeile eines Spielers. `slot` ist die verlangte Position, leer auf der Bank. */
 export function spielerzeile(p, slot, { dis, passt, note } = {}) {
   const hinweise = [
@@ -200,11 +206,11 @@ export function spielerzeile(p, slot, { dis, passt, note } = {}) {
   /* Während eines Spiels zählt nicht das Talent, sondern die Note */
   const talent = zustand.partie ? notenfeld(note) : talentsterne(p, "co"),
     verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
-  return `<button class="pl mit ${zustand.partie ? "spiel" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
+  return `<button class="pl mit ${zustand.partie ? "benotet" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
 }
 
 export const listenkopf = (t) =>
-  `<div class="pl hd mit ${zustand.partie ? "spiel" : ""}"><span></span><span>${t}</span>${zustand.partie ? '<i class="note" title="Schulnote für dieses Spiel">Note</i>' : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+  `<div class="pl hd mit ${zustand.partie ? "benotet" : ""}"><span></span><span>${t}</span>${zustand.partie ? '<i class="note" title="Schulnote für dieses Spiel">Note</i>' : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
 
 /** Knopf „?“, der die Erklärung einer Seite auf- und zuklappt. */
 export const hilfeknopf = () =>

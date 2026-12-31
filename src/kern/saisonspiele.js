@@ -9,7 +9,7 @@ import { besuchsname } from "./zuschauer.js";
 const ausgang = (eigene, fremde, weiter) =>
   eigene > fremde ? "S" : eigene < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
 
-function ligaspiele(liga, club, besuch) {
+function ligaspiele(liga, club) {
   const { name } = ligadaten(liga.id);
   return liga.fx.map((partien, k) => {
     const nr = partien.findIndex((p) => p.includes(club)),
@@ -24,7 +24,7 @@ function ligaspiele(liga, club, besuch) {
       ort: heim ? "H" : "A",
       gegner: heim ? a : h,
       erg,
-      besuch: besuch[besuchsname(liga.id, h, a)],
+      name: besuchsname(liga.id, h, a),
       zusatz: "",
       ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0]),
     };
@@ -34,7 +34,7 @@ function ligaspiele(liga, club, besuch) {
 /** `zus` nennt das Elfmeterschießen aus Sicht des Heimvereins im Hinspiel. */
 const gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
 
-function pokalspiele(k, e, club, besuch) {
+function pokalspiele(k, e, club) {
   const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
   return runden.flatMap((runde, nr) => {
     const p = runde.find((q) => q.a === club || q.b === club);
@@ -55,7 +55,7 @@ function pokalspiele(k, e, club, besuch) {
         ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
         gegner: offen ? null : p.a === club ? p.b : p.a,
         erg,
-        besuch: besuch[i ? besuchsname(k, p.b, p.a) : besuchsname(k, p.a, p.b)],
+        name: i ? besuchsname(k, p.b, p.a) : besuchsname(k, p.a, p.b),
         zusatz: erg && (einzeln || i) ? (i ? gedreht(p.zus) : p.zus) : "",
         ausgang: erg && ausgang(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null),
       };
@@ -67,12 +67,14 @@ function pokalspiele(k, e, club, besuch) {
     ist `gegner` null und `ort` ein Fragezeichen. `erg` steht wie überall als Heim:Gast und ist null,
     solange nicht gespielt wurde. `ort` ist H, A oder F für ein Finale auf neutralem Platz. `saison` braucht `ligen` und
     `eu` wie im Spielstand. `besuch` ist [Zuschauer, Plätze] und fehlt, wenn die Partie ohne Manager lief oder vor 0.2.14.9
-    gespielt wurde. */
+    gespielt wurde. `noten` gibt es seit 0.2.16, siehe `vergibNoten`. */
 export function saisonspiele(saison, club) {
   const liga = ligaVon(saison, club),
-    besuch = saison.besuch || {};
+    { besuch = {}, noten = {} } = saison;
   return [
-    ...(liga ? ligaspiele(liga, club, besuch) : []),
-    ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club, besuch)),
-  ].sort((a, b) => a.folge - b.folge);
+    ...(liga ? ligaspiele(liga, club) : []),
+    ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club)),
+  ]
+    .sort((a, b) => a.folge - b.folge)
+    .map((s) => ({ ...s, besuch: besuch[s.name], noten: s.erg ? noten[s.name] : undefined }));
 }

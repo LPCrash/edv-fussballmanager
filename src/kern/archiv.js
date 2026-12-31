@@ -83,6 +83,8 @@ export function packeSaison(S, { tab, ...vor }) {
     eu: packePokale(S.eu),
     /* Zuschauer und Plätze der Partien mit Manager, siehe `merkeBesuch` */
     ...(S.besuch && { besuch: S.besuch }),
+    /* Tore und Noten derselben Partien, siehe `vergibNoten` */
+    ...(S.noten && { noten: S.noten }),
     /* Termine der 1. Runde im deutschen Pokal und der Endspiele, siehe `pokaltermine` */
     ...(S.eu?.P?.frueh && { frueh: 1 }),
     ...(S.eu?.P?.spaet && { spaet: 1 }),

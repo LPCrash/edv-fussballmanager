@@ -492,6 +492,25 @@ p .me {
 .spiel .aus {
   text-align: right;
 }
+/* Ein Tipp klappt Tore und Noten auf */
+button.spiel {
+  width: 100%;
+  background: none;
+  text-align: left;
+}
+.spiel .klapp {
+  color: var(--cyan);
+}
+.spiel[aria-expanded="true"] {
+  border-bottom: 0;
+}
+.spieldetails {
+  padding: 4px 0 12px;
+  border-bottom: 2px solid var(--dim);
+}
+.spieldetails .noten {
+  margin-top: 0;
+}
 .spiel.offen > :not(.me) {
   opacity: 0.65;
 }
@@ -797,10 +816,10 @@ p .me {
   grid-template-columns: 28px minmax(0, 1fr) 42px 26px 16px 38px;
   column-gap: 4px;
 }
-.pl.mit.spiel {
+.pl.mit.benotet {
   grid-template-columns: 28px minmax(0, 1fr) 36px 28px 16px 38px;
 }
-.pl.spiel .note {
+.pl.benotet .note {
   text-align: left;
 }
 #sz {
@@ -1086,6 +1105,9 @@ p .me {
 }
 .noten i {
   font-style: normal;
+}
+.noten p + h3 {
+  margin-top: 8px;
 }
 #tick p {
   padding: 2px 6px;
@@ -12086,6 +12108,8 @@ button.breit {
       eu: packePokale(S.eu),
       /* Zuschauer und Plätze der Partien mit Manager, siehe `merkeBesuch` */
       ...S.besuch && { besuch: S.besuch },
+      /* Tore und Noten derselben Partien, siehe `vergibNoten` */
+      ...S.noten && { noten: S.noten },
       /* Termine der 1. Runde im deutschen Pokal und der Endspiele, siehe `pokaltermine` */
       ...S.eu?.P?.frueh && { frueh: 1 },
       ...S.eu?.P?.spaet && { spaet: 1 },
@@ -12614,95 +12638,40 @@ button.breit {
     return p.macke.meldung.replace("{n}", p.name);
   }
 
-  // src/kern/noten.js
-  var AUSSCHLAG = 0.9;
-  var LAUNISCH = 1.7;
-  var wurf = () => zufall() + zufall() - 1;
-  var wuerfleTagesform = (pl) => Object.fromEntries(pl.map((p) => [p.id, [AUSSCHLAG * wurf() * (p.t === "diva" ? LAUNISCH : 1), wurf()].map((v) => +v.toFixed(2))]));
-  var tagesform = (x, p) => x.tag?.[p.id]?.[0] || 0;
-  var ERSTE_NOTE = 15;
-  var START = 3.4;
-  var TAGESFORM = 1.5;
-  var EINDRUCK = 0.6;
-  var MUEDE_AB = 65;
-  var MUEDE = 25;
-  var VORSPRUNG = 0.15;
-  var SPIELT_SICH_EIN = 70;
-  var DICHT = 0.6;
-  var WERT = {
-    tor: 0.9,
-    freitor: 1,
-    elfertor: 0.6,
-    vorlage: 0.5,
-    geholt: 0.3,
-    gehalten: 0.15,
-    kopfgehalten: 0.15,
-    elfergehalten: 1,
-    daneben: -0.12,
-    freidaneben: -0.05,
-    elferdaneben: -0.8,
-    drin: -0.35,
-    kopfdrin: -0.35,
-    elferdrin: -0.1,
-    gegentor: -0.2,
-    eigentor: -1,
-    gelb: -0.2,
-    rot: -1.6
+  // src/kern/spielzeit.js
+  var VERLAENGERUNG = [200, 230];
+  var zusatzminute = (min, n) => Math.round(100 * min + n) / 100;
+  var zusatz = (n) => Math.round(100 * (n % 1));
+  var spielminute = (n) => {
+    const voll = Math.floor(n), basis = voll > VERLAENGERUNG[0] ? voll - VERLAENGERUNG[0] + 90 : Math.min(voll, 90), dazu = zusatz(n) || (voll > 90 && voll < VERLAENGERUNG[0] ? voll - 90 : 0);
+    return dazu ? `${basis}+${dazu}` : basis;
   };
-  var erlebnisse = (x) => (x.erl || []).slice(0, x.gesehen ?? Infinity);
-  var merkeNotenstand = (x) => x.gesehen = x.erl?.length || 0;
-  var zeigeNoten = (x) => delete x.gesehen;
-  function rohnote(x, p, d) {
-    const dauer = x.dauer?.[p.id] || 0;
-    if (dauer < ERSTE_NOTE) return null;
-    const [form, eindruck] = x.tag?.[p.id] || [0, 0], erlebt = erlebnisse(x).filter(([id]) => id === p.id), szenen = erlebt.reduce((s, [, was]) => s + (WERT[was] || 0), 0), dicht = "TA".includes(p.pos) && !erlebt.some(([, was]) => /drin$|gegentor/.test(was)) ? DICHT * Math.min(90, dauer) / 90 : 0;
-    return START - (0.5 + 0.5 * Math.min(1, dauer / SPIELT_SICH_EIN)) * (TAGESFORM * form + EINDRUCK * eindruck) - szenen - dicht + Math.max(0, MUEDE_AB - p.fit) / MUEDE - VORSPRUNG * begrenze(d, -3, 3);
+  var torminute = (n) => {
+    const [basis, dazu] = String(spielminute(n)).split("+");
+    return dazu ? `${basis}.+${dazu}` : `${basis}.`;
+  };
+
+  // src/kern/spielbericht.js
+  var EIGENTOR = " (Eigentor)";
+  function schuetzen(m, i) {
+    const tore = /* @__PURE__ */ new Map();
+    for (const [min, seite, name] of m.sc) if (seite === i) tore.set(name, [...tore.get(name) || [], torminute(min)]);
+    return [...tore].map(
+      ([n, minuten]) => n.endsWith(EIGENTOR) ? `${n.slice(0, -1)}, ${minuten.join(", ")})` : `${n} (${minuten.join(", ")})`
+    ).join(", ");
   }
-  var gerundet = (n) => n == null ? null : begrenze(Math.round(2 * n) / 2, 1, 6);
-  var noteVon = (x, p, d) => gerundet(rohnote(x, p, d));
-  var notenblatt = (x, d) => [...x.xi, ...x.off].map((id, i) => ({ p: spielerVon(x.c, id), raus: i >= x.xi.length })).filter(({ p }) => p).map((z) => ({ ...z, roh: rohnote(x, z.p, d), note: noteVon(x, z.p, d) })).filter((z) => z.note != null);
-  var bester = (blatt2) => blatt2.reduce((a, b) => !a || b.roh < a.roh ? b : a, null);
-  function spielerDesSpiels(m, [a, b] = m.g) {
-    const beste = m.s.map((x, seite) => ({ ...bester(notenblatt(x, seite ? b - a : a - b)), seite })).filter((z) => z.p);
-    return bester(beste);
-  }
-  function vergibNoten(m) {
-    if (!m.s.some((x) => x.hu)) return;
-    m.s.forEach(zeigeNoten);
-    const held = spielerDesSpiels(m);
-    if (!held) return;
-    const { p, note, seite } = held, tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length, sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
-    m.noten = {
-      elf: m.s.map((x, i) => notenblatt(x, m.g[i] - m.g[1 - i]).map((z) => [z.p.n, z.note])),
-      held: { n: p.n, s: m.s[seite].c.s, note, spruch: waehleFrisch(noten_default.held[sorte]) }
-    };
-  }
-  var NEBEN_SICH = 5;
-  var MELDEN_AB = 25;
-  var MELDEN_BIS = 82;
-  var MELDUNGEN = 2;
-  function meldeAusfall(S, m, min) {
-    const i = m.s.findIndex((x2) => x2.hu), x = m.s[i], h = S.hum.find((q) => q.club === x.ci);
-    if (m.s[1 - i].hu || min < MELDEN_AB || min > MELDEN_BIS || !x.subs || x.gemeldet?.length >= MELDUNGEN) return [];
-    if (zufall() >= blickDesCoTrainers(h)) return [];
-    const wer = notenblatt(x, m.g[i] - m.g[1 - i]).filter(
-      (z) => !z.raus && z.note >= NEBEN_SICH && !z.p.inj && !x.gemeldet?.includes(z.p.id) && !x.vor?.flat().includes(z.p.id)
-    )[0]?.p;
-    if (!wer) return [];
-    (x.gemeldet ??= []).push(wer.id);
-    const vorlage = waehleFrisch(spieltexte_default.coausfall).replace("{n}", mitarbeiterAuf(h, "co").name);
-    return [
-      {
-        min,
-        ci: x.ci,
-        k: "c",
-        w: 2600,
-        dauer: 2,
-        ...fuelle(vorlage, { a: wer.n }, i),
-        kurz: { t: `Co-Trainer: ${wer.n} steht neben sich`, teile: null }
-      }
-    ];
-  }
+  var torschuetzen = (m) => [0, 1].map((i) => schuetzen(m, i));
+  var spielbericht = (m, anlass2, i) => ({
+    anlass: anlass2,
+    s: m.s.map(({ c }) => ({ s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
+    g: [...m.g],
+    /** Fehlt bei Testspielen */
+    zu: m.zu,
+    zusatz: m.elf ? `${m.elf.join(":")} n.E.` : m.nv ? "n.V." : "",
+    tore: torschuetzen(m),
+    /** Spieler des Spiels, mit Verein nur, wenn er vom Gegner kommt. Fehlt bei Testspielen */
+    held: m.noten && { ...m.noten, s: m.noten.seite === i ? "" : m.s[m.noten.seite].c.s }
+  });
 
   // src/kern/eigenschaften.js
   var ZWEIKAMPF = { heiss: 0.92, abr: 0.91 };
@@ -12757,6 +12726,136 @@ button.breit {
     return f;
   }
 
+  // src/kern/zuschauer.js
+  var FINALE = 7e4;
+  var anzahl = (c, andrang) => Math.min(c.cap, Math.round(c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1) / 100) * 100);
+  function ligazuschauer(S, m) {
+    const { c, ci, xi } = m.s[0], platz = berechneTabelle(S, ligaVon(S, ci), S.rd).findIndex((z) => z.i === ci) + 1, show = Math.max(0, ...xi.map((id) => spielerVon(c, id)).filter((p) => p?.t === "fliege").map(grad));
+    return anzahl(
+      c,
+      (0.35 + c.fan / 140 + (19 - platz) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
+    );
+  }
+  function pokalzuschauer(m, runde) {
+    if (m.neutral) return FINALE;
+    const { c } = m.s[0];
+    return anzahl(c, 0.5 + c.fan / 160 + runde * 0.05 - (c.price - 16) * 0.03);
+  }
+  var plaetze = (m) => m.neutral ? FINALE : m.s[0].c.cap;
+  var ausverkauft = (zu, cap) => zu > cap - 100;
+  var auslastung = (zu, cap) => ausverkauft(zu, cap) ? 100 : Math.min(99, Math.round(zu / cap * 100));
+  var besuchstext = (zu, cap) => `${zu.toLocaleString("de")} (${auslastung(zu, cap)} %)`;
+  var kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Zus. ");
+  var besuchsname = (wb, h, a) => `${wb}.${h}.${a}`;
+  function merkeBesuch(S, m) {
+    if (m.zu) (S.besuch ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = [m.zu, plaetze(m)];
+  }
+  var zuschauertext = (m) => `${m.zu.toLocaleString("de")} Zuschauer`;
+  var GUT = 0.6;
+  var MAU = 0.3;
+  function lage(m) {
+    const { c } = m.s[0], voll = m.zu / c.cap;
+    if (m.neutral) return "finale";
+    if (m.dorf) return "dorf";
+    if (ausverkauft(m.zu, c.cap)) return "voll";
+    if (voll >= GUT) return fanstufe(c) <= 1 ? "gutmies" : "gut";
+    return voll >= MAU ? "mau" : "leer";
+  }
+  var zuschauerspruch = (m) => `${zuschauertext(m)}. ${waehleFrisch(zuschauer_default[lage(m)])}`;
+
+  // src/kern/noten.js
+  var AUSSCHLAG = 0.9;
+  var LAUNISCH = 1.7;
+  var wurf = () => zufall() + zufall() - 1;
+  var wuerfleTagesform = (pl) => Object.fromEntries(pl.map((p) => [p.id, [AUSSCHLAG * wurf() * (p.t === "diva" ? LAUNISCH : 1), wurf()].map((v) => +v.toFixed(2))]));
+  var tagesform = (x, p) => x.tag?.[p.id]?.[0] || 0;
+  var ERSTE_NOTE = 15;
+  var START = 3.4;
+  var TAGESFORM = 1.5;
+  var EINDRUCK = 0.6;
+  var MUEDE_AB = 65;
+  var MUEDE = 25;
+  var VORSPRUNG = 0.15;
+  var SPIELT_SICH_EIN = 70;
+  var DICHT = 0.6;
+  var WERT = {
+    tor: 0.9,
+    freitor: 1,
+    elfertor: 0.6,
+    vorlage: 0.5,
+    geholt: 0.3,
+    gehalten: 0.15,
+    kopfgehalten: 0.15,
+    elfergehalten: 1,
+    daneben: -0.12,
+    freidaneben: -0.05,
+    elferdaneben: -0.8,
+    drin: -0.35,
+    kopfdrin: -0.35,
+    elferdrin: -0.1,
+    gegentor: -0.2,
+    eigentor: -1,
+    gelb: -0.2,
+    rot: -1.6
+  };
+  var erlebnisse = (x) => (x.erl || []).slice(0, x.gesehen ?? Infinity);
+  var merkeNotenstand = (x) => x.gesehen = x.erl?.length || 0;
+  var zeigeNoten = (x) => delete x.gesehen;
+  function rohnote(x, p, d) {
+    const dauer = x.dauer?.[p.id] || 0;
+    if (dauer < ERSTE_NOTE) return null;
+    const [form, eindruck] = x.tag?.[p.id] || [0, 0], erlebt = erlebnisse(x).filter(([id]) => id === p.id), szenen = erlebt.reduce((s, [, was]) => s + (WERT[was] || 0), 0), dicht = "TA".includes(p.pos) && !erlebt.some(([, was]) => /drin$|gegentor/.test(was)) ? DICHT * Math.min(90, dauer) / 90 : 0;
+    return START - (0.5 + 0.5 * Math.min(1, dauer / SPIELT_SICH_EIN)) * (TAGESFORM * form + EINDRUCK * eindruck) - szenen - dicht + Math.max(0, MUEDE_AB - p.fit) / MUEDE - VORSPRUNG * begrenze(d, -3, 3);
+  }
+  var gerundet = (n) => n == null ? null : begrenze(Math.round(2 * n) / 2, 1, 6);
+  var noteVon = (x, p, d) => gerundet(rohnote(x, p, d));
+  var notenblatt = (x, d) => [...x.xi, ...x.off].map((id, i) => ({ p: spielerVon(x.c, id), raus: i >= x.xi.length })).filter(({ p }) => p).map((z) => ({ ...z, roh: rohnote(x, z.p, d), note: noteVon(x, z.p, d) })).filter((z) => z.note != null);
+  var alsZeile = ({ p, note, raus }) => [p.pos, p.n, note, ...raus ? [1] : []];
+  var bester = (blatt2) => blatt2.reduce((a, b) => !a || b.roh < a.roh ? b : a, null);
+  function spielerDesSpiels(m, [a, b] = m.g) {
+    const beste = m.s.map((x, seite) => ({ ...bester(notenblatt(x, seite ? b - a : a - b)), seite })).filter((z) => z.p);
+    return bester(beste);
+  }
+  function vergibNoten(S, m) {
+    if (!m.s.some((x) => x.hu)) return;
+    m.s.forEach(zeigeNoten);
+    const held = spielerDesSpiels(m);
+    if (!held) return;
+    const { p, note, seite } = held, tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length, sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
+    m.noten = { n: p.n, seite, note, spruch: waehleFrisch(noten_default.held[sorte]) };
+    (S.noten ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = {
+      t: torschuetzen(m),
+      h: [p.n, seite, note],
+      e: m.s.map((x, i) => x.hu ? notenblatt(x, m.g[i] - m.g[1 - i]).map(alsZeile) : 0)
+    };
+  }
+  var NEBEN_SICH = 5;
+  var MELDEN_AB = 25;
+  var MELDEN_BIS = 82;
+  var MELDUNGEN = 2;
+  function meldeAusfall(S, m, min) {
+    const i = m.s.findIndex((x2) => x2.hu), x = m.s[i], h = S.hum.find((q) => q.club === x.ci);
+    if (m.s[1 - i].hu || min < MELDEN_AB || min > MELDEN_BIS || !x.subs || x.gemeldet?.length >= MELDUNGEN) return [];
+    if (zufall() >= blickDesCoTrainers(h)) return [];
+    const wer = notenblatt(x, m.g[i] - m.g[1 - i]).filter(
+      (z) => !z.raus && z.note >= NEBEN_SICH && !z.p.inj && !x.gemeldet?.includes(z.p.id) && !x.vor?.flat().includes(z.p.id)
+    )[0]?.p;
+    if (!wer) return [];
+    (x.gemeldet ??= []).push(wer.id);
+    const vorlage = waehleFrisch(spieltexte_default.coausfall).replace("{n}", mitarbeiterAuf(h, "co").name);
+    return [
+      {
+        min,
+        ci: x.ci,
+        k: "c",
+        w: 2600,
+        dauer: 2,
+        ...fuelle(vorlage, { a: wer.n }, i),
+        kurz: { t: `Co-Trainer: ${wer.n} steht neben sich`, teile: null }
+      }
+    ];
+  }
+
   // src/kern/standards.js
   var AUFGABEN = Object.keys(standards_default);
   var AUFGABE = { elfer: "elf", frei: "frei", schauspiel: "frei", halbfeld: "flanke", ecke: "ecke" };
@@ -12781,9 +12880,9 @@ button.breit {
     return ballgefuehl(x, p) * flankenfaktor(p);
   }
   var rangliste = (x, art) => feldspieler(x).map((p) => ({ p, wert: eignung(x, p, art) })).sort((a, b) => b.wert - a.wert).map((q) => q.p);
-  var schuetzen = (t, art) => t.standards?.[art] ?? t.vorschlag?.wahl[art] ?? [];
+  var schuetzen2 = (t, art) => t.standards?.[art] ?? t.vorschlag?.wahl[art] ?? [];
   function schuetzeFuer(x, art) {
-    const da = feldspieler(x), p = schuetzen(x, art).map((id) => da.find((q) => q.id === id)).find(Boolean);
+    const da = feldspieler(x), p = schuetzen2(x, art).map((id) => da.find((q) => q.id === id)).find(Boolean);
     if (p || !da.length) return p;
     const liste = rangliste(x, art);
     return liste[Math.min(x.vorschlag?.fehlgriff[art] ?? 0, liste.length - 1)];
@@ -12817,7 +12916,7 @@ button.breit {
     x.vorschlag = x.c.vorschlag;
   }
   function waehleSchuetzen(t, art, nr, id) {
-    const liste = [0, 1].map((i) => schuetzen(t, art)[i] ?? null);
+    const liste = [0, 1].map((i) => schuetzen2(t, art)[i] ?? null);
     if (liste[1 - nr] === id) liste[1 - nr] = liste[nr];
     liste[nr] = id;
     t.standards = { ...t.standards, [art]: liste };
@@ -13022,11 +13121,11 @@ button.breit {
   var marktwert = (p) => rundeBetrag(
     WERT2 * Math.exp(WERT_JE_PUNKT * (p.s - 5)) * altersfaktor(p.age) * (EIGENSCHAFT[p.t] || 1) * (p.inj > 2 ? 0.7 : 1)
   );
-  var anzahl = (c, pos) => c.pl.filter((p) => p.pos === pos).length;
+  var anzahl2 = (c, pos) => c.pl.filter((p) => p.pos === pos).length;
   function fehlendeSpieler(c) {
     const fehlen = Object.entries(JE_POSITION).flatMap(
-      ([pos, [min]]) => Array(Math.max(0, min - anzahl(c, pos))).fill(pos)
-    ), da = (pos) => anzahl(c, pos) + fehlen.filter((x) => x === pos).length;
+      ([pos, [min]]) => Array(Math.max(0, min - anzahl2(c, pos))).fill(pos)
+    ), da = (pos) => anzahl2(c, pos) + fehlen.filter((x) => x === pos).length;
     while (c.pl.length + fehlen.length < KADER_MIN)
       fehlen.push([..."AMS"].reduce((a, b) => JE_POSITION[b][1] - da(b) > JE_POSITION[a][1] - da(a) ? b : a));
     return fehlen;
@@ -13034,13 +13133,13 @@ button.breit {
   var kenntNamen = (c, p, ausser) => c.pl.some((q) => q !== ausser && q !== p && nachname(q) === nachname(p));
   function abgangVerboten(c, p) {
     if (c.pl.length <= KADER_MIN) return `Unter ${KADER_MIN} Spieler darf der Kader nicht schrumpfen.`;
-    if (anzahl(c, p.pos) <= JE_POSITION[p.pos][0])
+    if (anzahl2(c, p.pos) <= JE_POSITION[p.pos][0])
       return `Mindestens ${JE_POSITION[p.pos][0]} Spieler brauchst du auf dieser Position.`;
     return "";
   }
   function zugangVerboten(c, p) {
     if (c.pl.length >= KADER_MAX) return `Der Kader ist voll. Mehr als ${KADER_MAX} Spinde gibt es nicht.`;
-    if (anzahl(c, p.pos) >= JE_POSITION[p.pos][1])
+    if (anzahl2(c, p.pos) >= JE_POSITION[p.pos][1])
       return `Mehr als ${JE_POSITION[p.pos][1]} Spieler auf dieser Position treten sich auf die Füße.`;
     if (kenntNamen(c, p)) return "Zwei mit demselben Nachnamen? Der Trikotdrucker streikt.";
     return "";
@@ -13074,12 +13173,12 @@ button.breit {
   function ordneKader(S, i) {
     const c = S.clubs[i];
     for (const [pos, n] of Object.entries(COMPUTERKADER)) {
-      while (anzahl(c, pos) > n) {
+      while (anzahl2(c, pos) > n) {
         const p = schwaechster(c, pos);
         lasseToreDa(S, i, p);
         entferne(c, p);
       }
-      while (anzahl(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl, c.base));
+      while (anzahl2(c, pos) < n) c.pl.push(neuerSpieler(pos, c.base - 0.5, 0, void 0, c.pl, c.base));
     }
     for (const p of c.pl) {
       delete p.vk;
@@ -13097,7 +13196,7 @@ button.breit {
   var JUGENDLEITER = 1 / 3;
   var ZUSCHLAG = { 1: 0.3, 2: 0.15, 3: 0, 4: -0.15, 5: -0.3 };
   function positionen(c) {
-    const platz = (pos) => anzahl(c, pos) < JE_POSITION[pos][1], wahl = mische([..."AMS"]);
+    const platz = (pos) => anzahl2(c, pos) < JE_POSITION[pos][1], wahl = mische([..."AMS"]);
     wahl.splice(zufall() < 0.4 ? zufallszahl(0, 1) : 3, 0, "T");
     return wahl.sort((a, b) => platz(b) - platz(a));
   }
@@ -14456,19 +14555,6 @@ button.breit {
   }
   var stimmwirkung = (x) => 1 + (x.ruf?.kraft || 0) + (x.rede?.kraft || 0);
 
-  // src/kern/spielzeit.js
-  var VERLAENGERUNG = [200, 230];
-  var zusatzminute = (min, n) => Math.round(100 * min + n) / 100;
-  var zusatz = (n) => Math.round(100 * (n % 1));
-  var spielminute = (n) => {
-    const voll = Math.floor(n), basis = voll > VERLAENGERUNG[0] ? voll - VERLAENGERUNG[0] + 90 : Math.min(voll, 90), dazu = zusatz(n) || (voll > 90 && voll < VERLAENGERUNG[0] ? voll - 90 : 0);
-    return dazu ? `${basis}+${dazu}` : basis;
-  };
-  var torminute = (n) => {
-    const [basis, dazu] = String(spielminute(n)).split("+");
-    return dazu ? `${basis}.+${dazu}` : `${basis}.`;
-  };
-
   // src/kern/szenen.js
   var HAEUFIGKEIT = {
     schuss: {
@@ -14621,43 +14707,6 @@ button.breit {
       sichtbar
     );
   }
-
-  // src/kern/zuschauer.js
-  var FINALE = 7e4;
-  var anzahl2 = (c, andrang) => Math.min(c.cap, Math.round(c.cap * begrenze(andrang * andrangsfaktor(c), 0.06, 1) / 100) * 100);
-  function ligazuschauer(S, m) {
-    const { c, ci, xi } = m.s[0], platz = berechneTabelle(S, ligaVon(S, ci), S.rd).findIndex((z) => z.i === ci) + 1, show = Math.max(0, ...xi.map((id) => spielerVon(c, id)).filter((p) => p?.t === "fliege").map(grad));
-    return anzahl2(
-      c,
-      (0.35 + c.fan / 140 + (19 - platz) / 60 + PUBLIKUM.andrang * show) * ligadaten(m.wb).nachfrage - (c.price - 14) * 0.036
-    );
-  }
-  function pokalzuschauer(m, runde) {
-    if (m.neutral) return FINALE;
-    const { c } = m.s[0];
-    return anzahl2(c, 0.5 + c.fan / 160 + runde * 0.05 - (c.price - 16) * 0.03);
-  }
-  var plaetze = (m) => m.neutral ? FINALE : m.s[0].c.cap;
-  var ausverkauft = (zu, cap) => zu > cap - 100;
-  var auslastung = (zu, cap) => ausverkauft(zu, cap) ? 100 : Math.min(99, Math.round(zu / cap * 100));
-  var besuchstext = (zu, cap) => `${zu.toLocaleString("de")} (${auslastung(zu, cap)} %)`;
-  var kopfzuschauer = (m) => besuchstext(m.zu, plaetze(m)).replace(" ", " Zus. ");
-  var besuchsname = (wb, h, a) => `${wb}.${h}.${a}`;
-  function merkeBesuch(S, m) {
-    if (m.zu) (S.besuch ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = [m.zu, plaetze(m)];
-  }
-  var zuschauertext = (m) => `${m.zu.toLocaleString("de")} Zuschauer`;
-  var GUT = 0.6;
-  var MAU = 0.3;
-  function lage(m) {
-    const { c } = m.s[0], voll = m.zu / c.cap;
-    if (m.neutral) return "finale";
-    if (m.dorf) return "dorf";
-    if (ausverkauft(m.zu, c.cap)) return "voll";
-    if (voll >= GUT) return fanstufe(c) <= 1 ? "gutmies" : "gut";
-    return voll >= MAU ? "mau" : "leer";
-  }
-  var zuschauerspruch = (m) => `${zuschauertext(m)}. ${waehleFrisch(zuschauer_default[lage(m)])}`;
 
   // src/kern/spielberechnung.js
   function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto2) {
@@ -15180,27 +15229,6 @@ button.breit {
     });
   }
 
-  // src/kern/spielbericht.js
-  var EIGENTOR = " (Eigentor)";
-  function schuetzen2(m, i) {
-    const tore = /* @__PURE__ */ new Map();
-    for (const [min, seite, name] of m.sc) if (seite === i) tore.set(name, [...tore.get(name) || [], torminute(min)]);
-    return [...tore].map(
-      ([n, minuten]) => n.endsWith(EIGENTOR) ? `${n.slice(0, -1)}, ${minuten.join(", ")})` : `${n} (${minuten.join(", ")})`
-    ).join(", ");
-  }
-  var spielbericht = (m, anlass2, i) => ({
-    anlass: anlass2,
-    s: m.s.map(({ c }) => ({ s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
-    g: [...m.g],
-    /** Fehlt bei Testspielen */
-    zu: m.zu,
-    zusatz: m.elf ? `${m.elf.join(":")} n.E.` : m.nv ? "n.V." : "",
-    tore: [0, 1].map((seite) => schuetzen2(m, seite)),
-    /** Spieler des Spiels und die Noten der eigenen Elf, fehlt bei Testspielen */
-    noten: m.noten && { held: m.noten.held, elf: m.noten.elf[i] }
-  });
-
   // src/kern/training.js
   var POKALWOCHE = 0.5;
   var ETWAS_FORM = ["elf", "schuss", "taktik", "standard", "zwei"];
@@ -15601,6 +15629,7 @@ button.breit {
     S.vor = rueckblick(S);
     archiv.push(packeSaison(S, S.vor));
     delete S.besuch;
+    delete S.noten;
     delete S.auslandspokal;
     delete S.rauf;
     delete S.feiern;
@@ -16336,7 +16365,7 @@ button.breit {
     else entlasse2(S, h, tb, letzter);
   }
   function schliesseSpieltagAb(S, day) {
-    day.forEach(vergibNoten);
+    for (const m of day) vergibNoten(S, m);
     for (const l of S.ligen) {
       const partien = day.filter((m) => m.wb === l.id);
       if (partien.length) l.res.push(partien.map((m) => [...m.g]));
@@ -16455,7 +16484,7 @@ button.breit {
       );
   }
   function schliesseEuropawocheAb(S, d) {
-    d.forEach(vergibNoten);
+    for (const m of d) vergibNoten(S, m);
     const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])), beteiligt = d.flatMap((m) => m.s.map((x) => x.c)), sieger = trageEuropaEin(S, d);
     for (const x of d.flatMap((m) => m.s)) if (x.hu) delete x.c.gruende;
     const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
@@ -16597,6 +16626,8 @@ button.breit {
     tabellenteil: "tabelle",
     /** Reiter „Spiele“: Nummer des Managers, null für den, der gerade dran ist */
     spielplan: null,
+    /** Aufgeklapptes Spiel dort, null wenn alles zu ist */
+    spieldetails: null,
     /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
     hilfe: false,
     /** Von Hand auf- und zugeklappte Pokalrunden */
@@ -16639,6 +16670,7 @@ button.breit {
       spieltag: null,
       tabellenteil: "tabelle",
       spielplan: null,
+      spieldetails: null,
       hilfe: false,
       runden: {}
     });
@@ -16882,6 +16914,7 @@ button.breit {
   var lieblingsmarke = (c, p) => c.lieb === p.id ? '<span class="liebling">Liebling der Kurve</span>' : "";
   var alsNote = (n) => String(n).replace(".", ",");
   var notenfeld = (n) => `<i class="note ${n == null ? "" : n <= 2 ? "g" : n >= 5 ? "r" : ""}">${n == null ? "–" : alsNote(n)}</i>`;
+  var notenliste = (titel2, zeilen) => `<h3>${sicher(titel2)}</h3><ul>${zeilen.map(([pos, n, note, raus]) => `<li class="${raus ? "dim" : ""}">${kuerzel(pos)}<span>${sicher(n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`).join("")}</ul>`;
   function spielerzeile(p, slot, { dis, passt: passt2, note } = {}) {
     const hinweise = [
       slot && slot !== p.pos ? kannPosition(p, slot) ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>` : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>` : "",
@@ -16889,9 +16922,9 @@ button.breit {
       spielerangaben(p, gezeigtesKonto())
     ].filter(Boolean).join(" ");
     const talent = zustand.partie ? notenfeld(note) : talentsterne(p, "co"), verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
-    return `<button class="pl mit ${zustand.partie ? "spiel" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt2 ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
+    return `<button class="pl mit ${zustand.partie ? "benotet" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt2 ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt2 ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
   }
-  var listenkopf = (t) => `<div class="pl hd mit ${zustand.partie ? "spiel" : ""}"><span></span><span>${t}</span>${zustand.partie ? '<i class="note" title="Schulnote für dieses Spiel">Note</i>' : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+  var listenkopf = (t) => `<div class="pl hd mit ${zustand.partie ? "benotet" : ""}"><span></span><span>${t}</span>${zustand.partie ? '<i class="note" title="Schulnote für dieses Spiel">Note</i>' : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
   var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
   var hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Auf der falschen Position ist er deutlich schwächer. Am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}${zustand.partie ? `<p><span class="y">Note</span>: Schulnote für dieses Spiel von 1 bis 6, ab einer Viertelstunde auf dem Platz. Sie kann täuschen: Manchmal ist es nur Pech.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was seine Fähigkeit bewirkt.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
@@ -17490,8 +17523,8 @@ __(_)______(_)___(_)_(_)__
   }
   function ergebniskasten(b) {
     if (!b) return "";
-    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${trennbar(b.s[i].s)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – "), { held, elf: elf2 } = b.noten || {};
-    return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)} (${sicher(held.s)}), Note ${alsNote(held.note)}. ${held.spruch}</p><p>Noten: ${elf2.map(([n, note]) => `<span class="fest">${sicher(n)} (${alsNote(note)})</span>`).join(", ")}</p>` : ""}</div>`;
+    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${trennbar(b.s[i].s)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – "), { held } = b;
+    return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)}${held.s ? ` (${sicher(held.s)})` : ""}, Note ${alsNote(held.note)}. ${held.spruch}</p>` : ""}</div>`;
   }
   function cheftermin(h) {
     return `<div class="box verwarnung"><h2><span class="karte" aria-hidden="true"></span> Gelbe Karte vom Chef</h2><p class="spruch"><span class="c">${sicher(praesident(h.club).name)}:</span> „${sicher(terminspruch(h))}“</p><p>Versprich ihm ${h.chef.soll} Punkte aus den nächsten drei Ligaspielen. Hältst du Wort, gibt das Vertrauen, sonst kostet es genauso viel.</p><div class="row" style="margin-top:10px"><button data-a="chef" data-v="wort" class="go">${h.chef.soll} Punkte versprechen</button><button data-a="chef" data-v="aussitzen">Aussitzen</button></div><p class="dim" style="margin-top:8px">Aussitzen kostet ein wenig Vertrauen. Keine Antwort gilt auch als Aussitzen.</p></div>`;
@@ -17596,7 +17629,7 @@ __(_)______(_)___(_)_(_)__
 
   // src/kern/saisonspiele.js
   var ausgang2 = (eigene2, fremde, weiter) => eigene2 > fremde ? "S" : eigene2 < fremde ? "N" : weiter == null ? "U" : weiter ? "S" : "N";
-  function ligaspiele(liga3, club, besuch) {
+  function ligaspiele(liga3, club) {
     const { name } = ligadaten(liga3.id);
     return liga3.fx.map((partien, k) => {
       const nr = partien.findIndex((p) => p.includes(club)), [h, a] = partien[nr], erg = liga3.res[k]?.[nr] || null, heim = h === club;
@@ -17608,14 +17641,14 @@ __(_)______(_)___(_)_(_)__
         ort: heim ? "H" : "A",
         gegner: heim ? a : h,
         erg,
-        besuch: besuch[besuchsname(liga3.id, h, a)],
+        name: besuchsname(liga3.id, h, a),
         zusatz: "",
         ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0])
       };
     });
   }
   var gedreht = (zus) => zus.replace(/^(\d+):(\d+)/, "$2:$1");
-  function pokalspiele(k, e, club, besuch) {
+  function pokalspiele(k, e, club) {
     const runden = e.verdeckt ? [...e.runden, e.verdeckt] : e.runden;
     return runden.flatMap((runde, nr) => {
       const p = runde.find((q) => q.a === club || q.b === club);
@@ -17632,7 +17665,7 @@ __(_)______(_)___(_)_(_)__
           ort: neutral ? "F" : offen ? "?" : heim ? "H" : "A",
           gegner: offen ? null : p.a === club ? p.b : p.a,
           erg,
-          besuch: besuch[i ? besuchsname(k, p.b, p.a) : besuchsname(k, p.a, p.b)],
+          name: i ? besuchsname(k, p.b, p.a) : besuchsname(k, p.a, p.b),
           zusatz: erg && (einzeln || i) ? i ? gedreht(p.zus) : p.zus : "",
           ausgang: erg && ausgang2(erg[heim ? 0 : 1], erg[heim ? 1 : 0], entschieden ? p.w === club : null)
         };
@@ -17640,11 +17673,11 @@ __(_)______(_)___(_)_(_)__
     });
   }
   function saisonspiele(saison, club) {
-    const liga3 = ligaVon(saison, club), besuch = saison.besuch || {};
+    const liga3 = ligaVon(saison, club), { besuch = {}, noten: noten2 = {} } = saison;
     return [
-      ...liga3 ? ligaspiele(liga3, club, besuch) : [],
-      ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club, besuch))
-    ].sort((a, b) => a.folge - b.folge);
+      ...liga3 ? ligaspiele(liga3, club) : [],
+      ...Object.entries(saison.eu || {}).flatMap(([k, e]) => pokalspiele(k, e, club))
+    ].sort((a, b) => a.folge - b.folge).map((s) => ({ ...s, besuch: besuch[s.name], noten: s.erg ? noten2[s.name] : void 0 }));
   }
 
   // src/bereiche/tabelle.js
@@ -17668,6 +17701,7 @@ __(_)______(_)___(_)_(_)__
         ligen: S.ligen,
         eu: gezogenePokale(S),
         besuch: S.besuch,
+        noten: S.noten,
         hum,
         davor: S.vor
       };
@@ -17880,18 +17914,23 @@ __(_)______(_)___(_)_(_)__
   }
   var AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] };
   var ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
-  function spielzeile(s) {
-    const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""];
-    return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${pokale_default[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe2}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe2}" title="${wort}">${s.ausgang || ""}</b>${s.besuch ? `<small class="besuch">Zuschauer: ${besuchstext(...s.besuch)}</small>` : ""}</div>`;
+  function spieldetails({ name, noten: { t, h, e } }, club) {
+    const vereine = name.split(".").slice(1).map(Number), kurz = (i) => zustand.spiel.clubs[vereine[i]].s, tore = t.filter(Boolean).map(sicher).join(" – "), seite = vereine.indexOf(club);
+    return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite]) : ""}</div></div>`;
   }
+  function spielzeile(s) {
+    const [farbe2, wort] = AUSGANG[s.ausgang] || ["", ""], offen = zustand.spieldetails === s.name, [auf, zu] = s.noten ? [`<button data-a="spieldetails" data-v="${s.name}" aria-expanded="${offen}" class="spiel">`, "</button>"] : [`<div class="spiel ${s.erg ? "" : "offen"}">`, "</div>"];
+    return `${auf}<small><span>${s.datum}</span> <span class="${pokale_default[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe2}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe2}" title="${wort}">${s.ausgang || ""}</b>${s.besuch || s.noten ? `<small class="besuch"><span>${s.besuch ? `Zuschauer: ${besuchstext(...s.besuch)}` : ""}</span>${s.noten ? `<span class="klapp">Noten ${offen ? "▲" : "▼"}</span>` : ""}</small>` : ""}${zu}${s.noten && offen ? spieldetails(s, gezeigterVerein()) : ""}`;
+  }
+  var gezeigterVerein = () => blatt.hum?.[gezeigterManager()]?.[0];
   function ansichtSpiele() {
     const S = zustand.spiel, nr = gezeigterManager(), wahl = S.hum.length > 1 ? `<div class="row wer" role="group" aria-label="Manager">${S.hum.map(
       (h, i) => `<button data-a="spielplan" data-v="${i}" aria-pressed="${i === nr}" ${i === nr ? `class="me" style="--mf:${managerfarbe(i)}"` : ""}>${sicher(h.n)}</button>`
-    ).join("")}</div>` : "", club = blatt.hum?.[nr]?.[0], kopf3 = `${wahl}${zeitwahl()}`;
+    ).join("")}</div>` : "", club = gezeigterVerein(), kopf3 = `${wahl}${zeitwahl()}`;
     if (club == null) return `${kopf3}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
     if (!blatt.ligen) return `${kopf3}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
     const spiele = saisonspiele(blatt, club), gespielt = spiele.filter((s) => s.erg), offen = spiele.filter((s) => !s.erg);
-    return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
+    return `${kopf3}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${gespielt.some((s) => s.noten) ? " Ein Tipp auf ein Spiel zeigt Tore und Noten." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
   }
   function ansichtEhrentafel(k) {
     const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger, bild3]) => {
@@ -17924,6 +17963,7 @@ __(_)______(_)___(_)_(_)__
     },
     saisonwahl(v) {
       zustand.saison = +v === zustand.spiel.season ? null : +v;
+      zustand.spieldetails = null;
       zustand.runden = {};
     },
     tagwahl(v) {
@@ -17931,6 +17971,10 @@ __(_)______(_)___(_)_(_)__
     },
     spielplan(v) {
       zustand.spielplan = +v;
+      zustand.spieldetails = null;
+    },
+    spieldetails(v) {
+      zustand.spieldetails = zustand.spieldetails === v ? null : v;
     },
     teil(v) {
       zustand.tabellenteil = v;
@@ -18031,11 +18075,11 @@ __(_)______(_)___(_)_(_)__
 
   // src/oberflaeche/standards.js
   function platzknopf(x, art, nr) {
-    const id = schuetzen(x, art)[nr], p = id != null && spielerVon(x.c, id), offen = zustand.standard?.art === art && zustand.standard.nr === nr;
+    const id = schuetzen2(x, art)[nr], p = id != null && spielerVon(x.c, id), offen = zustand.standard?.art === art && zustand.standard.nr === nr;
     return `<button data-a="std" data-v="${art}/${nr}" class="${offen ? "on" : ""}" aria-expanded="${offen}">${nr + 1}. ${p ? sicher(p.n) : "niemand"}${p && !feldspieler(x).includes(p) ? ' <small class="r">fehlt</small>' : ""}</button>`;
   }
   function auswahl(x, { art, nr }) {
-    const jetzt = schuetzen(x, art);
+    const jetzt = schuetzen2(x, art);
     return `<div class="stdwahl"><p class="y">Wer ist Schütze Nummer ${nr + 1}?</p><p class="dim">${standards_default[art].hilft}</p><div class="schuetzen">${feldspieler(x).map((p) => {
       const k = jetzt.indexOf(p.id);
       return `<button class="pl ${k < 0 ? "" : "passt"}" data-a="stdwer" data-v="${p.id}" aria-pressed="${k === nr}"><b class="y">${k < 0 ? "–" : k + 1 + "."}</b><span>${kuerzel(p.pos)} ${sicher(p.n)}</span><i class="y" title="Stärke heute">${alsStaerke(effektiveStaerke(p, ""))}</i>${faehigkeitszeile(p)}</button>`;
@@ -18045,7 +18089,7 @@ __(_)______(_)___(_)_(_)__
     const alles = AUFGABEN.every((art) => !x.standards?.[art]), co = mitarbeiterAuf(h, "co") ? "Co-Trainer" : "Zeugwart";
     return `<div class="box standards"><h2>Standards</h2><p class="dim">Der Erste tritt an. Fehlt er, springt der Zweite ein.</p>${AUFGABEN.map(
       (art) => {
-        const keiner = !schuetzen(x, art).some((id) => feldspieler(x).some((p) => p.id === id)), ersatz = keiner && schuetzeFuer(x, art);
+        const keiner = !schuetzen2(x, art).some((id) => feldspieler(x).some((p) => p.id === id)), ersatz = keiner && schuetzeFuer(x, art);
         return `<p>${standards_default[art].name} <small class="dim">${x.standards?.[art] ? "selbst gewählt" : `<span class="fest">vom ${co}</span>`}</small></p><div class="paar">${platzknopf(x, art, 0)}${platzknopf(x, art, 1)}</div>${ersatz ? `<p class="r">Beide fehlen. Dann tritt ${sicher(ersatz.n)} an.</p>` : ""}${zustand.standard?.art === art ? auswahl(x, zustand.standard) : ""}`;
       }
     ).join("")}<button data-a="stdauto" class="breit ${alles ? "on" : ""}">Automatisch</button><p class="dim erklaerung">${co === "Co-Trainer" ? "Automatisch entscheidet der Co-Trainer, jede Woche neu. Je mehr Sterne er hat, desto öfter findet er den Besten. Unfehlbar ist keiner." : "Ohne Co-Trainer schlägt der Zeugwart jemanden vor, jede Woche neu. Er liegt oft daneben."}</p></div>`;
@@ -18635,11 +18679,11 @@ __(_)______(_)___(_)_(_)__
   }
   var vorsprung3 = (g, i) => zustand.partie.sc[g][i] - zustand.partie.sc[g][1 - i];
   function noten(g) {
-    const { d, end } = zustand.partie, m = d[g], duell = m.s.every((x) => x.hu), zeile4 = ({ p, note, raus }) => `<li class="${raus ? "dim" : ""}">${kuerzel(p.pos)}<span>${sicher(p.n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`, blaetter = m.s.map((x, i) => notenblatt(gezeigt(x), vorsprung3(g, i)));
+    const { d, end } = zustand.partie, m = d[g], duell = m.s.every((x) => x.hu), blaetter = m.s.map((x, i) => notenblatt(gezeigt(x), vorsprung3(g, i)));
     if (!blaetter.some((b) => b.length)) return `<p class="dim noten">${noten_default.warten}</p>`;
     const held = end && spielerDesSpiels(m), kasten2 = (x, i) => {
       const ganz = x.hu && (end || !duell), blatt2 = ganz ? blaetter[i] : [bester(blaetter[i])].filter(Boolean);
-      return blatt2.length ? `<h3>${ganz ? "Noten" : "Bester"}, ${sicher(x.c.s)}</h3><ul>${blatt2.map(zeile4).join("")}</ul>` : "";
+      return blatt2.length ? notenliste(`${ganz ? "Noten" : "Bester"}, ${x.c.s}`, blatt2.map(alsZeile)) : "";
     }, folge = m.s[0].hu ? [0, 1] : [1, 0];
     return `<div class="noten">${held ? `<p>Spieler des Spiels: <span class="y">${sicher(held.p.n)}</span></p>` : ""}${folge.map((i) => kasten2(m.s[i], i)).join("")}</div>`;
   }

@@ -486,6 +486,25 @@ p .me {
 .spiel .aus {
   text-align: right;
 }
+/* Ein Tipp klappt Tore und Noten auf */
+button.spiel {
+  width: 100%;
+  background: none;
+  text-align: left;
+}
+.spiel .klapp {
+  color: var(--cyan);
+}
+.spiel[aria-expanded="true"] {
+  border-bottom: 0;
+}
+.spieldetails {
+  padding: 4px 0 12px;
+  border-bottom: 2px solid var(--dim);
+}
+.spieldetails .noten {
+  margin-top: 0;
+}
 .spiel.offen > :not(.me) {
   opacity: 0.65;
 }
@@ -791,10 +810,10 @@ p .me {
   grid-template-columns: 28px minmax(0, 1fr) 42px 26px 16px 38px;
   column-gap: 4px;
 }
-.pl.mit.spiel {
+.pl.mit.benotet {
   grid-template-columns: 28px minmax(0, 1fr) 36px 28px 16px 38px;
 }
-.pl.spiel .note {
+.pl.benotet .note {
   text-align: left;
 }
 #sz {
@@ -1080,6 +1099,9 @@ p .me {
 }
 .noten i {
   font-style: normal;
+}
+.noten p + h3 {
+  margin-top: 8px;
 }
 #tick p {
   padding: 2px 6px;

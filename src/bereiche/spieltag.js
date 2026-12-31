@@ -18,7 +18,7 @@ import {
   systemwahl,
   sicher,
   spieluebersicht,
-  notenfeld,
+  notenliste,
   taktikwahl,
   zeilentext,
 } from "../oberflaeche/bausteine.js";
@@ -52,7 +52,7 @@ import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
-import { bester, meldeAusfall, merkeNotenstand, noteVon, notenblatt, spielerDesSpiels, zeigeNoten } from "../kern/noten.js";
+import { alsZeile, bester, meldeAusfall, merkeNotenstand, noteVon, notenblatt, spielerDesSpiels, zeigeNoten } from "../kern/noten.js";
 import { schlussminute, setzeNachspielzeit, spieleNach } from "../kern/nachspielzeit.js";
 import { VERLAENGERUNG, spielminute, zusatzminute } from "../kern/spielzeit.js";
 import { ordneTabellenseite, speicher, zustand } from "../oberflaeche/zustand.js";
@@ -848,14 +848,13 @@ function noten(g) {
   const { d, end } = zustand.partie,
     m = d[g],
     duell = m.s.every((x) => x.hu),
-    zeile = ({ p, note, raus }) => `<li class="${raus ? "dim" : ""}">${kuerzel(p.pos)}<span>${sicher(p.n)}${raus ? " <small>raus</small>" : ""}</span>${notenfeld(note)}</li>`,
     blaetter = m.s.map((x, i) => notenblatt(gezeigt(x), vorsprung(g, i)));
   if (!blaetter.some((b) => b.length)) return `<p class="dim noten">${NOTEN.warten}</p>`;
   const held = end && spielerDesSpiels(m),
     kasten = (x, i) => {
       const ganz = x.hu && (end || !duell),
         blatt = ganz ? blaetter[i] : [bester(blaetter[i])].filter(Boolean);
-      return blatt.length ? `<h3>${ganz ? "Noten" : "Bester"}, ${sicher(x.c.s)}</h3><ul>${blatt.map(zeile).join("")}</ul>` : "";
+      return blatt.length ? notenliste(`${ganz ? "Noten" : "Bester"}, ${x.c.s}`, blatt.map(alsZeile)) : "";
     },
     folge = m.s[0].hu ? [0, 1] : [1, 0];
   return `<div class="noten">${held ? `<p>Spieler des Spiels: <span class="y">${sicher(held.p.n)}</span></p>` : ""}${folge.map((i) => kasten(m.s[i], i)).join("")}</div>`;

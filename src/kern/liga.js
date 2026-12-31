@@ -265,6 +265,7 @@ export function neueSaison(S) {
   S.vor = rueckblick(S);
   archiv.push(packeSaison(S, S.vor));
   delete S.besuch;
+  delete S.noten;
   delete S.auslandspokal;
   delete S.rauf;
   delete S.feiern;

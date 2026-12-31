@@ -14,7 +14,11 @@ globalThis.scrollTo = () => {};
 globalThis.setTimeout = () => 1;
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
   { aktionen, anpfiff, naechsterSchritt, zeichneSpieltag } = await import("../src/bereiche/spieltag.js"),
-  { neuesSpiel } = await import("../src/kern/liga.js"),
+  { ansicht: tabelle, aktionen: tabellenaktionen } = await import("../src/bereiche/tabelle.js"),
+  { neueSaison, neuesSpiel, spieleHintergrund } = await import("../src/kern/liga.js"),
+  { spielePokaleDurch } = await import("../src/kern/europa.js"),
+  { beendeteSaison } = await import("../src/kern/archiv.js"),
+  { saisonspiele } = await import("../src/kern/saisonspiele.js"),
   { entpackePartie, packePartie } = await import("../src/kern/unterbrechung.js");
 
 function starte(manager = [{ n: "Anna", club: 0 }]) {
@@ -104,9 +108,22 @@ test("Statistik und Trainerbank zeigen die eigene Elf, vom Gegner nur den Besten
   assert.match(app.innerHTML, /Spieler des Spiels/);
   const { p } = spielerDesSpiels(P.d[g]);
   aktionen.fin();
-  const { noten } = zustand.spiel.hum[0].bericht;
-  assert.equal(noten.held.n, p.n);
-  assert.ok(noten.elf.length >= 9 && noten.elf.every(([n, note]) => n && note >= 1 && note <= 6));
+  const S = zustand.spiel;
+  assert.equal(S.hum[0].bericht.held.n, p.n);
+  const [spiel] = saisonspiele(S, 0).filter((q) => q.noten);
+  assert.ok(spiel.noten.e.flat().filter(Boolean).length >= 9);
+  Object.assign(zustand, { wettbewerb: "spiele", spieldetails: null });
+  assert.ok(!tabelle().includes("spieldetails\">"));
+  tabellenaktionen.spieldetails(spiel.name);
+  assert.match(tabelle(), /class="spieldetails">[^]*Spieler des Spiels[^]*class="note /);
+  tabellenaktionen.spieldetails(spiel.name);
+  assert.equal(zustand.spieldetails, null);
+  /* Auch in späteren Jahren */
+  while (S.ligen[0].res.length < 34) for (const l of S.ligen) if (l.res.length < 34) spieleHintergrund(S, l);
+  spielePokaleDurch(S);
+  neueSaison(S);
+  assert.equal(S.noten, undefined);
+  assert.deepEqual(saisonspiele(beendeteSaison(S, 1), 0).find((q) => q.name === spiel.name).noten, spiel.noten);
   zustand.nebenan = "ticker";
 });
 
@@ -151,6 +168,6 @@ test("Spiele ohne Tagesform aus älteren Versionen laufen weiter und bekommen sp
   assert.equal(spielerDesSpiels(m), null);
   bis(Q, () => Q.end);
   assert.ok(bester(notenblatt(m.s[0], 0)));
-  vergibNoten(m);
-  assert.ok(m.noten.held.spruch);
+  vergibNoten(S, m);
+  assert.ok(m.noten.spruch);
 });

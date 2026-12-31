@@ -75,7 +75,8 @@ Das Notenpaket:
 - **Schulnoten im Spiel:** Nach einer Viertelstunde bekommt jeder eine Note von 1 bis 6, auch halbe. Tore, Vorlagen, Paraden, Patzer, Karten und müde Beine zählen mit. Manchmal ist eine schlechte Note auch nur Pech
 - Auf der **Trainerbank** steht die Note neben dem Namen, unter **Statistik** deine ganze Elf und vom Gegner der Beste. Spielen zwei Manager gegeneinander, ist dort bis zum Abpfiff nur der Beste jeder Mannschaft zu sehen
 - **Co-Trainer:** Steht jemand völlig neben sich, sagt er manchmal Bescheid
-- **Spieler des Spiels:** Nach dem Abpfiff steht er im Ticker und mit allen Noten im „Abstauber“
+- **Spieler des Spiels:** Nach dem Abpfiff steht er im Ticker und im „Abstauber“
+- **Noten zum Nachschlagen:** Unter „Stats“, „Spiele“ klappt ein Tipp auf ein Spiel Torschützen und Noten auf, auch noch Jahre später
 
 Laufende Spielstände gehen weiter. Wer mitten im Spiel war, bekommt seine Noten etwas später.
 

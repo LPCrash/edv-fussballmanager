@@ -142,7 +142,7 @@ function urteile(S, h, tb, letzter) {
 
 /** Bucht nach dem Abpfiff Ergebnisse, Geld, Erholung und Stimmung. */
 export function schliesseSpieltagAb(S, day) {
-  day.forEach(vergibNoten);
+  for (const m of day) vergibNoten(S, m);
   for (const l of S.ligen) {
     const partien = day.filter((m) => m.wb === l.id);
     if (partien.length) l.res.push(partien.map((m) => [...m.g]));
@@ -283,7 +283,7 @@ function meldePokalsieger(S, sieger) {
 
 /** Bucht einen Pokalabend: Einnahmen, Prämien, Stimmung, müde Beine. */
 export function schliesseEuropawocheAb(S, d) {
-  d.forEach(vergibNoten);
+  for (const m of d) vergibNoten(S, m);
   const runden = Object.fromEntries(d.map((m) => [m.wb, S.eu[m.wb].runden.length - 1])),
     beteiligt = d.flatMap((m) => m.s.map((x) => x.c)),
     sieger = trageEuropaEin(S, d);

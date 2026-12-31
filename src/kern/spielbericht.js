@@ -14,6 +14,9 @@ function schuetzen(m, i) {
     .join(", ");
 }
 
+/** Die Torschützen beider Seiten als Text. */
+export const torschuetzen = (m) => [0, 1].map((i) => schuetzen(m, i));
+
 /** Alles, was die Zeitung von der Partie `m` druckt, ohne Verweise auf Vereine: Der Manager kann bis
     dahin entlassen sein, und Dorfvereine gibt es nur im Testspiel. `anlass` steht über dem Ergebnis, `i` ist
     die Seite des Managers. */
@@ -24,7 +27,7 @@ export const spielbericht = (m, anlass, i) => ({
   /** Fehlt bei Testspielen */
   zu: m.zu,
   zusatz: m.elf ? `${m.elf.join(":")} n.E.` : m.nv ? "n.V." : "",
-  tore: [0, 1].map((seite) => schuetzen(m, seite)),
-  /** Spieler des Spiels und die Noten der eigenen Elf, fehlt bei Testspielen */
-  noten: m.noten && { held: m.noten.held, elf: m.noten.elf[i] },
+  tore: torschuetzen(m),
+  /** Spieler des Spiels, mit Verein nur, wenn er vom Gegner kommt. Fehlt bei Testspielen */
+  held: m.noten && { ...m.noten, s: m.noten.seite === i ? "" : m.s[m.noten.seite].c.s },
 });

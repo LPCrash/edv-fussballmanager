@@ -6,6 +6,8 @@ import { begrenze, zufall } from "./helfer.js";
 import { blickDesCoTrainers, mitarbeiterAuf } from "./mitarbeiter.js";
 import { spielerVon } from "./spieler.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
+import { torschuetzen } from "./spielbericht.js";
+import { besuchsname } from "./zuschauer.js";
 
 /** Größter Ausschlag der Tagesform in Punkten Stärke, meistens ist es viel weniger. Diven schwanken stärker. */
 const AUSSCHLAG = 0.9,
@@ -96,6 +98,9 @@ export const notenblatt = (x, d) =>
     .map((z) => ({ ...z, roh: rohnote(x, z.p, d), note: noteVon(x, z.p, d) }))
     .filter((z) => z.note != null);
 
+/** Zum Speichern und Anzeigen: [Position, Name, Note, 1 für Ausgewechselte]. */
+export const alsZeile = ({ p, note, raus }) => [p.pos, p.n, note, ...(raus ? [1] : [])];
+
 export const bester = (blatt) => blatt.reduce((a, b) => (!a || b.roh < a.roh ? b : a), null);
 
 /** Der Spieler des Spiels aus beiden Mannschaften: { p, note, seite }, null ohne Noten. */
@@ -104,8 +109,10 @@ export function spielerDesSpiels(m, [a, b] = m.g) {
   return bester(beste);
 }
 
-/** Nach dem Abpfiff, solange noch alle müde sind: `m.noten` für die Zeitung. */
-export function vergibNoten(m) {
+/** Nach dem Abpfiff, solange noch alle müde sind: `m.noten` für die Zeitung und unter demselben Namen wie in
+    `S.besuch` ein Eintrag in `S.noten` für die Saisonspiele: { t: Tore je Seite, h: [Name, Seite, Note] des
+    Besten, e: Noten je Seite, 0 für Mannschaften ohne Manager }. */
+export function vergibNoten(S, m) {
   if (!m.s.some((x) => x.hu)) return;
   m.s.forEach(zeigeNoten);
   const held = spielerDesSpiels(m);
@@ -113,9 +120,11 @@ export function vergibNoten(m) {
   const { p, note, seite } = held,
     tore = m.sc.filter(([, i, n]) => i === seite && n === p.n).length,
     sorte = p.pos === "T" ? "torwart" : tore > 1 ? "torjaeger" : tore ? "torschuetze" : p.pos === "A" ? "abwehr" : "sonst";
-  m.noten = {
-    elf: m.s.map((x, i) => notenblatt(x, m.g[i] - m.g[1 - i]).map((z) => [z.p.n, z.note])),
-    held: { n: p.n, s: m.s[seite].c.s, note, spruch: waehleFrisch(NOTEN.held[sorte]) },
+  m.noten = { n: p.n, seite, note, spruch: waehleFrisch(NOTEN.held[sorte]) };
+  (S.noten ??= {})[besuchsname(m.wb, m.s[0].ci, m.s[1].ci)] = {
+    t: torschuetzen(m),
+    h: [p.n, seite, note],
+    e: m.s.map((x, i) => (x.hu ? notenblatt(x, m.g[i] - m.g[1 - i]).map(alsZeile) : 0)),
   };
 }
 

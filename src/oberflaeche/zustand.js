@@ -21,6 +21,8 @@ export const zustand = {
   tabellenteil: "tabelle",
   /** Reiter „Spiele“: Nummer des Managers, null für den, der gerade dran ist */
   spielplan: null,
+  /** Aufgeklapptes Spiel dort, null wenn alles zu ist */
+  spieldetails: null,
   /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
   hilfe: false,
   /** Von Hand auf- und zugeklappte Pokalrunden */
@@ -68,6 +70,7 @@ export function ordneTabellenseite() {
     spieltag: null,
     tabellenteil: "tabelle",
     spielplan: null,
+    spieldetails: null,
     hilfe: false,
     runden: {},
   });

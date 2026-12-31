@@ -10,7 +10,7 @@ import { besuchstext } from "../kern/zuschauer.js";
 import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
-import { spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { alsNote, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
 /** Pokale ohne die Runden, die noch in der Lostrommel liegen. Die stehen in `verdeckt`, für Termine ohne Gegner. */
@@ -39,6 +39,7 @@ function gezeigteSaison() {
       ligen: S.ligen,
       eu: gezogenePokale(S),
       besuch: S.besuch,
+      noten: S.noten,
       hum,
       davor: S.vor,
     };
@@ -439,11 +440,25 @@ function ansichtPokal(k) {
 const AUSGANG = { S: ["g", "Sieg"], U: ["y", "Remis"], N: ["r", "Niederlage"] },
   ORT = { H: "Heimspiel", A: "Auswärtsspiel", F: "Finale auf neutralem Platz" };
 
-/** Ein Spiel in zwei Zeilen: Datum und Wettbewerb, darunter Ort, Gegner und Ergebnis. */
-function spielzeile(s) {
-  const [farbe, wort] = AUSGANG[s.ausgang] || ["", ""];
-  return `<div class="spiel ${s.erg ? "" : "offen"}"><small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b>${s.besuch ? `<small class="besuch">Zuschauer: ${besuchstext(...s.besuch)}</small>` : ""}</div>`;
+/** Aufgeklapptes Spiel: Torschützen, Spieler des Spiels und die Noten der eigenen Elf. */
+function spieldetails({ name, noten: { t, h, e } }, club) {
+  const vereine = name.split(".").slice(1).map(Number),
+    kurz = (i) => zustand.spiel.clubs[vereine[i]].s,
+    tore = t.filter(Boolean).map(sicher).join(" – "),
+    seite = vereine.indexOf(club);
+  return `<div class="spieldetails"><div class="noten">${tore ? `<p>Tore: ${tore}</p>` : ""}<p>Spieler des Spiels: <span class="y">${sicher(h[0])}</span> (${sicher(kurz(h[1]))}), Note ${alsNote(h[2])}</p>${e[seite] ? notenliste(`Noten, ${kurz(seite)}`, e[seite]) : ""}</div></div>`;
 }
+
+/** Ein Spiel in zwei Zeilen: Datum und Wettbewerb, darunter Ort, Gegner und Ergebnis. Gibt es Noten, klappt ein
+    Tipp sie auf. */
+function spielzeile(s) {
+  const [farbe, wort] = AUSGANG[s.ausgang] || ["", ""],
+    offen = zustand.spieldetails === s.name,
+    [auf, zu] = s.noten ? [`<button data-a="spieldetails" data-v="${s.name}" aria-expanded="${offen}" class="spiel">`, "</button>"] : [`<div class="spiel ${s.erg ? "" : "offen"}">`, "</div>"];
+  return `${auf}<small><span>${s.datum}</span> <span class="${POKALE[s.wb] ? "c" : ""}">${s.titel}</span></small><i title="${ORT[s.ort] || "Heimrecht wird ausgelost"}">${s.ort}</i>${s.gegner == null ? '<span class="dim">Gegner wird ausgelost</span>' : vereinsname(s.gegner, "s")}<b class="${farbe}">${s.erg ? s.erg.join(":") : "–:–"}${s.zusatz ? ` <small>${s.zusatz}</small>` : ""}</b><b class="aus ${farbe}" title="${wort}">${s.ausgang || ""}</b>${s.besuch || s.noten ? `<small class="besuch"><span>${s.besuch ? `Zuschauer: ${besuchstext(...s.besuch)}` : ""}</span>${s.noten ? `<span class="klapp">Noten ${offen ? "▲" : "▼"}</span>` : ""}</small>` : ""}${zu}${s.noten && offen ? spieldetails(s, gezeigterVerein()) : ""}`;
+}
+
+const gezeigterVerein = () => blatt.hum?.[gezeigterManager()]?.[0];
 
 function ansichtSpiele() {
   const S = zustand.spiel,
@@ -457,14 +472,14 @@ function ansichtSpiele() {
             )
             .join("")}</div>`
         : "",
-    club = blatt.hum?.[nr]?.[0],
+    club = gezeigterVerein(),
     kopf = `${wahl}${zeitwahl()}`;
   if (club == null) return `${kopf}<p>Da warst du noch gar nicht im Amt. Der Kaffee war trotzdem schon kalt.</p>`;
   if (!blatt.ligen) return `${kopf}<p>Die einzelnen Spiele dieser Saison sind nicht erhalten.</p>`;
   const spiele = saisonspiele(blatt, club),
     gespielt = spiele.filter((s) => s.erg),
     offen = spiele.filter((s) => !s.erg);
-  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
+  return `${kopf}<p>${vereinsname(club, "n")}</p>${gespielt.map(spielzeile).join("") || '<p class="dim unten">Noch kein Pflichtspiel. Alle sind ungeschlagen.</p>'}${offen.length ? `<h2 class="unten">Kommende Spiele</h2>${offen.map(spielzeile).join("")}` : ""}<p class="dim unten">H: zu Hause, A: auswärts, F: Finale auf neutralem Platz. Ergebnisse immer Heim:Gast. S, U und N dahinter heißen Sieg, Unentschieden, Niederlage.${gespielt.some((s) => s.besuch) ? " Hinter den Zuschauern steht, wie voll das Stadion war." : ""}${gespielt.some((s) => s.noten) ? " Ein Tipp auf ein Spiel zeigt Tore und Noten." : ""}${blatt.laufend ? " Wer im Pokal weiterkommt, findet hier gleich die nächste Runde, den Gegner nach der Auslosung." : ""}</p>`;
 }
 
 /* ---------- Ehrentafel ---------- */
@@ -517,6 +532,7 @@ export const aktionen = {
   },
   saisonwahl(v) {
     zustand.saison = +v === zustand.spiel.season ? null : +v;
+    zustand.spieldetails = null;
     zustand.runden = {};
   },
   tagwahl(v) {
@@ -524,6 +540,10 @@ export const aktionen = {
   },
   spielplan(v) {
     zustand.spielplan = +v;
+    zustand.spieldetails = null;
+  },
+  spieldetails(v) {
+    zustand.spieldetails = zustand.spieldetails === v ? null : v;
   },
   teil(v) {
     zustand.tabellenteil = v;

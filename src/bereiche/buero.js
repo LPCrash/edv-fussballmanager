@@ -195,8 +195,8 @@ function ergebniskasten(b) {
     streifen = (i) => `<i style="${trikotfarben(farben[i])}"></i>`,
     name = (i) => `<span>${trennbar(b.s[i].s)}</span>`,
     tore = b.tore.filter(Boolean).map(sicher).join(" – "),
-    { held, elf } = b.noten || {};
-  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)} (${sicher(held.s)}), Note ${alsNote(held.note)}. ${held.spruch}</p><p>Noten: ${elf.map(([n, note]) => `<span class="fest">${sicher(n)} (${alsNote(note)})</span>`).join(", ")}</p>` : ""}</div>`;
+    { held } = b;
+  return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)}${held.s ? ` (${sicher(held.s)})` : ""}, Note ${alsNote(held.note)}. ${held.spruch}</p>` : ""}</div>`;
 }
 
 /** Der Präsident hat den Manager einbestellt: Punkte versprechen oder aussitzen. */
