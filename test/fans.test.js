@@ -132,6 +132,8 @@ test("Büro zeigt Stufen und Gründe, aber keine Prozente für Fans und Vorstand
   const S = (zustand.spiel = spiel(0)),
     c = S.clubs[0];
   c.price = 25;
+  /* Über teure Karten murrt die Kurve nur nach Heimspielen */
+  for (const partien of S.ligen.map((l) => l.fx[0])) for (const p of partien) if (p[1] === 0) p.reverse();
   schliesseSpieltagAb(S, starteSpieltag(S));
   S.phase = "office";
   S.europawoche = false;
