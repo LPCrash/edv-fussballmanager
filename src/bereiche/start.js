@@ -113,6 +113,7 @@ export const aktionen = {
     setzeSpiel(zustand.gespeichert[+v]);
     beginne();
     if (zustand.spiel.phase === "match") zustand.spiel.phase = "office";
+    if (zustand.spiel.hum[zustand.spiel.turn]?.trainiert) zustand.reiter = "team";
   },
   sumb(v) {
     zustand.umbau = { art: "name", platz: +v, name: standname(zustand.gespeichert[+v]) };

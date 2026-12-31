@@ -21,6 +21,7 @@ export function uebernimmVerein(S, h, neu) {
   h.buch.ab++;
   delete h.vorbuch;
   delete h.geuebt;
+  delete h.trainiert;
   delete h.chef;
   h.bill = null;
 }

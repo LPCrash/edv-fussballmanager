@@ -17183,6 +17183,7 @@ button.breit {
     h.buch.ab++;
     delete h.vorbuch;
     delete h.geuebt;
+    delete h.trainiert;
     delete h.chef;
     h.bill = null;
   }
@@ -17333,13 +17334,34 @@ button.breit {
       p.fit = begrenze(p.fit + 13, 30, 100);
     }
   }
+  var kraftDerWoche = (S) => S.europawoche ? POKALWOCHE : 1;
+  function trainiereManager(S, h) {
+    const c = S.clubs[h.club], kraft = kraftDerWoche(S);
+    trainiere(c, c.tr, kraft);
+    h.geuebt = uebeFaehigkeiten(c, c.tr, kraft);
+  }
+  var fitness2 = (c) => Math.round(c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length);
+  function trainiereJetzt(S, h) {
+    if (h.trainiert || S.vorb) return;
+    const c = S.clubs[h.club];
+    ergaenzeElf(c, naechstesKonto(S, h.club));
+    const fit = fitness2(c), elf2 = elfStaerke(c), staerke2 = new Map(c.pl.map((p) => [p.id, p.s]));
+    trainiereManager(S, h);
+    h.trainiert = {
+      t: c.tr,
+      fit: [fit, fitness2(c)],
+      elf: [elf2, elfStaerke(c)],
+      besser: c.pl.filter((p) => p.s > staerke2.get(p.id)).map((p) => p.n)
+    };
+  }
   function trainiereVorDemSpiel(S) {
-    const kraft = S.europawoche ? POKALWOCHE : 1, manager = (i2) => S.hum.find((h) => h.club === i2), dran = S.europawoche ? pokalpartien(S).filter((p) => manager(p.h) || manager(p.a)).flatMap((p) => [p.h, p.a]) : deutscheVereine(S);
+    const manager = (i2) => S.hum.find((h) => h.club === i2), dran = S.europawoche ? pokalpartien(S).filter((p) => manager(p.h) || manager(p.a)).flatMap((p) => [p.h, p.a]) : deutscheVereine(S);
     for (const i2 of dran) {
       const c = S.clubs[i2], h = manager(i2);
-      trainiere(c, h ? c.tr : trainingDesComputers(c, c.tac.f), kraft);
-      if (h) h.geuebt = uebeFaehigkeiten(c, c.tr, kraft);
+      if (!h) trainiere(c, trainingDesComputers(c, c.tac.f), kraftDerWoche(S));
+      else if (!h.trainiert) trainiereManager(S, h);
     }
+    for (const h of S.hum) delete h.trainiert;
   }
 
   // src/kern/vorbereitung.js
@@ -17417,9 +17439,9 @@ button.breit {
     }
     return m;
   }
-  var fitness2 = (c) => Math.round(c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length);
+  var fitness3 = (c) => Math.round(c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length);
   function wocheEinesManagers(S, h) {
-    const c = S.clubs[h.club], art = h.test.wahl, t = testspiele_default.arten[art], f = c.tac.f, vor = { eing: eingespieltheit(c), fit: fitness2(c) }, geuebt = (trainiere(c, c.tr), uebeFaehigkeiten(c, c.tr)), m = art === "frei" ? null : spieleTest(S, h, art), d = m ? m.g[0] - m.g[1] : 0, geld = m ? Math.max(5, Math.round(t.geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5) : 0, neuVerletzt = c.pl.filter((p) => p.nu).map((p) => p.n);
+    const c = S.clubs[h.club], art = h.test.wahl, t = testspiele_default.arten[art], f = c.tac.f, vor = { eing: eingespieltheit(c), fit: fitness3(c) }, geuebt = (trainiere(c, c.tr), uebeFaehigkeiten(c, c.tr)), m = art === "frei" ? null : spieleTest(S, h, art), d = m ? m.g[0] - m.g[1] : 0, geld = m ? Math.max(5, Math.round(t.geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5) : 0, neuVerletzt = c.pl.filter((p) => p.nu).map((p) => p.n);
     for (let i2 = 0; i2 < t.lernen; i2++) uebeImSpiel(c, f);
     vergissTraining(c);
     erhole(c);
@@ -17447,7 +17469,7 @@ button.breit {
       verletzt: neuVerletzt,
       f,
       eing: [vor.eing, eingespieltheit(c)].map(Math.round),
-      fit: [vor.fit, fitness2(c)]
+      fit: [vor.fit, fitness3(c)]
     };
     h.bericht = m && spielbericht(m, "Testspiel");
     h.news = [schlagzeile(c, h.testergebnis, art, d, istWinter(S)), ...versorgt, ...zurueck, ...geuebt];
@@ -19661,16 +19683,17 @@ __(_)______(_)___(_)_(_)__
       const t = ereignistexte(zustand.spiel, h), betrag2 = (v) => v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "";
       ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag2(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
     }
+    const fertig2 = !!h.trainiert;
     return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news.slice(1).map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`).join("")}<button data-a="tab" data-v="tab">Mehr unter Stats ►</button></div>
  ${speicherhinweis()}${chefwarnung(h, c)}${!c.sp && h.angebote ? `<div class="box"><h2>Trikotsponsor wählen</h2><p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. T steht für Tausend Mark.</p>${h.angebote.map(
       (v, i2) => `<button data-a="spon" data-v="${i2}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`
     ).join("")}</div>` : ""}${h.banden ? `<div class="box"><h2>Werbebanden frei</h2><p style="margin-bottom:8px">Wer darf in der ${halbserie(zustand.spiel)} an den Spielfeldrand?</p><button data-a="tab" data-v="geld" style="width:100%">Angebote ansehen</button></div>` : ""}${kaderluecke()}${jugend()}${ev}${hinweis()}</div>
  <div><div class="box">${zustand.spiel.vorb ? testspielwahl() : `<h2>Nächstes Spiel</h2>${naechstesSpiel()}${scoutbericht(h)}`}</div>
  <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
-      ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`
+      ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px" ${fertig2 ? "disabled" : ""}>${t.name}</button>`
     ).join(
       ""
-    )}</div><p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${einstellungen(h)}<div class="box">${spielstandwahl()}</div></div></div>`;
+    )}</div>${fertig2 ? `<p class="g" style="margin-top:8px">Für dieses Spiel ist trainiert. Die Leibchen hängen schon auf der Leine.</p>` : ""}<p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fertig2 ? "" : geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${einstellungen(h)}<div class="box">${spielstandwahl()}</div></div></div>`;
   }
   var aktionen3 = {
     geraeumt() {
@@ -19718,7 +19741,7 @@ __(_)______(_)___(_)_(_)__
       aktuellerManager().bankseite = v;
     },
     train(v) {
-      aktuellerVerein().tr = v;
+      if (!aktuellerManager().trainiert) aktuellerVerein().tr = v;
     }
   };
 
@@ -21143,6 +21166,7 @@ __(_)______(_)___(_)_(_)__
       setzeSpiel(zustand.gespeichert[+v]);
       beginne2();
       if (zustand.spiel.phase === "match") zustand.spiel.phase = "office";
+      if (zustand.spiel.hum[zustand.spiel.turn]?.trainiert) zustand.reiter = "team";
     },
     sumb(v) {
       zustand.umbau = { art: "name", platz: +v, name: standname(zustand.gespeichert[+v]) };
@@ -21217,11 +21241,18 @@ __(_)______(_)___(_)_(_)__
 
   // src/bereiche/team.js
   var konto = () => naechstesKonto(zustand.spiel, aktuellerManager().club);
+  var MUEDE4 = 65;
+  function trainingsbericht(h, c) {
+    const e = h.trainiert;
+    if (!e) return "";
+    const wandel = (name, [vor, nach], einheit = "") => vor === nach ? "" : `<p>${name}: <span class="fest">${vor} → <span class="y">${nach}${einheit}</span></span></p>`, muede = c.pl.filter((p) => c.xi.includes(p.id) && p.fit < MUEDE4).map((p) => sicher(p.n));
+    return `<div class="box"><h2>Nach dem Training</h2><p><span class="g">${training_default[e.t].name}:</span> ${training_default[e.t].wirkung}.</p>${wandel("Fitness im Schnitt", e.fit, " %")}${wandel("Stärke deiner Elf", e.elf)}${e.besser.length ? `<p>Stärker geworden: <span class="y">${e.besser.map(sicher).join(", ")}</span></p>` : ""}${(h.geuebt || []).map((t) => `<p>${sicher(t)}</p>`).join("")}${muede.length ? `<p>Müde Beine in der Elf: <span class="r">${muede.join(", ")}</span></p>` : '<p class="dim">Müde Beine hat in dieser Elf niemand.</p>'}</div>`;
+  }
   function ansicht6() {
     const c = aktuellerVerein(), sl = positionenIn(c.tac.f), notiz = scoutbericht(aktuellerManager());
     ergaenzeElf(c, konto());
     const bank = c.pl.filter((p) => !c.xi.includes(p.id));
-    return `<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}<p class="dim erklaerung">Was nicht geübt wird, rostet ein.</p>${taktikwahl(c.tac)}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
+    return `${trainingsbericht(aktuellerManager(), c)}<div class="box"><h2>Taktik</h2><p>Spielsystem und wie gut es sitzt</p>${systemwahl(c.tac.f, (f) => eingespieltheit(c, f))}<p class="dim erklaerung">Was nicht geübt wird, rostet ein.</p>${taktikwahl(c.tac)}${notiz ? `<div style="margin-bottom:10px">${notiz}</div>` : ""}<button data-a="auto" style="width:100%">Beste Elf aufstellen (jetzt ${elfStaerke(c)})</button></div>
  <p style="margin-top:12px" class="y">${tauschhinweis(c.xi, sl, c, bank) || "Zwei Spieler antippen, um sie zu tauschen."}</p>${aufstellungsliste(
       c.xi,
       sl,
@@ -21644,6 +21675,13 @@ __(_)______(_)___(_)_(_)__
   function ansichtUebergabe() {
     return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
   }
+  function weiterknopf() {
+    const S = zustand.spiel, danach = naechsterDran(S, S.turn + 1);
+    if (!S.vorb && !aktuellerManager().trainiert)
+      return `<button class="go" data-a="trainieren">Trainieren: ${training_default[aktuellerVerein().tr].name}</button>`;
+    const ziel = S.vorb ? "Woche abschließen" : !S.europawoche ? "Zum Spieltag" : istFinalwoche(S, aktuellerManager().club) ? "Zum Endspiel" : istDeutschePokalwoche(S) ? `Zum ${pokale_default.P.name}` : "Zum Europapokal";
+    return `<button class="go" data-a="done">${danach < 0 ? ziel : "Fertig, weiter an " + sicher(S.hum[danach].n)}</button>`;
+  }
   function zeichne(keep) {
     const y = scrollY;
     let h;
@@ -21658,10 +21696,7 @@ __(_)______(_)___(_)_(_)__
     else if (zustand.spiel.hum.length > 1 && !zustand.bereit) h = ansichtUebergabe();
     else {
       planeGegner(zustand.spiel);
-      const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
-      h = kopfzeile() + BEREICHE[zustand.reiter].ansicht() + fussleiste(
-        `<button class="go" data-a="done">${danach < 0 ? zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? istFinalwoche(zustand.spiel, aktuellerManager().club) ? "Zum Endspiel" : istDeutschePokalwoche(zustand.spiel) ? `Zum ${pokale_default.P.name}` : "Zum Europapokal" : "Zum Spieltag" : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`
-      );
+      h = kopfzeile() + BEREICHE[zustand.reiter].ansicht() + fussleiste(weiterknopf());
     }
     app.innerHTML = h;
     maleTitelbild();
@@ -21683,7 +21718,11 @@ __(_)______(_)___(_)_(_)__
     },
     ready() {
       zustand.bereit = true;
-      zustand.reiter = "buero";
+      zustand.reiter = aktuellerManager().trainiert ? "team" : "buero";
+    },
+    trainieren() {
+      trainiereJetzt(zustand.spiel, aktuellerManager());
+      aktionen13.tab("team");
     },
     done() {
       neueMarktseite();

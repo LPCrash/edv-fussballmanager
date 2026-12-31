@@ -11,13 +11,14 @@ import { ansicht as team } from "../bereiche/team.js";
 import { ansichtEndspiele, ansichtErgebnis, ansichtTestspiele } from "../bereiche/saison.js";
 import { ansichtSaisonende } from "../bereiche/saisonende.js";
 import { zeigeFeier } from "../bereiche/siegerehrung.js";
-import { POKALE } from "../datenbank/index.js";
+import { POKALE, TRAINING } from "../datenbank/index.js";
 import { ansicht as auslosung } from "../bereiche/auslosung.js";
 import { SPIELTAGE } from "../kern/liga.js";
 import { heute } from "../kern/kalender.js";
 import { planeGegner } from "../kern/beobachtung.js";
 import { istDeutschePokalwoche, istFinalwoche, naechsterDran, offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
 import { waehleSponsor } from "../kern/finanzen.js";
+import { trainiereJetzt } from "../kern/training.js";
 import { WOCHEN, istWinter, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
 import { maleTitelbild } from "./titelbild.js";
 
@@ -46,6 +47,25 @@ export function ansichtUebergabe() {
   return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
 }
 
+/** Der Knopf unten: erst trainieren, dann weiter zum nächsten Manager oder zum Spiel. In der Vorbereitung laufen
+    Training und Testspiel zusammen beim Abschluss der Woche. */
+function weiterknopf() {
+  const S = zustand.spiel,
+    danach = naechsterDran(S, S.turn + 1);
+  if (!S.vorb && !aktuellerManager().trainiert)
+    return `<button class="go" data-a="trainieren">Trainieren: ${TRAINING[aktuellerVerein().tr].name}</button>`;
+  const ziel = S.vorb
+    ? "Woche abschließen"
+    : !S.europawoche
+      ? "Zum Spieltag"
+      : istFinalwoche(S, aktuellerManager().club)
+        ? "Zum Endspiel"
+        : istDeutschePokalwoche(S)
+          ? `Zum ${POKALE.P.name}`
+          : "Zum Europapokal";
+  return `<button class="go" data-a="done">${danach < 0 ? ziel : "Fertig, weiter an " + sicher(S.hum[danach].n)}</button>`;
+}
+
 export function zeichne(keep) {
   const y = scrollY;
   let h;
@@ -61,13 +81,10 @@ export function zeichne(keep) {
   else {
     /* Spielstände von früher kennen ihren nächsten Gegner noch nicht */
     planeGegner(zustand.spiel);
-    const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
     h =
       kopfzeile() +
       BEREICHE[zustand.reiter].ansicht() +
-      fussleiste(
-        `<button class="go" data-a="done">${danach < 0 ? (zustand.spiel.vorb ? "Woche abschließen" : zustand.spiel.europawoche ? (istFinalwoche(zustand.spiel, aktuellerManager().club) ? "Zum Endspiel" : istDeutschePokalwoche(zustand.spiel) ? `Zum ${POKALE.P.name}` : "Zum Europapokal") : "Zum Spieltag") : "Fertig, weiter an " + sicher(zustand.spiel.hum[danach].n)}</button>`,
-      );
+      fussleiste(weiterknopf());
   }
   app.innerHTML = h;
   maleTitelbild();
@@ -94,7 +111,12 @@ export const aktionen = {
   },
   ready() {
     zustand.bereit = true;
-    zustand.reiter = "buero";
+    /* Nach dem Neuladen geht es dort weiter, wo das Training aufgehört hat */
+    zustand.reiter = aktuellerManager().trainiert ? "team" : "buero";
+  },
+  trainieren() {
+    trainiereJetzt(zustand.spiel, aktuellerManager());
+    aktionen.tab("team");
   },
   done() {
     neueMarktseite();

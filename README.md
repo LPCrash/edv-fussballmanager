@@ -37,7 +37,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 1. **Anfangen:** Zahl der Manager, Namen, Vereine und Farben wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele, in der Winterpause noch einmal.
-3. **Jede Woche:** Im Büro das Training wählen, unter „Team“ Elf und Taktik festlegen, unter „Geld“ die Kasse im Blick behalten. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
+3. **Jede Woche:** Im Büro das Training wählen, unter „Geld“ die Kasse im Blick behalten, dann „Trainieren“. Danach siehst du unter „Team“, was es gebracht hat, und legst Elf und Taktik fest. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Abpfiff“ kürzen ab.
 5. **Im Amt bleiben:** Wie es um dich steht, liest du im Büro unter „Stimmung“. Bei „Vollstes Vertrauen“ kann dich der Präsident einbestellen, bei „Koffer gepackt“ kann die nächste Pleite die letzte sein, auch im Pokal. Wer aus der 3. Liga absteigt, ist seinen Job ebenfalls los.
 

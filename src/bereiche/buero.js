@@ -291,6 +291,7 @@ export function ansicht() {
       betrag = (v) => (v ? ` <span class="fest">(${v > 0 ? "+" : ""}${alsMark(v)})</span>` : "");
     ev = `<div class="box"><h2>Es klopft</h2><p style="margin-bottom:10px">${sicher(t.text)}</p>${t.ergebnis == null ? `<div class="row">${t.antworten.map((a, k) => `<button data-a="ev" data-v="${k + 1}">${sicher(a.knopf)}${betrag(a.geld)}</button>`).join("")}</div>` : `<p class="g">${sicher(t.ergebnis)}</p>`}</div>`;
   }
+  const fertig = !!h.trainiert;
   return `<div class="cols"><div><div class="box zeitung" data-a="tab" data-v="tab"><p class="kopf"><span>Der Abstauber · Fachblatt für Halbwissen</span></p>${ergebniskasten(h.bericht)}<p style="font-size:30px;line-height:1;margin-top:8px">${sicher(h.news[0])}</p>${h.news
     .slice(1)
     .map((n) => `<p style="margin-top:8px">${sicher(n)}</p>`)
@@ -313,11 +314,11 @@ export function ansicht() {
  <div class="box"><div class="blatt links"><h2>Training ${zustand.spiel.vorb ? "diese Woche" : "vor dem Spiel"}</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(TRAINING)
    .map(
      ([k, t]) =>
-       `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px">${t.name}</button>`,
+       `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 150px;padding-inline:4px" ${fertig ? "disabled" : ""}>${t.name}</button>`,
    )
    .join(
      "",
-   )}</div><p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${einstellungen(h)}<div class="box">${spielstandwahl()}</div></div></div>`;
+   )}</div>${fertig ? `<p class="g" style="margin-top:8px">Für dieses Spiel ist trainiert. Die Leibchen hängen schon auf der Leine.</p>` : ""}<p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.${zustand.spiel.europawoche ? " In der Pokalwoche bleibt nur Zeit für die Hälfte." : ""}</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fertig ? "" : geuebte(c)}</div>${personal()}${stimmung(h, c)}${schrank(h)}${einstellungen(h)}<div class="box">${spielstandwahl()}</div></div></div>`;
 }
 
 export const aktionen = {
@@ -366,6 +367,6 @@ export const aktionen = {
     aktuellerManager().bankseite = v;
   },
   train(v) {
-    aktuellerVerein().tr = v;
+    if (!aktuellerManager().trainiert) aktuellerVerein().tr = v;
   },
 };

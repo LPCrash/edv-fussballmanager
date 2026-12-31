@@ -212,13 +212,26 @@ async function festerAblauf() {
   });
 
   await abschnitt("Spieltag", async () => {
+    let trainiert = false;
     /* Weiter bis zum ersten Pflichtspiel */
     for (let i = 0; i < 80 && !(await da("skip")); i++)
-      for (const a of ["ready", "vorb", "losalles", "losfertig", "week", "done"])
+      for (const a of ["ready", "vorb", "losalles", "losfertig", "week", "trainieren", "done"])
         if (await da(a)) {
-          await druecke(a);
+          const S = await druecke(a);
+          if (a !== "trainieren") break;
+          if (!trainiert) {
+            trainiert = !!ich(S).trainiert;
+            pruefe(await steht("Nach dem Training"), "Nach „Trainieren“ fehlt das Ergebnis unter „Team“");
+            await druecke("tab", "buero");
+            pruefe(!(await da("train")), "Nach „Trainieren“ lässt sich das Training noch ändern");
+            await seite.reload();
+            await druecke("load", 0);
+            if (await da("ready")) await druecke("ready");
+            pruefe((await da("done")) && (await steht("Nach dem Training")), "Nach dem Neuladen ist das Training vergessen");
+          }
           break;
         }
+    pruefe(trainiert, "Vor dem ersten Pflichtspiel wird nicht trainiert");
     await druecke("bench");
     pruefe(await da("ruf"), "Die Trainerbank öffnet nicht");
     await druecke("ruf");
