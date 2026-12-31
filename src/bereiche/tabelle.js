@@ -10,7 +10,7 @@ import { besuchstext } from "../kern/zuschauer.js";
 import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
-import { alsNote, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { alsNote, listenname, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 import { landesrunde } from "../kern/landespokale.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
@@ -57,7 +57,7 @@ const eigeneVereine = () => blatt.hum.map(([club]) => club);
 
 /** Name eines Vereins im Fließtext, `feld` ist "n" für den langen oder "s" für den kurzen. */
 const vereinsname = (i, feld, klasse) =>
-  `<span ${markierer(eigeneVereine())(i, klasse)}>${sicher(zustand.spiel.clubs[i][feld])}</span>`;
+  `<span ${markierer(eigeneVereine())(i, klasse)}>${feld === "s" ? listenname(zustand.spiel.clubs[i]) : sicher(zustand.spiel.clubs[i][feld])}</span>`;
 
 const istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
 
@@ -283,7 +283,7 @@ function vereinstabelle(tabelle, farben, wechsel, paarungen, spiele) {
   return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>${spiele ? "Live" : "Sp"}</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle
     .map(
       (r, i) =>
-        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${spiele ? zwischenstand(spiele.get(r.i)) : r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
+        `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${listenname(S.clubs[r.i])}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen).join("")}</td><td>${spiele ? zwischenstand(spiele.get(r.i)) : r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`,
     )
     .join("")}</tbody></table>`;
 }
@@ -415,7 +415,7 @@ function pokalpaarung(p, k, einzeln) {
       return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
     },
     zeile = (i, hin, rueck, zus) =>
-      `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${sicher(S.clubs[i].s)} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+      `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${listenname(S.clubs[i])} <small>${sicher(herkunft(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
   return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
 }
 
@@ -535,7 +535,7 @@ function ansichtEhrentafel(k) {
     zeile = (e, [name, sieger, bild]) => {
       const i = sieger(e),
         marke = markierer(e.hum.map(([c]) => c));
-      return `<div>${bild ? trophaee(bild) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
+      return `<div>${bild ? trophaee(bild) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : listenname(clubs[i])}</span></div>`;
     };
   return ehrentafel(zustand.spiel)
     .map(

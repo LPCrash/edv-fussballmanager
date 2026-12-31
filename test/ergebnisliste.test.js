@@ -86,3 +86,12 @@ test("Unter „Stats“ stehen beim Spieltag die Spiele der Manager oben", () =>
   }
   assert.ok(!zeige("d2", 7).includes("managerspiele"), "ohne Manager keine Linie");
 });
+
+test("Vereine aus dem Ausland stehen mit vollem Namen in den Ergebnissen, deutsche mit kurzem", () => {
+  zustand.spiel = spiel();
+  const { clubs } = zustand.spiel,
+    fremd = clubs.findIndex((c) => c.land === "England"),
+    html = ergebnisliste([{ h: 0, a: fremd, erg: [1, 0] }], []);
+  assert.ok(html.includes(`>${clubs[fremd].n}<`) && clubs[fremd].n !== clubs[fremd].s);
+  assert.ok(html.includes(`>${clubs[0].s}<`) && !html.includes(clubs[0].n));
+});

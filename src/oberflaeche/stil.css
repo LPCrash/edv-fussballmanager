@@ -340,6 +340,21 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
+/* Volle Namen der ausländischen Vereine */
+.voll {
+  overflow-wrap: anywhere;
+  font-size: 0.8em;
+}
+.gm .voll,
+.ko .voll {
+  padding: 0;
+  white-space: normal;
+}
+.gm:has(.voll) {
+  align-items: center;
+  line-height: 1;
+  padding: 4px 0;
+}
 /* Tabelle mit Platzpfeilen zwischen Platz und Verein */
 .mit-pfeil :is(td, th):nth-child(3) {
   text-align: left;

@@ -4,7 +4,7 @@ import { POKALE } from "../datenbank/index.js";
 import { endspieleOhneManager, offeneAuslosungen, offeneEndspiele, pokaltermine, rundennummer, vorErsterAuslosung } from "../kern/europa.js";
 import { pokaldatum } from "../kern/kalender.js";
 import { SPIELTAGE } from "../kern/liga.js";
-import { alsMark, eingespieltzeile, fussleiste, sicher } from "../oberflaeche/bausteine.js";
+import { alsMark, eingespieltzeile, fussleiste, listenname, sicher } from "../oberflaeche/bausteine.js";
 import { beginneWoche } from "../kern/woche.js";
 import { trophaee } from "../oberflaeche/trophaeen.js";
 import { WOCHEN, istWinter, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
@@ -30,7 +30,7 @@ export function ansichtEndspiele() {
     endspiel = (k) => {
       const e = S.eu[k],
         { a, b, hin, w, zus } = e.runden.at(-1)[0],
-        verein = (i) => `<span class="${i === w ? "y" : ""}">${sicher(S.clubs[i].s)}</span>`;
+        verein = (i) => `<span class="${i === w ? "y" : ""}">${listenname(S.clubs[i])}</span>`;
       return `<li>${trophaee(k)}<div><small>${POKALE[k].name}, ${pokaldatum(pokaltermine(k, rundennummer(S, k), e).tage[0])}</small>${verein(a)} – ${verein(b)} <span class="fest">${hin.join(":")}${zus ? ` ${zus}` : ""}</span></div></li>`;
     };
   return `<div class="head"><span class="y">${S.endspiele.length > 1 ? "Die Endspiele" : "Das Endspiel"}</span><span>Saison ${S.season}</span></div><div class="box"><ul class="titel">${S.endspiele.map(endspiel).join("")}</ul><p class="dim">Ohne euch, aber mit Bratwurst vor dem Fernseher.</p></div>${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zum Büro" : "Zum Saisonabschluss"}</button>`)}`;

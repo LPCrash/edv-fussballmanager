@@ -346,6 +346,21 @@ td:nth-child(2),
 th:nth-child(2) {
   text-align: left;
 }
+/* Volle Namen der ausländischen Vereine */
+.voll {
+  overflow-wrap: anywhere;
+  font-size: 0.8em;
+}
+.gm .voll,
+.ko .voll {
+  padding: 0;
+  white-space: normal;
+}
+.gm:has(.voll) {
+  align-items: center;
+  line-height: 1;
+  padding: 4px 0;
+}
 /* Tabelle mit Platzpfeilen zwischen Platz und Verein */
 .mit-pfeil :is(td, th):nth-child(3) {
   text-align: left;
@@ -12162,7 +12177,7 @@ button.breit {
     { id: "bowler", name: "Bowler Hatters", kurz: "Bowler", liga: "en", farbe1: "#f07c1a", farbe2: "#a8551b", staerke: 6.2 },
     { id: "sideburn", name: "Sideburn Hotspurs", kurz: "Sideburn", liga: "en", farbe1: "#f07c1a", farbe2: "#ffd900", staerke: 6.1 },
     { id: "longball", name: "Longball Forest", kurz: "Longball", liga: "en", farbe1: "#d8232a", farbe2: "#0d5a2c", staerke: 5.9 },
-    { id: "muddlesborough", name: "Muddlesborough", kurz: "Muddlesborough", silben: "Muddles|borough", liga: "en", farbe1: "#ffd900", farbe2: "#3fb4ea", staerke: 5.7 },
+    { id: "muddlesborough", name: "Muddlesborough FC", kurz: "Muddlesborough", silben: "Muddles|borough", liga: "en", farbe1: "#ffd900", farbe2: "#3fb4ea", staerke: 5.7 },
     { id: "biscuit", name: "Biscuit Villa", kurz: "Biscuit", liga: "en", farbe1: "#1746d1", farbe2: "#6d28a8", staerke: 5.6 },
     { id: "kettle", name: "Kettle Orient", kurz: "Kettle", liga: "en", farbe1: "#ffd900", farbe2: "#d8232a", staerke: 5.4 },
     { id: "wellingtonboots", name: "Wellington Boots FC", kurz: "Wellington Boots", liga: "en", farbe1: "#d8232a", farbe2: "#ffffff", staerke: 5.2 },
@@ -12192,7 +12207,7 @@ button.breit {
     { id: "gelateria", name: "AS Gelateria", kurz: "Gelateria", liga: "it", farbe1: "#6d28a8", farbe2: "#0d8a2c", staerke: 7.4 },
     { id: "mozzarella", name: "SSC Mozzarella", kurz: "Mozzarella", liga: "it", farbe1: "#111111", farbe2: "#f07c1a", staerke: 7.2 },
     { id: "catenaccio", name: "Catenaccio Calcio", kurz: "Catenaccio", liga: "it", farbe1: "#3fb4ea", farbe2: "#0d8a2c", staerke: 7 },
-    { id: "sampdolce", name: "Sampdolce", kurz: "Sampdolce", liga: "it", farbe1: "#1746d1", farbe2: "#6d28a8", staerke: 6.8 },
+    { id: "sampdolce", name: "Sampdolce Genuss", kurz: "Sampdolce", liga: "it", farbe1: "#1746d1", farbe2: "#6d28a8", staerke: 6.8 },
     { id: "vespa", name: "AC Vespa", kurz: "Vespa", liga: "it", farbe1: "#6d28a8", farbe2: "#d8232a", staerke: 6.6 },
     { id: "pesto", name: "US Pesto", kurz: "Pesto", liga: "it", farbe1: "#d8232a", farbe2: "#6d28a8", staerke: 6.4 },
     { id: "lazzarone", name: "Lazzarone Calcio", kurz: "Lazzarone", liga: "it", farbe1: "#0d8a2c", farbe2: "#111111", staerke: 6.3 },
@@ -12247,7 +12262,7 @@ button.breit {
     { id: "briefkasten", name: "Jeunesse Briefkasten", kurz: "Briefkasten", silben: "Brief|kasten", liga: "gast", land: "Luxemburg", farbe1: "#6d28a8", farbe2: "#1746d1", staerke: 3.7 },
     { id: "geysir", name: "ÍB Geysir", kurz: "Geysir", liga: "gast", land: "Island", farbe1: "#7a1220", farbe2: "#ffd900", staerke: 3.6 },
     { id: "holzschuh", name: "SC Holzschuh", kurz: "Holzschuh", liga: "nl", land: "Niederlande", farbe1: "#f07c1a", farbe2: "#7a1220", staerke: 6.8 },
-    { id: "feijenbrot", name: "Feijenbrot", kurz: "Feijenbrot", liga: "nl", land: "Niederlande", farbe1: "#ffffff", farbe2: "#ffd900", staerke: 6.6 },
+    { id: "feijenbrot", name: "Feijenbrot Rotterdampf", kurz: "Feijenbrot", liga: "nl", land: "Niederlande", farbe1: "#ffffff", farbe2: "#ffd900", staerke: 6.6 },
     { id: "tulpenveen", name: "FC Tulpenveen", kurz: "Tulpenveen", liga: "nl", land: "Niederlande", farbe1: "#6d28a8", farbe2: "#3fb4ea", staerke: 6.4 },
     { id: "stroopwafel", name: "Sparta Stroopwafel", kurz: "Stroopwafel", silben: "Stroop|wafel", liga: "nl", land: "Niederlande", farbe1: "#d8232a", farbe2: "#a8551b", staerke: 6.2 },
     { id: "windmolen", name: "AZ Windmolen", kurz: "Windmolen", liga: "nl", land: "Niederlande", farbe1: "#3fb4ea", farbe2: "#ffffff", staerke: 6.1 },
@@ -12325,7 +12340,7 @@ button.breit {
     { id: "porridge", name: "Porridge Rovers", kurz: "Porridge", liga: "sc", land: "Schottland", farbe1: "#0d8a2c", farbe2: "#3fb4ea", staerke: 4.3 },
     { id: "lochleck", name: "Loch Leck FC", kurz: "Loch Leck", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#7a1220", staerke: 4.2 },
     { id: "stmirrsinn", name: "St. Mirrsinn", kurz: "St. Mirrsinn", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#a8551b", staerke: 4 },
-    { id: "hibernebel", name: "Hibernebel", kurz: "Hibernebel", liga: "sc", land: "Schottland", farbe1: "#d8232a", farbe2: "#f07c1a", staerke: 3.8 },
+    { id: "hibernebel", name: "Hibernebel Edinbrrr", kurz: "Hibernebel", liga: "sc", land: "Schottland", farbe1: "#d8232a", farbe2: "#f07c1a", staerke: 3.8 },
     { id: "baumstamm", name: "Baumstamm Albion", kurz: "Baumstamm", liga: "sc", land: "Schottland", farbe1: "#ffffff", farbe2: "#3fb4ea", staerke: 3.6 },
     { id: "pfuetze", name: "Partick Pfütze", kurz: "Pfütze", liga: "sc", land: "Schottland", farbe1: "#ffd900", farbe2: "#0d5a2c", staerke: 3.5 },
     { id: "schafherde", name: "Schafherde County", kurz: "Schafherde", liga: "sc", land: "Schottland", farbe1: "#f07c1a", farbe2: "#1746d1", staerke: 3.3 },
@@ -14048,7 +14063,7 @@ button.breit {
   var torschuetzen = (m) => [0, 1].map((i) => schuetzen(m, i));
   var spielbericht = (m, anlass2, i) => ({
     anlass: anlass2,
-    s: m.s.map(({ c }) => ({ s: c.s, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
+    s: m.s.map(({ c }) => ({ n: c.n, s: c.s, land: c.land, c1: c.c1 || "#ffffff", c2: c.c2 || "#111111" })),
     g: [...m.g],
     /** Fehlt bei Testspielen */
     zu: m.zu,
@@ -17941,6 +17956,10 @@ button.breit {
   var sicher = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
   var SILBEN = new Map(vereine_default.filter((v) => v.silben).map((v) => [v.kurz, v.silben]));
   var trennbar = (name) => (SILBEN.get(name) || name).split("|").map(sicher).join("&shy;");
+  function listenname({ n, s, land }, deutsch = sicher) {
+    if (!land || land === "Amateure") return deutsch(s);
+    return `<span class="voll">${sicher(n)}</span>`;
+  }
   var alsStaerke = (s) => s.toFixed(1).replace(".", ",");
   var namensschild = (name, trikot2) => `<span class="schild" style="${trikotfarben(trikot2)}">${sicher(name)}</span>`;
   var PFEILE = { rein: '<span class="g">▲</span> ', raus: '<span class="r">▼</span> ' };
@@ -18093,7 +18112,7 @@ button.breit {
     const marke = markierer(eigene2), liga3 = (i) => {
       const k = spielklasse(zustand.spiel, i);
       return `<small>(${k > 3 ? "A" : k})</small>`;
-    }, verein2 = (i, wb) => `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga3(i)}` : sicher(zustand.spiel.clubs[i].s)}</span>`;
+    }, verein2 = (i, wb) => `<span ${marke(i)}>${wb === "P" ? `<i>${trennbar(zustand.spiel.clubs[i].s)}</i>${liga3(i)}` : listenname(zustand.spiel.clubs[i])}</span>`;
     return zeilen.map(
       ({ h, a, erg, neu, wb, aus }) => `<div class="gm ${neu ? "new" : aus ? "aus" : ""} ${wb === "P" ? "klasse" : ""}">${verein2(h, wb)}<b>${erg.join(":")}</b>${verein2(a, wb)}</div>`
     ).join("");
@@ -18610,7 +18629,7 @@ __(_)______(_)___(_)_(_)__
   }
   function ergebniskasten(b) {
     if (!b) return "";
-    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${trennbar(b.s[i].s)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – "), { held } = b;
+    const farben = trikots(...b.s), streifen2 = (i) => `<i style="${trikotfarben(farben[i])}"></i>`, name = (i) => `<span>${listenname(b.s[i], trennbar)}</span>`, tore = b.tore.filter(Boolean).map(sicher).join(" – "), { held } = b;
     return `<div class="ergebnis"><p>${sicher(b.anlass)}</p><div>${streifen2(0)}${name(0)}<b>${b.g.join(":")}</b>${name(1)}${streifen2(1)}</div>${b.zusatz ? `<p>${b.zusatz}</p>` : ""}${tore ? `<p>Tore: ${tore}</p>` : ""}${b.zu ? `<p>${zuschauertext(b)}</p>` : ""}${held ? `<p>Spieler des Spiels: ${sicher(held.n)}${held.s ? ` (${sicher(held.s)})` : ""}, Note ${alsNote(held.note)}. ${held.spruch}</p>` : ""}</div>`;
   }
   function cheftermin(h) {
@@ -18798,7 +18817,7 @@ __(_)______(_)___(_)_(_)__
   }
   var blatt = null;
   var eigeneVereine = () => blatt.hum.map(([club]) => club);
-  var vereinsname = (i, feld2, klasse) => `<span ${markierer(eigeneVereine())(i, klasse)}>${sicher(zustand.spiel.clubs[i][feld2])}</span>`;
+  var vereinsname = (i, feld2, klasse) => `<span ${markierer(eigeneVereine())(i, klasse)}>${feld2 === "s" ? listenname(zustand.spiel.clubs[i]) : sicher(zustand.spiel.clubs[i][feld2])}</span>`;
   var istDeutsch = (id) => DEUTSCHE_LIGEN.includes(id);
   var EHRENTAFEL = Object.fromEntries([
     [
@@ -18930,7 +18949,7 @@ __(_)______(_)___(_)_(_)__
   function vereinstabelle(tabelle, farben, wechsel, paarungen, spiele) {
     const S = zustand.spiel, marke = markierer(eigeneVereine());
     return `<table class="${wechsel ? "mit-pfeil" : ""}"><thead><tr><th></th>${wechsel ? "<th></th>" : ""}<th>Verein</th><th>${spiele ? "Live" : "Sp"}</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${tabelle.map(
-      (r, i) => `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${sicher(S.clubs[r.i].s)}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen3).join("")}</td><td>${spiele ? zwischenstand(spiele.get(r.i)) : r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
+      (r, i) => `<tr ${marke(r.i)}><td class="${farben[i] ? `s-${farben[i]}` : ""}">${i + 1}</td>${wechsel ? `<td>${platzpfeil(wechsel.get(r.i))}</td>` : ""}<td>${listenname(S.clubs[r.i])}${gegnerpunkt(r.i, paarungen)} ${erfolge(r.i).map(zeichen3).join("")}</td><td>${spiele ? zwischenstand(spiele.get(r.i)) : r.sp}</td><td>${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}</td><td>${r.p}</td></tr>`
     ).join("")}</tbody></table>`;
   }
   function liveansicht(id, { liga: liga3, tabelle, wechsel, spiele }) {
@@ -18991,7 +19010,7 @@ __(_)______(_)___(_)_(_)__
       const l = ligaVon(blatt, i);
       if (!pokale_default[k]) return l ? "" : "Amateure";
       return l ? ligadaten(l.id)[k === "P" ? "name" : "land"] : S.clubs[i].land || "Amateure";
-    }, zeile4 = (i, hin, rueck, zus) => `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${sicher(S.clubs[i].s)} <small>${sicher(herkunft2(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
+    }, zeile4 = (i, hin, rueck, zus) => `<div ${marke(i, p.w === i ? "w" : p.w != null ? "dim" : "")}><span>${listenname(S.clubs[i])} <small>${sicher(herkunft2(i))}</small></span><i>${hin ?? "–"}</i>${einzeln ? "" : `<i>${rueck ?? "–"}</i>`}<i>${zus}</i></div>`;
     return `<div class="ko ${einzeln ? "einzel" : ""}">${zeile4(p.a, p.hin?.[0], p.rueck?.[1], p.zus)}${zeile4(p.b, p.hin?.[1], p.rueck?.[0], "")}</div>`;
   }
   function aktuelleRunde(k) {
@@ -19040,7 +19059,7 @@ __(_)______(_)___(_)_(_)__
   function ansichtEhrentafel(k) {
     const { clubs } = zustand.spiel, zeile4 = (e, [name, sieger, bild3]) => {
       const i = sieger(e), marke = markierer(e.hum.map(([c]) => c));
-      return `<div>${bild3 ? trophaee(bild3) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : sicher(clubs[i].s)}</span></div>`;
+      return `<div>${bild3 ? trophaee(bild3) : ""}<small>${name}</small><span ${marke(i)}>${i == null ? "–" : listenname(clubs[i])}</span></div>`;
     };
     return ehrentafel(zustand.spiel).map(
       (e) => `<div class="ehre"><h2>Saison ${e.season}</h2>${EHRENTAFEL[k].titel.map((t) => zeile4(e, t)).join("")}</div>`
@@ -19808,7 +19827,7 @@ __(_)______(_)___(_)_(_)__
     }
     const m = zustand.partie.d[zustand.partie.show], [a, b] = m.s, show = zustand.partie.show, [ta, tb] = zustand.partie.trikots[show], sh = (t) => `<i class="shirt" style="${trikotfarben(t)}"></i>`, hs = zustand.partie.hg.flatMap((g) => zustand.partie.d[g].s.filter((x) => x.hu)), nm = (x) => sicher(zustand.spiel.hum.find((h2) => h2.club === x.ci).n), l = zustand.partie.sz, live = m.pokal ? null : livetabelle(zustand.spiel, zustand.partie, m.wb), seite = (x, t) => {
       const u = unterzeile(zustand.spiel, m, x.ci, live);
-      return `<span>${sh(t)}${trennbar(x.c.s)}${u ? `<small>${u}</small>` : ""}</span>`;
+      return `<span>${sh(t)}${listenname(x.c, trennbar)}${u ? `<small>${u}</small>` : ""}</span>`;
     };
     const board = `<div class="score ${l && l.sc ? "new" : ""}">${seite(a, ta)}<div class="stand"><b>${zustand.partie.sc[show].join(":")}</b><small class="uhr">${uhr()}</small></div>${seite(b, tb)}</div><div class="field" data-partie="${show}" style="--ball:${zustand.partie.ball[show]}%;--heim:${ta.flaeche};--gast:${tb.flaeche}"><i></i><b></b></div>${pokalzeile(m, zustand.partie.elf[zustand.partie.show])}${zustand.partie.bench || zustand.partie.elfwahl || inDerKabine() ? "" : szene(l)}`;
     const y = scrollY, top = `<div class="head woche"><span class="y">${wettbewerb(m)}</span>${m.zu ? `<span class="c">${kopfzuschauer(m)}</span>` : ""}</div>${board}`;
@@ -20175,7 +20194,7 @@ __(_)______(_)___(_)_(_)__
   }
   function ansichtEndspiele() {
     const S = zustand.spiel, endspiel = (k) => {
-      const e = S.eu[k], { a, b, hin, w, zus } = e.runden.at(-1)[0], verein2 = (i) => `<span class="${i === w ? "y" : ""}">${sicher(S.clubs[i].s)}</span>`;
+      const e = S.eu[k], { a, b, hin, w, zus } = e.runden.at(-1)[0], verein2 = (i) => `<span class="${i === w ? "y" : ""}">${listenname(S.clubs[i])}</span>`;
       return `<li>${trophaee(k)}<div><small>${pokale_default[k].name}, ${pokaldatum(pokaltermine(k, rundennummer(S, k), e).tage[0])}</small>${verein2(a)} – ${verein2(b)} <span class="fest">${hin.join(":")}${zus ? ` ${zus}` : ""}</span></div></li>`;
     };
     return `<div class="head"><span class="y">${S.endspiele.length > 1 ? "Die Endspiele" : "Das Endspiel"}</span><span>Saison ${S.season}</span></div><div class="box"><ul class="titel">${S.endspiele.map(endspiel).join("")}</ul><p class="dim">Ohne euch, aber mit Bratwurst vor dem Fernseher.</p></div>${fussleiste(`<button class="go" data-a="week">${S.europawoche ? "Zum Büro" : "Zum Saisonabschluss"}</button>`)}`;
