@@ -320,7 +320,8 @@ function jubelart(m, i, eigentor) {
 
 /** Berechnet eine Minute einer Partie und liefert die Textzeilen dazu. Alle erscheinen in der Szene,
     im Ticker nur Zeilen mit der Zusammenfassung `kurz`. `wen` ist die Nummer des Spielers, für den sich
-    dadurch etwas ändert (Tor, Karte, Verletzung), siehe bank.js. */
+    dadurch etwas ändert (Tor, Karte, Verletzung), siehe bank.js. `ersatz` nennt { rein, raus }, wenn ein
+    Computerverein seinen Verletzten gleich auswechselt. */
 export function spieleMinute(S, m, min) {
   if (m.schnell)
     return m.tore
@@ -667,7 +668,10 @@ export function spieleMinute(S, m, min) {
           { wen: a.id },
         );
         if (x.hu) out[out.length - 1].stop = x;
-        else wechsleAutomatisch(x);
+        else {
+          const ersatz = wechsleAutomatisch(x).find((w) => w.raus === a);
+          if (ersatz) out[out.length - 1].ersatz = { rein: ersatz.rein.n, raus: a.n };
+        }
       }
     }
     merkeMinute(x);
@@ -762,12 +766,17 @@ export function ersetzeVerletzte(x) {
   return wechsel;
 }
 
+/** Computervereine bringen Ersatz für Verletzte und deutlich Schwächere. Liefert [{ raus, rein }]. */
 export function wechsleAutomatisch(x) {
+  const wechsel = [];
   x.xi.forEach((id, i) => {
     const p = spielerVon(x.c, id);
     if (!p || !x.subs) return;
     const q = ersatzFuer(x, i);
-    if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
+    if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3)) {
       wechsle(x, i, q.id);
+      wechsel.push({ raus: p, rein: q });
+    }
   });
+  return wechsel;
 }

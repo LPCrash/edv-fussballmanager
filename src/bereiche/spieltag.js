@@ -51,6 +51,7 @@ import { livetabelle } from "../kern/livetabelle.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
+import { reinerText } from "../kern/spieltexte.js";
 import { trainiereVorDemSpiel } from "../kern/training.js";
 import { schliesseEuropawocheAb, schliesseSpieltagAb } from "../kern/woche.js";
 import { kartenIm } from "../kern/karten.js";
@@ -282,6 +283,8 @@ export function zeigeZeile(l) {
   if (l.kurz) {
     const { min, g, hu, ci, k } = l;
     zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
+    /* Der Gegner ersetzt seinen Verletzten: eigene Zeile, Minute wie bei der Verletzung */
+    if (l.ersatz) zustand.partie.lines.push({ min, g, hu, ci, k: "", ...ersatzzeile(l) });
     /* Danach stimmt der alte Spruch vielleicht nicht mehr */
     if (hu) neuerLeerlauf(g);
   }
@@ -314,6 +317,13 @@ function fuerManager(f) {
 
 const wechselnamen = ({ raus, rein, f }) =>
   f ? [`Umstellung auf ${f}`] : [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
+
+/** Tickertext zum Wechsel eines Computervereins, siehe `ersatz` in `spieleMinute`. */
+function ersatzzeile(l) {
+  const s = seiteVon(l),
+    teile = wechselnamen({ rein: { n: l.ersatz.rein }, raus: { n: l.ersatz.raus } }).map((q) => (q.n == null ? q : { ...q, s }));
+  return { t: reinerText(teile), teile };
+}
 
 /** Die Szene ist vorbei, das Spiel unterbrochen: Jetzt kommen die vorgemerkten Wechsel. Wer zum Abpfiff
     springt, überlässt dem Co-Trainer die für Verletzte. */

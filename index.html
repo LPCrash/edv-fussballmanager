@@ -15137,7 +15137,10 @@ button.breit {
             { wen: a.id }
           );
           if (x.hu) out[out.length - 1].stop = x;
-          else wechsleAutomatisch(x);
+          else {
+            const ersatz = wechsleAutomatisch(x).find((w) => w.raus === a);
+            if (ersatz) out[out.length - 1].ersatz = { rein: ersatz.rein.n, raus: a.n };
+          }
         }
       }
       merkeMinute(x);
@@ -15201,13 +15204,17 @@ button.breit {
     return wechsel;
   }
   function wechsleAutomatisch(x) {
+    const wechsel = [];
     x.xi.forEach((id, i) => {
       const p = spielerVon(x.c, id);
       if (!p || !x.subs) return;
       const q = ersatzFuer(x, i);
-      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3))
+      if (q && (p.inj || effektiveStaerke(q, x.sl[i]) > effektiveStaerke(p, x.sl[i]) + 0.3)) {
         wechsle(x, i, q.id);
+        wechsel.push({ raus: p, rein: q });
+      }
     });
+    return wechsel;
   }
 
   // src/kern/landespokale.js
@@ -19547,6 +19554,7 @@ __(_)______(_)___(_)_(_)__
     if (l.kurz) {
       const { min, g, hu, ci, k } = l;
       zustand.partie.lines.push({ min, g, hu, ci, k, sc: l.sc || l.es, ...l.kurz });
+      if (l.ersatz) zustand.partie.lines.push({ min, g, hu, ci, k: "", ...ersatzzeile(l) });
       if (hu) neuerLeerlauf(g);
     }
     if (l.hu) zustand.partie.show = l.g;
@@ -19575,6 +19583,10 @@ __(_)______(_)___(_)_(_)__
     }
   }
   var wechselnamen = ({ raus, rein, f }) => f ? [`Umstellung auf ${f}`] : [{ n: rein.n, pfeil: "rein" }, " ", { n: raus.n, pfeil: "raus" }];
+  function ersatzzeile(l) {
+    const s = seiteVon(l), teile = wechselnamen({ rein: { n: l.ersatz.rein }, raus: { n: l.ersatz.raus } }).map((q) => q.n == null ? q : { ...q, s });
+    return { t: reinerText(teile), teile };
+  }
   function wechsleJetzt() {
     const P = zustand.partie;
     fuerManager((x, g) => {
@@ -20185,7 +20197,7 @@ __(_)______(_)___(_)_(_)__
     devDependencies: {
       esbuild: "^0.28.2"
     },
-    version: "0.2.16.6"
+    version: "0.2.16.7"
   };
 
   // src/version.js
