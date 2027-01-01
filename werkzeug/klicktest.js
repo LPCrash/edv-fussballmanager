@@ -210,7 +210,6 @@ async function festerAblauf() {
   });
 
   await abschnitt("Übergabe an den zweiten Manager", async () => {
-    await gehe("team/training");
     pruefe((await druecke("done")).turn === 1, "Der zweite Manager wird übersprungen");
     pruefe(await steht("Bert ist dran"), "Bert wird nicht aufgerufen");
     await druecke("ready");
@@ -236,8 +235,9 @@ async function festerAblauf() {
           /* Der große Knopf führt in der Vorbereitung zum Training, am Spieltag zur Aufstellung */
           const S = await druecke(a, a === "tab" ? (ich(await lies()).trainiert ? "team/aufstellung" : "team/training") : undefined);
           if (a !== "trainieren") break;
-          if (!trainiert) {
-            trainiert = !!ich(S).trainiert;
+          if (!trainiert && S.hum.every((h) => h.trainiert)) {
+            trainiert = true;
+            if (await da("ready")) await druecke("ready");
             pruefe(await steht("Aus der Kabine"), "Nach „Woche starten“ fehlt das Büro");
             await gehe("team/training");
             pruefe(await steht("Bericht vom Training"), "Nach „Woche starten“ fehlt der Bericht vom Training");

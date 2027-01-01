@@ -37,7 +37,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 1. **Anfangen:** Zahl der Manager, Namen, Vereine und Farben wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele, in der Winterpause noch einmal.
-3. **Jede Woche:** Montags unter „Team“ das Training wählen, unter „Verein“ die Kasse im Blick behalten, dann „Woche starten“. Am Spieltag liest du im Büro, was Co-Trainer, Physio und Scout melden, legst unter „Team“ Elf und Taktik fest und gehst „Zum Spieltag“. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Bei mehreren Managern ist erst der Nächste dran.
+3. **Jede Woche:** Montags unter „Team“ das Training wählen, unter „Verein“ die Kasse im Blick behalten, dann „Woche starten“. Am Spieltag liest du im Büro, was Co-Trainer, Physio und Scout melden, legst unter „Team“ Elf und Taktik fest und gehst „Zum Spieltag“. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Bei mehreren Managern haben erst alle ihren Montag, danach stellt einer nach dem anderen auf. Wer im Pokal nicht mehr dabei ist, hat am Mittwoch frei.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Abpfiff“ kürzen ab.
 5. **Im Amt bleiben:** Wie es um dich steht, liest du im Büro unter „Stimmung“. Bei „Vollstes Vertrauen“ kann dich der Präsident einbestellen, bei „Koffer gepackt“ kann die nächste Pleite die letzte sein, auch im Pokal. Wer aus der 3. Liga absteigt, ist seinen Job ebenfalls los.
 
@@ -73,7 +73,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 **Büro und Team umgebaut**
 
-- **Die Woche hat Tage:** Montags steht das Training fest, „Woche starten“ bringt dich zum Spieltag. Dort wartet wieder das ganze Büro mit frischen Berichten, dann geht es über die Aufstellung ins Spiel. In Pokalwochen gilt ein Training für Mittwoch und Samstag und wirkt in beiden Spielen voll
+- **Die Woche hat Tage:** Montags steht das Training fest, „Woche starten“ bringt dich zum Spieltag. Dort wartet wieder das ganze Büro mit frischen Berichten, dann geht es über die Aufstellung ins Spiel. Bei mehreren Managern haben erst alle Montag, dann geht es gemeinsam weiter. In Pokalwochen gilt ein Training für Mittwoch und Samstag und wirkt in beiden Spielen voll
 - **Aus der Kabine:** Physio, Co-Trainer und Scout melden sich im Büro zu Wort, kurz und ohne Zahlen. Ausführlich wird es unter „Team“. Wer niemanden eingestellt hat, hört den Zeugwart
 - **Neue Reiter:** Büro mit „Diese Woche“, „Personal“ und „Manager“, Team mit „Training“, „Aufstellung“ und „Taktik“, Verein mit „Geld“ und „Stadion“. Ein Tipp auf den Kontostand führt zum Geld. Ein Punkt am Reiter zeigt, wo du etwas entscheiden kannst
 - **Stats mit vier Reitern:** „Spiele“, „Ligen“, „Pokale“ und „Ehre“. Ein Tipp auf den Namen in der Mitte öffnet die Liste aller Ligen oder Pokale, auch der ausländischen Landespokale

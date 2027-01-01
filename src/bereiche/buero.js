@@ -11,7 +11,7 @@ import { elfStaerke } from "../kern/aufstellung.js";
 import { DEUTSCHE_LIGEN, ligaVon, ligadaten, saisonziel, tabellenplatz } from "../kern/liga.js";
 import { fanstufe, liebling, ohneLiebling } from "../kern/fans.js";
 import { naechstesDatum } from "../kern/kalender.js";
-import { naechstePartie } from "../kern/europa.js";
+import { istImPokal, naechstePartie } from "../kern/europa.js";
 import { beantworte, ereignistexte } from "../kern/ereignisse.js";
 import {
   abfindung,
@@ -55,7 +55,7 @@ export function naechstesSpiel() {
         ? "Amateurverein"
         : `Meisterlich unbekannt, ${c.land}`,
     hu = zustand.spiel.hum.find((h) => h.club === o);
-  return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${g.erwartet}</span></p>`;
+  return `<p class="c">${naechstesDatum(zustand.spiel, istImPokal(zustand.spiel, i))}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${g.erwartet}</span></p>`;
 }
 
 const sterne = (p) => `<span class="y">${"★".repeat(p.koennen)}</span>`;

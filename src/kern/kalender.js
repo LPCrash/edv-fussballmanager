@@ -48,15 +48,15 @@ const pokaltag = (tag) => {
     1. Spieltag, ab Tag 34 sind es die Endspiele. */
 export const pokaldatum = (tag) => alsDatum(pokaltag(tag));
 
-/** Datum der Spiele, die als Nächstes anstehen oder gerade laufen. */
-export const naechstesDatum = (S) => (S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1));
+/** Datum der Spiele, die als Nächstes anstehen oder gerade laufen. `pokal`: am Mittwoch, sonst in der Liga. */
+export const naechstesDatum = (S, pokal = S.europawoche) => (pokal ? pokaldatum(S.rd) : ligadatum(S.rd + 1));
 
 /** Der heutige Tag für die Kopfzeile: Montag, bis der Manager die Woche startet (`trainiert`), danach der Tag des
     nächsten Spiels. In der Vorbereitung im Sommer und im
     Winter sind es die Montage der `wochen` Wochen vor der Woche des nächsten Spieltags. */
-export function heute(S, wochen, trainiert) {
+export function heute(S, wochen, trainiert, pokal = S.europawoche) {
   if (S.vorb) return alsDatum(samstag(S.rd + 1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG);
-  if (trainiert) return naechstesDatum(S);
+  if (trainiert) return naechstesDatum(S, pokal);
   const montag = (zeit) => zeit - ((new Date(zeit).getUTCDay() + 6) % 7) * TAG;
-  return alsDatum(montag(S.europawoche ? pokaltag(S.rd) : samstag(S.rd + 1)));
+  return alsDatum(montag(pokal ? pokaltag(S.rd) : samstag(S.rd + 1)));
 }

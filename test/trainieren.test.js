@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BERICHTE, MITARBEITER } from "../src/datenbank/index.js";
 import { planeGegner } from "../src/kern/beobachtung.js";
-import { spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { hatMontag, spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { physioBericht, physioKurz, scoutKurz, trainingKurz, trainingsbericht, zeitung } from "../src/kern/kabine.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -70,11 +70,7 @@ test("In der Pokalwoche gilt ein Training für beide Spiele, in der Vorbereitung
   trainiereJetzt(S, h);
   assert.ok(!h.trainiert);
   S.vorb = 0;
-  /* Anna spielt im Pokal, Bert nicht */
-  S.europawoche = true;
-  const runde = S.eu.P.runden.at(-1);
-  for (const p of runde) for (const k of ["a", "b"]) if (p[k] === b.club) p[k] = 30;
-  if (!runde.some((p) => p.a === h.club || p.b === h.club)) runde[0].a = h.club;
+  pokalwoche(S, h.club);
   c.tr = "standard";
   trainiereJetzt(S, h);
   assert.equal(c.std, 1);
@@ -84,7 +80,7 @@ test("In der Pokalwoche gilt ein Training für beide Spiele, in der Vorbereitung
   schliesseEuropawocheAb(S, d);
   beginneWoche(S);
   assert.ok(!S.europawoche && S.rd === 0);
-  assert.ok(h.trainiert && !b.trainiert, "Wer nicht im Pokal war, trainiert noch");
+  assert.ok(h.trainiert && !b.trainiert, "Trainiert hat nur, wer im Pokal spielte oder den Montag hinter sich hat");
   assert.equal(c.std, 1, "Das Training wirkt auch am Samstag");
   assert.equal(c.tr, "standard");
   assert.ok(S.clubs[computer.ci].trainiert, "Auch der Gegner trainiert nur einmal");
@@ -92,17 +88,39 @@ test("In der Pokalwoche gilt ein Training für beide Spiele, in der Vorbereitung
   assert.ok(!h.trainiert && !c.std && S.clubs.every((v) => !v.trainiert));
 });
 
-test("Montag Büro, „Woche starten“, am Spieltag Büro und Aufstellung, dann der nächste Manager und das Spiel", () => {
+/** Drückt den großen Knopf, öffnet die Tür für den Nächsten und liefert „Wer, Tag“. */
+function weiter() {
+  bild();
+  const [, a] = app.innerHTML.match(/class="go" data-a="(\w+)"(?: data-v="[^"]+")?>/);
+  if (a === "tab") {
+    aktionen.tab("team/aufstellung");
+    return weiter();
+  }
+  aktionen[a]();
+  if (zustand.partie) return "Anpfiff";
+  if (zustand.spiel.hum.length > 1) assert.match(bild(), /ist dran/);
+  aktionen.ready();
+  return lage();
+}
+const lage = () => {
+  const [, name] = bild().match(/class="y" style="font-weight:400">(\w+)</),
+    [, tag] = app.innerHTML.match(/<span class="c">(\w\w)\., /);
+  return `${name} ${tag}`;
+};
+
+test("Erst haben alle Montag, dann stellen alle für den Samstag auf", () => {
   const S = spiel("Anna", "Bert");
-  assert.match(bild(), /data-a="trainieren">Woche starten</);
-  assert.match(app.innerHTML, /Mo\., 19\. August/);
+  assert.match(bild(), /data-a="trainieren">Fertig, weiter an Bert</);
   assert.match(app.innerHTML, /Training der Woche: <span class="y">Waldlauf/);
+  assert.equal(lage(), "Anna Mo");
+  assert.equal(weiter(), "Bert Mo");
   for (const r of ["team", "markt", "verein/stadion", "tab"]) {
     aktionen.tab(r);
-    assert.match(bild(), /data-a="trainieren">Woche starten</, r);
+    assert.match(bild(), /data-a="trainieren">Woche starten</, `Beim Letzten, ${r}`);
   }
-  aktionen.trainieren();
-  assert.match(bild(), /Sa\., 24\. August/);
+  aktionen.tab("team");
+  assert.match(bild(), /aria-selected="true" class="on">Training/);
+  assert.equal(weiter(), "Anna Sa");
   assert.equal(zustand.reiter, "buero");
   assert.match(app.innerHTML, /data-a="tab" data-v="team\/aufstellung">Zur Aufstellung</);
   team.train("ball");
@@ -110,30 +128,86 @@ test("Montag Büro, „Woche starten“, am Spieltag Büro und Aufstellung, dann
   aktionen.tab("team");
   assert.match(bild(), /aria-selected="true" class="on">Aufstellung/, "Nach dem Training beginnt „Team“ mit der Aufstellung");
   assert.match(app.innerHTML, /data-a="done">Fertig, weiter an Bert</);
-
-  aktionen.done();
-  assert.equal(S.turn, 1);
-  aktionen.ready();
-  assert.match(bild(), /Mo\., 19\. August/, "Für Bert ist noch Montag");
-  aktionen.tab("team");
-  assert.match(bild(), /aria-selected="true" class="on">Training/);
-  aktionen.trainieren();
-  /* Nach dem Neuladen geht es am selben Tag weiter */
-  aktionen.ready();
-  assert.match(bild(), /Sa\., 24\. August[^]*Zur Aufstellung/);
+  assert.equal(weiter(), "Bert Sa");
   aktionen.tab("team/taktik");
   assert.match(bild(), /data-a="done">Zum Spieltag</);
-  aktionen.done();
-  assert.ok(zustand.partie);
-  assert.ok(fit(S.clubs[0]).every((f) => f === 79));
+  assert.equal(weiter(), "Anpfiff");
+  assert.ok(S.hum.every((h) => fit(S.clubs[h.club]).every((f) => f === 79)));
 });
 
-test("In der Vorbereitung führt der Knopf erst zum Training, dort endet die Woche", () => {
+test("Allein geht es nach „Woche starten“ ohne Übergabe zum Spieltag", () => {
+  spiel("Anna");
+  assert.match(bild(), /data-a="trainieren">Woche starten</);
+  aktionen.trainieren();
+  assert.ok(zustand.bereit);
+  assert.equal(lage(), "Anna Sa");
+});
+
+/** Nur die genannten Manager sind noch im DAU-Pokal. */
+function pokalwoche(S, ...dabei) {
+  S.europawoche = true;
+  const runde = S.eu.P.runden.at(-1);
+  for (const p of runde) for (const k of ["a", "b"]) if (S.hum.some((h) => h.club === p[k])) p[k] = 30;
+  dabei.forEach((club, i) => (runde[i].a = club));
+}
+
+test("Pokalwoche: alle Montag, Mittwoch nur wer im Pokal ist, Samstag wieder alle", () => {
+  const S = spiel("Anna", "Bert", "Cleo"),
+    [anna, bert] = S.hum;
+  pokalwoche(S, bert.club);
+  assert.equal(lage(), "Anna Mo");
+  assert.match(app.innerHTML, /Sa\., 24\. August/, "Anna sieht ihr Ligaspiel");
+  assert.equal(weiter(), "Bert Mo");
+  assert.match(app.innerHTML, /Mi\., 21\. August/);
+  assert.equal(weiter(), "Cleo Mo");
+  assert.match(app.innerHTML, /data-a="trainieren">Woche starten</);
+  assert.equal(weiter(), "Bert Mi");
+  aktionen.tab("team");
+  assert.match(bild(), /data-a="done">Zum DAU-Pokal</);
+  const gegner = anna.geg.ci;
+  aktionen.done();
+  assert.ok(zustand.partie);
+  zustand.partie = null;
+  schliesseEuropawocheAb(S, spieleDurch(S, starteEuropa(S)));
+  S.lose = [];
+  beginneWoche(S);
+  zustand.bereit = true;
+  assert.ok(S.hum.every((h) => h.trainiert), "Montag war schon");
+  assert.equal(lage(), "Anna Sa");
+  assert.equal(anna.geg.ci, gegner, "Der Gegner vom Bericht am Montag bleibt");
+  assert.equal(weiter(), "Bert Sa");
+  assert.equal(weiter(), "Cleo Sa");
+  assert.equal(weiter(), "Anpfiff");
+});
+
+test("In der Finalwoche hat nur Montag, wer noch ein Endspiel hat", () => {
+  const S = spiel("Anna", "Bert");
+  assert.ok(S.hum.every((h) => hatMontag(S, h)));
+  pokalwoche(S);
+  S.rd = 34;
+  assert.ok(!S.hum.some((h) => hatMontag(S, h)));
+  planeGegner(S);
+});
+
+test("Alte Spielstände: Hat erst einer trainiert, geht es trotzdem weiter", () => {
+  for (const [wer, turn] of [[0, 0], [0, 1], [1, 1]]) {
+    const S = spiel("Anna", "Bert");
+    trainiereJetzt(S, S.hum[wer]);
+    S.turn = turn;
+    let schritte = 0;
+    while (weiter() !== "Anpfiff") assert.ok(++schritte < 6);
+  }
+});
+
+test("In der Vorbereitung heißt der Knopf auf jeder Seite „Woche starten“", () => {
   const S = spiel("Anna");
   S.vorb = 1;
-  assert.match(bild(), /data-v="team\/training">Zum Training</);
+  for (const r of ["buero", "buero/manager", "team/aufstellung", "markt", "verein", "tab"]) {
+    aktionen.tab(r);
+    assert.match(bild(), /class="go" data-a="done">Woche starten</, r);
+  }
   aktionen.tab("team/training");
-  assert.match(bild(), /Testspiel der Woche[^]*Training der Woche[^]*data-a="done">Woche abschließen</);
+  assert.match(bild(), /Testspiel der Woche[^]*Training der Woche[^]*data-a="done">Woche starten</);
 });
 
 test("Die Zeitung: montags das Ergebnis, am Spieltag ohne neues Spiel eine Vorschau", () => {

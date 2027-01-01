@@ -18,7 +18,7 @@ import { SPIELTAGE } from "../kern/liga.js";
 import { raeumeEreignis } from "../kern/ereignisse.js";
 import { heute } from "../kern/kalender.js";
 import { planeGegner } from "../kern/beobachtung.js";
-import { istDeutschePokalwoche, istFinalwoche, naechsterDran, offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
+import { hatMontag, istDeutschePokalwoche, istFinalwoche, istImPokal, naechsterDran, offeneAuslosungen, vorErsterAuslosung } from "../kern/europa.js";
 import { waehleSponsor } from "../kern/finanzen.js";
 import { trainiereJetzt } from "../kern/training.js";
 import { WOCHEN, istWinter, spieleVorbereitungswoche } from "../kern/vorbereitung.js";
@@ -64,11 +64,14 @@ function inhalt() {
   );
 }
 
+/** Welcher Tag für diesen Manager gerade ist. */
+const heuteFuer = (h) => heute(zustand.spiel, WOCHEN, !!h.trainiert, istImPokal(zustand.spiel, h.club));
+
 export function kopfzeile() {
   const h = aktuellerManager(),
     c = aktuellerVerein(),
     offen = punkte();
-  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN, !!h.trainiert)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? (istFinalwoche(zustand.spiel, h.club) ? "Finalwoche" : istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <button data-a="tab" data-v="verein/geld" class="konto ${c.cash < 0 ? "r" : "g"}" aria-label="Kontostand, zum Geld">${alsMark(c.cash)}</button></span></div>
+  return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heuteFuer(h)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : istImPokal(zustand.spiel, h.club) ? (istFinalwoche(zustand.spiel, h.club) ? "Finalwoche" : istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche") : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <button data-a="tab" data-v="verein/geld" class="konto ${c.cash < 0 ? "r" : "g"}" aria-label="Kontostand, zum Geld">${alsMark(c.cash)}</button></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE)
    .map(
      ([k, { titel: n }]) =>
@@ -78,21 +81,24 @@ export function kopfzeile() {
 }
 
 export function ansichtUebergabe() {
-  return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
+  return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p class="c">${heuteFuer(aktuellerManager())}</p><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
 }
 
-/** Der Knopf unten. Montag: „Woche starten“ trainiert. Spieltag: über die Aufstellung zum Spiel oder zum nächsten
-    Manager. Vorbereitung: erst zu Training und Testspiel, dort die Woche abschließen. */
+/** Der Knopf unten. Montag: Trainieren, dann der nächste Manager. Beim letzten heißt er „Woche starten“. Spieltag: über die Aufstellung zum Spiel oder zum nächsten
+    Manager. Vorbereitung: „Woche starten“ führt von jeder Seite zum Testspiel, vorher kommen die anderen Manager dran. */
 function weiterknopf() {
   const S = zustand.spiel,
     danach = naechsterDran(S, S.turn + 1),
     wo = `${zustand.reiter}/${offenerTeil()}`,
+    weiter = (i) => `Fertig, weiter an ${sicher(S.hum[i].n)}`,
     hin = (ziel, name) => `<button class="go" data-a="tab" data-v="${ziel}">${name}</button>`;
-  if (S.vorb && wo !== "team/training") return hin("team/training", "Zum Training");
-  if (!S.vorb && !aktuellerManager().trainiert) return '<button class="go" data-a="trainieren">Woche starten</button>';
+  if (!S.vorb && !aktuellerManager().trainiert) {
+    const montag = S.hum.findIndex((h, i) => i !== S.turn && hatMontag(S, h));
+    return `<button class="go" data-a="trainieren">${montag < 0 ? "Woche starten" : weiter(montag)}</button>`;
+  }
   if (!S.vorb && !["team/aufstellung", "team/taktik"].includes(wo)) return hin("team/aufstellung", "Zur Aufstellung");
   const ziel = S.vorb
-    ? "Woche abschließen"
+    ? "Woche starten"
     : !S.europawoche
       ? "Zum Spieltag"
       : istFinalwoche(S, aktuellerManager().club)
@@ -100,7 +106,7 @@ function weiterknopf() {
         : istDeutschePokalwoche(S)
           ? `Zum ${POKALE.P.name}`
           : "Zum Europapokal";
-  return `<button class="go" data-a="done">${danach < 0 ? ziel : "Fertig, weiter an " + sicher(S.hum[danach].n)}</button>`;
+  return `<button class="go" data-a="done">${danach < 0 ? ziel : weiter(danach)}</button>`;
 }
 
 export function zeichne(keep) {
@@ -136,6 +142,22 @@ export function haltSpielImBlick(name, oben) {
   if (knopf) scrollBy(0, knopf.getBoundingClientRect().top - oben);
 }
 
+/** Der nächste Manager findet alles zugeklappt vor und wird erst aufgerufen. */
+function raeumeTisch() {
+  neueMarktseite();
+  Object.assign(zustand, {
+    markiert: null,
+    standard: null,
+    posten: null,
+    laune: null,
+    schrank: false,
+    hilfe: false,
+    befinden: false,
+    bereit: false,
+  });
+  zeigeBereich("buero");
+}
+
 export const aktionen = {
   tab(v) {
     zeigeBereich(...v.split("/"));
@@ -150,24 +172,19 @@ export const aktionen = {
     zeigeBereich("buero");
   },
   trainieren() {
-    trainiereJetzt(zustand.spiel, aktuellerManager());
+    const S = zustand.spiel,
+      vorher = S.turn;
+    trainiereJetzt(S, aktuellerManager());
     raeumeEreignis(aktuellerManager());
-    aktionen.tab("buero");
+    S.turn = naechsterDran(S, 0);
+    if (S.turn !== vorher) raeumeTisch();
+    else aktionen.tab("buero");
   },
   done() {
-    neueMarktseite();
-    zustand.markiert = null;
-    zustand.standard = null;
-    zustand.posten = null;
-    zustand.laune = null;
-    zustand.schrank = false;
-    zustand.hilfe = false;
-    zustand.befinden = false;
     raeumeEreignis(aktuellerManager());
     /* Wer keinen Sponsor aussucht, bekommt den ersten */
     waehleSponsor(zustand.spiel, aktuellerManager(), 0);
-    zustand.bereit = false;
-    zeigeBereich("buero");
+    raeumeTisch();
     const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
     if (danach < 0) return zustand.spiel.vorb ? spieleVorbereitungswoche(zustand.spiel) : anpfiff();
     zustand.spiel.turn = danach;

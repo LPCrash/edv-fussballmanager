@@ -11,7 +11,7 @@ import { pokalzuschauer } from "./zuschauer.js";
 import { neueLandespokale, spieleLandespokale } from "./landespokale.js";
 import { spieleNach } from "./nachspielzeit.js";
 import { neuePartie, schnellePartie, schnelleTore, spieleMinute } from "./spielberechnung.js";
-import { DEUTSCHE_LIGEN, amateure, deutscheVereine } from "./liga.js";
+import { DEUTSCHE_LIGEN, SPIELTAGE, amateure, deutscheVereine } from "./liga.js";
 import { sorgeFuerKader } from "./verein.js";
 import { erwartung, erwartungstext, pokalerwartung } from "./fans.js";
 import { kontoVon, verbucheKarten } from "./karten.js";
@@ -248,19 +248,30 @@ export function endspieleOhneManager(S) {
 
 const partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
 
+/** Ist das nächste Spiel dieses Vereins ein Pokalspiel? In Pokalwochen gilt das nicht für jeden. */
+export const istImPokal = (S, club) => !!S.europawoche && !!partieVon(S, club);
+
 /** Welches Kartenkonto (siehe karten.js) im nächsten Spiel dieses Vereins zählt. */
 export const naechstesKonto = (S, club) =>
-  S.europawoche ? kontoVon(partieVon(S, club)?.k) : "L";
+  istImPokal(S, club) ? kontoVon(partieVon(S, club).k) : "L";
 
-/** Muss dieser Manager jetzt ins Büro? In der Europawoche nur, wer auch spielt. */
-export const istDran = (S, h) => !S.europawoche || !!partieVon(S, h.club);
+/** Spielt dieser Manager als Nächstes? In der Pokalwoche nur, wer noch dabei ist. */
+export const istDran = (S, h) => !S.europawoche || istImPokal(S, h.club);
 
-/** Der nächste Manager, der dran ist, ab Platz `ab`; -1, wenn alle fertig sind. */
-export const naechsterDran = (S, ab) => S.hum.findIndex((h, i) => i >= ab && istDran(S, h));
+/** Hat dieser Manager noch Montag? Den hat jeder, auch wer am Mittwoch nicht spielt. Nur in den Finalwochen nach dem
+    letzten Spieltag haben die anderen frei. */
+export const hatMontag = (S, h) => !S.vorb && !h.trainiert && (S.rd < SPIELTAGE || istDran(S, h));
+
+/** Der nächste Manager, der dran ist, ab Platz `ab`; -1, wenn alle fertig sind. Erst wenn alle ihren Montag hinter
+    sich haben, beginnt der Tag des nächsten Spiels. */
+export function naechsterDran(S, ab) {
+  const wer = S.hum.some((h) => hatMontag(S, h)) ? hatMontag : istDran;
+  return S.hum.findIndex((h, i) => i >= ab && wer(S, h));
+}
 
 /** Die nächste Partie eines Vereins, für das Büro. */
 export function naechstePartie(S, club) {
-  if (S.europawoche) {
+  if (istImPokal(S, club)) {
     const p = partieVon(S, club),
       { hin } = S.eu[p.k].runden.at(-1)[p.nr],
       runde = rundenname(p.k, rundennummer(S, p.k)),

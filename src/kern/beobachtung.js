@@ -3,8 +3,9 @@
    der Co-Trainer sieht im Spiel, was er wirklich spielt. Irren können sich beide. */
 import { FORMATIONEN, SCHWACHSTELLEN, SPIELTEXTE } from "../datenbank/index.js";
 import { eingespieltestes } from "./eingespieltheit.js";
-import { istDran, naechstePartie } from "./europa.js";
+import { istImPokal, naechstePartie } from "./europa.js";
 import { waehle, zufall } from "./helfer.js";
+import { SPIELTAGE } from "./liga.js";
 import { blickDesCoTrainers, mitarbeiterAuf, trefferquote } from "./mitarbeiter.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
 import { ALLE_VOR, AUSRICHTUNGEN, PRESSING, beschreibeTaktik, planDesComputers, stammspielweise, ueberrasche } from "./spielweise.js";
@@ -31,8 +32,10 @@ export const moeglicheSchwachstellen = (plan) =>
 export function planeGegner(S) {
   if (S.vorb) return;
   for (const h of S.hum) {
-    if (!istDran(S, h)) continue;
-    const wann = [S.season, S.rd, S.europawoche ? 1 : 0, h.club].join("/");
+    const pokal = istImPokal(S, h.club);
+    /* In den Finalwochen haben die anderen kein Spiel mehr */
+    if (!pokal && S.rd >= SPIELTAGE) continue;
+    const wann = [S.season, S.rd, pokal ? 1 : 0, h.club].join("/");
     /* Bis Version 0.2.6 gab es `meld` nicht, dann wird neu geplant */
     if (h.geg?.wann === wann && h.geg.meld) continue;
     const g = naechstePartie(S, h.club),

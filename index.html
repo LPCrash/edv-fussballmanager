@@ -18462,11 +18462,16 @@ button.breit {
     return erstes < 0 ? offen : offen.slice(0, erstes);
   }
   var partieVon = (S, club) => pokalpartien(S).find((p) => p.h === club || p.a === club);
-  var naechstesKonto = (S, club) => S.europawoche ? kontoVon(partieVon(S, club)?.k) : "L";
-  var istDran = (S, h) => !S.europawoche || !!partieVon(S, h.club);
-  var naechsterDran = (S, ab) => S.hum.findIndex((h, i2) => i2 >= ab && istDran(S, h));
+  var istImPokal = (S, club) => !!S.europawoche && !!partieVon(S, club);
+  var naechstesKonto = (S, club) => istImPokal(S, club) ? kontoVon(partieVon(S, club).k) : "L";
+  var istDran = (S, h) => !S.europawoche || istImPokal(S, h.club);
+  var hatMontag = (S, h) => !S.vorb && !h.trainiert && (S.rd < SPIELTAGE || istDran(S, h));
+  function naechsterDran(S, ab) {
+    const wer = S.hum.some((h) => hatMontag(S, h)) ? hatMontag : istDran;
+    return S.hum.findIndex((h, i2) => i2 >= ab && wer(S, h));
+  }
   function naechstePartie(S, club) {
-    if (S.europawoche) {
+    if (istImPokal(S, club)) {
       const p = partieVon(S, club), { hin } = S.eu[p.k].runden.at(-1)[p.nr], runde = rundenname(p.k, rundennummer(S, p.k)), { art, e } = pokalerwartung(S, { ...p, hin: p.einzeln ? null : hin }, club);
       return {
         erwartet: erwartungstext(e, runde === "Finale" ? "finale" : art),
@@ -18639,8 +18644,9 @@ button.breit {
   function planeGegner(S) {
     if (S.vorb) return;
     for (const h of S.hum) {
-      if (!istDran(S, h)) continue;
-      const wann = [S.season, S.rd, S.europawoche ? 1 : 0, h.club].join("/");
+      const pokal = istImPokal(S, h.club);
+      if (!pokal && S.rd >= SPIELTAGE) continue;
+      const wann = [S.season, S.rd, pokal ? 1 : 0, h.club].join("/");
       if (h.geg?.wann === wann && h.geg.meld) continue;
       const g = naechstePartie(S, h.club), ci = g.h === h.club ? g.a : g.h, mensch = S.hum.some((q) => q.club === ci), mitSchwaeche = (plan2, ausser) => ({
         ...plan2,
@@ -19660,12 +19666,12 @@ __(_)______(_)___(_)_(_)__
     return samstag(tag - n) + (4 + 7 * Math.floor(n / 2) + 3 * (n % 2)) * TAG;
   };
   var pokaldatum = (tag) => alsDatum(pokaltag(tag));
-  var naechstesDatum = (S) => S.europawoche ? pokaldatum(S.rd) : ligadatum(S.rd + 1);
-  function heute(S, wochen, trainiert2) {
+  var naechstesDatum = (S, pokal = S.europawoche) => pokal ? pokaldatum(S.rd) : ligadatum(S.rd + 1);
+  function heute(S, wochen, trainiert2, pokal = S.europawoche) {
     if (S.vorb) return alsDatum(samstag(S.rd + 1) - (5 + 7 * (wochen + 1 - S.vorb)) * TAG);
-    if (trainiert2) return naechstesDatum(S);
+    if (trainiert2) return naechstesDatum(S, pokal);
     const montag = (zeit) => zeit - (new Date(zeit).getUTCDay() + 6) % 7 * TAG;
-    return alsDatum(montag(S.europawoche ? pokaltag(S.rd) : samstag(S.rd + 1)));
+    return alsDatum(montag(pokal ? pokaltag(S.rd) : samstag(S.rd + 1)));
   }
 
   // src/bereiche/markt.js
@@ -19946,7 +19952,7 @@ __(_)______(_)___(_)_(_)__
   var platzbericht = (dorf) => `<p>Dorfplatz: <span class="y">${dorfplatz_default.macken[dorf].name}</span>. ${dorfplatz_default.macken[dorf].spruch}</p>`;
   function naechstesSpiel() {
     const i2 = aktuellerManager().club, g = naechstePartie(zustand.spiel, i2), hm = g.h === i2, o = hm ? g.a : g.h, c = zustand.spiel.clubs[o], liga3 = ligaVon(zustand.spiel, o), fremd = liga3 !== ligaVon(zustand.spiel, i2), wo = liga3 ? `Platz ${tabellenplatz(zustand.spiel, o)}${fremd ? ` der ${ligadaten(liga3.id).name}${DEUTSCHE_LIGEN.includes(liga3.id) ? "" : ` (${ligadaten(liga3.id).land})`}` : ""}` : c.land === "Amateure" ? "Amateurverein" : `Meisterlich unbekannt, ${c.land}`, hu = zustand.spiel.hum.find((h) => h.club === o);
-    return `<p class="c">${naechstesDatum(zustand.spiel)}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${g.erwartet}</span></p>`;
+    return `<p class="c">${naechstesDatum(zustand.spiel, istImPokal(zustand.spiel, i2))}</p>${g.titel ? `<p class="p">${sicher(g.titel)}</p>` : ""}<p>${g.neutral ? "Gegen" : hm ? "Heim gegen" : "Auswärts bei"} <span class="c">${sicher(c.n)}</span>${hu ? ` <span class="p">(${sicher(hu.n)}!)</span>` : ""}</p>${g.zusatz ? `<p>${sicher(g.zusatz)}</p>` : ""}${g.dorf ? platzbericht(g.dorf) : ""}<p class="dim">Gegner: ${sicher(wo)}, Elf-Stärke ${elfStaerke(c)}. Deine Elf: ${elfStaerke(aktuellerVerein())}.</p><p>Das erwarten die Fans: <span class="y">${g.erwartet}</span></p>`;
   }
   var sterne = (p) => `<span class="y">${"★".repeat(p.koennen)}</span>`;
   function einstellungen(h) {
@@ -22136,23 +22142,26 @@ __(_)______(_)___(_)_(_)__
       "unter"
     ) + seite;
   }
+  var heuteFuer = (h) => heute(zustand.spiel, WOCHEN, !!h.trainiert, istImPokal(zustand.spiel, h.club));
   function kopfzeile() {
     const h = aktuellerManager(), c = aktuellerVerein(), offen = punkte();
-    return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heute(zustand.spiel, WOCHEN, !!h.trainiert)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : zustand.spiel.europawoche ? istFinalwoche(zustand.spiel, h.club) ? "Finalwoche" : istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <button data-a="tab" data-v="verein/geld" class="konto ${c.cash < 0 ? "r" : "g"}" aria-label="Kontostand, zum Geld">${alsMark(c.cash)}</button></span></div>
+    return `<div class="head woche"><span><b class="y" style="font-weight:400">${sicher(h.n)}</b> · ${sicher(c.n)}</span><span class="c">${heuteFuer(h)}</span><span>Saison ${zustand.spiel.season} · ${zustand.spiel.vorb ? `${istWinter(zustand.spiel) ? "Winterpause" : "Vorbereitung"} ${zustand.spiel.vorb}/${WOCHEN}` : istImPokal(zustand.spiel, h.club) ? istFinalwoche(zustand.spiel, h.club) ? "Finalwoche" : istDeutschePokalwoche(zustand.spiel) ? "Pokalwoche" : "Europawoche" : `Tag ${zustand.spiel.rd + 1}/${SPIELTAGE}`} · <button data-a="tab" data-v="verein/geld" class="konto ${c.cash < 0 ? "r" : "g"}" aria-label="Kontostand, zum Geld">${alsMark(c.cash)}</button></span></div>
  <div class="tabs" role="tablist">${Object.entries(BEREICHE).map(
       ([k, { titel: n }]) => `<button role="tab" data-a="tab" data-v="${k}" aria-selected="${zustand.reiter === k}">${n}${offen.has(k) ? PUNKT : ""}</button>`
     ).join("")}</div>`;
   }
   function ansichtUebergabe() {
-    return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
+    return `<div class="box" style="margin-top:20vh;text-align:center"><h1>${sicher(aktuellerManager().n)} ist dran</h1><p class="c">${heuteFuer(aktuellerManager())}</p><p style="margin:10px 0 16px">${sicher(aktuellerVerein().n)}. Alle anderen schauen bitte unauffällig weg.</p><button class="go" data-a="ready" style="width:100%">Büro aufschließen</button></div><div class="box" style="text-align:center">${spielstandwahl()}</div>`;
   }
   function weiterknopf() {
-    const S = zustand.spiel, danach = naechsterDran(S, S.turn + 1), wo = `${zustand.reiter}/${offenerTeil()}`, hin = (ziel2, name) => `<button class="go" data-a="tab" data-v="${ziel2}">${name}</button>`;
-    if (S.vorb && wo !== "team/training") return hin("team/training", "Zum Training");
-    if (!S.vorb && !aktuellerManager().trainiert) return '<button class="go" data-a="trainieren">Woche starten</button>';
+    const S = zustand.spiel, danach = naechsterDran(S, S.turn + 1), wo = `${zustand.reiter}/${offenerTeil()}`, weiter = (i2) => `Fertig, weiter an ${sicher(S.hum[i2].n)}`, hin = (ziel2, name) => `<button class="go" data-a="tab" data-v="${ziel2}">${name}</button>`;
+    if (!S.vorb && !aktuellerManager().trainiert) {
+      const montag = S.hum.findIndex((h, i2) => i2 !== S.turn && hatMontag(S, h));
+      return `<button class="go" data-a="trainieren">${montag < 0 ? "Woche starten" : weiter(montag)}</button>`;
+    }
     if (!S.vorb && !["team/aufstellung", "team/taktik"].includes(wo)) return hin("team/aufstellung", "Zur Aufstellung");
-    const ziel = S.vorb ? "Woche abschließen" : !S.europawoche ? "Zum Spieltag" : istFinalwoche(S, aktuellerManager().club) ? "Zum Endspiel" : istDeutschePokalwoche(S) ? `Zum ${pokale_default.P.name}` : "Zum Europapokal";
-    return `<button class="go" data-a="done">${danach < 0 ? ziel : "Fertig, weiter an " + sicher(S.hum[danach].n)}</button>`;
+    const ziel = S.vorb ? "Woche starten" : !S.europawoche ? "Zum Spieltag" : istFinalwoche(S, aktuellerManager().club) ? "Zum Endspiel" : istDeutschePokalwoche(S) ? `Zum ${pokale_default.P.name}` : "Zum Europapokal";
+    return `<button class="go" data-a="done">${danach < 0 ? ziel : weiter(danach)}</button>`;
   }
   function zeichne(keep) {
     const y = scrollY;
@@ -22180,6 +22189,20 @@ __(_)______(_)___(_)_(_)__
     const knopf2 = app.querySelector(`[data-a="spieldetails"][data-v="${name}"]`);
     if (knopf2) scrollBy(0, knopf2.getBoundingClientRect().top - oben);
   }
+  function raeumeTisch() {
+    neueMarktseite();
+    Object.assign(zustand, {
+      markiert: null,
+      standard: null,
+      posten: null,
+      laune: null,
+      schrank: false,
+      hilfe: false,
+      befinden: false,
+      bereit: false
+    });
+    zeigeBereich("buero");
+  }
   var aktionen13 = {
     tab(v) {
       zeigeBereich(...v.split("/"));
@@ -22194,23 +22217,17 @@ __(_)______(_)___(_)_(_)__
       zeigeBereich("buero");
     },
     trainieren() {
-      trainiereJetzt(zustand.spiel, aktuellerManager());
+      const S = zustand.spiel, vorher = S.turn;
+      trainiereJetzt(S, aktuellerManager());
       raeumeEreignis(aktuellerManager());
-      aktionen13.tab("buero");
+      S.turn = naechsterDran(S, 0);
+      if (S.turn !== vorher) raeumeTisch();
+      else aktionen13.tab("buero");
     },
     done() {
-      neueMarktseite();
-      zustand.markiert = null;
-      zustand.standard = null;
-      zustand.posten = null;
-      zustand.laune = null;
-      zustand.schrank = false;
-      zustand.hilfe = false;
-      zustand.befinden = false;
       raeumeEreignis(aktuellerManager());
       waehleSponsor(zustand.spiel, aktuellerManager(), 0);
-      zustand.bereit = false;
-      zeigeBereich("buero");
+      raeumeTisch();
       const danach = naechsterDran(zustand.spiel, zustand.spiel.turn + 1);
       if (danach < 0) return zustand.spiel.vorb ? spieleVorbereitungswoche(zustand.spiel) : anpfiff();
       zustand.spiel.turn = danach;
