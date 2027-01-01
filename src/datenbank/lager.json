@@ -1,10 +1,17 @@
 {
   "ziele": {
     "sportheim": {
-      "name": "Sportheim um die Ecke",
-      "text": "Doppelstockbetten, Früchtetee und eine Herbergsmutter, die um zehn das Licht ausmacht.",
+      "name": "Sportheim",
+      "text": "Gleich um die Ecke: Doppelstockbetten, Früchtetee und eine Herbergsmutter, die um zehn das Licht ausmacht.",
       "geld": 60,
       "kraft": 0.5
+    },
+    "ostsee": {
+      "name": "Ostsee",
+      "text": "Campingplatz, steife Brise und Zelte zwischen Dauercampern. Wer hier eine Flanke trifft, trifft sie überall.",
+      "geld": 90,
+      "kraft": 0.65,
+      "fit": 4
     },
     "harz": {
       "name": "Harz",
@@ -32,11 +39,13 @@
   "punkte": {
     "kondition": { "name": "Kondition", "text": "Laufen, bis der Masseur weint." },
     "system": { "name": "Spielsystem", "text": "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern." },
-    "geist": { "name": "Teamgeist", "text": "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." }
+    "geist": { "name": "Teamgeist", "text": "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." },
+    "nachwuchs": { "name": "Nachwuchs", "text": "Die Jungen üben, die Alten spielen Skat und erzählen von früher." }
   },
   "zuhause": "Alle schlafen im eigenen Bett. Der Vorstand lächelt, die Mannschaft guckt Urlaubsprospekte.",
   "zurueck": {
     "sportheim": ["Zurück aus dem Sportheim: Alle können jetzt Betten beziehen, zwei sogar Ecken treten.", "Das Sportheim hat einen Dankesbrief geschickt. Und eine Liste mit fehlenden Handtüchern."],
+    "ostsee": ["Zurück von der Ostsee: rote Nasen, Sand in jedem Stutzen, und alle grüßen wie Dauercamper.", "Die Ostsee war stürmisch. Ein Zelt ist jetzt in Dänemark."],
     "harz": ["Zurück aus dem Harz: Waden wie Baumstämme, und jeder grüßt jetzt mit „Glück auf“.", "Der Harz steht noch. Die Mannschaft auch, aber nur mit Geländer."],
     "mallorca": ["Zurück von Mallorca: Die Stimmung ist prächtig, drei Trikots riechen nach Sangria.", "Mallorca ist überstanden. Der Zeugwart hat einen Strohhut und redet nicht darüber."],
     "tuerkei": ["Zurück aus der Türkei: Der Ball läuft wie geschmiert, der Kofferraum voller Teppiche.", "Die Türkei war teuer, sagt der Schatzmeister. Lehrreich, sagen alle anderen."]

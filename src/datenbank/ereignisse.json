@@ -869,10 +869,19 @@
 {"wenn":{"lager":["tuerkei"]},"text":"Ein Masseur aus dem türkischen Hamam ist im Mannschaftsbus mitgefahren. Er möchte bleiben und knetet schon den Busfahrer.","antworten":[
 {"knopf":"Eine Woche Probe","wirkung":{"geld":-20,"fit":7},"ergebnis":"Alle sind locker wie Nudeln. Der Busfahrer hat Vorfahrt gewährt, zum ersten Mal."},
 {"knopf":"Heimflug","wirkung":{"geld":-10,"form":-0.1,"board":1},"ergebnis":"Zum Abschied hat er dir auf die Schulter geklopft. Du spürst sie noch."}]},
-{"wenn":{"lager":["sportheim","harz","mallorca","tuerkei"]},"text":"Aus dem Trainingslager ist eine Hotelrechnung nachgekommen: eine Vase, zwei Liegestühle und „ein Klavier, teilweise“.","antworten":[
+{"wenn":{"lager":["sportheim","ostsee","harz","mallorca","tuerkei"]},"text":"Aus dem Trainingslager ist eine Hotelrechnung nachgekommen: eine Vase, zwei Liegestühle und „ein Klavier, teilweise“.","antworten":[
 {"knopf":"Bezahlen","wirkung":{"geld":-25,"fan":1,"form":0.2},"ergebnis":"Die Mannschaft hat zusammengelegt. Es kamen elf Mark und ein Knopf."},
 {"knopf":"Wer war am Klavier?","wirkung":{"p":{"form":-1},"eing":2},"ergebnis":"{p} hat sich gemeldet. Er wollte nur wissen, was drin ist."}]},
-{"wenn":{"lager":["sportheim","harz","mallorca","tuerkei"]},"text":"Nach dem Trainingslager fehlt ein Spieler. Nach langem Zählen: Ihr habt einen zu viel. Es ist der Kellner.","antworten":[
+{"wenn":{"lager":["sportheim","ostsee","harz","mallorca","tuerkei"]},"text":"Nach dem Trainingslager fehlt ein Spieler. Nach langem Zählen: Ihr habt einen zu viel. Es ist der Kellner.","antworten":[
 {"knopf":"Mittrainieren lassen","wirkung":{"form":0.4,"lern":{"te":-0.5},"fan":2},"ergebnis":"Er bringt Pässe auf dem Tablett. Trinkgeld ist Pflicht."},
-{"knopf":"Zurückschicken","wirkung":{"geld":-10,"eing":2},"ergebnis":"Er hat zum Abschied die Serviette geschwenkt. Zwei haben geweint."}]}
+{"knopf":"Zurückschicken","wirkung":{"geld":-10,"eing":2},"ergebnis":"Er hat zum Abschied die Serviette geschwenkt. Zwei haben geweint."}]},
+{"wenn":{"lager":["ostsee"]},"text":"An der Ostsee hat eine Möwe {p} das Fischbrötchen aus der Hand geholt. Seitdem duckt er sich bei jeder Flanke.","antworten":[
+{"knopf":"Mit Möwen trainieren","wirkung":{"p":{"w":{"ko":0.3},"fit":-4}},"ergebnis":"{p} gewinnt jetzt jedes Kopfballduell. Die Möwen haben Protest eingelegt."},
+{"knopf":"Neues Fischbrötchen kaufen","wirkung":{"geld":-5,"p":{"form":0.7,"fit":-2}},"ergebnis":"{p} isst jetzt nur noch in geschlossenen Räumen, das aber oft."}]},
+{"wenn":{"lager":["ostsee"]},"text":"Der Campingplatz an der Ostsee hat geschrieben: Am Strand steht noch die Sandburg der Mannschaft. Mit Gästeblock.","antworten":[
+{"knopf":"Abreißen lassen","wirkung":{"geld":-15,"board":2,"form":-0.2},"ergebnis":"Die Burg ist weg. Der Gästeblock hat sich gewehrt."},
+{"knopf":"Eintritt verlangen","wirkung":{},"faelle":[{"gewicht":1,"wirkung":{"geld":30,"fan":2},"ergebnis":"Ausverkauft bis zur ersten Flut. Macht {geld}."},{"gewicht":1,"wirkung":{"geld":-25,"board":-2},"ergebnis":"Die Flut kam zur Halbzeit. Die Erstattung kostet {geld}."}]}]},
+{"wenn":{"lager":["ostsee"]},"text":"{p} war an der Ostsee jeden Morgen um sechs im Wasser. Inzwischen macht das halbe Team mit, freiwillig ist umstritten.","antworten":[
+{"knopf":"Eisbaden für alle","wirkung":{},"faelle":[{"gewicht":1,"wirkung":{"fit":7,"form":-0.2},"ergebnis":"Alle sind hellwach. Und leicht blau."},{"gewicht":1,"wirkung":{"fit":-5,"eing":3},"ergebnis":"Gemeinsam gebadet, gemeinsam geniest."}]},
+{"knopf":"Warm duschen","wirkung":{"form":0.4,"p":{"form":-0.6}},"ergebnis":"Das Team singt unter der Dusche. {p} singt allein in der Regentonne."}]}
 ]

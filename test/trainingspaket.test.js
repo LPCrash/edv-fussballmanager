@@ -10,6 +10,7 @@ import { fahreInsLager, lagerkosten, waehleLager } from "../src/kern/trainingsla
 import { trainingsmoment } from "../src/kern/trainingsmomente.js";
 import { starteSpieltag } from "../src/kern/spielberechnung.js";
 import { trainiere } from "../src/kern/training.js";
+import { werteVon } from "../src/kern/werte.js";
 
 const spiel = () => {
   const S = neuesSpiel([{ n: "A", club: 5 }]);
@@ -94,4 +95,24 @@ test("Ohne Co-Trainer kein Tipp, mit ihm höchstens zwei Namen aus dem eigenen K
     assert.ok(tipp.length <= 2);
     for (const [id, art] of tipp) assert.ok(c.pl.some((p) => p.id === id) && ["gut", "schlecht"].includes(art));
   }
+});
+
+test("Ziele und Schwerpunkte füllen das Raster, der Schwerpunkt Nachwuchs hilft nur den Jungen", () => {
+  assert.equal((Object.keys(LAGER.ziele).length + 1) % 2, 0);
+  assert.equal(Object.keys(LAGER.punkte).length % 2, 0);
+  const fortschritt = (punkt) => {
+    const [S, h, c] = spiel(),
+      p = c.pl.filter((q) => q.pos === "M");
+    Object.assign(p[0], { age: 18, tal: 4, inj: 0 });
+    Object.assign(p[1], { age: 28, tal: 4, inj: 0 });
+    const vorher = p.slice(0, 2).map((q) => werteVon(q)[1]);
+    S.vorb = 1;
+    waehleLager(S, h, "ostsee", punkt);
+    fahreInsLager(S, h);
+    return p.slice(0, 2).map((q, i) => werteVon(q)[1] - vorher[i]);
+  };
+  const [jung, alt] = fortschritt("nachwuchs"),
+    [jungSonst, altSonst] = fortschritt("geist");
+  assert.ok(jung > 2 * jungSonst);
+  assert.ok(Math.abs(alt - altSonst) < 0.01);
 });

@@ -78,7 +78,7 @@ export function lagerwahl(S, h) {
     ...Object.entries(LAGER.ziele).map(([k, z]) => [k, z.name, alsMark(lagerkosten(S, h, k)), !kannZahlen(S, h, k)]),
   ])}<p class="dim erklaerung">${ziel ? LAGER.ziele[ziel].text : LAGER.zuhause}</p>${
     ziel
-      ? `<p>Schwerpunkt</p>${knopfleiste("lagerpunkt", punkt, Object.entries(LAGER.punkte).map(([k, q]) => [k, q.name]))}<p class="dim erklaerung">${LAGER.punkte[punkt].text} Los geht es mit dieser Woche, bezahlt wird bei der Abfahrt.</p>`
+      ? `<p>Schwerpunkt</p>${kachelleiste("lagerpunkt", punkt, Object.entries(LAGER.punkte).map(([k, q]) => [k, q.name]))}<p class="dim erklaerung">${LAGER.punkte[punkt].text} Los geht es mit dieser Woche, bezahlt wird bei der Abfahrt.</p>`
       : ""
   }</div>`;
 }

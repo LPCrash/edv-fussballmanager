@@ -31,9 +31,9 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
 - **Training:** Acht Trainings, locker, normal oder hart, dazu Einzeltraining für zwei. Was hängen bleibt, bleibt hängen, vor allem bei jungen Talenten. Wer immer dasselbe übt, langweilt seine Mannschaft. Montags wird trainiert, am Spieltag aufgestellt. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
 - **Jeder kann etwas anderes:** Hinter der Stärke stecken Abschluss, Technik, Zweikampf, Kopfball, Athletik und die Nerven. Zahlen dazu gibt es nicht, nur die Meinung von Co-Trainer und Scout. In den Torszenen entscheidet das die Duelle, und mancher Verteidiger ist ein verhinderter Stürmer.
-- **Trainingslager:** Im Sommer und im Winter geht es ins Sportheim, in den Harz, nach Mallorca oder in die Türkei. Lagerkoller inklusive.
+- **Trainingslager:** Im Sommer und im Winter geht es ins Sportheim, an die Ostsee, in den Harz, nach Mallorca oder in die Türkei. Lagerkoller inklusive.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
-- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 292 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 295 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
@@ -81,11 +81,11 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Locker, normal oder hart:** Hart bringt mehr und kostet Kraft, in Pokalwochen erst recht. Wer immer dasselbe trainiert, langweilt alle
 - **Einzeltraining:** Bis zu zwei Spieler üben auf dem Nebenplatz extra
 - **Trainingsspiel statt Elfmeterschießen:** Elfmeter gehören jetzt zu den Standards. Die sitzen nach ein paar Wochen Übung und rosten ohne
-- **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Vier Ziele, drei Schwerpunkte, und irgendetwas geht immer schief
+- **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Fünf Ziele, vier Schwerpunkte, und irgendetwas geht immer schief
 - **Nerven:** Alte Hasen zittern weniger. Große Spiele härten ab, ein verschossener Elfmeter im Endspiel nicht
 - **Duelle:** In jeder Torszene zählt, wer gegen wen antritt, auch der Verteidiger
 - **Man sieht, was geübt wurde:** Neue Torszenen und Momente im Ticker zeigen, was unter der Woche los war
-- **Mehr los im Büro:** 68 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
+- **Mehr los im Büro:** 71 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
 - **Aufgeräumt:** Nach dem Laden hatten Spieler mancher Pokalgegner doppelte Nummern. Das ist behoben
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel. Jeder Spieler behält seine heutige Stärke.

@@ -13,7 +13,10 @@ import { aendereAlle } from "./verein.js";
 const KONDITION = { fit: 9, lernen: 2 },
   SYSTEM = 0.22,
   GEIST = 1.5,
-  VON_ALLEM = 2;
+  VON_ALLEM = 2,
+  /* Wochen Training von allem etwas, nur für die Jungen */
+  NACHWUCHS = 20,
+  JUNG_BIS = 21;
 
 export const lagerkosten = (S, h, ziel) =>
   Math.round((LAGER.ziele[ziel].geld * ligadaten(ligaVon(S, h.club).id).geld) / 5) * 5;
@@ -45,6 +48,7 @@ export function fahreInsLager(S, h) {
   }
   if (plan.punkt === "system") lerne(c, c.tac.f, SYSTEM * z.kraft);
   if (plan.punkt === "geist") aendereAlle(c, "form", GEIST * z.kraft);
+  if (plan.punkt === "nachwuchs") lehrgang({ pl: c.pl.filter((p) => p.age <= JUNG_BIS) }, NACHWUCHS * z.kraft);
   if (z.form) aendereAlle(c, "form", z.form);
   if (z.fit) aendereAlle(c, "fit", z.fit);
   h.lagerVon = plan.ziel;

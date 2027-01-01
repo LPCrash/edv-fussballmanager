@@ -4267,13 +4267,25 @@ button.breit {
       { knopf: "Eine Woche Probe", wirkung: { geld: -20, fit: 7 }, ergebnis: "Alle sind locker wie Nudeln. Der Busfahrer hat Vorfahrt gewährt, zum ersten Mal." },
       { knopf: "Heimflug", wirkung: { geld: -10, form: -0.1, board: 1 }, ergebnis: "Zum Abschied hat er dir auf die Schulter geklopft. Du spürst sie noch." }
     ] },
-    { wenn: { lager: ["sportheim", "harz", "mallorca", "tuerkei"] }, text: "Aus dem Trainingslager ist eine Hotelrechnung nachgekommen: eine Vase, zwei Liegestühle und „ein Klavier, teilweise“.", antworten: [
+    { wenn: { lager: ["sportheim", "ostsee", "harz", "mallorca", "tuerkei"] }, text: "Aus dem Trainingslager ist eine Hotelrechnung nachgekommen: eine Vase, zwei Liegestühle und „ein Klavier, teilweise“.", antworten: [
       { knopf: "Bezahlen", wirkung: { geld: -25, fan: 1, form: 0.2 }, ergebnis: "Die Mannschaft hat zusammengelegt. Es kamen elf Mark und ein Knopf." },
       { knopf: "Wer war am Klavier?", wirkung: { p: { form: -1 }, eing: 2 }, ergebnis: "{p} hat sich gemeldet. Er wollte nur wissen, was drin ist." }
     ] },
-    { wenn: { lager: ["sportheim", "harz", "mallorca", "tuerkei"] }, text: "Nach dem Trainingslager fehlt ein Spieler. Nach langem Zählen: Ihr habt einen zu viel. Es ist der Kellner.", antworten: [
+    { wenn: { lager: ["sportheim", "ostsee", "harz", "mallorca", "tuerkei"] }, text: "Nach dem Trainingslager fehlt ein Spieler. Nach langem Zählen: Ihr habt einen zu viel. Es ist der Kellner.", antworten: [
       { knopf: "Mittrainieren lassen", wirkung: { form: 0.4, lern: { te: -0.5 }, fan: 2 }, ergebnis: "Er bringt Pässe auf dem Tablett. Trinkgeld ist Pflicht." },
       { knopf: "Zurückschicken", wirkung: { geld: -10, eing: 2 }, ergebnis: "Er hat zum Abschied die Serviette geschwenkt. Zwei haben geweint." }
+    ] },
+    { wenn: { lager: ["ostsee"] }, text: "An der Ostsee hat eine Möwe {p} das Fischbrötchen aus der Hand geholt. Seitdem duckt er sich bei jeder Flanke.", antworten: [
+      { knopf: "Mit Möwen trainieren", wirkung: { p: { w: { ko: 0.3 }, fit: -4 } }, ergebnis: "{p} gewinnt jetzt jedes Kopfballduell. Die Möwen haben Protest eingelegt." },
+      { knopf: "Neues Fischbrötchen kaufen", wirkung: { geld: -5, p: { form: 0.7, fit: -2 } }, ergebnis: "{p} isst jetzt nur noch in geschlossenen Räumen, das aber oft." }
+    ] },
+    { wenn: { lager: ["ostsee"] }, text: "Der Campingplatz an der Ostsee hat geschrieben: Am Strand steht noch die Sandburg der Mannschaft. Mit Gästeblock.", antworten: [
+      { knopf: "Abreißen lassen", wirkung: { geld: -15, board: 2, form: -0.2 }, ergebnis: "Die Burg ist weg. Der Gästeblock hat sich gewehrt." },
+      { knopf: "Eintritt verlangen", wirkung: {}, faelle: [{ gewicht: 1, wirkung: { geld: 30, fan: 2 }, ergebnis: "Ausverkauft bis zur ersten Flut. Macht {geld}." }, { gewicht: 1, wirkung: { geld: -25, board: -2 }, ergebnis: "Die Flut kam zur Halbzeit. Die Erstattung kostet {geld}." }] }
+    ] },
+    { wenn: { lager: ["ostsee"] }, text: "{p} war an der Ostsee jeden Morgen um sechs im Wasser. Inzwischen macht das halbe Team mit, freiwillig ist umstritten.", antworten: [
+      { knopf: "Eisbaden für alle", wirkung: {}, faelle: [{ gewicht: 1, wirkung: { fit: 7, form: -0.2 }, ergebnis: "Alle sind hellwach. Und leicht blau." }, { gewicht: 1, wirkung: { fit: -5, eing: 3 }, ergebnis: "Gemeinsam gebadet, gemeinsam geniest." }] },
+      { knopf: "Warm duschen", wirkung: { form: 0.4, p: { form: -0.6 } }, ergebnis: "Das Team singt unter der Dusche. {p} singt allein in der Regentonne." }
     ] }
   ];
 
@@ -5804,10 +5816,17 @@ button.breit {
   var lager_default = {
     ziele: {
       sportheim: {
-        name: "Sportheim um die Ecke",
-        text: "Doppelstockbetten, Früchtetee und eine Herbergsmutter, die um zehn das Licht ausmacht.",
+        name: "Sportheim",
+        text: "Gleich um die Ecke: Doppelstockbetten, Früchtetee und eine Herbergsmutter, die um zehn das Licht ausmacht.",
         geld: 60,
         kraft: 0.5
+      },
+      ostsee: {
+        name: "Ostsee",
+        text: "Campingplatz, steife Brise und Zelte zwischen Dauercampern. Wer hier eine Flanke trifft, trifft sie überall.",
+        geld: 90,
+        kraft: 0.65,
+        fit: 4
       },
       harz: {
         name: "Harz",
@@ -5835,11 +5854,13 @@ button.breit {
     punkte: {
       kondition: { name: "Kondition", text: "Laufen, bis der Masseur weint." },
       system: { name: "Spielsystem", text: "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern." },
-      geist: { name: "Teamgeist", text: "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." }
+      geist: { name: "Teamgeist", text: "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." },
+      nachwuchs: { name: "Nachwuchs", text: "Die Jungen üben, die Alten spielen Skat und erzählen von früher." }
     },
     zuhause: "Alle schlafen im eigenen Bett. Der Vorstand lächelt, die Mannschaft guckt Urlaubsprospekte.",
     zurueck: {
       sportheim: ["Zurück aus dem Sportheim: Alle können jetzt Betten beziehen, zwei sogar Ecken treten.", "Das Sportheim hat einen Dankesbrief geschickt. Und eine Liste mit fehlenden Handtüchern."],
+      ostsee: ["Zurück von der Ostsee: rote Nasen, Sand in jedem Stutzen, und alle grüßen wie Dauercamper.", "Die Ostsee war stürmisch. Ein Zelt ist jetzt in Dänemark."],
       harz: ["Zurück aus dem Harz: Waden wie Baumstämme, und jeder grüßt jetzt mit „Glück auf“.", "Der Harz steht noch. Die Mannschaft auch, aber nur mit Geländer."],
       mallorca: ["Zurück von Mallorca: Die Stimmung ist prächtig, drei Trikots riechen nach Sangria.", "Mallorca ist überstanden. Der Zeugwart hat einen Strohhut und redet nicht darüber."],
       tuerkei: ["Zurück aus der Türkei: Der Ball läuft wie geschmiert, der Kofferraum voller Teppiche.", "Die Türkei war teuer, sagt der Schatzmeister. Lehrreich, sagen alle anderen."]
@@ -18896,6 +18917,8 @@ button.breit {
   var SYSTEM = 0.22;
   var GEIST = 1.5;
   var VON_ALLEM2 = 2;
+  var NACHWUCHS = 20;
+  var JUNG_BIS = 21;
   var lagerkosten = (S, h, ziel) => Math.round(lager_default.ziele[ziel].geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5;
   var darfInsLager = (S) => S.vorb === 1;
   var kannZahlen = (S, h, ziel) => S.clubs[h.club].cash >= lagerkosten(S, h, ziel);
@@ -18918,6 +18941,7 @@ button.breit {
     }
     if (plan.punkt === "system") lerne(c, c.tac.f, SYSTEM * z.kraft);
     if (plan.punkt === "geist") aendereAlle(c, "form", GEIST * z.kraft);
+    if (plan.punkt === "nachwuchs") lehrgang({ pl: c.pl.filter((p) => p.age <= JUNG_BIS) }, NACHWUCHS * z.kraft);
     if (z.form) aendereAlle(c, "form", z.form);
     if (z.fit) aendereAlle(c, "fit", z.fit);
     h.lagerVon = plan.ziel;
@@ -20977,7 +21001,7 @@ button.breit {
     return `<div class="cols"><div class="box"><div class="blatt links"><h2>Die Elf</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeElf() : ""}${listenkopf("")}${elf2}</div><div class="box"><h2>Bank</h2>${listenkopf("")}${bank}</div></div>`;
   }
   var knopfleiste = (a, cur, o) => `<div class="row" style="margin-bottom:10px">${o.map(([v, n]) => `<button data-a="${a}" data-v="${v}" class="${cur == v ? "on" : ""}">${n}</button>`).join("")}</div>`;
-  var kachelleiste = (a, cur, o, klasse = "") => `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
+  var kachelleiste = (a, cur, o, klasse = "") => `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}${text ? `<small>${text}</small>` : ""}</button>`).join("")}</div>`;
   var AUSRICHTUNG2 = {
     "-1": "Wenig los, vorn wie hinten.",
     0: "Von allem etwas, von nichts zu viel.",
@@ -23248,7 +23272,7 @@ __(_)______(_)___(_)_(_)__
     return `<div class="box"><h2>Trainingslager</h2>${kachelleiste("lager", ziel || "", [
       ["", "Zu Hause", "kostet nichts"],
       ...Object.entries(lager_default.ziele).map(([k, z]) => [k, z.name, alsMark(lagerkosten(S, h, k)), !kannZahlen(S, h, k)])
-    ])}<p class="dim erklaerung">${ziel ? lager_default.ziele[ziel].text : lager_default.zuhause}</p>${ziel ? `<p>Schwerpunkt</p>${knopfleiste("lagerpunkt", punkt, Object.entries(lager_default.punkte).map(([k, q]) => [k, q.name]))}<p class="dim erklaerung">${lager_default.punkte[punkt].text} Los geht es mit dieser Woche, bezahlt wird bei der Abfahrt.</p>` : ""}</div>`;
+    ])}<p class="dim erklaerung">${ziel ? lager_default.ziele[ziel].text : lager_default.zuhause}</p>${ziel ? `<p>Schwerpunkt</p>${kachelleiste("lagerpunkt", punkt, Object.entries(lager_default.punkte).map(([k, q]) => [k, q.name]))}<p class="dim erklaerung">${lager_default.punkte[punkt].text} Los geht es mit dieser Woche, bezahlt wird bei der Abfahrt.</p>` : ""}</div>`;
   }
   var aktionen9 = {
     int(v) {

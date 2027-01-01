@@ -330,9 +330,9 @@ export function aufstellungsliste(xi, sl, c, bn, dis, note = () => null) {
 export const knopfleiste = (a, cur, o) =>
   `<div class="row" style="margin-bottom:10px">${o.map(([v, n]) => `<button data-a="${a}" data-v="${v}" class="${cur == v ? "on" : ""}">${n}</button>`).join("")}</div>`;
 
-/** Kacheln mit Name und kurzer Erklärung; jeder Eintrag ist [Wert, Name, Erklärung]. */
+/** Kacheln mit Name und kurzer Erklärung; jeder Eintrag ist [Wert, Name, Erklärung], die Erklärung darf fehlen. */
 export const kachelleiste = (a, cur, o, klasse = "") =>
-  `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}<small>${text}</small></button>`).join("")}</div>`;
+  `<div class="kacheln ${klasse}">${o.map(([v, n, text, aus]) => `<button data-a="${a}" data-v="${v}" class="kachel ${cur === v ? "on" : ""}" ${aus ? "disabled" : ""}>${n}${text ? `<small>${text}</small>` : ""}</button>`).join("")}</div>`;
 
 /* Nur Stimmung und Preis. Was wogegen hilft, sollen die Spieler selbst herausfinden. */
 const AUSRICHTUNG = {
