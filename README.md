@@ -78,6 +78,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Neue Reiter:** Büro mit „Diese Woche“, „Personal“ und „Manager“, Team mit „Training“, „Aufstellung“ und „Taktik“, Verein mit „Geld“ und „Stadion“. Ein Tipp auf den Kontostand führt zum Geld. Ein Punkt am Reiter zeigt, wo du etwas entscheiden kannst
 - **Stats mit vier Reitern:** „Spiele“, „Ligen“, „Pokale“ und „Ehre“. Ein Tipp auf den Namen in der Mitte öffnet die Liste aller Ligen oder Pokale, auch der ausländischen Landespokale
 - **Zeitung:** Steht am Spieltag kein neues Ergebnis an, gibt es eine Vorschau mit gewohnt geringem Nährwert
+- **Trainerbänke in einer Zeile:** Auch zu dritt und zu viert stehen sie am Spieltag nebeneinander
 
 Laufende Spielstände gehen weiter.
 

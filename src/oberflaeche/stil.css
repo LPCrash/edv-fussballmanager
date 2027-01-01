@@ -595,10 +595,11 @@ button.spiel {
 .liebling {
   color: var(--pink);
 }
-/* Immer zwei Knöpfe pro Zeile, eine einzelne Trainerbank füllt die ganze Zeile. */
+/* Alle Trainerbänke teilen sich eine Zeile, darunter Abpfiff und Schneller. Zwölf Spalten gehen bei ein bis vier
+   Bänken (`--baenke`) immer auf. */
 .spielknoepfe {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
 }
@@ -654,8 +655,11 @@ button.spiel {
 .spielknoepfe > button {
   padding-inline: 4px;
 }
-.spielknoepfe:not(.eine-zeile) > .bank:nth-child(odd):not(:has(+ .bank)) {
-  grid-column: 1 / -1;
+.spielknoepfe:not(.eine-zeile) > button {
+  grid-column: span 6;
+}
+.spielknoepfe:not(.eine-zeile) > .bank {
+  grid-column: span calc(12 / var(--baenke));
 }
 .bank > span,
 .bank > small {

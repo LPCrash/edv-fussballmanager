@@ -823,7 +823,7 @@ function uhr() {
 }
 
 /** Abpfiff, Schneller und Trainerbank. Ein einzelner Manager hat alles in einer Zeile, die Bank rechts oder
-    nach Wahl im Büro links. Bei mehreren stehen die Bänke darüber. Am Handy liegt alles auf dem Raster der Reiter darunter: im Pokal
+    nach Wahl im Büro links. Bei mehreren stehen die Bänke darüber in einer Zeile, bei vieren reicht der Platz nur für „Bank“. Am Handy liegt alles auf dem Raster der Reiter darunter: im Pokal
     drei gleich breite Spalten, in der Liga vier, von denen die Bank zwei bekommt. */
 function spielknoepfe(hs, nm, live) {
   const { end, abschnitt, fast } = zustand.partie,
@@ -834,7 +834,7 @@ function spielknoepfe(hs, nm, live) {
     bank = baenke
       .map(
         (x) =>
-          `<button class="bank" data-a="bench" data-v="${x.ci}">${hs.length > 1 ? `<span>${nm(x)}</span> <small>Trainerbank</small>` : "Trainerbank"}</button>`,
+          `<button class="bank" data-a="bench" data-v="${x.ci}" ${hs.length > 1 ? `aria-label="${nm(x)}, Trainerbank"` : ""}>${hs.length > 1 ? `<span>${nm(x)}</span> <small>${baenke.length > 3 ? "Bank" : "Trainerbank"}</small>` : "Trainerbank"}</button>`,
       )
       .join(""),
     eine = baenke.length === 1 && hs.length === 1,
@@ -842,7 +842,7 @@ function spielknoepfe(hs, nm, live) {
     /* Links ist alles gespiegelt: Schneller bleibt in der Mitte, Abpfiff liegt weit weg vom Daumen */
     tempo = [`<button data-a="skip">Abpfiff</button>`, `<button data-a="fast" class="${fast ? "on" : ""}">Schneller</button>`],
     knoepfe = end ? [] : links ? [bank, ...tempo.reverse()] : eine ? [...tempo, bank] : [bank, ...tempo];
-  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}">${knoepfe.join("")}</div>`;
+  return `<div class="spielknoepfe ${eine ? "eine-zeile" : ""} ${live ? "liga" : ""}" style="--baenke:${baenke.length || 1}">${knoepfe.join("")}</div>`;
 }
 
 const ABPFIFFSPRUECHE = [

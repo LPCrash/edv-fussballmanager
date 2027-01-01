@@ -110,6 +110,10 @@ test("Allein steht die Trainerbank rechts neben Abpfiff und Schneller, zu mehrer
   wahl = "links";
   assert.equal(knoepfe(0), "bench fast skip", "nach Wahl im Büro gespiegelt");
   assert.equal(knoepfe(0, 1), "bench bench skip fast");
+  for (const clubs of [[0, 1, 2], [0, 1, 2, 3]]) {
+    assert.equal(knoepfe(...clubs), `${"bench ".repeat(clubs.length)}skip fast`);
+    assert.ok(app.innerHTML.includes(`--baenke:${clubs.length}`), "Alle Bänke teilen sich eine Zeile");
+  }
 });
 
 test("In der Übersicht stehen die Spiele aller Manager oben, auch aus anderen Ligen, und keines doppelt", () => {
