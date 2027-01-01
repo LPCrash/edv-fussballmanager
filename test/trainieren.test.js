@@ -237,7 +237,8 @@ test("Nach dem Spiel sagt der Co-Trainer, ob der Plan gesessen hat, vor dem näc
   S.clubs[0].tac.aus = 1;
   spieltag(S);
   beginneWoche(S);
-  assert.equal(anna.kabine.plan, "ja");
+  assert.ok(["ja", "teils"].includes(anna.kabine.plan), "Ganz selten verschätzt sich auch der Beste");
+  anna.kabine.plan = "ja";
   assert.ok(BERICHTE.co.plan.ja.includes(trainingKurz(S, anna).text));
   assert.equal(bert.kabine.plan, "nein");
   assert.equal(trainingKurz(S, bert), null, "Der Zeugwart hat keine Ahnung von Taktik");

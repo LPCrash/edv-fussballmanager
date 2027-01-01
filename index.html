@@ -14310,6 +14310,7 @@ button.breit {
   var PHYSIO_MILDERT = [0, 0.15, 0.25, 0.35];
   var JUGEND_TALENT = [0, 0.05, 0.08, 0.12];
   var JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
+  var CO_IRRTUM = [0, 0.25, 0.15, 0.06];
   var SCOUT_TREFFER = [0, 0.65, 0.8, 0.92];
   var MACKE = 0.08;
   var ABFINDUNG_WOCHEN = 2;
@@ -14341,6 +14342,7 @@ button.breit {
   var trefferquote = (h) => SCOUT_TREFFER[koennen(h, "scout")];
   var blickDesCoTrainers = (h) => CO_BLICK[koennen(h, "co")];
   var blickFuerStandards = (h) => CO_STANDARDS[koennen(h, "co")];
+  var irrtumDesCoTrainers = (h) => CO_IRRTUM[koennen(h, "co")];
   var verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
   var milderung = (h) => PHYSIO_MILDERT[koennen(h, "physio")];
   var nachwuchsbonus = (h) => JUGEND_NACHWUCHS[koennen(h, "jugend")];
@@ -18706,6 +18708,11 @@ button.breit {
     const anteil = gepasst[0] / gepasst[1];
     return anteil >= 2 / 3 ? "ja" : anteil >= 1 / 4 ? "teils" : "nein";
   }
+  function meinungZumPlan(h, x2) {
+    const urteil = planurteil(x2);
+    if (!urteil || zufall() >= irrtumDesCoTrainers(h)) return urteil;
+    return urteil === "teils" ? waehle(["ja", "nein"]) : "teils";
+  }
   var gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus && (a.f ?? b.f) === b.f && (a.ein ?? b.ein) === b.ein;
   function spruch2(sorte, name, x2, y, seite, sichtbar) {
     const vorlage = waehleFrisch(spieltexte_default[sorte], sichtbar).replace("{n}", name).replace("{x}", `${y.tac.f} ${beschreibeTaktik(y.tac)}`);
@@ -18851,7 +18858,7 @@ button.breit {
         bewerteLigaspiel(S, x2.ci, d, zielErreicht, e);
         h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i2 ? "Auswärtsspiel" : "Heimspiel"}`, i2);
         h.news = [schlagzeile2(d, c, o, h), ...fehlerbericht(m, i2), ...geuebt, ...waehleLiebling(c, S.rd + 1)];
-        h.kabine = kabinenzettel(frisch.get(x2.ci), gesund.get(c), [...versorgt.get(x2.ci), ...zurueck], planurteil(x2));
+        h.kabine = kabinenzettel(frisch.get(x2.ci), gesund.get(c), [...versorgt.get(x2.ci), ...zurueck], meinungZumPlan(h, x2));
         h.fehler = m.fehler?.length ? m.fehler.at(-1)[2] === i2 ? "opfer" : "nutzen" : null;
         const panne = macke(S, h);
         if (panne) h.news.push(panne);
@@ -18953,7 +18960,7 @@ button.breit {
         const geuebt = verarbeiteErlebnisse(x2, m.g[i2] - m.g[1 - i2], m.g[1 - i2]);
         if (!x2.hu) return;
         const c = x2.c, h = S.hum.find((q) => q.club === x2.ci), o = m.s[1 - i2].c, tore = m.g[i2] - m.g[1 - i2], chancen = erwartung(S, x2.ci, m.s[1 - i2].ci, 0), b = [], sensation = w != null && !finale && istSensation(S, m.wb, m.s[w].ci, m.s[1 - w].ci) && sensationsbericht(S, m, w, h, w === i2);
-        h.kabine = kabinenzettel(frisch.get(x2.ci), [], versorgt.get(x2.ci), planurteil(x2));
+        h.kabine = kabinenzettel(frisch.get(x2.ci), [], versorgt.get(x2.ci), meinungZumPlan(h, x2));
         if (h.trainiert) h.trainiert.news = 0;
         if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
         else if (!i2 || national) {

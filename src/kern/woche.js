@@ -47,7 +47,7 @@ import { stelleInSchrank } from "./schrank.js";
 import { bereiteFeiernVor } from "./saisonfeier.js";
 import { istSensation, sensationsbericht } from "./sensation.js";
 import { ligazuschauer, merkeBesuch, pokalzuschauer, zuschauertext } from "./zuschauer.js";
-import { planeGegner, planurteil } from "./beobachtung.js";
+import { meinungZumPlan, planeGegner } from "./beobachtung.js";
 import { beginneWinter } from "./vorbereitung.js";
 import {
   AUFSTEIGER,
@@ -201,7 +201,7 @@ export function schliesseSpieltagAb(S, day) {
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`, i);
       h.news = [schlagzeile(d, c, o, h), ...fehlerbericht(m, i), ...geuebt, ...waehleLiebling(c, S.rd + 1)];
-      h.kabine = kabinenzettel(frisch.get(x.ci), gesund.get(c), [...versorgt.get(x.ci), ...zurueck], planurteil(x));
+      h.kabine = kabinenzettel(frisch.get(x.ci), gesund.get(c), [...versorgt.get(x.ci), ...zurueck], meinungZumPlan(h, x));
       h.fehler = m.fehler?.length ? (m.fehler.at(-1)[2] === i ? "opfer" : "nutzen") : null;
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
@@ -331,7 +331,7 @@ export function schliesseEuropawocheAb(S, d) {
         b = [],
         /* Der Sieger muss der Kleinere sein. Im Finale zählt nur der Pokal. */
         sensation = w != null && !finale && istSensation(S, m.wb, m.s[w].ci, m.s[1 - w].ci) && sensationsbericht(S, m, w, h, w === i);
-      h.kabine = kabinenzettel(frisch.get(x.ci), [], versorgt.get(x.ci), planurteil(x));
+      h.kabine = kabinenzettel(frisch.get(x.ci), [], versorgt.get(x.ci), meinungZumPlan(h, x));
       /* Die Zeitung vom Montag ist durch, am Samstag steht dort der Pokal */
       if (h.trainiert) h.trainiert.news = 0;
       if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);

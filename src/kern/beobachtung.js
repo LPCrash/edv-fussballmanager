@@ -6,7 +6,7 @@ import { eingespieltestes } from "./eingespieltheit.js";
 import { istImPokal, naechstePartie } from "./europa.js";
 import { waehle, zufall } from "./helfer.js";
 import { SPIELTAGE } from "./liga.js";
-import { blickDesCoTrainers, mitarbeiterAuf, trefferquote } from "./mitarbeiter.js";
+import { blickDesCoTrainers, irrtumDesCoTrainers, mitarbeiterAuf, trefferquote } from "./mitarbeiter.js";
 import { fuelle, waehleFrisch } from "./spieltexte.js";
 import { ALLE_VOR, AUSRICHTUNGEN, PRESSING, beschreibeTaktik, planDesComputers, stammspielweise, ueberrasche } from "./spielweise.js";
 
@@ -93,6 +93,13 @@ export function planurteil({ gepasst }) {
   if (!gepasst) return null;
   const anteil = gepasst[0] / gepasst[1];
   return anteil >= 2 / 3 ? "ja" : anteil >= 1 / 4 ? "teils" : "nein";
+}
+
+/** Was der Co-Trainer dieses Managers vom Plan hält. Verschätzt er sich, dann um eine Stufe: Aus „ja“ wird nie „nein“. */
+export function meinungZumPlan(h, x) {
+  const urteil = planurteil(x);
+  if (!urteil || zufall() >= irrtumDesCoTrainers(h)) return urteil;
+  return urteil === "teils" ? waehle(["ja", "nein"]) : "teils";
 }
 
 /* ---------- Co-Trainer im Spiel ---------- */

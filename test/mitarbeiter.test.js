@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FORMATIONEN, MITARBEITER, SCHWACHSTELLEN, TESTSPIELE } from "../src/datenbank/index.js";
-import { bericht, planeGegner, planurteil, zaehlePlan } from "../src/kern/beobachtung.js";
+import { bericht, planeGegner, meinungZumPlan, planurteil, zaehlePlan } from "../src/kern/beobachtung.js";
 import { DEUTSCHE_LIGEN, aktualisiereSpielstand, ligaVon, neueSaison, neuesSpiel } from "../src/kern/liga.js";
 import {
   abfindung,
@@ -80,6 +80,21 @@ test("Das Urteil zum Plan zählt die Minuten, in denen die Taktik gepasst hat", 
     return planurteil(x);
   };
   assert.deepEqual([urteil(90, 0), urteil(45, 45), urteil(5, 85), urteil(0, 0)], ["ja", "teils", "nein", null]);
+});
+
+test("Der Co-Trainer verschätzt sich beim Plan um höchstens eine Stufe, ein guter seltener", () => {
+  const N = 4000,
+    falsch = [1, 2, 3].map((koennen) => {
+      const h = { mit: { co: MITARBEITER.personen.find((p) => p.posten === "co" && p.koennen === koennen).id } };
+      let n = 0;
+      for (let i = 0; i < N; i++) {
+        const sagt = meinungZumPlan(h, { gepasst: [90, 90] });
+        assert.notEqual(sagt, "nein");
+        if (sagt !== "ja") n++;
+      }
+      return n / N;
+    });
+  [0.25, 0.15, 0.06].forEach((soll, i) => assert.ok(Math.abs(falsch[i] - soll) < 0.04, `${falsch}`));
 });
 
 test("Jeder Scout irrt sich mal, ein guter seltener", () => {

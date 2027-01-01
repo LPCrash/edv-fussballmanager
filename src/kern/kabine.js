@@ -110,7 +110,7 @@ export function trainingsbericht(S, h) {
 /* ---------- Physio ---------- */
 
 /** Was seit dem letzten Spiel passiert ist, für `h.kabine`: Nummern der Verletzten und Rückkehrer, fertige Meldungen
-    und ob die Taktik gepasst hat (`planurteil`). */
+    und ob die Taktik gepasst hat (`meinungZumPlan`). */
 export const kabinenzettel = (neu = [], zurueck = [], texte = [], plan = null) => ({
   neu: neu.filter((p) => p.inj).map((p) => p.id),
   da: zurueck.map((p) => p.id),

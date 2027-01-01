@@ -28,6 +28,8 @@ const PHYSIO_FRISCH = [0, 0.05, 0.1, 0.2],
 /** Wöchentliche Chance auf +0,1 Stärke für Spieler unter 24 und Zuschlag für Nachrücker. */
 const JUGEND_TALENT = [0, 0.05, 0.08, 0.12],
   JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
+/** Wie oft sich der Co-Trainer nach dem Spiel beim Urteil über den Plan verschätzt. */
+const CO_IRRTUM = [0, 0.25, 0.15, 0.06];
 /** Wie oft der Scout nicht danebenliegt. Ob der Gegner dann auch so spielt, weiß selbst der beste nicht. */
 const SCOUT_TREFFER = [0, 0.65, 0.8, 0.92];
 /** Chance pro Woche und Mitarbeiter, dass eine Macke zuschlägt. Höchstens eine pro Woche. */
@@ -82,6 +84,9 @@ export const blickDesCoTrainers = (h) => CO_BLICK[koennen(h, "co")];
 
 /** Wie oft der Vorschlag für einen Standard der beste ist, siehe standards.js. */
 export const blickFuerStandards = (h) => CO_STANDARDS[koennen(h, "co")];
+
+/** Chance, dass das Urteil über den Plan danebenliegt, siehe `meinungZumPlan`. */
+export const irrtumDesCoTrainers = (h) => CO_IRRTUM[koennen(h, "co")];
 
 export const verlernfaktor = (h) => CO_VERLERNEN[koennen(h, "co")];
 
