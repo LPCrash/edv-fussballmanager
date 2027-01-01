@@ -12,7 +12,10 @@ export function uebernimmVerein(S, h, neu) {
   /* Beim alten Verein beruhigt sich die Kurve wieder */
   Object.assign(S.clubs[alt], { fan: 60 });
   Object.assign(S.clubs[neu], { board: 55, fan: 55, cash: 900 });
+  delete h.mentor;
+  delete h.lager;
   for (const i of [alt, neu]) {
+    for (const k of ["int", "serie", "einzel", "einst", "woche"]) delete S.clubs[i][k];
     delete S.clubs[i].lieb;
     delete S.clubs[i].gruende;
   }

@@ -39,7 +39,14 @@
     "ausbruch": "Konter",
     "dreieck": "Chance",
     "hinterlaufen": "Kopfball",
-    "bogenlampe": "Kopfball"
+    "bogenlampe": "Kopfball",
+    "eckentrick": "Kopfball",
+    "freistosstrick": "Freistoß",
+    "scharfschuetzen": "Schuss",
+    "waldlaeufer": "Konter",
+    "raubeine": "Chance",
+    "ballzauber": "Trick",
+    "leibchenelf": "Chance"
   },
   "wendungen": {
     "abseits": "Abseitstor {a}",

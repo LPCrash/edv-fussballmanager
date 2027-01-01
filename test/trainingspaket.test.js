@@ -1,0 +1,97 @@
+/* Prüft Trainingslager, Mentor, einstudierte Standards, Trainingsmomente und den Tipp des Co-Trainers */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { LAGER, TRAININGSMOMENTE } from "../src/datenbank/index.js";
+import { einstudiert, standardwirkung, uebeStandards } from "../src/kern/einstudiert.js";
+import { neuesSpiel } from "../src/kern/liga.js";
+import { beginneMentor, mentorenpaar, mentorenwoche } from "../src/kern/mentor.js";
+import { waehleTipp } from "../src/kern/tagesform.js";
+import { fahreInsLager, lagerkosten, waehleLager } from "../src/kern/trainingslager.js";
+import { trainingsmoment } from "../src/kern/trainingsmomente.js";
+import { starteSpieltag } from "../src/kern/spielberechnung.js";
+import { trainiere } from "../src/kern/training.js";
+
+const spiel = () => {
+  const S = neuesSpiel([{ n: "A", club: 5 }]);
+  S.clubs[5].cash = 5000;
+  return [S, S.hum[0], S.clubs[5]];
+};
+
+test("Das Trainingslager gibt es nur in der ersten Vorbereitungswoche, bezahlt wird bei der Abfahrt", () => {
+  for (const ziel of Object.keys(LAGER.ziele))
+    for (const punkt of Object.keys(LAGER.punkte)) {
+      const [S, h, c] = spiel();
+      S.vorb = 1;
+      waehleLager(S, h, ziel, punkt);
+      assert.equal(c.cash, 5000);
+      const kosten = lagerkosten(S, h, ziel);
+      assert.equal(fahreInsLager(S, h).length, 1);
+      assert.equal(c.cash, 5000 - kosten);
+      assert.equal(h.lager, undefined);
+      assert.equal(h.lagerVon, ziel);
+    }
+  const [S, h, c] = spiel();
+  S.vorb = 2;
+  waehleLager(S, h, "harz");
+  assert.equal(h.lager, undefined);
+  S.vorb = 1;
+  c.cash = 0;
+  waehleLager(S, h, "harz");
+  assert.equal(h.lager, undefined, "ohne Geld kein Bus");
+});
+
+test("Ein Mentor bringt dem Jungen etwas bei, bis einer von beiden geht", () => {
+  const [S, h, c] = spiel(),
+    [alt, jung] = c.pl.filter((p) => p.pos === "M");
+  Object.assign(alt, { age: 33, inj: 0 });
+  Object.assign(jung, { age: 18, inj: 0 });
+  beginneMentor(h, jung, alt);
+  assert.equal(h.mentor, undefined, "umgekehrt geht es nicht");
+  beginneMentor(h, alt, jung);
+  const vorher = [...jung.we];
+  for (let i = 0; i < 10; i++) mentorenwoche(S, h);
+  assert.ok(jung.we.some((v, i) => v > vorher[i]));
+  c.pl = c.pl.filter((p) => p !== alt);
+  mentorenwoche(S, h);
+  assert.equal(mentorenpaar(S, h), null);
+  assert.equal(h.mentor, undefined);
+});
+
+test("Standards sitzen nach Übung besser und lassen ohne Übung nach", () => {
+  const c = {},
+    gegner = {};
+  const neutral = standardwirkung(c, gegner);
+  for (let i = 0; i < 6; i++) uebeStandards(c, 1);
+  const geuebt = einstudiert(c);
+  assert.ok(standardwirkung(c, gegner) > neutral);
+  for (let i = 0; i < 6; i++) uebeStandards(c, 0);
+  assert.ok(einstudiert(c) < geuebt);
+});
+
+test("Trainingsmomente passen zum Training der Woche, höchstens zwei je Spiel", () => {
+  for (const t of ["schuss", "ball", "zwei", "standard", "lauf", "taktik", "erholung", "spiel"])
+    for (const int of [-1, 0, 1])
+      assert.ok(TRAININGSMOMENTE.momente.some(({ wenn }) => (!wenn.t || wenn.t.includes(t)) && (wenn.int ?? int) === int), `${t} ${int}`);
+  const [S, , c] = spiel();
+  c.int = 1;
+  trainiere(c, "lauf", {});
+  const m = starteSpieltag(S).find((q) => q.s.some((x) => x.hu)),
+    zeilen = [];
+  for (let i = 0; i < 3000; i++) zeilen.push(trainingsmoment(m, 20));
+  const da = zeilen.filter(Boolean);
+  assert.equal(da.length, 2);
+  for (const z of da) assert.ok(!/[{}]|undefined/.test(z.t + z.kurz.t), JSON.stringify(z));
+});
+
+test("Ohne Co-Trainer kein Tipp, mit ihm höchstens zwei Namen aus dem eigenen Kader", () => {
+  const [, h, c] = spiel(),
+    tag = Object.fromEntries(c.pl.map((p, i) => [p.id, [i / 5 - 2, 0]]));
+  h.mit = {};
+  assert.deepEqual(waehleTipp(h, c, tag), []);
+  h.mit = { co: "klemmbrett" };
+  for (let i = 0; i < 100; i++) {
+    const tipp = waehleTipp(h, c, tag);
+    assert.ok(tipp.length <= 2);
+    for (const [id, art] of tipp) assert.ok(c.pl.some((p) => p.id === id) && ["gut", "schlecht"].includes(art));
+  }
+});

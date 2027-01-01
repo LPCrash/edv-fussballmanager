@@ -1,0 +1,44 @@
+{
+  "ziele": {
+    "sportheim": {
+      "name": "Sportheim um die Ecke",
+      "text": "Doppelstockbetten, Früchtetee und eine Herbergsmutter, die um zehn das Licht ausmacht.",
+      "geld": 60,
+      "kraft": 0.5
+    },
+    "harz": {
+      "name": "Harz",
+      "text": "Viel Berg, viel Nebel, ein Gasthof mit Hirschgeweih. Der Bus hält unten, das Hotel steht oben.",
+      "geld": 120,
+      "kraft": 0.8,
+      "athletik": 3
+    },
+    "mallorca": {
+      "name": "Mallorca",
+      "text": "Sonne, Meer und ein Trainingsplatz, den man vom Hotel aus gerade noch hören kann. Das andere hört man besser.",
+      "geld": 250,
+      "kraft": 0.8,
+      "form": 0.8,
+      "fit": -3
+    },
+    "tuerkei": {
+      "name": "Türkei",
+      "text": "Vier Rasenplätze, drei Buffets und ein Platzwart, der jeden Halm beim Namen kennt.",
+      "geld": 400,
+      "kraft": 1.2,
+      "lernen": 2
+    }
+  },
+  "punkte": {
+    "kondition": { "name": "Kondition", "text": "Laufen, bis der Masseur weint." },
+    "system": { "name": "Spielsystem", "text": "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern." },
+    "geist": { "name": "Teamgeist", "text": "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." }
+  },
+  "zuhause": "Alle schlafen im eigenen Bett. Der Vorstand lächelt, die Mannschaft guckt Urlaubsprospekte.",
+  "zurueck": {
+    "sportheim": ["Zurück aus dem Sportheim: Alle können jetzt Betten beziehen, zwei sogar Ecken treten.", "Das Sportheim hat einen Dankesbrief geschickt. Und eine Liste mit fehlenden Handtüchern."],
+    "harz": ["Zurück aus dem Harz: Waden wie Baumstämme, und jeder grüßt jetzt mit „Glück auf“.", "Der Harz steht noch. Die Mannschaft auch, aber nur mit Geländer."],
+    "mallorca": ["Zurück von Mallorca: Die Stimmung ist prächtig, drei Trikots riechen nach Sangria.", "Mallorca ist überstanden. Der Zeugwart hat einen Strohhut und redet nicht darüber."],
+    "tuerkei": ["Zurück aus der Türkei: Der Ball läuft wie geschmiert, der Kofferraum voller Teppiche.", "Die Türkei war teuer, sagt der Schatzmeister. Lehrreich, sagen alle anderen."]
+  }
+}

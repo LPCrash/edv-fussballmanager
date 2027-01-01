@@ -1,10 +1,11 @@
 /* Ligen: Spielplan, Tabelle, neues Spiel, neue Saison mit Auf- und Abstieg */
 import { beginneTorzaehler } from "./torzaehler.js";
 import { LIGEN, UMBENANNT, VEREINE } from "../datenbank/index.js";
-import { begrenze, mische, setzeIds, zufall, zufallszahl } from "./helfer.js";
+import { begrenze, mische, neueId, setzeIds, sichereIds, zufall, zufallszahl } from "./helfer.js";
 import { archivVon, komprimiereArchiv, packeSaison } from "./archiv.js";
 import { ergaenzeTitel } from "./schrank.js";
 import { besteElf } from "./aufstellung.js";
+import { vergissImSommer } from "./einstudiert.js";
 import { altereEuroschiris, altereSchiris, neueEuroschiris, neueSchiris } from "./schiri.js";
 import { ergaenzeSysteme, neueEingespieltheit, sommerpause } from "./eingespieltheit.js";
 import { kartenImSommer } from "./karten.js";
@@ -24,6 +25,7 @@ import { schnellePartie } from "./spielberechnung.js";
 import { neuerMarkt, neueMarktwoche } from "./transfers.js";
 import { beginneVorbereitung, beginneWinter } from "./vorbereitung.js";
 import { erfindeVorsaison, rueckblick } from "./vorsaison.js";
+import { altere, ergaenzeWerte } from "./werte.js";
 
 export const SPIELTAGE = 34;
 /** So viele Vereine steigen je Liga auf und ab. */
@@ -200,6 +202,14 @@ const ABSCHIEDE = [
 let naechsterAbschied = 0;
 const abschied = () => ABSCHIEDE[naechsterAbschied++ % ABSCHIEDE.length];
 
+/** Was ein Sommer ab 24 im Schnitt kostet: Das holt man im Training wieder herein. Ab 30 geht es an die Substanz,
+    zuerst in den Beinen. */
+const STILLSTAND = 0.08,
+  ABBAU = [
+    [32, 0.45],
+    [30, 0.14],
+  ];
+
 /** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
     damit die Ligen über viele Jahre ihr Niveau behalten. Bei Managern rückt niemand von selbst nach.
     Liefert dafür Meldungen für die Zeitung. */
@@ -219,14 +229,14 @@ function altereKader(c, manager) {
       neue.push(q);
       return q;
     }
-    p.s = +begrenze(
-      p.s +
-        (p.age < 24
-          ? sommerwachstum(p, lehrmeister)
-          : (p.age > 31 ? -zufall() * 0.7 : (zufall() - 0.5) * 0.5) + talentSpaeter(p)),
-      1.5,
-      9.9,
-    ).toFixed(1);
+    const abbau = ABBAU.find(([ab]) => p.age >= ab)?.[1];
+    if (abbau) altere(p, abbau * (0.5 + zufall()) - talentSpaeter(p));
+    else
+      p.s = +begrenze(
+        p.s + (p.age < 24 ? sommerwachstum(p, lehrmeister) : (zufall() - 0.5) * 0.5 - STILLSTAND + talentSpaeter(p)),
+        1.5,
+        9.9,
+      ).toFixed(1);
     /* Sonst stürben die Urgesteine mit den Jahren aus */
     if (!p.t && p.age >= URGESTEIN_AB && zufall() < URGESTEIN) {
       p.t = "stein";
@@ -297,6 +307,7 @@ export function neueSaison(S) {
     if (deutsche.includes(i)) {
       sommer.set(i, altereKader(c, h));
       sommerpause(c);
+      vergissImSommer(c);
       c.xi = besteElf(c);
     } else {
       /* Amateure und ausländische Vereine: neue Kader bei Bedarf, Stärke pendelt um den Wert der
@@ -395,6 +406,10 @@ export function aktualisiereSpielstand(S) {
     if (h.trainiert) h.trainiert.elf = h.trainiert.elf.map((x) => +String(x).replace(",", "."));
     delete h.geuebt;
   }
+  /* Bis 0.2.17.2 gab es „Elfmeterschießen“ als Training. Was ein Manager dort geübt hat, steckt nun in den Standards. */
+  for (const c of S.clubs) if (c.tr === "elf") c.tr = "spiel";
+  for (const h of S.hum) if (h.trainiert?.t === "elf") h.trainiert.t = "spiel";
+  sichereIds(1 + Math.max(0, ...S.clubs.flatMap((c) => c.pl.map((p) => p.id))));
   if (S.v < 9) aufVersion9(S);
   if (S.v < 11) verteileTalent(S);
   if (S.v < 12) aufVersion12(S);
@@ -409,11 +424,30 @@ export function aktualisiereSpielstand(S) {
     const land = auslandVon(id);
     if (land) for (const i of cl) S.clubs[i].land ??= land;
   }
+  if (!S.live) trenneDoppelte(S);
+  for (const c of S.clubs) c.pl.forEach(ergaenzeWerte);
+  for (const h of S.hum) for (const a of h.jugend || []) if (a.p) ergaenzeWerte(a.p);
   komprimiereArchiv(S);
   ergaenzeLandespokale(S);
   ergaenzeTitel(S);
   vergissAlteLieblinge(S);
   return S;
+}
+
+/** Bis 0.2.17.2 bekamen Pokalgegner nach dem Laden eines Spielstands Nummern, die schon vergeben waren. Die Spieler der
+    Manager behalten ihre, alle anderen Doppelten bekommen neue. */
+function trenneDoppelte(S) {
+  const vergeben = new Set(),
+    eigene = S.hum.map((h) => S.clubs[h.club]);
+  for (const c of [...eigene, ...S.clubs.filter((q) => !eigene.includes(q))])
+    for (const p of c.pl) {
+      if (vergeben.has(p.id)) {
+        const alt = p.id;
+        p.id = neueId();
+        c.xi = c.xi.map((id) => (id === alt ? p.id : id));
+      }
+      vergeben.add(p.id);
+    }
 }
 
 /** Umbenannte Vereine heißen auch in laufenden Spielständen neu. `umbenannt.json` führt vom alten Namen zur

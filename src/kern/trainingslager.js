@@ -1,0 +1,52 @@
+/* Trainingslager: in der ersten der beiden Vorbereitungswochen, im Sommer wie im Winter. `h.lager` ist { ziel, punkt },
+   solange es gebucht ist. In der zweiten Woche klopft ein Ereignis von dort (`lager` in ereignisse.json), `h.lagerVon` sagt woher. */
+import { LAGER } from "../datenbank/index.js";
+import { lerne } from "./eingespieltheit.js";
+import { buche } from "./finanzen.js";
+import { waehle } from "./helfer.js";
+import { lehrgang } from "./lernen.js";
+import { ligadaten, ligaVon } from "./liga.js";
+import { aendereAlle } from "./verein.js";
+
+/** Was ein Schwerpunkt bei einem durchschnittlichen Ziel bringt: Fitness und Wochen Lauftraining, Anteil an der
+    Eingespieltheit, Form. Dazu lernen alle von allem etwas. */
+const KONDITION = { fit: 9, lernen: 2 },
+  SYSTEM = 0.22,
+  GEIST = 1.5,
+  VON_ALLEM = 2;
+
+export const lagerkosten = (S, h, ziel) =>
+  Math.round((LAGER.ziele[ziel].geld * ligadaten(ligaVon(S, h.club).id).geld) / 5) * 5;
+
+export const darfInsLager = (S) => S.vorb === 1;
+export const kannZahlen = (S, h, ziel) => S.clubs[h.club].cash >= lagerkosten(S, h, ziel);
+
+/** Bucht oder ändert das Lager, ohne `ziel` bleibt die Mannschaft zu Hause. Bezahlt wird erst bei der Abfahrt. */
+export function waehleLager(S, h, ziel, punkt = h.lager?.punkt || "kondition") {
+  if (!ziel || !darfInsLager(S)) delete h.lager;
+  else if (kannZahlen(S, h, ziel)) h.lager = { ziel, punkt };
+}
+
+/** Die Woche im Lager, nach der normalen Erholung, damit die Wirkung bis zum nächsten Spiel reicht. Liefert die Zeile
+    für die Zeitung. */
+export function fahreInsLager(S, h) {
+  const plan = h.lager;
+  delete h.lager;
+  delete h.lagerVon;
+  if (!plan || !darfInsLager(S) || !kannZahlen(S, h, plan.ziel)) return [];
+  const c = S.clubs[h.club],
+    z = LAGER.ziele[plan.ziel];
+  buche(S, h, "sonst", -lagerkosten(S, h, plan.ziel));
+  lehrgang(c, VON_ALLEM * z.kraft * (z.lernen || 1));
+  if (z.athletik) lehrgang(c, z.athletik, "at");
+  if (plan.punkt === "kondition") {
+    aendereAlle(c, "fit", KONDITION.fit * z.kraft);
+    lehrgang(c, KONDITION.lernen * z.kraft, "at");
+  }
+  if (plan.punkt === "system") lerne(c, c.tac.f, SYSTEM * z.kraft);
+  if (plan.punkt === "geist") aendereAlle(c, "form", GEIST * z.kraft);
+  if (z.form) aendereAlle(c, "form", z.form);
+  if (z.fit) aendereAlle(c, "fit", z.fit);
+  h.lagerVon = plan.ziel;
+  return [waehle(LAGER.zurueck[plan.ziel])];
+}

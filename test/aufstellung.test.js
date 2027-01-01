@@ -34,7 +34,9 @@ test("Bei mehreren Ausfällen steht niemand doppelt in der Elf, auch nicht aus a
 });
 
 test("Die beste Elf wird als Ganzes gesucht: keine Stürmer im Mittelfeld, während ein Verteidiger stürmt", () => {
-  const p = (id, pos, s) => ({ id, pos, s, form: 0, fit: 85, t: "", inj: 0, sus: 0 }),
+  /* Verteidiger und Mittelfeldspieler ohne Nebenbegabung, Stürmer, die auch hinter den Spitzen zurechtkommen */
+  const werte = { A: [3, 4.5, 7.5, 6, 6.5], M: [4, 5.5, 5, 4, 5.4], S: [7.9, 6.5, 4.6, 6, 7] },
+    p = (id, pos, s) => ({ id, pos, s, form: 0, fit: 85, t: "", inj: 0, sus: 0, ...(werte[pos] && { we: werte[pos] }) }),
     /* Vier starke Stürmer: Platz für Platz verdrängten sie das Mittelfeld, vorn fehlten sie dann */
     pl = [
       p(1, "T", 5),

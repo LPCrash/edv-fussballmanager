@@ -52,6 +52,7 @@ export function neuerVerein(d) {
 export function sorgeFuerKader(c) {
   if (c.pl.length) return;
   const namen = c.land === "Amateure" ? NACHNAMEN : NAMEN_EUROPA[c.land] || NAMEN_EUROPA[""];
+  /* Nach dem Laden eines Spielstands zählt niemand die Nummern weiter, siehe `sichereIds` */
   c.pl = zufallskader(c.base, namen);
 }
 

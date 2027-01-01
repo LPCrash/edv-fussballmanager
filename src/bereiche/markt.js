@@ -1,7 +1,7 @@
 /* Markt: Spieler kaufen, verkaufen, mit anderen Managern handeln, Meldungen */
 import { TRANSFERS } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand, zeigeBereich } from "../oberflaeche/zustand.js";
-import { alsMark, knopfleiste, faehigkeitszeile, kuerzel, lieblingsmarke, sicher, spielerangaben, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
+import { alsMark, knopfleiste, faehigkeitszeile, kuerzel, lieblingsmarke, sicher, spielerangaben, talentsterne, urteil, wirkungstext } from "../oberflaeche/bausteine.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { SPIELTAGE } from "../kern/liga.js";
@@ -59,7 +59,7 @@ const kopf = (betrag) =>
 /** Marktwert und Gehalt, für jede Akte gleich. Bei Fremden zählt, was der Spieler nach dem Wechsel wäre. */
 const steckbrief = (p, fremd) => {
   const q = fremd && istUrgestein(p) ? { ...p, t: "" } : p;
-  return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
+  return `<p>Marktwert <span class="y">${alsMark(marktwert(q))}</span>, Gehalt ${gehalt(q)} pro Woche.</p>${urteil(p, fremd ? "scout" : "co")}${wirkungstext(q)}${q === p ? "" : absatz("Vereinsurgestein ist er nur bei seinem Verein. Wechselt er, ist das vorbei, und die Fans dort sind enttäuscht.", "p")}`;
 };
 
 /** In Angeboten und Geboten unter dem Namen, falls es um den eigenen Publikumsliebling geht. */

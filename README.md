@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.17.2** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.18** (Beta)
 
 | Start | Büro | Training | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Noten | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Dorfplatz und Finale:** Bei Amateuren lauern Maulwürfe, ein tiefer Acker oder ein Traktor als Flutlicht. Im Finale gibt es Einlauf, Hymne und eine Siegerehrung, bei der auch mal der Pokal herunterfällt.
 - **Feiern und Trophäen:** Meister werden mit Bierdusche, Autokorso und Rede gefeiert, auch Aufstieg und Rettung. Jede Liga und jeder Pokal hat eine eigene Trophäe, von der goldenen Festplatte bis zum Diskettenspieß. Deine stehen im Trophäenschrank im Büro.
 - **Vorstand und Fans:** Fünf Typen von Präsidenten, vom Gemütlichen bis zum Schleudersitz. Die Fans erwarten je nach Gegner mehr oder weniger, machen dein Stadion zum Hexenkessel oder mähen lieber den Rasen.
-- **Spieltag als Textkonferenz:** 15 Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen. In der Liga läuft auf Wunsch die Tabelle live mit.
+- **Spieltag als Textkonferenz:** Viele Arten von Torszenen, Satz für Satz erzählt, mit Kontern und Wendungen, die keiner kommen sieht. Darunter fasst ein Ticker alles kurz zusammen, samt den Toren auf den anderen Plätzen. In der Liga läuft auf Wunsch die Tabelle live mit.
 - **Taktik:** Acht Spielsysteme, vier Spielweisen, dazu Pressing, Mauern oder Zeitschinden. Von der Trainerbank stellst du auch mitten im Spiel um, rufst aufs Feld und hältst in der Pause eine von sechs Ansprachen. Zur falschen Zeit geht das nach hinten los. Die Gegner stellen ebenfalls um.
 - **Schulnoten:** Jeder Spieler erwischt mal einen guten und mal einen schlechten Tag. Die Note auf der Trainerbank verrät, wer glänzt und wer besser bei der Bratwurst aufgehoben wäre. Danach kürt der „Abstauber“ den Spieler des Spiels.
 - **Schiedsrichter:** Jeder hat einen Namen und seine Eigenheiten. Manche übersehen mehr als andere, für dich und gegen dich. Einen Videobeweis gibt es nicht, der Videorekorder ist noch kaputt.
@@ -29,9 +29,11 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
-- **Training:** Acht Trainings, darunter Standards und Zweikampf. Montags wird trainiert, am Spieltag aufgestellt. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
+- **Training:** Acht Trainings, locker, normal oder hart, dazu Einzeltraining für zwei. Was hängen bleibt, bleibt hängen, vor allem bei jungen Talenten. Wer immer dasselbe übt, langweilt seine Mannschaft. Montags wird trainiert, am Spieltag aufgestellt. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
+- **Jeder kann etwas anderes:** Hinter der Stärke stecken Abschluss, Technik, Zweikampf, Kopfball, Athletik und die Nerven. Zahlen dazu gibt es nicht, nur die Meinung von Co-Trainer und Scout. In den Torszenen entscheidet das die Duelle, und mancher Verteidiger ist ein verhinderter Stürmer.
+- **Trainingslager:** Im Sommer und im Winter geht es ins Sportheim, in den Harz, nach Mallorca oder in die Türkei. Lagerkoller inklusive.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
-- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 224 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 292 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
@@ -66,6 +68,27 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.18"></a>
+
+### 0.2.18 (1. Januar 2027)
+
+**Das Trainingspaket**
+
+- **Jeder Spieler kann etwas anderes:** Hinter der Stärke stecken jetzt eigene Werte, vom Abschluss bis zur Athletik. Tippt einen Spieler an, dann sagt der Co-Trainer oder der Scout, was er von ihm hält. Zahlen gibt es keine, und je weniger Sterne, desto öfter liegt er daneben
+- **Fremde Positionen:** Dort zählt, was einer wirklich kann. Im Schnitt ist es so teuer wie bisher, aber nicht bei jedem
+- **Training bleibt hängen:** Junge Talente lernen schnell, wer spielt noch schneller, und ab 30 werden die Beine schwer
+- **Locker, normal oder hart:** Hart bringt mehr und kostet Kraft, in Pokalwochen erst recht. Wer immer dasselbe trainiert, langweilt alle
+- **Einzeltraining:** Bis zu zwei Spieler üben auf dem Nebenplatz extra
+- **Trainingsspiel statt Elfmeterschießen:** Elfmeter gehören jetzt zu den Standards. Die sitzen nach ein paar Wochen Übung und rosten ohne
+- **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Vier Ziele, drei Schwerpunkte, und irgendetwas geht immer schief
+- **Nerven:** Alte Hasen zittern weniger. Große Spiele härten ab, ein verschossener Elfmeter im Endspiel nicht
+- **Duelle:** In jeder Torszene zählt, wer gegen wen antritt, auch der Verteidiger
+- **Man sieht, was geübt wurde:** Neue Torszenen und Momente im Ticker zeigen, was unter der Woche los war
+- **Mehr los im Büro:** 68 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
+- **Aufgeräumt:** Nach dem Laden hatten Spieler mancher Pokalgegner doppelte Nummern. Das ist behoben
+
+Laufende Spielstände gehen weiter, auch mitten im Spiel. Jeder Spieler behält seine heutige Stärke.
 
 <a id="v0.2.17.2"></a>
 

@@ -22,7 +22,7 @@
 {"knopf":"Freundlich ablehnen","wirkung":{"board":-6},"ergebnis":"Der Präsident nennt dich jetzt „Herr Dings“."}]},
 {"text":"Eine Wahrsagerin bietet an, die Mannschaft auszupendeln.","antworten":[
 {"knopf":"Pendeln lassen","wirkung":{"geld":-5},"faelle":[{"wirkung":{"form":1},"ergebnis":"Das Pendel sagt: Sieg! Die Mannschaft glaubt ihm mehr als dir."},{"wirkung":{"form":-0.7},"ergebnis":"Das Pendel ist umgefallen. Seitdem flüstern alle."}]},
-{"knopf":"An Taktik glauben","wirkung":{},"ergebnis":"Sie wusste, dass du das sagst."}]},
+{"knopf":"An Taktik glauben","wirkung":{"eing":2,"fan":-1},"ergebnis":"Sie wusste, dass du das sagst."}]},
 {"wenn":{"preis":15},"text":"Der Fanklub „Kurvendiskussion“ fordert billigere Karten.","antworten":[
 {"knopf":"2 Mark runter","wirkung":{"preis":-2,"fan":9},"ergebnis":"Du bekommst einen selbst gestrickten Schal."},
 {"knopf":"Auf die Inflation verweisen","wirkung":{"fan":-6},"ergebnis":"Der Schal wird wieder aufgeribbelt."}]},
@@ -329,7 +329,7 @@
 {"wenn":{"rd":[28,33]},"text":"Endspurt! Der Präsident hat einen Taschenrechner gekauft und erklärt dir die Tabelle.","antworten":[
 {"knopf":"Mitrechnen","wirkung":{"board":5,"eing":-2},"ergebnis":"Drei Stunden. Laut Präsident seid ihr mit 114 Punkten durch."},
 {"knopf":"Batterien verstecken","wirkung":{"board":-4,"eing":3},"ergebnis":"Du hast Zeit für die Mannschaft. Der Präsident rechnet mit den Fingern weiter."}]},
-{"wenn":{"vorb":true},"text":"Trainingslager! Zur Wahl stehen ein Fünf-Sterne-Hotel und der Campingplatz „Zur feuchten Wiese“.","antworten":[
+{"wenn":{"vorb":true},"text":"Mannschaftsausflug! Zur Wahl stehen ein Fünf-Sterne-Hotel und der Campingplatz „Zur feuchten Wiese“.","antworten":[
 {"knopf":"Hotel","wirkung":{"geld":-60,"form":0.4,"fit":3},"ergebnis":"{p} hat den Bademantel mitgenommen. Und die Badewanne vermessen."},
 {"knopf":"Campingplatz","wirkung":{"geld":-10,"eing":3,"form":-0.2},"ergebnis":"Drei Zelte für alle. So eng standen die Ketten noch nie."}]},
 {"wenn":{"vorb":true},"text":"{p} ist mit sieben Kilo mehr aus dem Urlaub zurück. „Alles Nacken, Trainer.“","antworten":[
@@ -670,5 +670,209 @@
 {"knopf":"Kabel ziehen","wirkung":{"form":0.5,"board":-3},"ergebnis":"Bildstörung auf allen Kanälen. Die Mannschaft trägt dich vom Platz."}]},
 {"text":"Ein Bastler will Schiedsrichtern künftig Fernsehbilder zeigen. Er braucht dafür einen Keller und zwei Videorekorder.","antworten":[
 {"knopf":"Keller zur Verfügung stellen","wirkung":{"geld":-15,"fan":4},"ergebnis":"Erster Test: Nach 40 Minuten stand fest, dass das Band klemmt. Die Zukunft kann warten."},
-{"knopf":"So was setzt sich nie durch","wirkung":{"board":3},"ergebnis":"Der Vorstand nickt. Der Bastler malt zum Abschied ein Viereck in die Luft."}]}
+{"knopf":"So was setzt sich nie durch","wirkung":{"board":3},"ergebnis":"Der Vorstand nickt. Der Bastler malt zum Abschied ein Viereck in die Luft."}]},
+{"wenn":{"training":["lauf"]},"text":"Beim Waldlauf hat die Mannschaft einen Hirsch überholt. Der Hirsch möchte eine Revanche.","antworten":[
+{"knopf":"Annehmen","wirkung":{"lern":{"at":1.5},"fit":-3},"ergebnis":"Der Hirsch hat gewonnen, aber knapp. Die Waden reden noch davon."},
+{"knopf":"Der Förster soll schlichten","wirkung":{"fan":2,"form":-0.2},"ergebnis":"Der Förster gab beiden eine Urkunde. Die Mannschaft findet, der Hirsch hat geschummelt."}]},
+{"wenn":{"training":["lauf"]},"text":"{p} hat im Waldlauf eine Abkürzung entdeckt. Sie führt durch die Gaststätte „Zum letzten Schnaufer“.","antworten":[
+{"knopf":"Zum Wirt schicken","wirkung":{"p":{"form":1,"fit":-4},"geld":-5},"ergebnis":"{p} hat den Deckel bezahlt und das Rezept für den Kartoffelsalat mitgebracht."},
+{"knopf":"Strafrunde","wirkung":{"p":{"fit":4,"form":-1,"w":{"at":0.1}}},"ergebnis":"{p} ist zweimal am Gasthaus vorbeigelaufen. Beim dritten Mal hat der Wirt gewinkt."}]},
+{"wenn":{"training":["lauf"],"spieler":{"pos":"AMS"}},"text":"{p} trägt im Wald Spikes vom Großvater. Die hinterlassen Löcher in Form von Edelweiß.","antworten":[
+{"knopf":"Die Dinger sind gut","wirkung":{"p":{"w":{"at":0.2}},"fan":-1},"ergebnis":"Der Förster hat einen Brief geschrieben. Mit drei Ausrufezeichen und Harz."},
+{"knopf":"Ab ins Museum","wirkung":{"fan":2,"p":{"form":-0.6}},"ergebnis":"Die Schuhe stehen jetzt in der Vitrine. {p} besucht sie täglich."}]},
+{"wenn":{"training":["lauf"]},"text":"Der Wanderverein möchte beim Waldlauf mitmachen. Altersschnitt 74, aber mit Proviant.","antworten":[
+{"knopf":"Mitnehmen","wirkung":{"fan":5,"lern":{"at":-1}},"ergebnis":"Alle zwei Kilometer gab es Leberwurstbrot und Panoramablick."},
+{"knopf":"Zu langsam","wirkung":{"fan":-4,"lern":{"at":1}},"ergebnis":"Sie haben euch trotzdem überholt. Singend."}]},
+{"wenn":{"training":["schuss"]},"text":"Ein Torschuss ist im Schrebergarten gelandet. Dort steht jetzt ein Zwerg ohne Kopf.","antworten":[
+{"knopf":"Neuen Zwerg kaufen","wirkung":{"geld":-10,"fan":3},"ergebnis":"Der neue Zwerg trägt eure Farben. Und einen Helm."},
+{"knopf":"War der Wind","wirkung":{"fan":-3,"form":0.3},"ergebnis":"Die Kleingärtner haben einen Ballfangzaun gebaut. Aus Rosen. Die Mannschaft lacht noch."}]},
+{"wenn":{"training":["schuss"],"spieler":{"pos":"S"}},"text":"{p} hat beim Torschuss zwölfmal hintereinander die Latte getroffen. „Das muss man erst mal schaffen, Trainer.“","antworten":[
+{"knopf":"Extraschicht","wirkung":{"p":{"fit":-5}},"faelle":[{"gewicht":3,"wirkung":{"p":{"w":{"ab":0.25}}},"ergebnis":"Beim letzten Ball ging er rein. Die Latte hat geklatscht."},{"gewicht":2,"wirkung":{"p":{"form":-1}},"ergebnis":"Jetzt trifft er auch die Latte nicht mehr."}]},
+{"knopf":"Die Latte streichen","wirkung":{"geld":-5,"p":{"form":1}},"ergebnis":"Sie ist jetzt rosa. {p} sagt, er sieht sie im Traum."}]},
+{"wenn":{"training":["schuss"],"spieler":{"pos":"T"}},"text":"{p} hat nach dem Torschusstraining Bälle gezählt: 200 Schüsse, 190 davon auf ihn. Er hätte gern eine Ritterrüstung.","antworten":[
+{"knopf":"Rüstung besorgen","wirkung":{"geld":-15,"p":{"w":{"re":-0.1},"form":1}},"ergebnis":"Sie quietscht beim Hechten. Aber {p} lächelt unter dem Visier."},
+{"knopf":"Da muss er durch","wirkung":{"p":{"w":{"re":0.2},"form":-1}},"ergebnis":"Inzwischen fängt {p} auch Salzstreuer aus der Luft. Böse guckt er dabei schon."}]},
+{"wenn":{"training":["schuss"]},"text":"Ein Spaziergänger hat drei eurer Trainingsschüsse gehalten. Er war auf dem Weg zum Briefkasten.","antworten":[
+{"knopf":"Als Trainingsgast einladen","wirkung":{"lern":{"ab":1,"re":1},"board":-2},"ergebnis":"Er kommt jetzt dienstags. Den Brief hat er immer noch dabei."},
+{"knopf":"Hinterherwinken","wirkung":{"form":-0.3,"fan":1},"ergebnis":"Der Brief war eine Bewerbung. Bei einem anderen Verein."}]},
+{"wenn":{"training":["ball"],"spieler":{"pos":"AMS"}},"text":"{p} jongliert seit Tagen. Er traut sich nicht aufzuhören.","antworten":[
+{"knopf":"Laufen lassen","wirkung":{"p":{"w":{"te":0.25},"fit":-8}},"ergebnis":"Nach 131 Stunden fiel der Ball. {p} fiel auch, aber weicher."},
+{"knopf":"Ball abnehmen","wirkung":{"p":{"form":-0.8,"fit":3}},"ergebnis":"{p} jongliert jetzt mit Mandarinen."}]},
+{"wenn":{"training":["ball"]},"text":"Der Zirkus hat vom Jonglieren gehört und möchte zwei Spieler ausleihen. Für die Seehundnummer.","antworten":[
+{"knopf":"Ausleihen","wirkung":{"geld":25,"lern":{"te":1},"fit":-2},"ergebnis":"Die Seehunde waren beeindruckt. Einer hat Fisch angeboten."},
+{"knopf":"Wir sind kein Zirkus","wirkung":{"board":2,"form":-0.2},"ergebnis":"In der Kabine balanciert trotzdem jemand einen Stuhl."}]},
+{"wenn":{"training":["ball"]},"text":"Die Mannschaft hat allen Bällen Namen gegeben. Jetzt will keiner mehr „Gisela“ treten.","antworten":[
+{"knopf":"Gisela darf zuschauen","wirkung":{"form":0.5,"lern":{"ab":-1}},"ergebnis":"Gisela sitzt auf der Bank und hat die beste Haltung von allen."},
+{"knopf":"Ball ist Ball","wirkung":{"form":-0.4,"lern":{"te":1}},"ergebnis":"Gisela hat nichts gespürt, sagt der Zeugwart. Er hat trotzdem geweint."}]},
+{"wenn":{"training":["ball"],"spieler":{"bis":22,"pos":"AMS"}},"text":"{p} kann den Ball jetzt auf der Nase drehen. Das Fernsehen hat angerufen.","antworten":[
+{"knopf":"Ab ins Studio","wirkung":{"fan":4,"p":{"form":1,"fit":-4}},"ergebnis":"Die Oma von {p} hat es aufgenommen. Und den Rest vom Abend auch."},
+{"knopf":"Lieber Pässe üben","wirkung":{"p":{"w":{"te":0.2},"form":-0.5}},"ergebnis":"{p} übt jetzt Pässe. Mit der Nase."}]},
+{"wenn":{"training":["zwei"]},"text":"Nach dem Zweikampftraining fehlen sieben Stollen, vier Schienbeinschoner und ein Zahn.","antworten":[
+{"knopf":"Zahn suchen","wirkung":{"fit":2,"form":0.2,"lern":{"zw":-0.5}},"ergebnis":"Gefunden wurden zwei. Einer davon ist vom Platzwart."},
+{"knopf":"Weitergrätschen","wirkung":{"fit":-3,"lern":{"zw":1.5}},"ergebnis":"Der Zahn lag dort, wo es wehtut. In {p}."}]},
+{"wenn":{"training":["zwei"],"spieler":{"pos":"AM"}},"text":"{p} hat im Training den eigenen Schatten umgegrätscht. Der Schatten fordert eine Entschuldigung.","antworten":[
+{"knopf":"Gut so","wirkung":{"p":{"w":{"zw":0.2},"form":0.5}},"ergebnis":"Seitdem hält der Schatten zwei Meter Abstand."},
+{"knopf":"Blumen kaufen","wirkung":{"geld":-5,"p":{"form":1}},"ergebnis":"Die Blumen werfen jetzt auch einen Schatten. Es wird kompliziert."}]},
+{"wenn":{"training":["zwei"]},"text":"Die Judoabteilung bietet ein gemeinsames Training an. Sie bringt Matten mit, ihr bringt Waden mit.","antworten":[
+{"knopf":"Auf die Matte","wirkung":{"fit":-2},"faelle":[{"gewicht":3,"wirkung":{"lern":{"zw":2}},"ergebnis":"Jetzt fallen alle richtig. Und stehen sogar wieder auf."},{"gewicht":1,"wirkung":{"p":{"inj":1}},"ergebnis":"{p} wurde von einer Zwölfjährigen geworfen. Der Nacken sagt nein."}]},
+{"knopf":"Lieber Abstand","wirkung":{"fan":-1,"form":0.2},"ergebnis":"Die Judoka haben sich verbeugt. Es klang enttäuscht."}]},
+{"wenn":{"training":["zwei"]},"text":"{p} und {q} reden seit dem Zweikampftraining nicht mehr miteinander. Es ging um einen Ellenbogen.","antworten":[
+{"knopf":"Beide in ein Zimmer","wirkung":{},"faelle":[{"gewicht":2,"wirkung":{"eing":4,"p":{"form":0.8},"q":{"form":0.8}},"ergebnis":"Nach zwei Stunden kamen sie mit gemeinsamem Tattoo heraus. Einem Ellenbogen."},{"gewicht":1,"wirkung":{"p":{"form":-1},"q":{"form":-1}},"ergebnis":"Jetzt reden sie gar nicht mehr. Auch nicht mit dem Zimmer."}]},
+{"knopf":"Das regelt sich","wirkung":{"eing":-2,"p":{"form":-0.3}},"ergebnis":"Es regelt sich. Nur nicht in diesem Jahrzehnt."}]},
+{"wenn":{"training":["standard"]},"text":"Eure neue Eckenvariante stand in der Zeitung. Mit Zeichnung. {p} hat sie am Stammtisch auf einen Bierdeckel gemalt.","antworten":[
+{"knopf":"Alles umlernen","wirkung":{"einst":-5,"form":-0.2,"fan":2},"ergebnis":"Die neue Variante heißt „Variante zwei“. Keiner hat sie aufgemalt."},
+{"knopf":"Drauf ankommen lassen","wirkung":{},"faelle":[{"gewicht":1,"wirkung":{"einst":4,"form":0.3},"ergebnis":"Der Zeichner hat Ecke und Abstoß verwechselt. Niemand ist schlauer geworden."},{"gewicht":1,"wirkung":{"einst":-9},"ergebnis":"Seitdem grinst jeder Gegner, wenn ihr zur Eckfahne lauft."}]}]},
+{"wenn":{"training":["standard"]},"text":"Das Geheimzeichen für die Ecke ist ein Griff ans linke Ohr. Jetzt juckt {p} ständig das linke Ohr.","antworten":[
+{"knopf":"Zeichen ändern","wirkung":{"einst":-3,"p":{"form":0.6}},"ergebnis":"Das neue Zeichen ist ein Griff an die Nase. {p} hat Schnupfen."},
+{"knopf":"Ohrensalbe","wirkung":{"geld":-5,"einst":3},"ergebnis":"Die Salbe hilft. Sie riecht allerdings bis zum zweiten Pfosten."}]},
+{"wenn":{"training":["standard"]},"text":"Die Freistoßmauer aus Sperrholz ist weg. In der Siedlung nebenan steht neuerdings ein Gartenhäuschen.","antworten":[
+{"knopf":"Zurückholen","wirkung":{"fan":-3,"einst":5},"ergebnis":"Die Mauer ist wieder da. Mit Gardinen."},
+{"knopf":"Die Jugend stellt sich hin","wirkung":{"einst":-3,"fan":1,"board":1},"ergebnis":"Die Jugend hat sich bei jedem Schuss geduckt. Das übt auch, aber etwas anderes."}]},
+{"wenn":{"training":["standard"],"spieler":{"pos":"AMS"}},"text":"{p} besteht darauf, jeden Elfmeter mit geschlossenen Augen zu schießen. „Dann sehe ich nicht, wie groß der Torwart ist.“","antworten":[
+{"knopf":"Augen zu","wirkung":{"p":{"nv":0.6,"form":-0.3}},"ergebnis":"Im Training traf er fünfmal. Einmal sogar das Tor."},
+{"knopf":"Augen auf","wirkung":{"p":{"nv":-0.3,"w":{"ab":0.15}}},"ergebnis":"{p} hat hingeschaut. Der Torwart war wirklich groß."}]},
+{"wenn":{"training":["spiel"]},"text":"Im Trainingsspiel hat die zweite Elf gewonnen. 6:0. Sie möchte jetzt als „die Erste“ angesprochen werden.","antworten":[
+{"knopf":"Einverstanden","wirkung":{"q":{"form":1.5},"eing":-3},"ergebnis":"{q} unterschreibt Autogramme jetzt mit „Stammspieler“."},
+{"knopf":"Das zählt nicht","wirkung":{"form":-0.3,"eing":3},"ergebnis":"Das Ergebnis wurde annulliert. Der Zettel hängt trotzdem in der Dusche."}]},
+{"wenn":{"training":["spiel"]},"text":"Im Trainingsspiel gab es drei Rote Karten. Schiedsrichter war der Busfahrer.","antworten":[
+{"knopf":"Karten gelten","wirkung":{"lern":{"zw":-1},"form":-0.2,"board":3},"ergebnis":"Der Vorstand lobt die Disziplin. Der Busfahrer hat eine eigene Trillerpfeife bestellt."},
+{"knopf":"Busfahrer beurlauben","wirkung":{"form":0.4,"geld":-10},"ergebnis":"Zum nächsten Auswärtsspiel gab es ein Großraumtaxi. Sehr groß war es nicht."}]},
+{"wenn":{"training":["spiel"]},"text":"Die Spieler haben ums Training gewettet. Die Verlierer müssen der Siegerelf die Schuhe putzen. Eine Saison lang.","antworten":[
+{"knopf":"Wette gilt","wirkung":{},"faelle":[{"gewicht":2,"wirkung":{"lern":{"ab":0.8,"te":0.8,"zw":0.8},"form":-0.2},"ergebnis":"So verbissen hat hier noch keiner um ein Trainingsspiel gekämpft."},{"gewicht":1,"wirkung":{"eing":-4},"ergebnis":"Zwei Lager, zwei Tische, zwei Salzstreuer. Gesprochen wird über den Zeugwart."}]},
+{"knopf":"Jeder putzt selbst","wirkung":{"eing":2,"form":-0.1},"ergebnis":"Alle sitzen nebeneinander und bürsten. Man könnte fast romantisch werden."}]},
+{"wenn":{"training":["taktik"]},"text":"Jemand hat auf der Taktiktafel einen zwölften Magneten angebracht. Seitdem funktioniert alles.","antworten":[
+{"knopf":"Magnet bleibt","wirkung":{"eing":5,"board":-3},"ergebnis":"Der Vorstand hat nachgezählt. Zweimal. Beim dritten Mal wurde es laut."},
+{"knopf":"Magnet entfernen","wirkung":{"eing":-2,"board":2},"ergebnis":"Ohne ihn fehlt etwas. Er hängt jetzt am Kühlschrank und hält den Speiseplan."}]},
+{"wenn":{"training":["taktik"]},"text":"{p} hat bei der Taktikbesprechung mitgeschrieben. 40 Seiten. Es ist ein Liebesroman.","antworten":[
+{"knopf":"Drucken lassen","wirkung":{"geld":15,"form":0.3,"eing":-2},"ergebnis":"„Im Abseits der Gefühle“ ist vergriffen. Die Mannschaft kennt jedes Kapitel, die Laufwege weniger."},
+{"knopf":"Abschreiben lassen: die Taktik","wirkung":{"eing":4,"p":{"form":-0.8}},"ergebnis":"Jetzt kennt {p} jeden Laufweg. Seufzend."}]},
+{"wenn":{"training":["taktik"]},"text":"Die Putzfrau hat über Nacht die Taktiktafel gewischt und eine eigene Idee dagelassen. Mit Pfeilen.","antworten":[
+{"knopf":"Ausprobieren","wirkung":{},"faelle":[{"gewicht":3,"wirkung":{"eing":6},"ergebnis":"Die Idee ist gut. Sie nennt es „feucht durchwischen“."},{"gewicht":2,"wirkung":{"eing":-4,"fan":1},"ergebnis":"Ihr steht jetzt sehr sauber. Nur leider alle links."}]},
+{"knopf":"Alles neu aufmalen","wirkung":{"eing":1,"fit":-1},"ergebnis":"Die Pfeile sitzen wieder. Der Boden klebt allerdings."}]},
+{"wenn":{"training":["erholung"]},"text":"In der Erholungswoche ist {p} im Entmüdungsbecken eingeschlafen. Er hat jetzt Schrumpelfinger bis zum Ellenbogen.","antworten":[
+{"knopf":"Schlafen lassen","wirkung":{"p":{"fit":12,"form":-0.6}},"ergebnis":"{p} ist ausgeruht wie ein Murmeltier. Und ungefähr so schnell."},
+{"knopf":"Stöpsel ziehen","wirkung":{"p":{"fit":3,"form":0.5}},"ergebnis":"{p} ist aufgewacht und hat als Erstes nach dem Handtuch gefragt. Als Zweites nach dem Spielstand."}]},
+{"wenn":{"training":["erholung"]},"text":"Die Mannschaft hat in der freien Zeit einen Strickkreis gegründet. Der Schal misst schon neun Meter.","antworten":[
+{"knopf":"Weiterstricken","wirkung":{"form":0.5,"lern":{"at":-1},"fan":2},"ergebnis":"Der Schal geht jetzt einmal um die Haupttribüne. Kalt wird da keinem mehr."},
+{"knopf":"Nadeln einsammeln","wirkung":{"form":-0.4,"lern":{"at":1}},"ergebnis":"Jetzt wird wieder gelaufen. Mit offenen Maschen."}]},
+{"wenn":{"int":1},"text":"Die Mannschaft hat dir einen Brief geschrieben. Er ist kurz: „Aua.“ Unterschrieben haben alle.","antworten":[
+{"knopf":"Ein freier Nachmittag","wirkung":{"fit":5,"form":0.3,"lern":{"at":-1}},"ergebnis":"Alle waren im Freibad. Keiner ist geschwommen."},
+{"knopf":"Zurückschreiben: „Gut so.“","wirkung":{"form":-0.5,"lern":{"at":1,"zw":1},"fit":-2},"ergebnis":"Dein Brief hängt in der Kabine. Mit Dartpfeilen drin."}]},
+{"wenn":{"int":1},"text":"Der Physio hat Bandagen nachbestellt. Die Rechnung kam mit einer Beileidskarte.","antworten":[
+{"knopf":"Bezahlen und weiter","wirkung":{"geld":-20,"lern":{"zw":1}},"ergebnis":"Die Mannschaft sieht aus wie eine Ausstellung über Ägypten."},
+{"knopf":"Einen Gang runter","wirkung":{"fit":3,"board":-1},"ergebnis":"Der Physio hat zum ersten Mal seit Wochen Mittag gegessen. Im Sitzen."}]},
+{"wenn":{"int":1,"spieler":{"ab":30}},"text":"{p} ({alter}) hat sich nach dem Training auf den Rasen gelegt und möchte dort bleiben. Für immer.","antworten":[
+{"knopf":"Liegestuhl bringen","wirkung":{"p":{"fit":8,"form":0.5},"form":-0.1},"ergebnis":"{p} liegt jetzt weicher. Die Jungen fragen, ab wann man so etwas bekommt."},
+{"knopf":"Rasensprenger an","wirkung":{"p":{"fit":-3,"w":{"at":0.15},"form":-0.5}},"ergebnis":"So schnell war {p} zuletzt mit 24."}]},
+{"wenn":{"int":-1},"text":"Nach dem lockeren Training fragt {p}, wann es denn nun losgeht.","antworten":[
+{"knopf":"Das war es schon","wirkung":{"form":0.3,"lern":{"at":-1}},"ergebnis":"{p} hat sich bedankt und ist duschen gegangen. Vorsichtshalber kalt."},
+{"knopf":"Jetzt gleich!","wirkung":{"fit":-4,"lern":{"at":1.5}},"ergebnis":"{p} ist seitdem bei den Kollegen nicht mehr so beliebt."}]},
+{"wenn":{"int":-1},"text":"Der Präsident hat beim Training zugeschaut und gefragt, ob das eine Yogagruppe ist.","antworten":[
+{"knopf":"„Ja, sehr modern“","wirkung":{"board":-3,"form":0.4,"fit":2},"ergebnis":"Der Präsident hat kurz mitgemacht. Jetzt hat er Rücken."},
+{"knopf":"Vor ihm Liegestütze","wirkung":{"board":4,"form":-0.3,"fit":-2},"ergebnis":"Der Präsident zählte laut mit. Bis elf, dann kam der Kuchen."}]},
+{"wenn":{"eintoenig":3},"text":"Die Mannschaft hat das Training heimlich aufgezeichnet und spielt es jetzt vom Band ab. Sie selbst sitzt im Café.","antworten":[
+{"knopf":"Mitkommen ins Café","wirkung":{"geld":-10,"form":0.6,"frisch":true},"ergebnis":"Der Käsekuchen war hervorragend. Nächste Woche, heißt es, sind alle wieder ganz Ohr."},
+{"knopf":"Band zurückspulen","wirkung":{"form":-0.4,"eing":2},"ergebnis":"Jetzt läuft das Band rückwärts und die Mannschaft hinterher."}]},
+{"wenn":{"eintoenig":3},"text":"Jemand hat ins Trainingsbuch geschrieben: „Siehe letzte Woche.“ Und darunter: „Siehe vorletzte Woche.“","antworten":[
+{"knopf":"{p} darf bestimmen","wirkung":{"frisch":true,"p":{"form":1},"fit":-1},"ergebnis":"{p} ließ alle Völkerball spielen. Es gab eine Verlängerung."},
+{"knopf":"Seite herausreißen","wirkung":{"board":2,"form":-0.3},"ergebnis":"Auf der nächsten Seite stand dasselbe. Nur mit Durchschlag."}]},
+{"wenn":{"eintoenig":4},"text":"Die Hütchen stehen seit Wochen an derselben Stelle. In einem brütet jetzt eine Amsel.","antworten":[
+{"knopf":"Drumherum trainieren","wirkung":{"fan":4,"frisch":true,"fit":-1},"ergebnis":"Ihr übt jetzt auf dem Nebenplatz und flüstert. Die Amsel nickt."},
+{"knopf":"Nest umsetzen","wirkung":{"fan":-3,"lern":{"te":1}},"ergebnis":"Die Amsel wohnt jetzt im Trainerhäuschen. Sie schimpft bei jedem Fehlpass."}]},
+{"wenn":{"einzel":true},"text":"{p} hat beim Einzeltraining das Flutlicht ausgeschossen. Jetzt übt er im Dunkeln und behauptet, es hilft.","antworten":[
+{"knopf":"Taschenlampe halten","wirkung":{"p":{"form":1,"fit":-3},"geld":-5},"ergebnis":"Ihr habt bis Mitternacht geredet. Geschossen wurde auch ein bisschen."},
+{"knopf":"Lampe ersetzen","wirkung":{"geld":-25,"p":{"form":-0.3},"board":1},"ergebnis":"Jetzt ist es so hell, dass die Nachbarn mit Sonnenbrille schlafen."}]},
+{"wenn":{"einzel":true},"text":"{p} bleibt nach dem Training immer länger. Zuletzt fand ihn der Nachtwächter schlafend, mit dem Ball im Arm.","antworten":[
+{"knopf":"Schlüssel geben","wirkung":{},"faelle":[{"gewicht":3,"wirkung":{"p":{"nv":0.4,"form":1,"fit":-5}},"ergebnis":"{p} schließt jetzt morgens auf und abends ab. Dazwischen übt er."},{"gewicht":1,"wirkung":{"p":{"fit":-12,"form":-0.5}},"ergebnis":"{p} hat den Schlüssel verloren und ist drei Nächte nicht heimgekommen."}]},
+{"knopf":"Nach Hause schicken","wirkung":{"p":{"fit":6,"form":-0.4}},"ergebnis":"Zu Hause hat {p} die Blumenvasen umdribbelt."}]},
+{"wenn":{"einzel":true},"text":"{q} ist eifersüchtig: Warum bekommt {p} Einzeltraining und er nicht einmal ein Einzelzimmer?","antworten":[
+{"knopf":"{q} darf mitmachen","wirkung":{"q":{"form":1.2,"fit":-4},"p":{"form":-0.6}},"ergebnis":"Zu zweit ist es kein Einzeltraining mehr, sagt {p}. Da hat er einen Punkt."},
+{"knopf":"Einzelzimmer für {q}","wirkung":{"geld":-15,"q":{"form":0.8}},"ergebnis":"Das Zimmer liegt neben der Lüftung. {q} spricht von einem Teilerfolg."}]},
+{"gewicht":9,"wenn":{"mentor":"neu"},"text":"{q} steht vor deiner Tür, im Arm den jungen {p}. „Der Bengel hat was, Trainer. Darf ich ihn mir mal vornehmen?“","antworten":[
+{"knopf":"Macht das","wirkung":{"mentor":true},"ergebnis":"{p} trägt {q} jetzt die Tasche. Gelehrt wird überall, sogar am Buffet."},
+{"knopf":"Jeder kümmert sich um sich","wirkung":{"q":{"form":-0.8},"p":{"form":0.2}},"ergebnis":"{q} hat die Schultern gezuckt. Man konnte es knacken hören."}]},
+{"gewicht":9,"wenn":{"mentor":"neu"},"text":"{p} läuft {q} seit Tagen hinterher und macht alles nach. Sogar das Humpeln.","antworten":[
+{"knopf":"{q} soll ihn anlernen","wirkung":{"mentor":true,"q":{"fit":-2}},"ergebnis":"Erste Lektion von {q}: wie man sich auf der Bank den besten Platz sichert."},
+{"knopf":"Abstand halten!","wirkung":{"p":{"form":-0.8},"q":{"fit":3}},"ergebnis":"{p} macht jetzt den Platzwart nach. Der hat mehr Gelassenheit."}]},
+{"gewicht":9,"wenn":{"mentor":"neu"},"text":"{q} hat {p} zum Kaffee eingeladen und drei Stunden von früher erzählt. Beide fanden es großartig.","antworten":[
+{"knopf":"Mehr davon","wirkung":{"mentor":true,"geld":-5},"ergebnis":"Es gibt jetzt einen festen Tisch, ein Schild und eine Kaffeekasse."},
+{"knopf":"Genug geredet","wirkung":{"form":-0.2,"p":{"fit":2}},"ergebnis":"{q} erzählt es jetzt dem Busfahrer. Der kann nicht weg."}]},
+{"gewicht":9,"wenn":{"mentor":"neu"},"text":"{p} hat {q} nach dem Geheimnis seiner Karriere gefragt. Die Antwort war ein Kreidekreis, zwei Flaschen und ein Blick.","antworten":[
+{"knopf":"Lass die zwei machen","wirkung":{"mentor":true,"fan":1},"ergebnis":"Nach dem Training sitzen sie im Kreidekreis. Wer stört, muss Flaschen tragen."},
+{"knopf":"Kreide wegwischen","wirkung":{"q":{"form":-0.6},"eing":1},"ergebnis":"Die Kreide gehört auf die Taktiktafel, hast du gesagt. {q} sagt seitdem nur noch „Aha“."}]},
+{"wenn":{"mentor":"da"},"text":"{q} bringt {p} gerade bei, wie man Interviews gibt: „Immer von Spiel zu Spiel schauen und nie nach unten.“","antworten":[
+{"knopf":"Sehr gut","wirkung":{"p":{"nv":0.4},"fan":1},"ergebnis":"{p} hat im Radio zwei Minuten geredet und nichts gesagt. Ein Meisterstück."},
+{"knopf":"Lieber auf dem Platz","wirkung":{"p":{"form":0.6,"fit":-2},"q":{"form":-0.5}},"ergebnis":"{q} murmelt jetzt von Spiel zu Spiel."}]},
+{"wenn":{"mentor":"da"},"text":"{p} und {q} streiten. Es geht um Musik in der Kabine: Synthesizer gegen Blasmusik.","antworten":[
+{"knopf":"Blasmusik","wirkung":{"q":{"form":1},"p":{"form":-0.8}},"ergebnis":"{p} trägt jetzt Ohrenschützer. {q} dirigiert."},
+{"knopf":"Synthesizer","wirkung":{"p":{"form":1},"q":{"form":-0.8}},"ergebnis":"{q} hat das Gerät für einen Toaster gehalten und Brot hineingesteckt."}]},
+{"wenn":{"mentor":"da"},"text":"{p} hat im Training {q} getunnelt. Vor allen. Zweimal. Es ist sehr still geworden.","antworten":[
+{"knopf":"Applaus","wirkung":{"p":{"nv":0.3,"form":0.8},"q":{"form":-1}},"ergebnis":"{q} hat langsam mitgeklatscht. Sehr langsam."},
+{"knopf":"„Respekt vor dem Alter!“","wirkung":{"q":{"form":0.8},"p":{"form":-0.6}},"ergebnis":"{p} hat sich entschuldigt. Und beim Gehen den Ball durchgeschoben."}]},
+{"wenn":{"training":["schuss","zwei","lauf","standard","ball","spiel"],"posten":"co"},"text":"{m} hat eine Trainingspfeife erfunden, die nur Hunde hören. Der Platzwarthund steht jetzt perfekt.","antworten":[
+{"knopf":"Hund mittrainieren lassen","wirkung":{"fan":4,"lern":{"at":0.7}},"ergebnis":"Er ist der Schnellste. Und der Einzige, der nach dem Abpfiff noch will."},
+{"knopf":"Normale Pfeife","wirkung":{"eing":2,"form":-0.1},"ergebnis":"{m} hat sie schweren Herzens eingetauscht. Gegen eine Kuhglocke."}]},
+{"wenn":{"training":["schuss","zwei","lauf","standard","ball","spiel"],"posten":"physio"},"text":"{m} hat ein Massagegerät gebaut. Es war früher eine Betonmischmaschine.","antworten":[
+{"knopf":"Ausprobieren","wirkung":{},"faelle":[{"gewicht":2,"wirkung":{"fit":6},"ergebnis":"Alle sind weich wie Butter. Ein wenig Kies war noch drin."},{"gewicht":1,"wirkung":{"q":{"inj":1}},"ergebnis":"{q} dreht sich noch. Der Physio hat den Stecker gezogen, und danach {q}."}]},
+{"knopf":"Hände genügen","wirkung":{"fit":1,"form":0.1},"ergebnis":"{m} hat die Ärmel hochgekrempelt. Die Maschine mischt wieder Beton."}]},
+{"wenn":{"spieler":{"bis":20,"pos":"AMS"},"training":["schuss","zwei","lauf","standard","ball","spiel"]},"text":"{p} ist {alter} und fragt nach jeder Übung: „Und warum?“ Der Zeugwart ist schon in Rente gegangen.","antworten":[
+{"knopf":"Alles erklären","wirkung":{"p":{"nv":0.3,"w":{"te":0.1}},"fit":-1},"ergebnis":"Ihr seid bei der Entstehung des Rasens angekommen."},
+{"knopf":"„Darum!“","wirkung":{"p":{"form":-0.6},"form":0.2},"ergebnis":"Die Mannschaft hat applaudiert. {p} schreibt jetzt einen Leserbrief."}]},
+{"wenn":{"training":["zwei","lauf","spiel"]},"text":"Nach dem Training ist das heiße Wasser weg. Im Kessel wohnt ein Marder, und er hat Familie.","antworten":[
+{"knopf":"Kalt duschen","wirkung":{"p":{"nv":0.2},"form":-0.3,"fit":2},"ergebnis":"Man hörte sie bis zum Bahnhof. Der Marder hat sich beschwert."},
+{"knopf":"Installateur rufen","wirkung":{"geld":-25,"form":0.2},"ergebnis":"Der Marder ist umgezogen. In den Ersatzkessel."}]},
+{"wenn":{"training":["ball","schuss","standard"]},"text":"Alle Trainingsbälle sind verschwunden. Der Kindergarten nebenan hat heute auffällig gute Laune.","antworten":[
+{"knopf":"Neue kaufen","wirkung":{"geld":-20,"fan":4},"ergebnis":"Der Kindergarten hat sich mit 22 Zeichnungen bedankt. Auf allen bist du sehr rund."},
+{"knopf":"Gegen den Kindergarten spielen","wirkung":{"fan":5,"lern":{"te":-0.5},"form":0.3},"ergebnis":"Ihr habt 3:12 verloren. Der Einsatz waren Gummibärchen."}]},
+{"wenn":{"training":["lauf","zwei","spiel"]},"text":"{p} hat Muskelkater an Stellen, die der Physio nachschlagen musste.","antworten":[
+{"knopf":"Kartoffelwickel","wirkung":{"p":{"fit":6,"form":-0.3}},"ergebnis":"{p} riecht nach Sonntagsbraten, läuft aber wieder rund."},
+{"knopf":"Weiterlaufen","wirkung":{"p":{"fit":-4,"nv":0.3}},"ergebnis":"Der Muskelkater hat Muskelkater."}]},
+{"wenn":{"spieler":{"pos":"AMS","bis":25}},"text":"{p} hat vor dem letzten Spiel so gezittert, dass die Kabinentür klapperte.","antworten":[
+{"knopf":"Zum Chorsingen schicken","wirkung":{},"faelle":[{"gewicht":3,"wirkung":{"p":{"nv":0.7}},"ergebnis":"{p} singt jetzt Bass. Seitdem klappert nur noch der Chorleiter."},{"gewicht":2,"wirkung":{"p":{"nv":-0.2,"form":-0.5}},"ergebnis":"Beim Solo ist er umgefallen. Immerhin im Takt."}]},
+{"knopf":"Tür ölen","wirkung":{"geld":-5,"p":{"form":0.4}},"ergebnis":"Es klappert nichts mehr. {p} sagt danke, mit sehr hoher Stimme."}]},
+{"wenn":{"spieler":{"pos":"AMS"}},"text":"Auf dem Jahrmarkt steht eine Torwand mit Feuerschluckern. {p} möchte dort Elfmeter üben.","antworten":[
+{"knopf":"Viel Glück","wirkung":{"p":{"nv":0.5,"fit":-4}},"ergebnis":"{p} hat getroffen, obwohl es qualmte. Die Augenbrauen wachsen nach."},
+{"knopf":"Auf keinen Fall","wirkung":{"p":{"form":-0.5},"board":2},"ergebnis":"{p} war dann beim Entenangeln. Er hat verloren."}]},
+{"wenn":{"lager":["sportheim"]},"text":"Im Sportheim hat die Herbergsmutter {p} beim Kissenkampf erwischt. Er muss bis heute abtrocknen.","antworten":[
+{"knopf":"Mit abtrocknen","wirkung":{"form":0.5,"board":-1,"eing":2},"ergebnis":"Du hast zwei Teller zerschlagen. Die Mannschaft liebt dich dafür."},
+{"knopf":"Strafe muss sein","wirkung":{"p":{"form":-1},"lern":{"zw":1}},"ergebnis":"{p} kann jetzt Pfannen lesen wie andere Zeitung."}]},
+{"wenn":{"lager":["sportheim"]},"text":"Im Sportheim gab es fünf Tage Früchtetee. Die Mannschaft verlangt Schmerzensgeld oder Limonade.","antworten":[
+{"knopf":"Limonade für alle","wirkung":{"geld":-15,"form":0.5},"ergebnis":"Nach dem dritten Kasten wurde gesungen. Mit Kohlensäure."},
+{"knopf":"Tee ist gesund","wirkung":{"fit":3,"form":-0.4},"ergebnis":"Der Tee wirkt. Keiner weiß, was er wirkt."}]},
+{"wenn":{"lager":["sportheim"]},"text":"Im Doppelstockbett des Sportheims ist {p} auf {q} gefallen. Beide behaupten, es war Absicht.","antworten":[
+{"knopf":"Nächstes Mal Einzelbetten","wirkung":{"geld":-20,"p":{"fit":4},"q":{"fit":4}},"ergebnis":"Die Einzelbetten waren auch aus dem Sportheim. Aber auf dem Boden."},
+{"knopf":"Das schweißt zusammen","wirkung":{"eing":3,"q":{"fit":-5}},"ergebnis":"{q} schläft jetzt mit Helm."}]},
+{"wenn":{"lager":["harz"]},"text":"Im Harz hat sich die Mannschaft im Nebel verlaufen. Gefunden hat sie eine Wandergruppe aus Ostfriesland.","antworten":[
+{"knopf":"Die Ostfriesen einladen","wirkung":{"geld":-15,"fan":5},"ergebnis":"Sie kommen jetzt zu jedem Heimspiel. Mit Kompass."},
+{"knopf":"Kartenlesen üben","wirkung":{"eing":3,"fit":-2},"ergebnis":"Norden ist jetzt bekannt. Über Osten wird noch gestritten."}]},
+{"wenn":{"lager":["harz"]},"text":"Im Harz hat eine Kräuterfrau {p} einen Trank verkauft. Er schläft seitdem nicht mehr. Gar nicht.","antworten":[
+{"knopf":"Trank analysieren","wirkung":{"geld":-15,"p":{"fit":6}},"ergebnis":"Es war Kaffee. Sehr viel Kaffee."},
+{"knopf":"Für alle bestellen","wirkung":{},"faelle":[{"gewicht":1,"wirkung":{"fit":5,"form":0.3},"ergebnis":"Die Mannschaft hat in einer Nacht den Brocken umrundet. Zweimal."},{"gewicht":1,"wirkung":{"fit":-6,"board":-2},"ergebnis":"Jetzt schläft niemand mehr. Der Zeugwart bügelt Rasen."}]}]},
+{"wenn":{"lager":["harz"]},"text":"Der Gasthof im Harz vermisst ein Hirschgeweih. {p} trägt seit der Rückkehr auffällig breite Mützen.","antworten":[
+{"knopf":"Zurückschicken","wirkung":{"geld":-10,"p":{"form":-0.5},"fan":2},"ergebnis":"Der Gastwirt hat geantwortet. Jetzt vermisst er noch den Hirsch."},
+{"knopf":"Ab in die Kabine damit","wirkung":{"form":0.5,"fan":-1,"board":-2},"ergebnis":"Das Geweih hängt über der Dusche. Wer trifft, darf seinen Schal daran hängen."}]},
+{"wenn":{"lager":["mallorca"]},"text":"Auf Mallorca war um drei Uhr nachts noch Licht in der Strandbar. Die Mannschaft sagt, es war eine Taktikbesprechung.","antworten":[
+{"knopf":"Protokoll verlangen","wirkung":{"form":-0.5,"eing":3},"ergebnis":"Das Protokoll ist auf Servietten geschrieben und klebt. Die Laufwege darauf sind erstaunlich gut."},
+{"knopf":"Glaub ich sofort","wirkung":{"form":0.4,"fit":-5},"ergebnis":"Die Besprechung wurde am nächsten Abend fortgesetzt. Mit Kapelle."}]},
+{"wenn":{"lager":["mallorca"]},"text":"{p} ist auf Mallorca mit einem Tretboot losgefahren und hat sich aus Algerien gemeldet.","antworten":[
+{"knopf":"Flug bezahlen","wirkung":{"geld":-30,"p":{"form":1}},"ergebnis":"{p} ist zurück, mit Teppich und drei neuen Freunden."},
+{"knopf":"Zurücktreten lassen","wirkung":{"p":{"fit":-12,"w":{"at":0.3},"form":-0.5}},"ergebnis":"Die Waden von {p} passen jetzt in keinen Stutzen mehr."}]},
+{"wenn":{"lager":["mallorca"]},"text":"Auf Mallorca hat die Mannschaft einen Schlager aufgenommen. „Steilpass ins Herz“ läuft dort seitdem in jeder Bar.","antworten":[
+{"knopf":"Veröffentlichen","wirkung":{"geld":40,"fan":3,"lern":{"te":-1}},"ergebnis":"Platz 93 der Hitparade. Der Zeugwart spielt die Triangel."},
+{"knopf":"Einstampfen","wirkung":{"form":-0.4,"board":3},"ergebnis":"Eine Kassette ist übrig. Sie läuft in der Sauna."}]},
+{"wenn":{"lager":["tuerkei"]},"text":"In der Türkei hat {p} auf dem Basar gefeilscht. Er bekam einen Teppich, ein Kamel und einen Anteil am Basar.","antworten":[
+{"knopf":"Alles verkaufen","wirkung":{"geld":35,"p":{"form":-0.8}},"ergebnis":"Das Kamel hat zum Abschied gespuckt. {p} nimmt das persönlich."},
+{"knopf":"Kamel als Maskottchen","wirkung":{"geld":-15,"fan":6},"ergebnis":"Es grast im Sechzehner und mag keine Schiedsrichter."}]},
+{"wenn":{"lager":["tuerkei"]},"text":"In der Türkei gab es drei Buffets am Tag. {p} hat jedes wörtlich genommen.","antworten":[
+{"knopf":"Diät","wirkung":{"p":{"fit":7,"form":-1}},"ergebnis":"{p} kaut jetzt auf Karotten und träumt von Baklava."},
+{"knopf":"Er spielt ja im Strafraum","wirkung":{"p":{"fit":-5,"form":0.8},"fan":1},"ergebnis":"An {p} kommt jetzt niemand mehr vorbei. Schon aus Platzgründen."}]},
+{"wenn":{"lager":["tuerkei"]},"text":"Ein Masseur aus dem türkischen Hamam ist im Mannschaftsbus mitgefahren. Er möchte bleiben und knetet schon den Busfahrer.","antworten":[
+{"knopf":"Eine Woche Probe","wirkung":{"geld":-20,"fit":7},"ergebnis":"Alle sind locker wie Nudeln. Der Busfahrer hat Vorfahrt gewährt, zum ersten Mal."},
+{"knopf":"Heimflug","wirkung":{"geld":-10,"form":-0.1,"board":1},"ergebnis":"Zum Abschied hat er dir auf die Schulter geklopft. Du spürst sie noch."}]},
+{"wenn":{"lager":["sportheim","harz","mallorca","tuerkei"]},"text":"Aus dem Trainingslager ist eine Hotelrechnung nachgekommen: eine Vase, zwei Liegestühle und „ein Klavier, teilweise“.","antworten":[
+{"knopf":"Bezahlen","wirkung":{"geld":-25,"fan":1,"form":0.2},"ergebnis":"Die Mannschaft hat zusammengelegt. Es kamen elf Mark und ein Knopf."},
+{"knopf":"Wer war am Klavier?","wirkung":{"p":{"form":-1},"eing":2},"ergebnis":"{p} hat sich gemeldet. Er wollte nur wissen, was drin ist."}]},
+{"wenn":{"lager":["sportheim","harz","mallorca","tuerkei"]},"text":"Nach dem Trainingslager fehlt ein Spieler. Nach langem Zählen: Ihr habt einen zu viel. Es ist der Kellner.","antworten":[
+{"knopf":"Mittrainieren lassen","wirkung":{"form":0.4,"lern":{"te":-0.5},"fan":2},"ergebnis":"Er bringt Pässe auf dem Tablett. Trinkgeld ist Pflicht."},
+{"knopf":"Zurückschicken","wirkung":{"geld":-10,"eing":2},"ergebnis":"Er hat zum Abschied die Serviette geschwenkt. Zwei haben geweint."}]}
 ]

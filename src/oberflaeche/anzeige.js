@@ -148,6 +148,7 @@ function raeumeTisch() {
   Object.assign(zustand, {
     markiert: null,
     standard: null,
+    einzel: null,
     posten: null,
     laune: null,
     schrank: false,
@@ -166,6 +167,7 @@ export const aktionen = {
     neueMarktseite();
     zustand.markiert = null;
     zustand.standard = null;
+    zustand.einzel = null;
   },
   ready() {
     zustand.bereit = true;

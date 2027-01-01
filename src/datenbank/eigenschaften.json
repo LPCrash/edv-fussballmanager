@@ -2,7 +2,7 @@
   "kil": {
     "name": "Elfmeterkiller",
     "positionen": "T",
-    "training": "elf",
+    "training": "standard",
     "wirkung": "Hält deutlich mehr Elfmeter, auch im Elfmeterschießen.",
     "neu": "{n} riecht neuerdings, wohin der Elfmeter geht. Jetzt ist er ein Elfmeterkiller.",
     "weg": "{n} fliegt beim Elfmeter nur noch in die falsche Ecke. Der Elfmeterkiller ist Geschichte."
@@ -132,7 +132,7 @@
   "ohr": {
     "name": "Schlitzohr",
     "positionen": "S",
-    "training": "elf",
+    "training": "standard",
     "wirkung": "Holt Elfmeter heraus. Sieht aber manchmal Gelb für eine Schwalbe.",
     "neu": "{n} fällt neuerdings sehr überzeugend. Ein Schlitzohr!",
     "weg": "{n} hilft Gegnern auf und entschuldigt sich. Kein Schlitzohr mehr."
@@ -171,7 +171,7 @@
   "eis": {
     "name": "Eiskalt",
     "positionen": "AMS",
-    "training": "elf",
+    "training": "standard",
     "wirkung": "Verwandelt fast jeden Elfmeter, wenn du ihn schießen lässt.",
     "neu": "{n} gähnt beim Elfmeter und trifft trotzdem. Eiskalt!",
     "weg": "{n} bekommt am Elfmeterpunkt feuchte Hände. Eiskalt war gestern."

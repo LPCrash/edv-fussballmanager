@@ -7,6 +7,7 @@ import { einsatzbereit, grad } from "./spieler.js";
 import { kontoVon, verbucheKarten } from "./karten.js";
 import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, verarbeiteErlebnisse } from "./uebung.js";
+import { sammleErfahrung } from "./werte.js";
 import { zaehleTorflaute } from "./torzaehler.js";
 import { PUBLIKUM } from "./eigenschaften.js";
 import { bewerteErgebnis, erwartung, feiereLiebling, liebling, murreUeberPreise, pokalerwartung, waehleLiebling } from "./fans.js";
@@ -174,6 +175,7 @@ export function schliesseSpieltagAb(S, day) {
       /* Nach der Erholung, damit der Einbruch bis zum nächsten Spiel anhält */
       const zurueck = begruesseRueckkehrer(gesund.get(c), chef && milderung(chef), versorgt.get(x.ci));
       zaehleTorflaute(x);
+      sammleErfahrung(x);
       const geuebt = verarbeiteErlebnisse(x, d, m.g[1 - i]);
       if (!chef) pendleUebung(c);
       vergissAndere(c, anteile, chef ? verlernfaktor(chef) : 1);
@@ -320,6 +322,7 @@ export function schliesseEuropawocheAb(S, d) {
     merkeBesuch(S, m);
     m.s.forEach((x, i) => {
       zaehleTorflaute(x);
+      sammleErfahrung(x, finale);
       const geuebt = verarbeiteErlebnisse(x, m.g[i] - m.g[1 - i], m.g[1 - i]);
       if (!x.hu) return;
       const c = x.c,

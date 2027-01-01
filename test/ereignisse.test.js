@@ -1,7 +1,7 @@
 /* Prüft die Ereignisse im Büro: Texte, Bedingungen, Auswahl, Wirkung, Spätfolgen */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EIGENSCHAFTEN, EREIGNISSE, LIGEN, MITARBEITER } from "../src/datenbank/index.js";
+import { EIGENSCHAFTEN, EREIGNISSE, LAGER, LIGEN, MITARBEITER, TRAINING } from "../src/datenbank/index.js";
 import { beantworte, ereignistexte, neueEreigniswoche, zieheEreignis } from "../src/kern/ereignisse.js";
 import { SPIELTAGE, neueSaison, neuesSpiel } from "../src/kern/liga.js";
 import { starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -23,10 +23,10 @@ function klopfe(S, h, i) {
 
 test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => {
   const namen = ["p", "q", "m", "r", "v", "sponsor", "platz", "alter", "tore", "gelb", "geld", "s", "g", "f", "taktik"],
-    felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q", "system", "schiri", "zettel"],
-    spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb", "ks", "neu", "weg"],
+    felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q", "system", "schiri", "zettel", "lern", "einst", "frisch", "mentor"],
+    spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb", "ks", "neu", "weg", "w", "nv"],
     bedingungen =
-      "rd vorb winter folge platz kasse serie liga pokal finale fan heim preis mehrere sponsor person posten spieler taktik schiri fehler gegner".split(" "),
+      "rd vorb winter folge platz kasse serie liga pokal finale fan heim preis mehrere sponsor person posten spieler taktik schiri fehler gegner training int eintoenig einzel mentor lager".split(" "),
     texte = new Set();
   for (const e of EREIGNISSE) {
     assert.ok(!texte.has(e.text), e.text);
@@ -53,7 +53,12 @@ test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => 
     assert.ok(!alles.includes("{sponsor}") || w.sponsor, e.text);
     assert.ok(!alles.includes("{s}") || w.schiri, e.text);
     assert.ok(!alles.includes("{g}") || w.gegner, e.text);
+    for (const t of w.training || []) assert.ok(TRAINING[t], t);
+    for (const z of w.lager || []) assert.ok(LAGER.ziele[z], z);
     for (const a of e.antworten) {
+      /* Jede Entscheidung hat Folgen */
+      const folgen = [a.wirkung, ...(a.faelle || []).map((f) => f.wirkung)].some((x) => Object.keys(x || {}).length) || !!a.spaeter;
+      assert.ok(folgen, `${a.knopf}: ${e.text}`);
       const ab = a.spaeter?.faelle;
       if (ab) assert.ok(ab.some((f) => !f.wenn) || ab.length > 1, e.text);
       assert.ok(a.knopf.length <= 32, a.knopf);

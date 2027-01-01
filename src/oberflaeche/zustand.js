@@ -33,6 +33,8 @@ export const zustand = {
   markiert: null,
   /** Aufgeklappte Schützenwahl: { art, nr }, null wenn alles zu ist */
   standard: null,
+  /** Aufgeklappter Platz im Einzeltraining: { nr, id }, `id` erst, wenn ein Spieler gewählt ist */
+  einzel: null,
   /** Aufgeklappter Mitarbeiterposten im Büro */
   posten: null,
   /** Aufgeklappte Zeile unter „Stimmung“: "vorstand" oder "fans" */

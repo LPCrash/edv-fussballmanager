@@ -1,11 +1,15 @@
 /* „Es klopft“: Ereignisse im Büro passend zur Lage auswählen, Antworten buchen, Spätfolgen auslösen.
    Texte, Bedingungen und Wirkungen stehen in `ereignisse.json`. */
-import { EREIGNISSE, FORMATIONEN } from "../datenbank/index.js";
+import { BERICHTE, EREIGNISSE, FORMATIONEN } from "../datenbank/index.js";
 import { beschreibeTaktik } from "./spielweise.js";
 import { irgendeinSchiri, schiriname } from "./schiri.js";
 import { buche } from "./finanzen.js";
 import { istFinalwoche, istImPokal, naechstesKonto } from "./europa.js";
 import { sperre } from "./karten.js";
+import { aendereEinstudiert } from "./einstudiert.js";
+import { lehrgang } from "./lernen.js";
+import { beginneMentor, mentorenpaar, passen } from "./mentor.js";
+import { aendereWert, staehle } from "./werte.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon, tabellenplatz } from "./liga.js";
 import { milderung, mitarbeiterAuf } from "./mitarbeiter.js";
@@ -95,7 +99,27 @@ const BEDINGUNGEN = {
     return ci != null && !S.hum.some((x) => x.club === ci);
   },
   spieler: (S, h, w) => passendeSpieler(S.clubs[h.club], w).length > 0,
+  /* Was zuletzt trainiert wurde, wie hart (-1 oder 1) und seit wie vielen Wochen dasselbe */
+  training: (S, h, w) => w.includes(S.clubs[h.club].serie?.[0]),
+  int: (S, h, w) => S.clubs[h.club].int === w && !!S.clubs[h.club].serie,
+  eintoenig: (S, h, w) => S.clubs[h.club].serie?.[1] >= w && S.clubs[h.club].serie[0] !== "erholung",
+  einzel: (S, h) => einzelschueler(S.clubs[h.club]).length > 0,
+  /* „neu“: {q} könnte {p} unter seine Fittiche nehmen. „da“: Er tut es schon. */
+  mentor: (S, h, w) => paareFuer(S, h, w).length > 0,
+  /* Aus dem Trainingslager kommt genau ein Ereignis, siehe `zieheEreignis` */
+  lager: () => false,
 };
+
+const einzelschueler = (c) => c.pl.filter((p) => !p.inj && c.einzel?.some(([id]) => id === p.id));
+
+/** Paare [Junger, alter Hase] für die Ereignisse rund um den Mentor. */
+function paareFuer(S, h, art) {
+  const paar = mentorenpaar(S, h);
+  if (art === "da") return paar ? [[paar.jung, paar.alt]] : [];
+  if (paar) return [];
+  const da = passendeSpieler(S.clubs[h.club]);
+  return da.flatMap((alt) => da.filter((jung) => passen(alt, jung)).map((jung) => [jung, alt]));
+}
 
 /** Spieler, um die es gehen kann. Verletzte und Gesperrte nur, wenn es genau darum geht. */
 const passendeSpieler = (c, w = {}) =>
@@ -127,9 +151,10 @@ const passt = (S, h, e) =>
 
 /* ---------- Auswahl ---------- */
 
-/** Nummer eines passenden Ereignisses. `S.evh` merkt sich für alle Manager, was schon da war. */
-function waehleEreignis(S, h) {
-  const passend = EREIGNISSE.map((_, i) => i).filter((i) => passt(S, h, EREIGNISSE[i])),
+/** Nummer eines passenden Ereignisses. `S.evh` merkt sich für alle Manager, was schon da war. Mit `lager` nur etwas
+    aus diesem Trainingslager. */
+function waehleEreignis(S, h, lager) {
+  const passend = EREIGNISSE.map((_, i) => i).filter((i) => (lager ? EREIGNISSE[i].wenn?.lager?.includes(lager) : passt(S, h, EREIGNISSE[i]))),
     /* Vor einem Endspiel redet niemand über etwas anderes */
     endspiel = passend.filter((i) => EREIGNISSE[i].wenn?.finale),
     alle = endspiel.length ? endspiel : passend,
@@ -138,7 +163,7 @@ function waehleEreignis(S, h) {
     const alt = alle.sort((a, b) => S.evh.indexOf(a) - S.evh.indexOf(b));
     return waehle(alt.slice(0, ALT));
   }
-  const gewicht = (i) => (EREIGNISSE[i].wenn ? VORRANG : 1);
+  const gewicht = (i) => EREIGNISSE[i].gewicht ?? (EREIGNISSE[i].wenn ? VORRANG : 1);
   let x = zufall() * neu.reduce((s, i) => s + gewicht(i), 0);
   return neu.find((i) => (x -= gewicht(i)) < 0) ?? neu.at(-1);
 }
@@ -147,10 +172,11 @@ function waehleEreignis(S, h) {
 function richteEin(S, h, i) {
   const e = EREIGNISSE[i],
     c = S.clubs[h.club],
-    auswahl = passendeSpieler(c, e.wenn?.spieler),
-    p = waehle(auswahl.length ? auswahl : c.pl),
+    paar = e.wenn?.mentor && waehle(paareFuer(S, h, e.wenn.mentor)),
+    auswahl = e.wenn?.einzel ? einzelschueler(c) : passendeSpieler(c, e.wenn?.spieler),
+    p = paar?.[0] || waehle(auswahl.length ? auswahl : c.pl),
     andere = passendeSpieler(c).filter((x) => x !== p),
-    q = waehle(andere.length ? andere : c.pl.filter((x) => x !== p)),
+    q = paar?.[1] || waehle(andere.length ? andere : c.pl.filter((x) => x !== p)),
     m = Object.keys(h.mit || {})
       .map((k) => mitarbeiterAuf(h, k))
       .find((x) => x && (x.id === e.wenn?.person || x.posten === e.wenn?.posten)),
@@ -184,12 +210,13 @@ function richteEin(S, h, i) {
 
 export function zieheEreignis(S, h) {
   h.ev = null;
-  if (zufall() >= CHANCE && !istFinalwoche(S, h.club)) return;
+  if (zufall() >= CHANCE && !h.lagerVon && !istFinalwoche(S, h.club)) return;
   S.evh ??= [];
-  const i = waehleEreignis(S, h);
+  const i = waehleEreignis(S, h, h.lagerVon);
   if (i == null) return;
   S.evh = [...S.evh.filter((x) => x !== i), i];
   h.ev = richteEin(S, h, i);
+  delete h.lagerVon;
 }
 
 /** Der Tag ist vorbei: Was beantwortet ist, verschwindet vom Schreibtisch. Offenes bleibt liegen. */
@@ -197,10 +224,26 @@ export function raeumeEreignis(h) {
   if (h.ev?.done) h.ev = null;
 }
 
+/** So sehr kränkt es, wenn niemand aufmacht: den Spieler, um den es ging, sonst die Fans. */
+const GEKRAENKT = -0.6,
+  VERSTIMMT = -2;
+
+/** Es hat geklopft, und niemand hat geantwortet. Auch das hat Folgen. Liefert die Zeile für die Zeitung. */
+export function ignoriere(S, h) {
+  if (!h.ev || h.ev.done) return [];
+  const c = S.clubs[h.club],
+    p = EREIGNISSE[h.ev.i].text.includes("{p}") && spielerVon(c, h.ev.p);
+  if (p) aendereForm(p, GEKRAENKT);
+  else aendereStimmung(c, "fan", VERSTIMMT, "Niemand öffnet die Tür");
+  return [waehle(BERICHTE.ignoriert[p ? "spieler" : "sonst"]).replace("{p}", p?.n)];
+}
+
 /** Nach jedem Liga-Spieltag: erst fällige Spätfolgen, dann vielleicht ein neues Ereignis. */
 export function neueEreigniswoche(S, h) {
+  const uebergangen = S.rd < SPIELTAGE ? ignoriere(S, h) : [];
   h.ev = null;
   if (S.rd >= SPIELTAGE) return;
+  h.news.push(...uebergangen);
   const offen = h.folgen || [],
     faellig = offen.filter((f) => f.rd <= S.rd);
   h.folgen = offen.filter((f) => f.rd > S.rd);
@@ -281,6 +324,8 @@ function wendeAufSpielerAn(S, h, p, w) {
     p.inj = w.inj > 0 ? Math.max(p.inj, w.inj) : Math.max(0, p.inj + w.inj);
     if (verletzt && !p.inj) h.news.push(...begruesseRueckkehrer([p], milderung(h)));
   }
+  for (const [k, v] of Object.entries(w.w || {})) aendereWert(p, k, v);
+  if (w.nv) staehle(p, w.nv);
   if (w.sus) sperre(p, naechstesKonto(S, h.club), w.sus);
   if (w.gelb) p.yel = Math.max(0, p.yel + w.gelb);
   /* Ganz weg ist eine Fähigkeit nur, wenn der Text es sagt, sonst bleibt ein Rest */
@@ -290,7 +335,8 @@ function wendeAufSpielerAn(S, h, p, w) {
 }
 
 /** Bucht eine Wirkung: Geld, Stimmung, Mannschaft, Eingespieltheit (`system` im System {f}), Laune des Schiris,
-    Eintritt und die Spieler p und q. `zettel` verrät, was der nächste Gegner spielt. */
+    Eintritt und die Spieler p und q. `lern` sind Trainingswochen je Wert (siehe werte.js) für alle, `einst` einstudierte
+    Standards, `frisch` vertreibt die Eintönigkeit, `mentor` bringt q und p zusammen. `zettel` verrät, was der nächste Gegner spielt. */
 function wende(S, h, w, wer) {
   if (!w) return;
   const c = S.clubs[h.club],
@@ -299,6 +345,11 @@ function wende(S, h, w, wer) {
   for (const k of ["fan", "board"]) if (w[k]) aendereStimmung(c, k, w[k], "Ereignis im Büro");
   for (const k of ["form", "fit"]) if (w[k]) aendereAlle(c, k, w[k]);
   if (w.eing) c.eing[f] = +begrenze(c.eing[f] + w.eing, Math.min(20, c.eing[f]), 100).toFixed(1);
+  for (const [k, wochen] of Object.entries(w.lern || {})) lehrgang(c, wochen, k);
+  if (w.einst) aendereEinstudiert(c, w.einst);
+  if (w.frisch) delete c.serie;
+  if (w.mentor) beginneMentor(h, spielerVon(c, wer.q), spielerVon(c, wer.p));
+  if (w.mentor === false) delete h.mentor;
   if (w.system) c.eing[wer.n.f] = +begrenze(c.eing[wer.n.f] + w.system, 20, 100).toFixed(1);
   if (w.schiri && h.schiri) h.schiri.laune = w.schiri;
   if (w.zettel && h.geg) wer.n.taktik = `${h.geg.f} ${beschreibeTaktik({ ...h.geg, ein: 0 })}`;

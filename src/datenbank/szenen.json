@@ -1644,6 +1644,255 @@
         "{d} lässt ihn aufticken. {a} läuft drunter durch.",
         "{k} fängt den langen Ball und gähnt."
       ]
+    },
+    "eckentrick": {
+      "nur": "einstudiert",
+      "art": "kopf",
+      "gewicht": 5,
+      "ohne": [
+        "abseits"
+      ],
+      "standard": true,
+      "auf": [
+        "Ecke für {v}. {b} greift sich ans Ohrläppchen. Das Geheimzeichen …",
+        "Ecke für {v}. Fünf Mann stellen sich an wie beim Bäcker …",
+        "Ecke {v}. {b} hebt zwei Finger. Variante zwei oder zwei Bier …",
+        "Ecke für {v}. Alle laufen los, und zwar absichtlich durcheinander …"
+      ],
+      "chance": [
+        "Der Zug am ersten Pfosten fährt ab, {a} steigt am zweiten zu …",
+        "Drei blocken, einer kniet sich hin, {a} ist plötzlich frei …",
+        "{b} spielt flach, bekommt ihn zurück, hebt ihn auf {a} …",
+        "{d} folgt dem Falschen, der Richtige heißt {a} und springt …"
+      ],
+      "mom": [
+        "{k} blättert im Kopf nach Variante zwei …",
+        "Auf der Bank spricht jemand lautlos mit …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} köpft ein. Dafür standen sie montags im Regen!",
+        "TOOOR für {v}! Ecke nach Lehrbuch, Kapitel {a}!",
+        "TOR für {v}! {a} trifft, und der Trainer tut, als wäre es normal!",
+        "TOR für {v}! {b} auf {a}, wie am Montag, nur mit Torwart!"
+      ],
+      "nix": [
+        "{a} köpft drüber. Im Training stand das Tor höher.",
+        "{k} faustet die Variante zwei zurück in die Schublade.",
+        "{a} köpft vorbei. Auf dem Bierdeckel war der drin."
+      ],
+      "aus": [
+        "Alle laufen die Variante, nur der Ball nicht.",
+        "{b} vergisst das Zeichen und winkt. {g} winkt zurück.",
+        "Zwei von {v} laufen ineinander. Das war Variante drei."
+      ]
+    },
+    "freistosstrick": {
+      "nur": "einstudiert",
+      "art": "frei",
+      "gewicht": 1,
+      "ohne": [
+        "abseits"
+      ],
+      "standard": true,
+      "auf": [
+        "Freistoß {v}. Drei stehen am Ball, zwei davon nur zur Zierde …",
+        "Freistoß für {v}. {b} bindet sich den Schuh. Zum dritten Mal …",
+        "Freistoß für {v}. Man flüstert, man nickt, man kichert …"
+      ],
+      "chance": [
+        "{b} läuft drüber, der Nächste auch, und dann kommt {a} …",
+        "{b} stolpert. Absichtlich! {a} ist schon unterwegs …",
+        "{b} zeigt nach links, {a} schießt nach rechts …"
+      ],
+      "mom": [
+        "Die Mauer schaut noch dem Falschen hinterher …",
+        "{k} hat auf den Schnürsenkel geachtet …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, {b} hat immer noch den Schuh offen!",
+        "TOR für {v}! {a} verwandelt den Trick. {g} sucht den Ball im Netz.",
+        "TOOOR für {v}! {a}! So oft geübt, dass sogar der Ball es kann!"
+      ],
+      "nix": [
+        "In die Mauer! Die hatte den Trick auch schon gesehen.",
+        "{k} hält! {a} sagt, im Training ging der rein.",
+        "Drüber! Der Trick war gut, nur der Schuss war echt."
+      ],
+      "aus": [
+        "Alle drei laufen über den Ball. Keiner schießt.",
+        "{b} stolpert, aber diesmal wirklich.",
+        "Der Trick dauert so lange, dass der Schiri abpfeift und neu anpfeift."
+      ]
+    },
+    "scharfschuetzen": {
+      "nur": "torschuss",
+      "art": "schuss",
+      "gewicht": 5,
+      "auf": [
+        "{v} hat diese Woche nur geschossen. Man merkt es, alle suchen Lücken …",
+        "{b} schaut hoch. Bei {v} juckt heute jeder Fuß …",
+        "{v} nähert sich dem Strafraum, die Balljungen gehen in Deckung …"
+      ],
+      "chance": [
+        "{a} hat genau diese Ecke am Montag vierzigmal getroffen …",
+        "{b} legt quer, {a} zieht ab, ohne zu fragen …",
+        "{a} nimmt Maß wie am Montag beim Ballfangzaun …"
+      ],
+      "mom": [
+        "{k} hätte jetzt gern das Netz vom Trainingsplatz …",
+        "Der Schuss pfeift. Der Schiri nicht …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft. Der Platzwart kennt den Einschlag!",
+        "TOOOR für {v}! {a} haut ihn rein, wie geübt, nur lauter!",
+        "TOR für {v}! {a}! Das war der einundvierzigste!"
+      ],
+      "nix": [
+        "{k} hält! Am Montag stand da ein Hütchen.",
+        "{a} schießt vorbei. Das macht dann 39 von 41.",
+        "{a} trifft das Außennetz. Die Übungsstunde geht weiter."
+      ],
+      "aus": [
+        "{a} schießt {b} an. Auch das wurde offenbar geübt.",
+        "Drei von {v} wollen schießen, keiner tut es.",
+        "{d} wirft sich dazwischen und bereut es sofort."
+      ]
+    },
+    "waldlaeufer": {
+      "nur": "waldlauf",
+      "art": "konter",
+      "gewicht": 2,
+      "auf": [
+        "Ballgewinn! Bei {v} rennen alle los, als käme der Förster …",
+        "{v} läuft und läuft. Es riecht ein bisschen nach Tannennadeln …",
+        "{b} schickt {v} auf die Reise. Runde elf beginnt …"
+      ],
+      "chance": [
+        "{a} läuft einfach weiter, {d} sucht einen Baum zum Anlehnen …",
+        "{a} überholt {d}, den Ball und beinahe sich selbst …",
+        "{d} hat Seitenstechen, {a} hat freie Bahn …"
+      ],
+      "mom": [
+        "{k} wartet, bis {a} müde wird. Das kann dauern …",
+        "Hinter {a} staubt es wie auf dem Waldweg …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft und läuft gleich weiter!",
+        "TOR für {v}! {a} war schneller als {d}, Ball und Reh!",
+        "TOOOR für {v}! {a}! Zehn Runden im Wald, eine fürs Tor!"
+      ],
+      "nix": [
+        "{k} hält! {a} läuft trotzdem eine Ehrenrunde.",
+        "Vorbei! {a} hatte so viel Tempo, dass das Tor zu früh kam.",
+        "{k} ist einen Schritt schneller. Der war wohl auch im Wald."
+      ],
+      "aus": [
+        "{a} läuft so schnell, dass der Ball nicht mitkommt.",
+        "{b} passt in den Wald. Aus Gewohnheit.",
+        "{d} kommt doch noch hinterher. Mit rotem Kopf."
+      ]
+    },
+    "raubeine": {
+      "nur": "zweikampf",
+      "art": "schuss",
+      "gewicht": 5,
+      "auf": [
+        "{b} erobert den Ball mit einer Lehrbuchgrätsche. {v} rückt vor …",
+        "Es rumst im Mittelfeld. Übrig bleibt {v} mit Ball …",
+        "{d} will vorbei und trifft auf ein Knie. {v} hat den Ball …"
+      ],
+      "chance": [
+        "{b} spitzelt ihn {d} vom Fuß, {a} nimmt dankend an …",
+        "{a} schiebt {d} beiseite wie eine Schwingtür …",
+        "Pressschlag! Der Ball gehört jetzt {a} …"
+      ],
+      "mom": [
+        "{d} sortiert noch seine Beine …",
+        "{g} reklamiert, der Schiri hat den Ball gesehen …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft. Die Vorarbeit war ein Rums!",
+        "TOR für {v}! Erst die Grätsche, dann {a}, dann Jubel!",
+        "TOOOR für {v}! {a} setzt sich durch und den Ball ins Netz!"
+      ],
+      "nix": [
+        "{k} pariert! {a} bekommt dafür einen Blick und einen Ellenbogen.",
+        "{a} schießt drüber. Die Kraft war da, die Richtung nicht.",
+        "{d} blockt! Zwei Schienbeine, ein Geräusch."
+      ],
+      "aus": [
+        "{b} grätscht, aber nur sich selbst.",
+        "{d} bleibt diesmal stehen. {b} nicht.",
+        "Der Schiri pfeift. Das war der Mann und ein Stück Rasen."
+      ]
+    },
+    "ballzauber": {
+      "nur": "ballarbeit",
+      "art": "schuss",
+      "gewicht": 5,
+      "auf": [
+        "{v} lässt den Ball laufen, der freut sich sichtlich …",
+        "Hacke, Spitze, {b}. {v} spielt für die Galerie …",
+        "{b} jongliert durchs Mittelfeld. {v} hat heute Ballgefühl getankt …"
+      ],
+      "chance": [
+        "{b} lupft ihn über {d}, {a} nimmt ihn mit dem Spann aus der Luft …",
+        "Doppelpass auf einem Bierdeckel, {a} ist durch …",
+        "{a} streichelt ihn am Gegner vorbei. Der Ball schnurrt …"
+      ],
+      "mom": [
+        "{d} dreht sich um. In die falsche Richtung …",
+        "Die Haupttribüne macht „Oh“ …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} schiebt ihn so zärtlich rein, dass das Netz schläft!",
+        "TOR für {v}! {a} trifft nach einem Pass wie aus Samt!",
+        "TOOOR für {v}! {a}! Der Ball wollte gar nicht woanders hin!"
+      ],
+      "nix": [
+        "{a} will ihn noch einmal hochhalten. {k} nimmt ihn einfach.",
+        "{k} hält! Kunst ist eben brotlos.",
+        "{a} schlenzt vorbei. Aber schön. Sehr schön."
+      ],
+      "aus": [
+        "Ein Trick zu viel. {b} tunnelt sich selbst.",
+        "{d} hat für Ballett nichts übrig und drischt den Ball weg.",
+        "{b} spielt mit der Hacke. Dahinter steht niemand."
+      ]
+    },
+    "leibchenelf": {
+      "nur": "trainingsspiel",
+      "art": "schuss",
+      "gewicht": 5,
+      "auf": [
+        "{v} spielt wie am Montag gegen die mit den Leibchen …",
+        "{b} ruft „Leibchen zu mir!“. {v} versteht ihn trotzdem …",
+        "Bei {v} weiß heute jeder, wo der andere steht. Erstaunlich …"
+      ],
+      "chance": [
+        "{b} spielt blind in die Gasse, {a} läuft blind hinein …",
+        "Das kennen sie vom Montag: {b} außen, {a} innen …",
+        "{a} steht frei, wie im Trainingsspiel, als keiner zählen wollte …"
+      ],
+      "mom": [
+        "{d} trägt kein Leibchen und gilt damit als Gegner …",
+        "Der Zeugwart nickt. Er hat am Montag gepfiffen …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft. Am Montag war das das 9:8!",
+        "TOR für {v}! {b} auf {a}, so oft gespielt wie Mau-Mau!",
+        "TOOOR für {v}! {a}! Die Verlierer tragen die Tore weg!"
+      ],
+      "nix": [
+        "{k} hält! Am Montag stand da der Busfahrer.",
+        "{a} schießt vorbei und ruft: „Das zählt nicht!“",
+        "Drüber! Im Trainingsspiel gab es dafür Liegestütze."
+      ],
+      "aus": [
+        "{b} passt zu {d}. Der hätte am Montag ein Leibchen gehabt.",
+        "Alle laufen richtig, nur der Ball war am Montag krank.",
+        "{a} bleibt stehen und wartet auf Hütchen."
+      ]
     }
   },
   "umschalten": {
@@ -2582,6 +2831,22 @@
       "aus": [
         "{b} vertändelt den Ball vor Millionen. Grüße nach Hause.",
         "Der Pass von {b} verpasst den Anschluss. Kein Ersatzverkehr."
+      ]
+    },
+    "hart": {
+      "auf": [
+        "{v} trabt nach vorn. Man sieht noch den Muskelkater vom Montag …"
+      ],
+      "mom": [
+        "{a} spürt jede Kniebeuge dieser Woche …",
+        "In den Waden von {a} läuft noch das Training nach …"
+      ],
+      "nix": [
+        "{a} schießt vorbei. Die Beine waren noch beim Training.",
+        "{k} hält den müden Schuss. Der Montag war hart."
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft auf dem Zahnfleisch!"
       ]
     }
   }

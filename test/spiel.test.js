@@ -119,7 +119,7 @@ test("Alter Spielstand mit einer Liga läuft weiter", async () => {
   const spiel = aktualisiereSpielstand(alt);
   const ohneNeues = spiel.clubs
     .slice(0, 18)
-    .map(({ eing, tac: { sw, ...tac }, pl, ...c }) => ({ ...c, tac, pl: pl.map(({ tal, blick, ...p }) => p) }))
+    .map(({ eing, tac: { sw, ...tac }, pl, ...c }) => ({ ...c, tac, pl: pl.map(({ tal, blick, we, nv, ...p }) => p) }))
     .map((c, i) =>
       Object.fromEntries(
         Object.keys(alt.clubs[i])

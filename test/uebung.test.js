@@ -20,7 +20,7 @@ const spieler = (t, ks, pos = "S") => ({ id: 1, n: "K. Test", pos, age: 27, t, k
 const kader = (p) => ({ pl: [p] });
 
 test("Jedes Training passt zu Fähigkeiten, jede Fähigkeit hat Meldungen", () => {
-  for (const k of Object.keys(TRAINING))
+  for (const k of Object.keys(TRAINING).filter((t) => t !== "spiel"))
     assert.ok(Object.values(EIGENSCHAFTEN).some((e) => e.training === k), k);
   assert.equal(Object.keys(TRAINING).length % 2, 0);
   for (const [k, e] of Object.entries(EIGENSCHAFTEN)) {
@@ -110,10 +110,10 @@ test("Neue Trainings gelten genau ein Spiel, Zweikampf nimmt dem Gegner Chancen"
     assert.deepEqual([c.schuss, c.std, c.zwk, c.pen], [0, 0, 0, 0], "Nach dem Abpfiff ist alles vorbei");
     return boni;
   };
-  assert.deepEqual(woche("standard"), [0, 1, 0, 0], "Schon im ersten Spiel nach dem Training");
+  assert.deepEqual(woche("standard"), [0, 1, 0, 0.6], "Schon im ersten Spiel nach dem Training");
   assert.deepEqual(woche("zwei"), [0, 0, 1, 0]);
   assert.deepEqual(woche("schuss"), [1, 0, 0, 0]);
-  assert.deepEqual(woche("elf"), [0, 0, 0, 1]);
+  assert.deepEqual(woche("spiel"), [0, 0, 0, 0]);
   const chancen = (zwk) => {
     let n = 0;
     for (let i = 0; i < 400; i++) {

@@ -16,7 +16,9 @@ import { besteElf } from "./aufstellung.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { fehlendeSpieler, frischeIds } from "./kader.js";
 import { DEUTSCHE_LIGEN, deutscheVereine, ligadaten, ligaVon } from "./liga.js";
-import { zieheEreignis } from "./ereignisse.js";
+import { ignoriere, zieheEreignis } from "./ereignisse.js";
+import { mentorenwoche } from "./mentor.js";
+import { fahreInsLager } from "./trainingslager.js";
 import { schliesseJugend } from "./jugend.js";
 import { arbeite, behandle, milderung } from "./mitarbeiter.js";
 import { MANNSCHAFTSTEILE, neuerSpieler, zufallskader } from "./spieler.js";
@@ -144,14 +146,19 @@ function wocheEinesManagers(S, h) {
     t = TESTSPIELE.arten[art],
     f = c.tac.f,
     vor = { eing: eingespieltheit(c), fit: fitness(c) },
-    geuebt = (trainiere(c, c.tr), uebeFaehigkeiten(c, c.tr)),
+    gezerrt = trainiere(c, c.tr, {}),
+    geuebt = uebeFaehigkeiten(c, c.tr),
     m = art === "frei" ? null : spieleTest(S, h, art),
     d = m ? m.g[0] - m.g[1] : 0,
     geld = m ? Math.max(5, Math.round((t.geld * ligadaten(ligaVon(S, h.club).id).geld) / 5) * 5) : 0,
-    neuVerletzt = c.pl.filter((p) => p.nu);
+    neuVerletzt = c.pl.filter((p) => p.nu || gezerrt.includes(p));
+  /* Hart trainiert wird vor dem Testspiel, wer sich dabei verletzt, heilt erst ab nächster Woche */
+  for (const p of gezerrt) p.nu = 1;
+  mentorenwoche(S, h);
   for (let i = 0; i < t.lernen; i++) uebeImSpiel(c, f);
   vergissTraining(c);
   erhole(c);
+  const lager = fahreInsLager(S, h);
   arbeite(h, c);
   if (c.tr === "erholung") for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
   const versorgt = behandle(h, c);
@@ -163,6 +170,7 @@ function wocheEinesManagers(S, h) {
     zurueck = begruesseRueckkehrer(gesund, milderung(h), versorgt);
   h.kabine = kabinenzettel(neuVerletzt, gesund, [...versorgt, ...zurueck]);
   for (const p of c.pl) delete p.nu;
+  const uebergangen = ignoriere(S, h);
   h.ev = null;
   h.testergebnis = {
     gegner: testgegner(S, h, art),
@@ -175,7 +183,7 @@ function wocheEinesManagers(S, h) {
     fit: [vor.fit, fitness(c)],
   };
   h.bericht = m && spielbericht(m, "Testspiel");
-  h.news = [schlagzeile(c, h.testergebnis, art, d, istWinter(S)), ...geuebt];
+  h.news = [schlagzeile(c, h.testergebnis, art, d, istWinter(S)), ...lager, ...geuebt, ...uebergangen];
 }
 
 function schlagzeile(c, e, art, d, winter) {

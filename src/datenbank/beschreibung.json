@@ -1,0 +1,50 @@
+{
+  "werte": {
+    "ab": {
+      "stark": ["eiskalt vor dem Tor", "trifft auch im Dunkeln", "kennt jedes Tornetz persönlich", "schießt erst und fragt dann"],
+      "schwach": ["vor dem Tor ein höflicher Mensch", "trifft beim Torschuss vor allem Spaziergänger", "schießt, als wäre das Tor nebenan", "gibt lieber ab als aufs Tor"]
+    },
+    "te": {
+      "stark": ["streichelt den Ball wie eine Katze", "hat den Ball am Schnürsenkel", "spielt Pässe mit Schleife drum", "dribbelt auch in der Telefonzelle"],
+      "schwach": ["mit dem Ball per Sie", "stoppt den Ball weiter, als andere schießen", "behandelt den Ball wie heiße Kartoffeln", "hat zwei linke Füße, einer davon ist der rechte"]
+    },
+    "zw": {
+      "stark": ["geht dazwischen wie ein Gartentor", "gewinnt sogar Zweikämpfe mit der Eckfahne", "lässt niemanden vorbei, auch nicht im Bus", "grätscht mit Liebe zum Detail"],
+      "schwach": ["entschuldigt sich vor jedem Zweikampf", "macht dem Gegner gern Platz", "hält Abstand, aus Anstand", "kommt aus Zweikämpfen mit sauberer Hose"]
+    },
+    "ko": {
+      "stark": ["in der Luft zu Hause", "köpft alles, was nicht festgeschraubt ist", "hat eine Stirn aus Eiche", "steht höher in der Luft als der Mond"],
+      "schwach": ["in der Luft harmlos", "duckt sich bei hohen Bällen", "schont beim Kopfball die Frisur", "springt ungefähr eine Bierdeckelhöhe"]
+    },
+    "at": {
+      "stark": ["läuft, bis jemand das Licht ausmacht", "hat Lungen wie ein Dudelsack", "rennt zum Training und danach nach Hause", "ist schneller als das Gerücht"],
+      "schwach": ["geht bei Gegenwind rückwärts", "braucht nach dem Einlaufen eine Pause", "läuft nur, wenn es Kuchen gibt", "hat Beine für eine Stunde, mit Glück"]
+    },
+    "re": {
+      "stark": ["fischt Bälle, die andere nur hören", "hat Reflexe wie eine Katze auf dem Herd", "ist schon unten, bevor jemand schießt", "hält auf der Linie alles, auch den Mund"],
+      "schwach": ["reagiert, wenn der Ball schon drin liegt", "braucht beim Schuss einen Moment zum Nachdenken", "winkt manchem Ball hinterher", "fliegt schön, aber später"]
+    },
+    "st": {
+      "stark": ["pflückt Flanken wie Äpfel", "im Strafraum der Hausherr", "faustet alles weg, auch Zweifel", "hat bei Ecken die längsten Arme"],
+      "schwach": ["bleibt bei Flanken lieber daheim", "greift bei Ecken gern daneben", "sucht hohe Bälle mit dem Fernglas", "überlässt den Strafraum den anderen"]
+    },
+    "he": {
+      "stark": ["kommt heraus wie ein Kastenteufel", "macht Stürmern den Winkel klein", "läuft schneller heraus als der Bäcker", "steht schon da, wenn der Konter ankommt"],
+      "schwach": ["verlässt sein Tor nur mit Einladung", "kommt heraus und weiß dann nicht weiter", "wartet auf der Linie, was so passiert", "bleibt bei Kontern an der Wurzel stehen"]
+    },
+    "sp": {
+      "stark": ["spielt Pässe wie ein Zehner mit Handschuhen", "eröffnet das Spiel wie ein Buffet", "wirft den Ball bis ins nächste Postleitzahlgebiet", "hat auch mit dem Fuß Abitur"],
+      "schwach": ["schlägt Abstöße gern ins Aus", "trifft beim Abwurf oft den Schiri", "mit dem Fuß ein guter Handwerker", "übergibt den Ball am liebsten dem Gegner"]
+    }
+  },
+  "nerven": {
+    "stark": ["Schläft auch vor Endspielen wie ein Stein.", "Hat Nerven wie Abschleppseile.", "Sein Puls passt auf einen Bierdeckel."],
+    "schwach": ["Bei großen Spielen zittern die Stutzen.", "Kaut vor wichtigen Spielen am Trikot.", "Wird beim Blick auf die Uhr blass."]
+  },
+  "aushilfe": {
+    "A": ["Könnte zur Not auch hinten aushelfen.", "In der Abwehr würde er nicht stören."],
+    "M": ["Im Mittelfeld fände er sich wohl zurecht.", "Könnte auch im Mittelfeld einspringen."],
+    "S": ["Vorne drin wäre er einen Versuch wert.", "Könnte zur Not auch Stürmer spielen."]
+  },
+  "mittel": ["kann alles ein bisschen und nichts so richtig falsch", "unauffällig, im besten wie im schlechtesten Sinn", "macht seinen Dienst, geht duschen, grüßt freundlich"]
+}

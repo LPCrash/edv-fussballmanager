@@ -62,6 +62,9 @@ function kaufeEin(S, h) {
     }
 }
 
+/** Immer nur Ballarbeit wird ab 0.2.18 langweilig, ein wenig Abwechslung schadet auch älteren Fassungen nicht. */
+const WOCHENPLAN = ["ball", "schuss", "ball", "zwei", "ball", "standard"];
+
 function arbeiteImBuero(S, h) {
   const c = S.clubs[h.club];
   finanzen.waehleSponsor(S, h, 0);
@@ -70,7 +73,7 @@ function arbeiteImBuero(S, h) {
   vorstand.antworteDemChef?.(S, h, "wort");
   h.jugend?.forEach((_, i) => jugend.uebernimm(S, h, i));
   if (transfers.marktOffen(S)) kaufeEin(S, h);
-  c.tr = c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length < MUEDE ? "erholung" : "ball";
+  c.tr = c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length < MUEDE ? "erholung" : WOCHENPLAN[S.rd % WOCHENPLAN.length];
   c.xi = aufstellung.besteElf(c, europa.naechstesKonto?.(S, h.club));
 }
 

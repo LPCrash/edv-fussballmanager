@@ -2,6 +2,7 @@
    Ob ein Tor fällt, entscheidet allein die Spielberechnung. */
 import { ABGEZOCKT, ALLE_VOR, MAUERN, PRESSING } from "./spielweise.js";
 import { FORMATIONEN, SPIELTEXTE, SZENEN } from "../datenbank/index.js";
+import { einstudiert } from "./einstudiert.js";
 import { waehle, zufall } from "./helfer.js";
 import { neulich, waehleFrisch } from "./spieltexte.js";
 import { VERLAENGERUNG } from "./spielzeit.js";
@@ -72,9 +73,19 @@ export const taktikanlaesse = (x, y) =>
     kurz: x.tac.sw === "kurz",
     flug: x.tac.sw === "flug",
     lang: x.tac.sw === "lang",
+    /* Was die Mannschaft unter der Woche geübt hat, und Standards, die richtig sitzen */
+    einstudiert: einstudiert(x.c) >= SITZT,
+    torschuss: x.c.woche?.t === "schuss",
+    waldlauf: x.c.woche?.t === "lauf",
+    zweikampf: x.c.woche?.t === "zwei",
+    ballarbeit: x.c.woche?.t === "ball",
+    trainingsspiel: x.c.woche?.t === "spiel",
   })
     .filter(([, ja]) => ja)
     .map(([k]) => k);
+
+/** Ab hier sieht man den Standards an, dass sie geübt sind. */
+const SITZT = 60;
 
 export const istInternational = (m) => !!m.pokal && m.wb !== "P" && m.s[0].c.land !== m.s[1].c.land;
 
@@ -137,6 +148,7 @@ export function lagenVon({ x, y, stand: [e, g], min, pokal, finale, europa, reis
     chef: a?.t === "chef",
     kopfstark: a?.t === "kopf" && kopfball,
     freistossgott: a?.t === "frei" && FREISTOSS.includes(szene),
+    hart: x.c.woche?.int === 1 && a?.fit < 75 && ausDemSpiel,
     platt: a?.fit < 50 && ausDemSpiel,
     glas: a?.t === "glas",
     schlitzohr: a?.t === "ohr",

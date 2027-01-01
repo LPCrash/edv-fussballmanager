@@ -1,42 +1,48 @@
 {
   "ball": {
     "name": "Ballarbeit",
-    "wirkung": "Form steigt, Talente lernen dazu",
-    "erklaerung": "Bringt am meisten Form. Wer unter 24 ist, wird ab und zu ein wenig stärker. Gut, wenn sonst nichts brennt."
+    "werte": ["te", "sp"],
+    "wirkung": "Der Ball ist rund und darf heute von allen gestreichelt werden",
+    "erklaerung": "Jonglieren, passen, streicheln. Danach haben alle gute Laune, und mancher Ball kommt sogar an. Die Torhüter üben, wohin man ihn abwirft."
   },
   "taktik": {
     "name": "Taktiktafel",
-    "wirkung": "Euer Spielsystem wird eingespielter",
-    "erklaerung": "Macht das Spielsystem, das unter „Aufstellung“ gewählt ist, eingespielter. Je besser es sitzt, desto stärker spielt ihr damit. Hält länger als eine Woche, dazu gibt es etwas Form."
+    "wirkung": "Kreide, Magnete und der Satz „Ihr müsst das Spiel lesen“",
+    "erklaerung": "Alle schauen auf Magnete, bis jeder weiß, wohin er laufen soll. Geübt wird das System, das unter „Aufstellung“ gewählt ist."
   },
   "schuss": {
     "name": "Torschuss",
-    "wirkung": "In dieser Woche gehen mehr Schüsse rein, und euer Torwart hält mehr. Etwas Form",
-    "erklaerung": "In dieser Woche gehen eure Schüsse öfter rein, und euer Torwart hält etwas mehr. Dazu etwas Form."
+    "werte": ["ab", "re"],
+    "wirkung": "Alle schießen, einer steht im Weg",
+    "erklaerung": "Zwanzig Mann schießen auf einen Torwart. Das übt beide Seiten, und der Platzwart holt die Bälle aus dem Gebüsch."
   },
   "standard": {
     "name": "Standards",
-    "wirkung": "In dieser Woche sind eure Freistöße, Ecken und Einwürfe gefährlicher und die des Gegners harmloser. Etwas Form",
-    "erklaerung": "In dieser Woche trefft ihr nach Freistößen, Ecken und Einwürfen viel öfter, der Gegner seltener. Dazu etwas Form."
+    "werte": ["ko", "st"],
+    "wirkung": "Ecken, Freistöße, Elfmeter und die Frage, wer eigentlich wohin läuft",
+    "erklaerung": "Ecken, Freistöße und Elfmeter, samt Geheimzeichen mit dem Ohrläppchen. So etwas sitzt nicht nach einer Woche, und vergessen ist es schneller, als man Abseits sagt."
   },
   "zwei": {
     "name": "Zweikampf",
-    "wirkung": "In dieser Woche kommt der Gegner zu weniger Chancen. Etwas Form",
-    "erklaerung": "In dieser Woche kommt der Gegner zu weniger Chancen. Dazu etwas Form."
+    "werte": ["zw", "he"],
+    "wirkung": "Grätschen, rempeln, hinterher die Hand geben",
+    "erklaerung": "Grätschen, drücken, dazwischengehen. Der Torwart übt das Herauslaufen, der Zeugwart das Flicken von Hosen."
   },
-  "elf": {
-    "name": "Elfmeterschießen",
-    "wirkung": "In dieser Woche sitzen Elfmeter besser. Etwas Form",
-    "erklaerung": "In dieser Woche verwandelt ihr Elfmeter sicherer, auch im Elfmeterschießen. Lohnt sich vor allem vor Pokalspielen. Dazu etwas Form."
+  "spiel": {
+    "name": "Trainingsspiel",
+    "werte": "alle",
+    "wirkung": "Die mit den Leibchen gegen die ohne",
+    "erklaerung": "Elf gegen den Rest. Jeder darf alles einmal probieren, die Laufwege werden vertrauter, und die Verlierer tragen die Tore weg."
   },
   "lauf": {
     "name": "Waldlauf",
-    "wirkung": "Viel Fitness, wenig Freude",
-    "erklaerung": "Bringt am meisten Fitness, drückt aber auf die Form. Richtig, wenn viele müde Beine haben."
+    "werte": ["at"],
+    "wirkung": "Zehn Runden, und der Wald wird nicht kleiner",
+    "erklaerung": "Laufen, bis das Reh überholt. Gut für die Beine, schlecht für die Laune. Torhüter zählen die Runden."
   },
   "erholung": {
     "name": "Erholung",
-    "wirkung": "Etwas Fitness, und wer schon länger verletzt ist, wird eine Woche früher gesund",
-    "erklaerung": "Bringt etwas Fitness, ohne die Laune zu verderben. Wer schon länger verletzt ist, wird eine Woche früher gesund."
+    "wirkung": "Füße hoch, Bademantel an",
+    "erklaerung": "Massage, Sauna, Nickerchen. Das tut müden Beinen gut, und auch im Wartezimmer geht manches schneller. Einzeltraining fällt aus."
   }
 }

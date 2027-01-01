@@ -107,7 +107,7 @@ test("Gläserne Knochen sind topfit stärker, müde nicht", () => {
 
 test("Allrounder spielen überall im Feld ohne Abzug, aber nicht im Tor", () => {
   const p = { s: 6, form: 0, fit: 85, pos: "S", t: "all" };
-  for (const slot of "AMS") assert.equal(effektiveStaerke(p, slot), 6);
+  for (const slot of "AMS") assert.ok(effektiveStaerke(p, slot) >= 6);
   assert.ok(effektiveStaerke(p, "T") < 3);
   assert.ok(tauschPasst(p, undefined, { pos: "M" }, "A"));
   assert.ok(!tauschPasst(p, undefined, { pos: "T" }, "T"));

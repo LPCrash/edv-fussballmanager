@@ -3,6 +3,7 @@ import { EIGENSCHAFTEN, NACHNAMEN } from "../datenbank/index.js";
 import { begrenze, neueId, waehle, zufall, zufallszahl } from "./helfer.js";
 import { sperreVon } from "./karten.js";
 import { gibTalent, lernzuwachs } from "./talent.js";
+import { ergaenzeWerte, koennenAuf } from "./werte.js";
 
 export const POSITIONEN = {
   T: "TW",
@@ -36,7 +37,7 @@ export const grad = (p) => 1 + (uebungsstand(p) - NORMAL) / 100;
 /** Zu Beginn sitzt jede Fähigkeit unterschiedlich gut. Charaktersache wird nicht geübt. */
 function gibUebung(p) {
   if (EIGENSCHAFTEN[p.t]?.training) p.ks = zufallszahl(45, 75);
-  return p;
+  return ergaenzeWerte(p);
 }
 
 /** Zufälliger Spieler: Nachwuchs am Saisonende oder Kader eines ausländischen Vereins.
@@ -98,7 +99,7 @@ export const istUrgestein = (p) => p.t === "stein";
 /** So viel mehr lernt, wer ein Vereinsurgestein im Kader hat. */
 const LEHRMEISTER = 0.1;
 
-/** Was ein Spieler unter 24 im Sommer dazulernt, je nach Talent. */
+/** Was ein Spieler unter 24 im Sommer dazulernt, je nach Talent. Den Rest lernt er im Training, siehe lernen.js. */
 export const sommerwachstum = (p, lehrmeister) => lernzuwachs(p) + (lehrmeister ? LEHRMEISTER : 0);
 
 /** Wochengehalt in Tausend Mark. Ein Vereinsurgestein bleibt auch für weniger. */
@@ -112,20 +113,23 @@ export const kannPosition = (p, slot) =>
 const EDELTECHNIKER = 1,
   TOPFIT = 80;
 
-/** Abzug für Feldspieler auf einer fremden Position. */
-const FREMD = 1.6;
+/** Auf einer fremden Position zählt, was er dort kann, siehe werte.js. Dazu kommt der Abzug, weil sie ungewohnt ist.
+    Beides zusammen kostet im Schnitt etwa 1,6 Punkte. */
+const UNGEWOHNT = 1,
+  TOR = 4;
 
-/** Stärke mit Form, Fitness und Abzug für fremde Positionen. */
+/** Stärke mit Form, Fitness und dem, was auf einer fremden Position verloren geht. */
 export function effektiveStaerke(p, slot) {
   let e = p.s + p.form * 0.35 + (p.fit - 85) / 22;
   if (p.t === "glas" && p.fit >= TOPFIT) e += EDELTECHNIKER * grad(p);
   if (slot && slot !== p.pos)
-    e -= !kannPosition(p, slot)
-      ? slot === "T" || p.pos === "T"
-        ? 4
-        : FREMD
-      : /* Ein Allrounder aus der Übung verliert einen Teil davon doch */
-        FREMD * Math.max(0, 1 - grad(p));
+    e +=
+      slot === "T" || p.pos === "T"
+        ? -TOR
+        : kannPosition(p, slot)
+          ? /* Ein Allrounder verliert nichts, aus der Übung aber einen Teil davon doch */
+            Math.max(0, koennenAuf(p, slot) - p.s) - UNGEWOHNT * Math.max(0, 1 - grad(p))
+          : koennenAuf(p, slot) - p.s - UNGEWOHNT;
   if (p.inj) e -= 3;
   return Math.max(0.5, e);
 }

@@ -11,6 +11,8 @@ import { NORMAL, spielerVon, uebungsstand } from "./spieler.js";
 const LERNEN = 0.2;
 /** Verlust pro Woche ohne passendes Training. Wer nie übt, hält etwa eine Saison durch. */
 const ROSTEN = 1.6;
+/** Im Trainingsspiel zeigt jeder, was er kann: Da rostet weniger. */
+const TRAININGSSPIEL = 0.5;
 /** So viel baut passendes Training von einer Macke ab. Ohne Training kommt sie langsam wieder. */
 const ABGEWOEHNEN = 7,
   RUECKFALL = 0.5;
@@ -138,7 +140,7 @@ export function uebeFaehigkeiten(c, training) {
         if (training === passend) news.push(...aendereUebung(p, -ABGEWOEHNEN));
         else if (ks < NORMAL) aendereUebung(p, RUECKFALL);
       } else if (training === passend) news.push(...aendereUebung(p, (100 - ks) * LERNEN));
-      else news.push(...aendereUebung(p, -ROSTEN));
+      else news.push(...aendereUebung(p, -ROSTEN * (training === "spiel" ? TRAININGSSPIEL : 1)));
     } else if (!p.t && zufall() < ENTDECKEN * platz * (p.age < 24 ? 2 : 1)) {
       const t = waehle(lernbar(p, training));
       if (t) news.push(lerneFaehigkeit(p, t));

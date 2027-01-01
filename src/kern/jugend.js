@@ -7,6 +7,7 @@ import { JE_POSITION, anzahl, frischeIds, nimmAuf, zugangVerboten } from "./kade
 import { geschaetztesTalent, nachwuchsbonus } from "./mitarbeiter.js";
 import { neuerSpieler } from "./spieler.js";
 import { vereinsstaerke } from "./verein.js";
+import { werteVon } from "./werte.js";
 
 /** So oft kommen zwei statt einem. */
 const ZWEI = 0.5;
@@ -38,6 +39,7 @@ export function neueJugend(S, h) {
   for (const pos of positionen(c).slice(0, zufall() < ZWEI ? 2 : 1)) {
     const p = neuerSpieler(pos, 5, zufallszahl(17, 18), undefined, [...c.pl, ...h.jugend.map((a) => a.p)], c.base);
     p.s = +begrenze(niveau + ZUSCHLAG[p.tal] + (zufall() * 2 - 1) * STREUUNG, 1.5, 9.9).toFixed(1);
+    werteVon(p);
     h.jugend.push({ p, auf: waehle(JUGEND.auf[pos]), urteil: urteile.pop() });
   }
   h.news.push(

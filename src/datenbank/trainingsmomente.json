@@ -1,0 +1,222 @@
+{
+  "momente": [
+    {
+      "wenn": {
+        "t": [
+          "lauf"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "{v} läuft sich warm",
+      "text": "{a} läuft sich in der Spielpause selbst warm. Zehn Runden. {v} läuft mit, es ist wie im Wald."
+    },
+    {
+      "wenn": {
+        "t": [
+          "lauf"
+        ]
+      },
+      "art": "frisch",
+      "kurz": "{v} noch frisch",
+      "text": "{g} stützt die Hände auf die Knie. Bei {v} fragt {a}, ob das schon alles war."
+    },
+    {
+      "wenn": {
+        "t": [
+          "lauf"
+        ]
+      },
+      "art": "muede",
+      "kurz": "{a} im Wald",
+      "text": "{a} sucht am Spielfeldrand nach der Wegmarkierung. Der Waldlauf steckt noch im Kopf und in den Waden."
+    },
+    {
+      "wenn": {
+        "t": [
+          "zwei"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "{a} räumt auf",
+      "text": "{a} grätscht einen Ball ab, der längst im Aus war. {v} applaudiert, der Rasen nicht."
+    },
+    {
+      "wenn": {
+        "t": [
+          "zwei"
+        ]
+      },
+      "art": "gegner",
+      "kurz": "{a} grätscht ins Leere",
+      "text": "{a} grätscht so motiviert, dass es ihn bis zur Trainerbank trägt. {g} nutzt den Platz."
+    },
+    {
+      "wenn": {
+        "t": [
+          "schuss"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "{a} zielt schon mal",
+      "text": "{a} schießt beim Freilaufen eine Getränkeflasche von der Bande. Aus vierzig Metern. Bei {v} nicken alle."
+    },
+    {
+      "wenn": {
+        "t": [
+          "schuss"
+        ]
+      },
+      "art": "gegner",
+      "kurz": "{a} trifft das Maskottchen",
+      "text": "{a} will aus der Distanz und trifft das eigene Maskottchen. {g} lacht und greift an."
+    },
+    {
+      "wenn": {
+        "t": [
+          "ball"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "{a} zaubert",
+      "text": "{a} stoppt einen hohen Ball mit dem Nacken. Die Ballarbeit hat Spuren hinterlassen, das Publikum steht."
+    },
+    {
+      "wenn": {
+        "t": [
+          "ball"
+        ]
+      },
+      "art": "gegner",
+      "kurz": "{a} verspielt sich",
+      "text": "{a} hält den Ball siebenmal hoch. Beim achten Mal hat ihn {g}."
+    },
+    {
+      "wenn": {
+        "t": [
+          "taktik"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "{v} nach Plan",
+      "text": "{a} zieht einen Magneten aus dem Stutzen und zeigt ihn herum. {v} steht plötzlich genau richtig."
+    },
+    {
+      "wenn": {
+        "t": [
+          "taktik"
+        ]
+      },
+      "art": "gegner",
+      "kurz": "{v} berät sich",
+      "text": "{a} bleibt stehen und malt Pfeile in den Rasen. {v} diskutiert, {g} spielt weiter."
+    },
+    {
+      "wenn": {
+        "t": [
+          "standard"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "Einwurftrick {a}",
+      "text": "Einwurf nach Geheimplan: {a} wirft, zwei tauschen die Plätze, einer bellt. {v} gewinnt dreißig Meter."
+    },
+    {
+      "wenn": {
+        "t": [
+          "standard"
+        ]
+      },
+      "art": "gegner",
+      "kurz": "Zeichen verwechselt",
+      "text": "{a} kratzt sich am Ohr. Drei von {v} halten das für das Geheimzeichen und laufen in den falschen Strafraum."
+    },
+    {
+      "wenn": {
+        "t": [
+          "spiel"
+        ]
+      },
+      "art": "schwung",
+      "kurz": "{v} wie im Training",
+      "text": "{a} ruft „Leibchen!“, und zehn Mann von {v} machen dasselbe. Zum ersten Mal in dieser Saison."
+    },
+    {
+      "wenn": {
+        "t": [
+          "spiel"
+        ]
+      },
+      "art": "gegner",
+      "kurz": "{a} sucht das Leibchen",
+      "text": "{a} spielt zurück zum Zeugwart. Im Trainingsspiel hat der mitgemacht. {g} bedankt sich."
+    },
+    {
+      "wenn": {
+        "t": [
+          "erholung"
+        ]
+      },
+      "art": "frisch",
+      "kurz": "{v} ausgeschlafen",
+      "text": "{a} riecht nach Latschenkiefer und lächelt. {v} wirkt, als käme die Mannschaft direkt aus der Sauna."
+    },
+    {
+      "wenn": {
+        "t": [
+          "erholung"
+        ]
+      },
+      "art": "muede",
+      "kurz": "{a} gähnt",
+      "text": "{a} gähnt so lange, dass zwei Gegner anstecken. Die Woche im Bademantel wirkt noch nach."
+    },
+    {
+      "wenn": {
+        "int": 1
+      },
+      "art": "muede",
+      "kurz": "Wadenkrampf {a}",
+      "text": "{a} zieht einen Stutzen herunter und knetet. Das harte Training meldet sich, und zwar laut."
+    },
+    {
+      "wenn": {
+        "int": 1
+      },
+      "art": "muede",
+      "kurz": "{a} pumpt",
+      "text": "{a} stützt sich auf den Linienrichter. „Montag war lang“, hört man."
+    },
+    {
+      "wenn": {
+        "int": 1
+      },
+      "art": "schwung",
+      "kurz": "{v} beißt",
+      "text": "{a} beißt in die Eckfahne und brüllt. Nach dieser Trainingswoche kann {v} nichts mehr erschrecken."
+    },
+    {
+      "wenn": {
+        "int": 1
+      },
+      "art": "schwung",
+      "kurz": "{a} schiebt an",
+      "text": "{a} ruft: „Das hier ist nichts gegen Montag!“ {v} glaubt ihm aufs Wort."
+    },
+    {
+      "wenn": {
+        "int": -1
+      },
+      "art": "frisch",
+      "kurz": "{v} locker",
+      "text": "{a} pfeift beim Laufen ein Lied. Bei {v} tut heute gar nichts weh."
+    },
+    {
+      "wenn": {
+        "int": -1
+      },
+      "art": "gegner",
+      "kurz": "{v} zu locker",
+      "text": "{a} plaudert an der Seitenlinie mit einem Rentner. {g} nutzt das Gespräch."
+    }
+  ]
+}

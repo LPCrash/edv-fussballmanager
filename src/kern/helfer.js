@@ -7,6 +7,11 @@ export const setzeIds = (n) => {
   naechsteId = n;
 };
 
+/** Ab hier sind alle Nummern frei. Zählt nie zurück, sonst bekämen zwei Spieler dieselbe. */
+export const sichereIds = (n) => {
+  naechsteId = Math.max(naechsteId, n);
+};
+
 export const zufall = Math.random;
 
 export const zufallszahl = (a, b) => a + Math.floor(zufall() * (b - a + 1));

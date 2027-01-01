@@ -4,6 +4,7 @@
 import { BERICHTE } from "../datenbank/index.js";
 import { bericht } from "./beobachtung.js";
 import { naechstePartie } from "./europa.js";
+import { EINTOENIG_AB } from "./lernen.js";
 import { mitarbeiterAuf } from "./mitarbeiter.js";
 import { spielerVon } from "./spieler.js";
 
@@ -62,9 +63,20 @@ export function trainingKurz(S, h) {
     glanz = e.besser.slice(0, 3),
     lob =
       plan ||
+      aufgefallen(S, h)[0] ||
       (glanz.length ? mit(spruch(S, h, glanz.length > 1 ? T.glaenzen : T.glanz), glanz) : spruch(S, h, T.training[e.t]));
-  return { wer: co.name, text: `${lob} ${mit(spruch(S, h, T[beine], 1), muede)}` };
+  return { wer: co.name, text: [lob, langweilig(S, h) || mit(spruch(S, h, T[beine], 1), muede)].join(" ") };
 }
+
+/** Ab der dritten Woche mit demselben Training warnt der Co-Trainer, sonst null. */
+const langweilig = (S, h) => (h.trainiert.serie >= EINTOENIG_AB ? spruch(S, h, BERICHTE.co.eintoenig, h.trainiert.serie) : null);
+
+/** Wer dem Co-Trainer im Training aufgefallen ist. Ob es stimmt, zeigt sich am Spieltag, danach ist es vorbei. */
+const aufgefallen = (S, h) =>
+  (h.trainiert.tag ? h.trainiert.tipp : []).flatMap(([id, art], i) => {
+    const p = spielerVon(S.clubs[h.club], id);
+    return p ? [mit(spruch(S, h, BERICHTE.co.tipp[art], id + i), p.n)] : [];
+  });
 
 /** Wie es insgesamt um die Beine steht. */
 const zustandDerBeine = (fit) =>
@@ -102,6 +114,8 @@ export function trainingsbericht(S, h) {
     },
     wer("Geglänzt", e.besser, "diesmal niemand"),
     ...(e.geuebt || []).map((text) => ({ text })),
+    ...(e.verletzt?.length ? [{ text: mit(spruch(S, h, BERICHTE.co.verletzt), e.verletzt) }] : []),
+    ...(mitarbeiterAuf(h, "co") ? [...aufgefallen(S, h), ...(langweilig(S, h) ? [langweilig(S, h)] : [])].map((text) => ({ text: `„${text}“` })) : []),
     wer("Müde Beine in der Elf", namenVon(inDerElf(c, muede)), "niemand"),
     wer("Außer Form in der Elf", namenVon(inDerElf(c, ausserForm)), "niemand"),
   ];

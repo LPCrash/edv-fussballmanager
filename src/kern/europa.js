@@ -4,6 +4,7 @@ import { LIGEN, POKALE, VEREINE } from "../datenbank/index.js";
 import { besteElf } from "./aufstellung.js";
 import { effektiveStaerke, grad, spielerVon } from "./spieler.js";
 import { dorfplatzVon } from "./dorfplatz.js";
+import { elfmeterwirkung } from "./einstudiert.js";
 import { merke } from "./uebung.js";
 import { mische, zufall } from "./helfer.js";
 import { vergissPokaltore } from "./torzaehler.js";
@@ -372,6 +373,7 @@ export function elfmeterschiessen(m, min) {
         k = spielerVon(y.c, y.xi[0]);
         quote +=
           0.1 * (x.c.pen || 0) +
+          elfmeterwirkung(x.c) +
           nervenstaerke(x, a) -
           (k?.t === "kil" ? 0.2 * grad(k) : 0) -
           (a?.t === "tod" ? 0.15 * grad(a) : 0) +

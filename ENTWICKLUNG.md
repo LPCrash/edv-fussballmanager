@@ -154,11 +154,26 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Berichte** (`src/kern/kabine.js`, `berichte.json`): kurz im Büro, ausführlich unter „Team“, nie mit Zahlen, nur Spielsysteme sind erlaubt (ein Test prüft das). Sprüche bleiben einen Tag lang gleich. `h.kabine` merkt sich frisch Verletzte, Rückkehrer und Meldungen vom Physio seit dem letzten Spiel.
 - **Zeitung:** `h.trainiert.news` ist die Zahl der Meldungen, die montags schon da standen. Ist seitdem nichts gespielt worden, steht am Spieltag eine Vorschau da (`zeitung`).
 - **Reiter** (`BEREICHE` in `src/oberflaeche/anzeige.js`): Ein Unterreiter braucht dort nur eine Zeile, Ziele heißen „team/taktik“. `src/bereiche/hinweise.js` sammelt, wo etwas zu entscheiden ist, daraus werden die Punkte an den Reitern und der Kasten „Hinweise“.
-- Acht Trainingsarten. Torschuss, Standards, Zweikampf und Elfmeterschießen wirken in allen Spielen der Woche (`TRAINIERT` in `spielberechnung.js`): Torschuss 15 % mehr eigene und 5 % weniger gegnerische Treffer, Standards 50 % mehr eigene und 25 % weniger gegnerische Treffer nach Freistoß, Ecke, Halbfeldflanke und Einwurf, Zweikampf 15 % weniger gegnerische Chancen. Das sind rund 0,2, 0,15 und 0,15 Tore pro Spiel.
+- Acht Trainingsarten. Torschuss, Standards (samt Elfmeter) und Zweikampf wirken in allen Spielen der Woche (`TRAINIERT` in `spielberechnung.js`): Torschuss 15 % mehr eigene und 5 % weniger gegnerische Treffer, Standards 50 % mehr eigene und 25 % weniger gegnerische Treffer nach Freistoß, Ecke, Halbfeldflanke und Einwurf, Zweikampf 15 % weniger gegnerische Chancen. Das sind rund 0,2, 0,15 und 0,15 Tore pro Spiel.
 - Jeder Verein hat für jedes Spielsystem einen Wert von 0 bis 100. Bei 50 ist er neutral, bei 100 spielt die Mannschaft 10 % stärker, bei 20 6 % schwächer. Angezeigt wird nie die Zahl, nur eine von fünf Stufen (`eingespieltheit.json`, Wunsch von Gernot), auf den Knöpfen als Kästchen.
 - Jedes Spiel und die Taktiktafel verbessern das gespielte System. Jeder Liga-Spieltag ohne Einsatz kostet ein System 1,5 Punkte (nicht unter 20), die Sommerpause alle 15.
 - Computervereine bleiben meist bei ihrem besten System und gehen selbst an die Taktiktafel.
 - Die Werte stehen in `src/kern/eingespieltheit.js`, die Wirkung der Trainings in `src/kern/training.js`, ihre Namen und die Texte hinter dem Fragezeichen (`erklaerung`) in `training.json`. Wer Werte ändert, prüft auch diese Texte.
+
+- **Lernen** (`lernen.js`, nur Manager): Jedes Training übt die Werte unter `werte` in `training.json`. Tempo nach Alter, Talent und Einsätzen (`p.rh`). `c.int` ist die Intensität (−1, 0, 1), `c.serie` zählt Wochen mit demselben Training (ab der dritten weniger Wirkung), `c.einzel` ist das Einzeltraining `[[Nummer, Wert], …]`. Computervereine lernen nebenbei. Normales, abwechslungsreiches Training bringt unterm Strich so viel wie in 0.2.17.2: unter 24 rund +0,34 je Saison, ab 30 rund −0,3.
+- **Einstudierte Standards** (`einstudiert.js`, `c.einst`): steigen durch das Training, sinken jede andere Woche, im Sommer stärker.
+- **Trainingslager** (`trainingslager.js`, `lager.json`): nur bei `S.vorb === 1`. Danach gibt es genau ein Ereignis mit `lager`.
+- **Mentor** (`mentor.js`): entsteht nur durch ein Ereignis mit der Wirkung `mentor`.
+- **Trainingsmomente** (`trainingsmomente.js`, `.json`): höchstens zwei je Spiel, passend zu `c.woche`.
+- **Tipp** (`tagesform.js`): Die Tagesform fürs nächste Spiel steht schon am Montag fest, der Co-Trainer ahnt ein bis zwei Namen und irrt sich je nach Können.
+
+## Verborgene Spielerwerte
+
+- **Werte** (`src/kern/werte.js`): `p.we` enthält beim Feldspieler Abschluss, Technik, Zweikampf, Kopfball und Athletik, beim Torwart Reflexe, Strafraum, Herauslaufen und Spieleröffnung, `p.nv` die Nerven. `p.s` ist der nach Position gewichtete Schnitt. Wer `p.s` direkt setzt, zieht damit alle Werte mit (`werteVon`).
+- **Alte Spielstände** bekommen beim Laden zufällige Werte, die genau zur Stärke passen.
+- **Fremde Position** (`effektiveStaerke`): die eigenen Werte nach den Gewichten der neuen Position, dazu 1 Punkt Abzug. Im Schnitt kostet das rund 1,5 Punkte, mit einer Spanne von etwa 0,75 bis 2,6.
+- **Anzeige** (`beschreibung.js`): nur Worte, nie Zahlen. Der Irrtum hängt am Namen und an der Kenntnis, bleibt also gleich.
+- **Duelle** (`duell.js`): Faktor auf die Trefferquote aus Schütze, Vorlagengeber, genanntem Verteidiger und Torwart. `mitte` gleicht aus, was Schützen im Schnitt mitbringen. Wer Werte ändert, lässt die Balance-Simulation laufen.
 
 ## Spielweisen, Rufe, Halbzeitansprache
 
@@ -253,7 +268,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - **Ablauf:** Aufbau (`auf`), Chance (`chance`), Moment (`mom`), manchmal eine Wendung, dann Tor (`tor`) oder nicht (`nix`). Angriffe, die im Sande verlaufen, haben nur `auf` und `aus`. Alle Texte stehen in `szenen.json`, die Auswahl in `src/kern/szenen.js`.
 - **Ausgang:** Tore entscheidet allein `spielberechnung.js` nach Chancenart (Schuss, Kopfball, Konter, Freistoß, Elfmeter). Szene und Wendung ändern daran nichts, und kein Text vor dem Ausgang darf ihn verraten. Fehlalarme nutzen denselben Aufbau wie echte Chancen.
-- **`szenen`:** 15 Szenenarten. Wie oft welche vorkommt, hängt von der Spielweise ab (`HAEUFIGKEIT`). `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
+- **`szenen`:** 15 allgemeine Szenenarten, dazu die zu einem Anlass. Wie oft welche vorkommt, hängt von der Spielweise ab (`HAEUFIGKEIT`). `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
 - **`umschalten`:** Ein Teil der Konter beginnt als Angriff des Gegners und kippt dann. `{s}` ist der Angreifer, der den Ball verliert, `{t}` und `{h}` sind Torwart und Abwehrspieler der Kontermannschaft. Das passiert öfter mit der Spielweise Konter und gegen „Alle vor“ (`kippt`). Der erste Teil nutzt normale Szenentexte, damit der Wechsel überrascht.
 - **`wendungen`:** `text`, dann der passende Ausgang. `gewicht` steuert die Häufigkeit. Beim Eigentor zählt der Treffer für keinen Spieler. Mit `faelle` bekommt jeder `text` eigene Ausgänge, gemeinsame stehen daneben. `torquote` ist der Richtwert für den Anteil der Tore nach diesem Text in Prozent (`waehleFall`). Er steuert nur, welcher Text kommt, nicht, ob ein Tor fällt. Der Schnitt einer Wendung sollte bei knapp 30 liegen, der Trefferquote aller Chancen, sonst weichen die Anteile stärker ab. `abstauber` heißt: Der Schütze trifft im Nachschuss, beim direkten Freistoß nicht erlaubt.
 - **`lagen`:** Texte zu Minute, Spielstand, Spielweise, Pokal oder Fähigkeit des Schützen. Die Bedingungen stehen in `lagenVon`.
@@ -289,6 +304,8 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Wirkung:** `geld` in Tausend Mark der 1. Liga (darunter weniger), `fan`, `board`, `form`, `fit`, `eing`, `preis` sowie `p` und `q` für einzelne Spieler. `system` übt das System `{f}`, `schiri` ändert die Laune des angekündigten Schiris (−1 bis 1: Karten und Fehler), `zettel` füllt `{taktik}` mit dem, was der nächste Gegner spielt. Geld aus `wirkung` steht automatisch auf dem Knopf, bei `faelle` und Spätfolgen muss `{geld}` im Text stehen.
 - **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Fälle mit `wenn` gelten nur, wenn die Bedingung dann zutrifft, zum Beispiel ob die versprochene Offensive kam. Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
 - **Platzhalter:** `{p}` und `{q}` Spieler, `{m}` Mitarbeiter, `{r}` anderer Manager, `{v}` Verein, `{sponsor}`, `{platz}`, `{alter}`, `{tore}`, `{gelb}`, `{geld}`, `{f}` ein anderes System, `{s}` Schiri, `{g}` nächster Gegner, `{taktik}`. Namen ohne Genitiv verwenden, bei `{m}` und `{r}` kein „er“ oder „sie“.
+- **Folgen:** Jede Antwort hat eine Wirkung, auch das Ignorieren (`ignoriere`). Ein Test prüft das. Der Text auf dem Knopf verrät sie nicht.
+- **Training:** Bedingungen `training`, `int`, `eintoenig`, `einzel`, `mentor` und `lager`, Wirkungen `lern`, `einst`, `frisch` und `mentor`, bei Spielern `w` (Wert) und `nv` (Nerven).
 - **Abwechslung:** `evh` im Spielstand merkt sich für alle Manager, was schon da war. Wiederholt wird erst, wenn nichts Neues mehr passt.
 
 ## Archiv

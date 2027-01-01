@@ -23,6 +23,7 @@ import {
 import { DEUTSCHE_LIGEN, SPIELTAGE, ligaVon, ligadaten } from "./liga.js";
 import { gehaltVon, istUrgestein, neuerSpieler, spielerVon } from "./spieler.js";
 import { aendereStimmung, vereinsstaerke } from "./verein.js";
+import { werteVon } from "./werte.js";
 import { vergissSpieler } from "./ereignisse.js";
 import { trauereUmLiebling } from "./fans.js";
 
@@ -152,6 +153,7 @@ function setzeAufListe(S, c, pos) {
         ...S.markt.liste.map((x) => x.p).filter(Boolean),
       ], S.clubs[club].base);
     p.s = +ziel.toFixed(1);
+    werteVon(p);
     e = { club, id: p.id, p };
   }
   const p = spielerAufListe(S, e),

@@ -19,6 +19,7 @@ import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { naechstesKonto } from "../kern/europa.js";
 import { aufzaehlung, befinden, physioBericht, trainingsbericht } from "../kern/kabine.js";
 import { merkeSystemVor } from "../kern/bank.js";
+import { aktionen as trainingsaktionen, einzeltraining, intensitaetswahl, lagerwahl } from "./training.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { besteElf, elfStaerke, ergaenzeElf, positionenIn } from "../kern/aufstellung.js";
 import { testgegner } from "../kern/vorbereitung.js";
@@ -65,7 +66,7 @@ function hilfeTraining() {
         ab = namen(k, true);
       return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${uebt ? `<p class="dim"><span class="g">Übt:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
     })
-    .join("")}<p>Trainiert wird montags für die ganze Woche, in Pokalwochen also für beide Spiele.</p><p>Fähigkeiten wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue. Abwechslung lohnt sich also.</p></div>`;
+    .join("")}<p>Trainiert wird montags für die ganze Woche, in Pokalwochen also für beide Spiele.</p><p>Was ein Spieler im Training lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Immer dasselbe wird irgendwann langweilig.</p><p>Die Stärke eines Spielers setzt sich aus dem zusammen, was er kann. Was das ist, verrät keine Zahl: Tippe ihn unter „Aufstellung“ an, dann sagt der Co-Trainer, was er von ihm hält.</p><p>Fähigkeiten wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue. Abwechslung lohnt sich also.</p></div>`;
 }
 
 /** „3 müde, 1 verletzt, 2 außer Form“, ein Tipp zeigt die Namen. */
@@ -87,7 +88,7 @@ function trainingswahl(h, c) {
       ([k, t]) =>
         `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 130px;padding-inline:4px" ${fest ? "disabled" : ""}>${t.name}</button>`,
     )
-    .join("")}</div>${fest ? '<p class="g" style="margin-top:8px">Für diese Woche ist trainiert. Die Leibchen hängen schon auf der Leine.</p>' : ""}<p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.</p>${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fest ? "" : geuebte(c)}</div>`;
+    .join("")}</div>${fest ? '<p class="g" style="margin-top:8px">Für diese Woche ist trainiert. Die Leibchen hängen schon auf der Leine.</p>' : ""}<p class="dim" style="margin-top:8px">${TRAINING[c.tr].wirkung}.</p>${intensitaetswahl(h, c)}${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fest ? "" : geuebte(c)}</div>`;
 }
 
 function berichtVomTraining(h) {
@@ -107,7 +108,7 @@ function berichtVomPhysio(h) {
 export function ansichtTraining() {
   const h = aktuellerManager(),
     c = aktuellerVerein();
-  const wahl = `<div>${zustand.spiel.vorb ? testspielwahl() : ""}${trainingswahl(h, c)}</div>`,
+  const wahl = `<div>${lagerwahl(zustand.spiel, h)}${zustand.spiel.vorb ? testspielwahl() : ""}${trainingswahl(h, c)}${einzeltraining(zustand.spiel, h, c)}</div>`,
     lage = `<div><div class="box"><h2>So steht es um die Mannschaft</h2>${mannschaftszeile(c)}</div>${berichtVomTraining(h)}${berichtVomPhysio(h)}</div>`;
   /* Ist trainiert, zählen die Berichte mehr als die Auswahl */
   return `<div class="cols">${h.trainiert ? lage + wahl : wahl + lage}</div>`;
@@ -136,6 +137,7 @@ export function ansichtTaktik() {
 }
 
 export const aktionen = {
+  ...trainingsaktionen,
   test(v) {
     aktuellerManager().test.wahl = v;
   },

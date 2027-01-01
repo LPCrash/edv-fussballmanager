@@ -1,9 +1,11 @@
 /* Spielberechnung: alle Partien laufen Minute für Minute parallel */
 import { LIGEN, POKALE, SZENEN } from "../datenbank/index.js";
-import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
+import { begrenze, mische, waehle, zufall, zufallszahl } from "./helfer.js";
 import { besteElf, ergaenzeElf, positionenIn } from "./aufstellung.js";
 import { gibGelb, kontoVon, merkeKarte, streicheGelb, waehleVergehen } from "./karten.js";
 import { eingespieltheit, wirkung } from "./eingespieltheit.js";
+import { ausdauer, besterKoepfer, duellfaktor, zittert, zweikampffaktor } from "./duell.js";
+import { elfmeterwirkung, standardwirkung } from "./einstudiert.js";
 import { kurzeAbwehr, kurzeChance, kurzerWechsel, kurzesEreignis, kurzesTor } from "./kurztexte.js";
 import { dorfchancen, dorflagen, dorfmuede, dorftreffer, dorfzuschlag, holperer, zwischenfall } from "./dorfplatz.js";
 import { SCHLUSSPHASE, heimwirkung, schlussphasentext } from "./fans.js";
@@ -45,10 +47,11 @@ import {
 } from "./szenen.js";
 import { berechneTabelle } from "./liga.js";
 import { sorgeFuerKader, vereinsstaerke } from "./verein.js";
-import { besetze, ballgefuehl, elfmeterquote, nimmStandardsMit, schusskraft } from "./standards.js";
+import { besetze, ballgefuehl, elfmeterquote, istGetreten, nimmStandardsMit, schusskraft } from "./standards.js";
 import { fehlentscheidung, schirilaune, schirilinie, teileEin } from "./schiri.js";
 import { noteVon, tagesform, wuerfleTagesform } from "./noten.js";
 import { torbedeutung, zaehleTor } from "./torzaehler.js";
+import { schwung, trainingsmoment } from "./trainingsmomente.js";
 import { merke } from "./uebung.js";
 import { effektiveStaerke, einsatzbereit, grad, spielerVon } from "./spieler.js";
 import { ligazuschauer } from "./zuschauer.js";
@@ -60,6 +63,10 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
     hu = S.hum.some((h) => h.club === ci);
   let plan = null;
   sorgeFuerKader(c);
+  /* Was der Co-Trainer beim Training gesehen hat, gilt fürs erste Spiel der Woche */
+  const geuebt = hu && S.hum.find((h) => h.club === ci).trainiert,
+    tag = { ...wuerfleTagesform(c.pl), ...(geuebt && geuebt.tag) };
+  if (geuebt) delete geuebt.tag;
   if (hu) ergaenzeElf(c, konto);
   else {
     plan = geplant || planDesComputers(S, ci, gegner);
@@ -99,7 +106,7 @@ export function mannschaftAmSpieltag(S, ci, gegner, geplant, ziel, konto) {
     yel: [],
     played: new Set(c.xi),
     /** Tagesform und Minuten je Spieler, siehe noten.js */
-    tag: wuerfleTagesform(c.pl),
+    tag,
     dauer: {},
   };
   if (hu)
@@ -283,18 +290,21 @@ function merkeChance(x, y, art, { a, b, k }, tor) {
   if (tor) y.xi.forEach((id, j) => y.sl[j] === "A" && merke(y, spielerVon(y.c, id), "gegentor"));
 }
 
-/** Name eines Abwehrspielers für die Texte, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
+/** Ein Abwehrspieler, der sich in den Weg stellt, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
 function verteidiger(x, ohne = []) {
-  const feld = x.xi
-      .map((id, j) => j && { n: spielerVon(x.c, id)?.n, pos: x.sl[j] })
-      .filter((p) => p?.n && !ohne.includes(p.n)),
-    abwehr = feld.filter((p) => p.pos === "A");
-  return waehle(abwehr.length ? abwehr : feld)?.n || "Der Zeugwart";
+  const feld = x.xi.map((id, j) => j && { p: spielerVon(x.c, id), pos: x.sl[j] }).filter((q) => q?.p && !ohne.includes(q.p.n)),
+    abwehr = feld.filter((q) => q.pos === "A");
+  return waehle(abwehr.length ? abwehr : feld)?.p;
 }
+const inWorten = (d) => d?.n || "Der Zeugwart";
+
+/** Wie oft bei Ecken und Freistoßflanken ein Kopfballstarker den Ball bekommt, und unter wie vielen er gesucht wird. */
+const AUFGERUECKT = 0.35,
+  KANDIDATEN = 3;
 
 /** Was das Training der Woche in diesem Spiel bringt, als Faktoren auf Trefferquote und Chancen.
     `standard` steht für Freistöße, Ecken und Einwürfe. */
-const TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.5, gegenStandard: 0.75, zweikampf: 0.85 };
+const TRAINIERT = { schuss: 1.15, torwart: 0.95, standard: 1.3, gegenStandard: 0.85, zweikampf: 0.85 };
 
 /** Faktor nach Training mit `kraft` 1, in Pokalwochen weniger, ohne dieses Training 0. */
 const trainiert = (art, kraft = 0) => 1 + (TRAINIERT[art] - 1) * kraft;
@@ -363,7 +373,7 @@ export function spieleMinute(S, m, min) {
       if (!b) return false;
       const { szene, mitChance } = waehleScheinangriff(y.tac, anlaesse[1 - i]);
       [a, b] = besetze(y, szene, a, b, pool);
-      const h = verteidiger(x, [o.a, o.b]),
+      const h = inWorten(verteidiger(x, [o.a, o.b])),
         t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
         lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, ...rahmen(1 - i), a, b, k: spielerVon(x.c, x.xi[0]), szene }),
         zeige = (schritt, ex) =>
@@ -414,6 +424,8 @@ export function spieleMinute(S, m, min) {
       chancenfaktor(x, y, m.g[i] - m.g[1 - i]) *
       eigenschaftenChancen(eig[i], eig[1 - i]) *
       trainiert("zweikampf", y.c.zwk) *
+      zweikampffaktor(y) *
+      schwung(x, min) *
       (ruf?.chancen || 1) *
       dorfchancen(m, i, min) *
       (gerufen[1 - i]?.gegner ?? 1) *
@@ -454,14 +466,17 @@ export function spieleMinute(S, m, min) {
       const szene = waehleSzene(ty, x.tac.sw, anlaesse[i]),
         standard = ty !== "elfer" && !!SZENEN.szenen[szene].standard,
         /* Freistoßflanke oder Ecke: `b` ist der Schütze, den Manager oder Co-Trainer bestimmt haben */
-        getreten = szene === "halbfeld" || szene === "ecke";
+        getreten = istGetreten(szene);
       [a, b] = besetze(x, szene, a, b, pool);
+      if (getreten && zufall() < AUFGERUECKT) a = besterKoepfer([a, ...mische([...new Set(pool)].filter((p) => p !== a && p !== b)).slice(0, KANDIDATEN - 1)]);
       /* Wer gern auflegt, flankt oder fällt, ist sonst der Mitspieler in der Szene */
       if (!getreten && ty !== "frei") {
         const helfer = { kopf: spielerMit(x, "flanke", a), elfer: spielerMit(x, "ohr", a) }[ty];
         if (helfer) b = helfer;
         else if (ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
       }
+      const d = verteidiger(y),
+        eng = zittert(x, min, m.g[i] - m.g[1 - i]);
       let pg =
         0.223 *
         weise.treffer *
@@ -469,18 +484,18 @@ export function spieleMinute(S, m, min) {
         (ruf?.treffer || 1) *
         (r[i].A / (0.5 * r[1 - i].D + 0.5 * r[1 - i].T)) ** GEWICHT.treffer *
         schusskraft(x, a);
-      if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
+      if (ty === "elfer") pg = elfmeterquote(x, a) + 0.1 * (x.c.pen || 0) + elfmeterwirkung(x.c) - (k?.t === "kil" ? ELFMETERKILLER * grad(k) : 0);
       pg *= trefferfaktor(ty, a, b, k);
       if (ty === "konter") pg *= 1.25;
       if (getreten) pg *= ballgefuehl(x, b);
-      if (ty !== "elfer") pg *= trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
-      if (standard) pg *= trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
+      if (ty !== "elfer") pg *= duellfaktor(ty, { a, b, d, k }, y, eng) * trainiert("schuss", x.c.schuss) * trainiert("torwart", y.c.schuss);
+      if (standard) pg *= standardwirkung(x.c, y.c) * trainiert("standard", x.c.std) * trainiert("gegenStandard", y.c.std);
       pg *= dorftreffer(m, ty, standard);
       const o = {
         a: a.n,
         b: b.n,
         k: k ? k.n : "der Aushilfstorwart",
-        d: verteidiger(y),
+        d: inWorten(d),
         t: spielerVon(x.c, x.xi[0])?.n,
       };
       const z1 = (st, w, e) => ({
@@ -584,7 +599,7 @@ export function spieleMinute(S, m, min) {
           const o = {
             a: a.n,
             b: b.n,
-            d: verteidiger(y),
+            d: inWorten(verteidiger(y)),
             k: k ? k.n : "Der Aushilfstorwart",
           };
           const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, ...rahmen(i), szene }),
@@ -688,13 +703,14 @@ export function spieleMinute(S, m, min) {
           0.17 *
             laufpensum(x.tac) *
             dorfmuede(m) *
+            ausdauer(p) *
             (p.t === "lunge" ? 1 - 0.45 * grad(p) : 1) *
             (p.pos === "T" ? 0.3 : 1),
       );
     }
   }
   if (!out.length && sichtbar) out.push(...fehlentscheidung(S, m, min));
-  const vorfall = !out.length && zwischenfall(m, min);
+  const vorfall = !out.length && (zwischenfall(m, min) || trainingsmoment(m, min));
   if (vorfall) out.push(vorfall);
   if (!out.length)
     m.ball = begrenze(m.ball + zufallszahl(-18, 18) + (r[0].M - r[1].M) * 2 + (50 - m.ball) * 0.15, 8, 92);

@@ -9,24 +9,32 @@ import { positionenIn } from "./aufstellung.js";
 import { flankenfaktor, trefferfaktor } from "./eigenschaften.js";
 import { begrenze, waehle, zufall } from "./helfer.js";
 import { blickFuerStandards } from "./mitarbeiter.js";
+import { schuetzenwert } from "./duell.js";
 import { effektiveStaerke, spielerVon } from "./spieler.js";
+import { neigung, ruhe } from "./werte.js";
 
 export const AUFGABEN = Object.keys(STANDARDS);
 
 /** Welche Aufgabe zu welcher Torszene gehört. Einwürfe macht, wer gerade da ist. */
-const AUFGABE = { elfer: "elf", frei: "frei", schauspiel: "frei", halbfeld: "flanke", ecke: "ecke" };
+const AUFGABE = { elfer: "elf", frei: "frei", schauspiel: "frei", freistosstrick: "frei", halbfeld: "flanke", ecke: "ecke", eckentrick: "ecke" };
+
+/** Freistoßflanke oder Ecke? Dann schlägt der Mitspieler in der Szene den Ball herein. */
+export const istGetreten = (szene) => ["flanke", "ecke"].includes(AUFGABE[szene]);
 
 /** Trefferquote vom Punkt, ohne Fähigkeiten und Training. Im Spiel etwas niedriger als im
     Elfmeterschießen, weil hier immer der Beste antritt. */
-const ELFMETER = 0.72;
+const ELFMETER = 0.7;
 
 /** So viel ändert ein Punkt Stärke gegenüber dem Schnitt der Mitspieler an der Trefferquote vom Punkt,
-    und die Grenze davon. Form und müde Beine zählen mit, sonst wäre die Wahl der Schützen egal. */
+    und die Grenze davon. Form und müde Beine zählen mit, sonst wäre die Wahl der Schützen egal. Dazu kommt, wie ruhig
+    einer bleibt. */
 const NERVEN = 0.04,
-  NERVEN_MAX = 0.08;
+  NERVEN_MAX = 0.08,
+  RUHE = 0.06;
 /** Dasselbe als Anteil für Flanken nach Freistoß und Ecke. */
 const GEFUEHL = 0.04,
-  GEFUEHL_MAX = 0.08;
+  GEFUEHL_MAX = 0.08,
+  TECHNIK = 0.03;
 
 /** So weit greift ein Co-Trainer daneben, der den Besten übersieht: höchstens der Viertbeste. */
 const FEHLGRIFF_MAX = 3;
@@ -43,7 +51,7 @@ function vorsprung(x, p) {
   return effektiveStaerke(p, "") - alle.reduce((s, v) => s + v, 0) / alle.length;
 }
 
-export const nervenstaerke = (x, p) => (p ? begrenze(vorsprung(x, p) * NERVEN, -NERVEN_MAX, NERVEN_MAX) : 0);
+export const nervenstaerke = (x, p) => (p ? begrenze(vorsprung(x, p) * NERVEN, -NERVEN_MAX, NERVEN_MAX) + RUHE * ruhe(p) : 0);
 
 /** Trefferquote eines Elfmeters im Spiel, noch ohne Fähigkeiten. */
 export const elfmeterquote = (x, p) => ELFMETER + nervenstaerke(x, p);
@@ -52,12 +60,12 @@ export const elfmeterquote = (x, p) => ELFMETER + nervenstaerke(x, p);
 export const schusskraft = (x, p) => 0.6 + (0.4 * (effektiveStaerke(p, "") + tagesform(x, p))) / Math.max(3, x.c.base);
 
 /** Faktor auf den Kopfball nach einer Flanke aus dem Stand, noch ohne Fähigkeiten. */
-export const ballgefuehl = (x, p) => 1 + begrenze(vorsprung(x, p) * GEFUEHL, -GEFUEHL_MAX, GEFUEHL_MAX);
+export const ballgefuehl = (x, p) => 1 + begrenze(vorsprung(x, p) * GEFUEHL, -GEFUEHL_MAX, GEFUEHL_MAX) + TECHNIK * neigung(p, "te");
 
 /** Wie gut ein Spieler für eine Aufgabe ist. Rechnet mit denselben Werten wie die Spielberechnung. */
 export function eignung(x, p, art) {
   if (art === "elf") return elfmeterquote(x, p) * trefferfaktor("elfer", p, p);
-  if (art === "frei") return schusskraft(x, p) * trefferfaktor("frei", p, p);
+  if (art === "frei") return schusskraft(x, p) * (1 + schuetzenwert("frei", p)) * trefferfaktor("frei", p, p);
   return ballgefuehl(x, p) * flankenfaktor(p);
 }
 
