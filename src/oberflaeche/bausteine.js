@@ -112,11 +112,22 @@ export function launegruende(gruende = []) {
   return liste.length ? `<ul class="gruende">${liste.join("")}</ul>` : "";
 }
 
-/** „62 %“: wie gut die Fähigkeit sitzt, rot, wenn sie bald verloren geht. Leer bei Charaktersache. */
+/** Wie gut eine Fähigkeit sitzt, in Worten: [ab, gute Fähigkeit, Macke]. */
+const AUSPRAEGUNG = [
+  [0, "eingerostet", "fast geheilt"],
+  [WACKELT, "wackelig", "selten"],
+  [45, "solide", "spürbar"],
+  [65, "geschliffen", "kräftig"],
+  [85, "meisterhaft", "chronisch"],
+];
+
+/** „solide“: wie gut die Fähigkeit sitzt, rot, wenn sie bald verloren geht. Leer bei Charaktersache. */
 export function uebungsangabe(p) {
   if (!uebbar(p)) return "";
-  const v = Math.max(1, Math.round(uebungsstand(p)));
-  return `<span class="fest ${v < WACKELT && !EIGENSCHAFTEN[p.t].macke ? "r" : ""}">${v} %</span>`;
+  const v = uebungsstand(p),
+    { macke } = EIGENSCHAFTEN[p.t],
+    stufe = AUSPRAEGUNG.findLast(([ab]) => v >= ab);
+  return `<span class="fest ${v < WACKELT && !macke ? "r" : ""}">${stufe[macke ? 2 : 1]}</span>`;
 }
 
 /** Was eine Fähigkeit bewirkt, wie gut sie sitzt und welches Training etwas daran ändert. */
@@ -125,7 +136,7 @@ export function faehigkeitstext(p) {
   return (
     wirkung +
     (training
-      ? ` Ausgeprägt zu ${uebungsangabe(p)}, das Training „${TRAINING[training].name}“ ${macke ? "gewöhnt es ihm ab" : "macht ihn besser"}.`
+      ? ` Derzeit ${uebungsangabe(p)}, das Training „${TRAINING[training].name}“ ${macke ? "gewöhnt es ihm ab" : "macht ihn besser"}.`
       : " Das ist Charaktersache, da hilft kein Training.")
   );
 }
@@ -180,7 +191,7 @@ export function spielerangaben(p, konto = "L") {
 /** Die Fähigkeit steht in jeder Liste auf einer eigenen Zeile, die unter alle Spalten reicht. Dadurch
     bricht sie auch am Handy nicht um. */
 export const faehigkeitszeile = (p) =>
-  p.t ? `<small class="kann">${`${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)}`.trim()}</small>` : "";
+  p.t ? `<small class="kann">${[EIGENSCHAFTEN[p.t].name, uebungsangabe(p)].filter(Boolean).join(", ")}</small>` : "";
 
 /** Kürzel einer Position in ihrer Farbe, überall dieselbe. */
 export const kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;

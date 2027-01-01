@@ -44,7 +44,7 @@ function testspielwahl() {
 function geuebte(c) {
   const wer = c.pl.filter((p) => EIGENSCHAFTEN[p.t]?.training === c.tr),
     liste = (l) =>
-      l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${EIGENSCHAFTEN[p.t].name} ${uebungsangabe(p)})`).join(", "),
+      l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${EIGENSCHAFTEN[p.t].name}, ${uebungsangabe(p)})`).join(", "),
     macken = wer.filter((p) => EIGENSCHAFTEN[p.t].macke),
     koenner = wer.filter((p) => !macken.includes(p));
   return (

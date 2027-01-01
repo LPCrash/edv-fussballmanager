@@ -20907,14 +20907,21 @@ button.breit {
     const liste = gruende.filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([grund, v]) => `<li>${tendenz(v)} ${sicher(grund)}</li>`);
     return liste.length ? `<ul class="gruende">${liste.join("")}</ul>` : "";
   }
+  var AUSPRAEGUNG = [
+    [0, "eingerostet", "fast geheilt"],
+    [WACKELT, "wackelig", "selten"],
+    [45, "solide", "spürbar"],
+    [65, "geschliffen", "kräftig"],
+    [85, "meisterhaft", "chronisch"]
+  ];
   function uebungsangabe(p) {
     if (!uebbar(p)) return "";
-    const v = Math.max(1, Math.round(uebungsstand(p)));
-    return `<span class="fest ${v < WACKELT && !eigenschaften_default[p.t].macke ? "r" : ""}">${v} %</span>`;
+    const v = uebungsstand(p), { macke: macke2 } = eigenschaften_default[p.t], stufe2 = AUSPRAEGUNG.findLast(([ab]) => v >= ab);
+    return `<span class="fest ${v < WACKELT && !macke2 ? "r" : ""}">${stufe2[macke2 ? 2 : 1]}</span>`;
   }
   function faehigkeitstext(p) {
     const { wirkung: wirkung2, training, macke: macke2 } = eigenschaften_default[p.t];
-    return wirkung2 + (training ? ` Ausgeprägt zu ${uebungsangabe(p)}, das Training „${training_default[training].name}“ ${macke2 ? "gewöhnt es ihm ab" : "macht ihn besser"}.` : " Das ist Charaktersache, da hilft kein Training.");
+    return wirkung2 + (training ? ` Derzeit ${uebungsangabe(p)}, das Training „${training_default[training].name}“ ${macke2 ? "gewöhnt es ihm ab" : "macht ihn besser"}.` : " Das ist Charaktersache, da hilft kein Training.");
   }
   var wirkungstext = (p) => p.t ? `<p><span class="c">${eigenschaften_default[p.t].name}:</span> ${faehigkeitstext(p)}</p>` : "";
   var LAIE = { co: "Zeugwart", scout: "Taxifahrer", jugend: "Platzwart" };
@@ -20935,7 +20942,7 @@ button.breit {
       p.g ? p.g + (p.g === 1 ? " Tor" : " Tore") : ""
     ].filter(Boolean).map((x2, i2, alle2) => `<span class="fest">${x2}${i2 < alle2.length - 1 ? "," : ""}</span>`).join(" ");
   }
-  var faehigkeitszeile = (p) => p.t ? `<small class="kann">${`${eigenschaften_default[p.t].name} ${uebungsangabe(p)}`.trim()}</small>` : "";
+  var faehigkeitszeile = (p) => p.t ? `<small class="kann">${[eigenschaften_default[p.t].name, uebungsangabe(p)].filter(Boolean).join(", ")}</small>` : "";
   var kuerzel = (pos) => `<span class="pos pos-${pos}">${POSITIONEN[pos]}</span>`;
   var GELBE_KARTE = '<span class="karte" role="img" aria-label="hat Gelb" title="In diesem Spiel verwarnt"></span>';
   var gezeigtesKonto = () => zustand.partie?.bench?.konto ?? naechstesKonto(zustand.spiel, aktuellerManager().club);
@@ -23309,7 +23316,7 @@ __(_)______(_)___(_)_(_)__
     ).join("")}</div><p class="dim" style="margin-top:8px">${testspiele_default.arten[h.test.wahl].wirkung}.</p></div>`;
   }
   function geuebte(c) {
-    const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name} ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
+    const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name}, ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
     return (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") + (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "");
   }
   function hilfeTraining() {

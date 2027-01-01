@@ -86,6 +86,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Duelle:** In jeder Torszene zählt, wer gegen wen antritt, auch der Verteidiger
 - **Man sieht, was geübt wurde:** Neue Torszenen und Momente im Ticker zeigen, was unter der Woche los war
 - **Mehr los im Büro:** 71 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
+- **Worte statt Prozente:** Wie gut eine Fähigkeit sitzt, steht jetzt in fünf Stufen da, von „eingerostet“ bis „meisterhaft“
 - **Aufgeräumt:** Nach dem Laden hatten Spieler mancher Pokalgegner doppelte Nummern. Das ist behoben
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel. Jeder Spieler behält seine heutige Stärke.

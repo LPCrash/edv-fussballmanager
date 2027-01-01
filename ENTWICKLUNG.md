@@ -137,7 +137,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 ## Übung: Fähigkeiten verändern sich
 
-- **`ks`** (0 bis 100) sagt, wie ausgeprägt die Fähigkeit eines Spielers ist. Bei 60 wirkt sie wie in `eigenschaften.js` angegeben, bei 100 um 40 % stärker, kurz vor 0 um 60 % schwächer (`grad` in `spieler.js`). Bei 0 ist sie weg. Fehlt der Wert wie in älteren Spielständen, gilt 60. Regeln in `src/kern/uebung.js`.
+- **`ks`** (0 bis 100) sagt, wie ausgeprägt die Fähigkeit eines Spielers ist. Bei 60 wirkt sie wie in `eigenschaften.js` angegeben, bei 100 um 40 % stärker, kurz vor 0 um 60 % schwächer (`grad` in `spieler.js`). Bei 0 ist sie weg. Fehlt der Wert wie in älteren Spielständen, gilt 60. Angezeigt werden nur fünf Stufen in Worten (`AUSPRAEGUNG` in `bausteine.js`). Regeln in `src/kern/uebung.js`.
 - **Training:** `training` in `eigenschaften.json` ordnet jede Fähigkeit einer Trainingsart zu. Passendes Training holt 20 % des Rests bis 100 auf, jede andere Woche kostet 1,6 Punkte. Wer nie übt, verliert sie nach etwa einer Saison.
 - **`macke`:** Chancentod, Heißsporn, Gläserne Knochen und Fliegenfänger gewöhnt das passende Training ab, sonst kommen sie langsam bis 60 zurück. Aus einem geheilten Chancentod wird mit 20 % ein Knipser.
 - **Charaktersache:** Diva, Joker und Vereinsurgestein haben kein `training` und ändern sich nur durch Ereignisse, Joker und Urgestein entstehen auch von selbst.

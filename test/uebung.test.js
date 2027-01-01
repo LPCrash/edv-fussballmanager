@@ -173,7 +173,8 @@ test("„Training“ und „Aufstellung“ zeigen, wie ausgeprägt eine Fähigke
   Object.assign(b, { t: "tod", ks: 20 });
   Object.assign(zustand, { spiel: S, partie: null, markiert: null });
   c.tr = "schuss";
-  assert.match(ansichtTraining(), /Wird besser:<\/span>.*Knipser.*62 %.*Gewöhnt sich ab:<\/span>.*Chancentod.*20 %/s);
+  assert.match(ansichtTraining(), /Wird besser:<\/span>.*Knipser.*solide.*Gewöhnt sich ab:<\/span>.*Chancentod.*fast geheilt/s);
+  assert.doesNotMatch(ansichtTraining(), /\d %/);
   c.tr = "lauf";
   assert.doesNotMatch(ansichtTraining(), /Wird besser|Gewöhnt sich ab/);
   zustand.markiert = a.id;
