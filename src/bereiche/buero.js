@@ -263,18 +263,18 @@ function spielkasten(h) {
   return `<div class="box"><h2>Nächstes Spiel</h2>${naechstesSpiel()}${scout ? stimme("Scout", scout) + wegweiser("team/taktik", "Mehr unter „Taktik“") : ""}</div>`;
 }
 
-/** „Aus der Kabine“: Physio und Co-Trainer. Vor dem Training steht statt des Co-Trainers das Training der Woche da. */
+/** „Aus der Kabine“: Physio und Co-Trainer. Vor dem Training steht das Training der Woche dabei. */
 function kabine(h, c) {
   const S = zustand.spiel,
     physio = physioKurz(S, h),
     co = trainingKurz(S, h),
     /* Ohne beide redet nur der Zeugwart, dann in einem Atemzug */
-    allein = co && !mitarbeiterAuf(h, "physio") && !mitarbeiterAuf(h, "co"),
+    allein = h.trainiert && !mitarbeiterAuf(h, "physio") && !mitarbeiterAuf(h, "co"),
     stimmen = allein
       ? stimme("", { wer: co.wer, text: `${co.text} ${physio.text}` })
       : stimme(mitarbeiterAuf(h, "physio") ? "Physio" : "", physio) + (co ? stimme(mitarbeiterAuf(h, "co") ? "Co-Trainer" : "", co) : "");
   return `<div class="box"><h2>Aus der Kabine</h2>${stimmen}${
-    co
+    h.trainiert
       ? wegweiser("team/training", "Mehr unter „Training“")
       : `<p>Training der Woche: <span class="y">${TRAINING[c.tr].name}</span></p>${wegweiser("team/training", "Training ändern")}`
   }</div>`;

@@ -1,5 +1,25 @@
 {
   "co": {
+    "plan": {
+      "ja": [
+        "Der Plan hat gesessen. Ich habe ihn eingerahmt.",
+        "Taktisch war das genau richtig. Merken, aufschreiben, nicht weitersagen.",
+        "Unsere Taktik hat denen gar nicht geschmeckt.",
+        "Genau so muss man gegen die spielen. Ich tue so, als wäre es meine Idee gewesen."
+      ],
+      "teils": [
+        "Eine Weile hat der Plan gepasst, den Rest haben wir improvisiert.",
+        "Mal saß die Taktik, mal saß nur ich.",
+        "Zwischendurch hatten wir sie durchschaut. Dann wieder die uns."
+      ],
+      "nein": [
+        "Die Taktik ging an denen vorbei. Winkend.",
+        "Unser Plan war gut, nur nicht gegen diesen Gegner.",
+        "Die hatten eine Schwachstelle. Wir haben sie höflich in Ruhe gelassen.",
+        "Auf der Tafel sah der Plan besser aus. Und die Tafel war leer.",
+        "Da wäre mit einer anderen Taktik mehr drin gewesen."
+      ]
+    },
     "munter": [
       "Alle munter, einer hat sogar freiwillig die Tore weggetragen.",
       "Die Beine sind frisch. Die Witze in der Kabine leider nicht.",

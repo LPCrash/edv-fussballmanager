@@ -73,6 +73,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 - **Der Scout ist auch nur ein Mensch:** Selbst der beste liegt jetzt ab und zu daneben, schwächere öfter als bisher
 - **Selbst nachdenken:** Der Scout beschreibt, was ihm am Gegner aufgefallen ist. Was dagegen hilft, findest du selbst heraus
+- **Hat der Plan gesessen?** Nach jedem Spiel sagt dein Co-Trainer im Büro, ob deine Taktik zum Gegner gepasst hat. Was besser gewesen wäre, verrät er nicht
 
 Laufende Spielstände gehen weiter.
 

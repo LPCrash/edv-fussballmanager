@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FORMATIONEN, MITARBEITER, SCHWACHSTELLEN, TESTSPIELE } from "../src/datenbank/index.js";
-import { bericht, planeGegner } from "../src/kern/beobachtung.js";
+import { bericht, planeGegner, planurteil, zaehlePlan } from "../src/kern/beobachtung.js";
 import { DEUTSCHE_LIGEN, aktualisiereSpielstand, ligaVon, neueSaison, neuesSpiel } from "../src/kern/liga.js";
 import {
   abfindung,
@@ -69,6 +69,17 @@ test("Einstellen, bezahlen, entlassen; niemand arbeitet für zwei Manager", () =
   entlasse(S, a, "co");
   assert.equal(S.clubs[0].cash, kasse - abfindung(S, a, p));
   assert.ok(bewerber(S, "co").includes(p));
+});
+
+test("Das Urteil zum Plan zählt die Minuten, in denen die Taktik gepasst hat", () => {
+  const urteil = (treffer, sonst) => {
+    const x = { hu: true, ziel: "abwehr", tac: { aus: 1 } };
+    for (let n = 0; n < treffer; n++) zaehlePlan(x);
+    x.tac = { aus: 0 };
+    for (let n = 0; n < sonst; n++) zaehlePlan(x);
+    return planurteil(x);
+  };
+  assert.deepEqual([urteil(90, 0), urteil(45, 45), urteil(5, 85), urteil(0, 0)], ["ja", "teils", "nein", null]);
 });
 
 test("Jeder Scout irrt sich mal, ein guter seltener", () => {

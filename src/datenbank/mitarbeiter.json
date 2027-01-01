@@ -2,7 +2,7 @@
   "posten": {
     "co": {
       "name": "Co-Trainer",
-      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Im Spiel sagt er dir, was der Gegner vorhat, sobald er es erkennt. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto schneller und genauer."
+      "nutzen": "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Im Spiel sagt er dir, was der Gegner vorhat, sobald er es erkennt, und danach, ob deine Taktik gepasst hat. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto schneller und genauer."
     },
     "physio": {
       "name": "Physio",

@@ -9,7 +9,7 @@ import { dorfchancen, dorflagen, dorfmuede, dorftreffer, dorfzuschlag, holperer,
 import { SCHLUSSPHASE, heimwirkung, schlussphasentext } from "./fans.js";
 import { denkeNach, merkeMinute } from "./gegnertrainer.js";
 import { charakter, systemwirkung } from "./system.js";
-import { planwirkung } from "./beobachtung.js";
+import { planwirkung, zaehlePlan } from "./beobachtung.js";
 import { RUFE_PRO_SPIEL, stimmwirkung, verhalle } from "./rufe.js";
 import { chancenfaktor, einsatz, laufpensum, planDesComputers, raumfaktor, spielweise, spielweisenwirkung } from "./spielweise.js";
 import {
@@ -331,6 +331,7 @@ export function spieleMinute(S, m, min) {
         m.g[i]++;
         return { min, sc: [...m.g] };
       });
+  m.s.forEach(zaehlePlan);
   const out = [],
     r = m.s.map((x, i) => mannschaftswerte(x, m.s[1 - i])),
     eig = m.s.map(eigenschaftenVon),

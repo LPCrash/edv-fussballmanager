@@ -81,6 +81,20 @@ export function trifft(tac, kennung) {
 export const planwirkung = (tac, kennung) =>
   !trifft(tac, kennung) ? 1 : SCHWACHSTELLEN[kennung].systeme ? TREFFER_SYSTEM : TREFFER;
 
+/** Zählt je Spielminute mit, wie lange die Taktik eines Managers die Schwachstelle trifft: [getroffen, Minuten]. */
+export function zaehlePlan(x) {
+  if (!x.hu || !x.ziel) return;
+  const [n, von] = x.gepasst || [0, 0];
+  x.gepasst = [n + (trifft(x.tac, x.ziel) ? 1 : 0), von + 1];
+}
+
+/** Hat der Plan gesessen? „ja“, „teils“ oder „nein“, null ohne Schwachstelle. */
+export function planurteil({ gepasst }) {
+  if (!gepasst) return null;
+  const anteil = gepasst[0] / gepasst[1];
+  return anteil >= 2 / 3 ? "ja" : anteil >= 1 / 4 ? "teils" : "nein";
+}
+
 /* ---------- Co-Trainer im Spiel ---------- */
 
 const gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus && (a.f ?? b.f) === b.f && (a.ein ?? b.ein) === b.ein;

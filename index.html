@@ -2160,6 +2160,26 @@ button.breit {
   // src/datenbank/berichte.json
   var berichte_default = {
     co: {
+      plan: {
+        ja: [
+          "Der Plan hat gesessen. Ich habe ihn eingerahmt.",
+          "Taktisch war das genau richtig. Merken, aufschreiben, nicht weitersagen.",
+          "Unsere Taktik hat denen gar nicht geschmeckt.",
+          "Genau so muss man gegen die spielen. Ich tue so, als wäre es meine Idee gewesen."
+        ],
+        teils: [
+          "Eine Weile hat der Plan gepasst, den Rest haben wir improvisiert.",
+          "Mal saß die Taktik, mal saß nur ich.",
+          "Zwischendurch hatten wir sie durchschaut. Dann wieder die uns."
+        ],
+        nein: [
+          "Die Taktik ging an denen vorbei. Winkend.",
+          "Unser Plan war gut, nur nicht gegen diesen Gegner.",
+          "Die hatten eine Schwachstelle. Wir haben sie höflich in Ruhe gelassen.",
+          "Auf der Tafel sah der Plan besser aus. Und die Tafel war leer.",
+          "Da wäre mit einer anderen Taktik mehr drin gewesen."
+        ]
+      },
       munter: [
         "Alle munter, einer hat sogar freiwillig die Tore weggetragen.",
         "Die Beine sind frisch. Die Witze in der Kabine leider nicht.",
@@ -5961,7 +5981,7 @@ button.breit {
     posten: {
       co: {
         name: "Co-Trainer",
-        nutzen: "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Im Spiel sagt er dir, was der Gegner vorhat, sobald er es erkennt. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto schneller und genauer."
+        nutzen: "Hält die Mannschaft in Form, euer Spielsystem sitzt schneller und die anderen rosten langsamer ein. Im Spiel sagt er dir, was der Gegner vorhat, sobald er es erkennt, und danach, ob deine Taktik gepasst hat. Schätzt das Talent der Mannschaft. Je mehr Sterne, desto schneller und genauer."
       },
       physio: {
         name: "Physio",
@@ -15067,6 +15087,7 @@ button.breit {
         m.g[i2]++;
         return { min, sc: [...m.g] };
       });
+    m.s.forEach(zaehlePlan);
     const out = [], r = m.s.map((x2, i2) => mannschaftswerte(x2, m.s[1 - i2])), eig = m.s.map(eigenschaftenVon), anlaesse = m.s.map((x2, i2) => [...anlaesseVon(m), ...taktikanlaesse(x2, m.s[1 - i2])]), fremd = istInternational(m), sichtbar = m.s.some((x2) => x2.hu), gerufen = m.s.map((x2) => x2.ruf);
     for (const i2 of [0, 1]) {
       const x2 = m.s[i2], y = m.s[1 - i2], melde2 = (text, cls, sc, ex) => out.push({ min, ci: x2.ci, k: cls || "", sc, ...ex, ...text }), merkeWechsel = (liste) => {
@@ -17566,12 +17587,15 @@ button.breit {
     ausserForm: c.pl.filter((p) => !p.inj && p.form <= AUSSER_FORM)
   });
   var inDerElf = (c, l) => l.filter((p) => c.xi.includes(p.id));
+  function planspruch(S, h) {
+    const urteil = mitarbeiterAuf(h, "co") && istNeu(h) && h.kabine?.plan;
+    return urteil ? spruch(S, h, berichte_default.co.plan[urteil]) : null;
+  }
   function trainingKurz(S, h) {
-    const e = h.trainiert;
-    if (!e) return null;
-    const co = mitarbeiterAuf(h, "co"), T = berichte_default.co;
+    const e = h.trainiert, co = mitarbeiterAuf(h, "co"), plan = planspruch(S, h), T = berichte_default.co;
+    if (!e) return plan && { wer: co.name, text: plan };
     if (!co) return { wer: "Zeugwart", text: spruch(S, h, berichte_default.zeugwart.training) };
-    const c = S.clubs[h.club], muede = namenVon(inDerElf(c, befinden(c).muede)), beine = !muede.length ? "munter" : muede.length === 1 ? "einer" : muede.length < VIELE ? "mehrere" : "viele", glanz = e.besser.slice(0, 3), lob = glanz.length ? mit(spruch(S, h, glanz.length > 1 ? T.glaenzen : T.glanz), glanz) : spruch(S, h, T.training[e.t]);
+    const c = S.clubs[h.club], muede = namenVon(inDerElf(c, befinden(c).muede)), beine = !muede.length ? "munter" : muede.length === 1 ? "einer" : muede.length < VIELE ? "mehrere" : "viele", glanz = e.besser.slice(0, 3), lob = plan || (glanz.length ? mit(spruch(S, h, glanz.length > 1 ? T.glaenzen : T.glanz), glanz) : spruch(S, h, T.training[e.t]));
     return { wer: co.name, text: `${lob} ${mit(spruch(S, h, T[beine], 1), muede)}` };
   }
   var zustandDerBeine = (fit) => fit >= 90 ? "topfit" : fit >= 80 ? "gut bei Kräften" : fit >= 70 ? "ordentlich auf den Beinen" : fit >= 60 ? "ziemlich müde" : "platt";
@@ -17601,10 +17625,11 @@ button.breit {
       wer("Außer Form in der Elf", namenVon(inDerElf(c, ausserForm)), "niemand")
     ];
   }
-  var kabinenzettel = (neu = [], zurueck = [], texte = []) => ({
+  var kabinenzettel = (neu = [], zurueck = [], texte = [], plan = null) => ({
     neu: neu.filter((p) => p.inj).map((p) => p.id),
     da: zurueck.map((p) => p.id),
-    texte
+    texte,
+    plan
   });
   var dauer = (p) => p.inj < 2 ? "kurz" : p.inj < 5 ? "mittel" : "lang";
   var istNeu = (h) => !h.trainiert || !h.trainiert.news;
@@ -18671,6 +18696,16 @@ button.breit {
     return s.systeme ? s.systeme.includes(tac.f) : s.aus ? s.aus.includes(tac.aus) : s.ein.includes(tac.ein);
   }
   var planwirkung = (tac, kennung) => !trifft(tac, kennung) ? 1 : schwachstellen_default[kennung].systeme ? TREFFER_SYSTEM : TREFFER;
+  function zaehlePlan(x2) {
+    if (!x2.hu || !x2.ziel) return;
+    const [n, von] = x2.gepasst || [0, 0];
+    x2.gepasst = [n + (trifft(x2.tac, x2.ziel) ? 1 : 0), von + 1];
+  }
+  function planurteil({ gepasst }) {
+    if (!gepasst) return null;
+    const anteil = gepasst[0] / gepasst[1];
+    return anteil >= 2 / 3 ? "ja" : anteil >= 1 / 4 ? "teils" : "nein";
+  }
   var gleicheTaktik = (a, b) => !!a && a.sw === b.sw && a.aus === b.aus && (a.f ?? b.f) === b.f && (a.ein ?? b.ein) === b.ein;
   function spruch2(sorte, name, x2, y, seite, sichtbar) {
     const vorlage = waehleFrisch(spieltexte_default[sorte], sichtbar).replace("{n}", name).replace("{x}", `${y.tac.f} ${beschreibeTaktik(y.tac)}`);
@@ -18816,7 +18851,7 @@ button.breit {
         bewerteLigaspiel(S, x2.ci, d, zielErreicht, e);
         h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i2 ? "Auswärtsspiel" : "Heimspiel"}`, i2);
         h.news = [schlagzeile2(d, c, o, h), ...fehlerbericht(m, i2), ...geuebt, ...waehleLiebling(c, S.rd + 1)];
-        h.kabine = kabinenzettel(frisch.get(x2.ci), gesund.get(c), [...versorgt.get(x2.ci), ...zurueck]);
+        h.kabine = kabinenzettel(frisch.get(x2.ci), gesund.get(c), [...versorgt.get(x2.ci), ...zurueck], planurteil(x2));
         h.fehler = m.fehler?.length ? m.fehler.at(-1)[2] === i2 ? "opfer" : "nutzen" : null;
         const panne = macke(S, h);
         if (panne) h.news.push(panne);
@@ -18918,7 +18953,7 @@ button.breit {
         const geuebt = verarbeiteErlebnisse(x2, m.g[i2] - m.g[1 - i2], m.g[1 - i2]);
         if (!x2.hu) return;
         const c = x2.c, h = S.hum.find((q) => q.club === x2.ci), o = m.s[1 - i2].c, tore = m.g[i2] - m.g[1 - i2], chancen = erwartung(S, x2.ci, m.s[1 - i2].ci, 0), b = [], sensation = w != null && !finale && istSensation(S, m.wb, m.s[w].ci, m.s[1 - w].ci) && sensationsbericht(S, m, w, h, w === i2);
-        h.kabine = kabinenzettel(frisch.get(x2.ci), [], versorgt.get(x2.ci));
+        h.kabine = kabinenzettel(frisch.get(x2.ci), [], versorgt.get(x2.ci), planurteil(x2));
         if (h.trainiert) h.trainiert.news = 0;
         if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
         else if (!i2 || national) {
@@ -20065,8 +20100,8 @@ __(_)______(_)___(_)_(_)__
     return `<div class="box"><h2>Nächstes Spiel</h2>${naechstesSpiel()}${scout ? stimme("Scout", scout) + wegweiser("team/taktik", "Mehr unter „Taktik“") : ""}</div>`;
   }
   function kabine(h, c) {
-    const S = zustand.spiel, physio = physioKurz(S, h), co = trainingKurz(S, h), allein = co && !mitarbeiterAuf(h, "physio") && !mitarbeiterAuf(h, "co"), stimmen = allein ? stimme("", { wer: co.wer, text: `${co.text} ${physio.text}` }) : stimme(mitarbeiterAuf(h, "physio") ? "Physio" : "", physio) + (co ? stimme(mitarbeiterAuf(h, "co") ? "Co-Trainer" : "", co) : "");
-    return `<div class="box"><h2>Aus der Kabine</h2>${stimmen}${co ? wegweiser("team/training", "Mehr unter „Training“") : `<p>Training der Woche: <span class="y">${training_default[c.tr].name}</span></p>${wegweiser("team/training", "Training ändern")}`}</div>`;
+    const S = zustand.spiel, physio = physioKurz(S, h), co = trainingKurz(S, h), allein = h.trainiert && !mitarbeiterAuf(h, "physio") && !mitarbeiterAuf(h, "co"), stimmen = allein ? stimme("", { wer: co.wer, text: `${co.text} ${physio.text}` }) : stimme(mitarbeiterAuf(h, "physio") ? "Physio" : "", physio) + (co ? stimme(mitarbeiterAuf(h, "co") ? "Co-Trainer" : "", co) : "");
+    return `<div class="box"><h2>Aus der Kabine</h2>${stimmen}${h.trainiert ? wegweiser("team/training", "Mehr unter „Training“") : `<p>Training der Woche: <span class="y">${training_default[c.tr].name}</span></p>${wegweiser("team/training", "Training ändern")}`}</div>`;
   }
   function hinweiskasten() {
     const liste = hinweise();

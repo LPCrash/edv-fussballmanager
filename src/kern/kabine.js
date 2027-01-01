@@ -40,18 +40,29 @@ const inDerElf = (c, l) => l.filter((p) => c.xi.includes(p.id));
 
 /* ---------- Co-Trainer ---------- */
 
-/** Zwei Sätze zum Training für das Büro, null vor dem Training: { wer, text }. Ohne Co-Trainer eine Zeile vom Zeugwart. */
+/** Nach einem Spiel ein Satz dazu, ob die Taktik gepasst hat, null ohne Co-Trainer oder ohne neues Spiel. Was geholfen
+    hätte, sagt er nicht. */
+function planspruch(S, h) {
+  const urteil = mitarbeiterAuf(h, "co") && istNeu(h) && h.kabine?.plan;
+  return urteil ? spruch(S, h, BERICHTE.co.plan[urteil]) : null;
+}
+
+/** Was der Co-Trainer im Büro sagt: { wer, text }. Vor dem Training nur etwas zum letzten Spiel, sonst null. Danach zwei
+    Sätze zum Training, nach einem Pokalspiel einer zur Taktik und einer zu den Beinen. Ohne Co-Trainer eine Zeile vom Zeugwart. */
 export function trainingKurz(S, h) {
-  const e = h.trainiert;
-  if (!e) return null;
-  const co = mitarbeiterAuf(h, "co"),
+  const e = h.trainiert,
+    co = mitarbeiterAuf(h, "co"),
+    plan = planspruch(S, h),
     T = BERICHTE.co;
+  if (!e) return plan && { wer: co.name, text: plan };
   if (!co) return { wer: "Zeugwart", text: spruch(S, h, BERICHTE.zeugwart.training) };
   const c = S.clubs[h.club],
     muede = namenVon(inDerElf(c, befinden(c).muede)),
     beine = !muede.length ? "munter" : muede.length === 1 ? "einer" : muede.length < VIELE ? "mehrere" : "viele",
     glanz = e.besser.slice(0, 3),
-    lob = glanz.length ? mit(spruch(S, h, glanz.length > 1 ? T.glaenzen : T.glanz), glanz) : spruch(S, h, T.training[e.t]);
+    lob =
+      plan ||
+      (glanz.length ? mit(spruch(S, h, glanz.length > 1 ? T.glaenzen : T.glanz), glanz) : spruch(S, h, T.training[e.t]));
   return { wer: co.name, text: `${lob} ${mit(spruch(S, h, T[beine], 1), muede)}` };
 }
 
@@ -98,11 +109,13 @@ export function trainingsbericht(S, h) {
 
 /* ---------- Physio ---------- */
 
-/** Was seit dem letzten Spiel passiert ist, für `h.kabine`: Nummern der Verletzten und Rückkehrer, fertige Meldungen. */
-export const kabinenzettel = (neu = [], zurueck = [], texte = []) => ({
+/** Was seit dem letzten Spiel passiert ist, für `h.kabine`: Nummern der Verletzten und Rückkehrer, fertige Meldungen
+    und ob die Taktik gepasst hat (`planurteil`). */
+export const kabinenzettel = (neu = [], zurueck = [], texte = [], plan = null) => ({
   neu: neu.filter((p) => p.inj).map((p) => p.id),
   da: zurueck.map((p) => p.id),
   texte,
+  plan,
 });
 
 const dauer = (p) => (p.inj < 2 ? "kurz" : p.inj < 5 ? "mittel" : "lang");

@@ -226,6 +226,33 @@ test("Die Zeitung: montags das Ergebnis, am Spieltag ohne neues Spiel eine Vorsc
   assert.ok(zeitung(S, h).news.includes("Extrablatt"), "Was erst nach Montag passiert, steht am Spieltag da");
 });
 
+test("Nach dem Spiel sagt der Co-Trainer, ob der Plan gesessen hat, vor dem nächsten Training und nicht ohne ihn", () => {
+  const S = spiel("Anna", "Bert"),
+    [anna, bert] = S.hum;
+  anna.mit = personal();
+  bert.mit = {};
+  planeGegner(S);
+  trainiereVorDemSpiel(S);
+  for (const h of S.hum) h.geg.s = "abwehr";
+  S.clubs[0].tac.aus = 1;
+  spieltag(S);
+  beginneWoche(S);
+  assert.equal(anna.kabine.plan, "ja");
+  assert.ok(BERICHTE.co.plan.ja.includes(trainingKurz(S, anna).text));
+  assert.equal(bert.kabine.plan, "nein");
+  assert.equal(trainingKurz(S, bert), null, "Der Zeugwart hat keine Ahnung von Taktik");
+  const seite = bild();
+  assert.match(seite, /Co-Trainer:/);
+  assert.match(seite, /Training der Woche:/);
+  trainiereJetzt(S, anna);
+  const danach = trainingKurz(S, anna).text;
+  assert.ok(!BERICHTE.co.plan.ja.some((t) => danach.includes(t)), "Nach dem Training geht es ums Training");
+  /* Nach einem Pokalspiel am Mittwoch ist das Urteil am Samstag wieder neu */
+  anna.kabine.plan = "nein";
+  anna.trainiert.news = 0;
+  assert.ok(BERICHTE.co.plan.nein.some((t) => trainingKurz(S, anna).text.startsWith(t)));
+});
+
 test("Berichte nennen keine Zahlen, nur Spielsysteme, und kommen ohne Mitarbeiter vom Zeugwart", () => {
   const ohneSystem = (t) => t.replace(/\d(-\d)+/g, "");
   for (const art of Object.values(BERICHTE)) assert.doesNotMatch(JSON.stringify(art), /\d/);
