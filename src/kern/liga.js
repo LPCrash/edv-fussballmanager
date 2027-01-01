@@ -322,6 +322,7 @@ export function neueSaison(S) {
     h.folgen = [];
     delete S.clubs[h.club].gruende;
     delete h.chef;
+    delete h.kabine;
     /* Wer gerade erst übernommen hat, startet mit frischem Vertrauen */
     if (gefeuert(h)) delete h.vorbuch;
     else {
@@ -388,6 +389,12 @@ function tauscheMitAmateuren(S, { auf, ab }, neu) {
 export function aktualisiereSpielstand(S) {
   if (!S) return S;
   benenneUm(S);
+  /* Bis 0.2.16.10 stand in `h.geuebt`, was beim Training gelernt wurde, und die Elf-Stärke war Text */
+  for (const h of S.hum) {
+    if (h.trainiert && h.geuebt) h.trainiert.geuebt = h.geuebt;
+    if (h.trainiert) h.trainiert.elf = h.trainiert.elf.map((x) => +String(x).replace(",", "."));
+    delete h.geuebt;
+  }
   if (S.v < 9) aufVersion9(S);
   if (S.v < 11) verteileTalent(S);
   if (S.v < 12) aufVersion12(S);

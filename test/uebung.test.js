@@ -13,8 +13,7 @@ import { schliesseSpieltagAb } from "../src/kern/woche.js";
 
 globalThis.document ??= { querySelector: () => null };
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  { ansicht: buero } = await import("../src/bereiche/buero.js"),
-  { ansicht: team } = await import("../src/bereiche/team.js");
+  { ansichtAufstellung, ansichtTraining } = await import("../src/bereiche/team.js");
 
 const spieler = (t, ks, pos = "S") => ({ id: 1, n: "K. Test", pos, age: 27, t, ks, inj: 0 });
 /** Ein Kader, in dem nur dieser eine etwas kann oder lernt. */
@@ -131,34 +130,14 @@ test("Neue Trainings gelten genau ein Spiel, Zweikampf nimmt dem Gegner Chancen"
 });
 
 test("Lauftraining macht fit und kostet etwas Form, Erholung hilft den Beinen, Balltraining der Form", () => {
-  const nach = (t, kraft) => {
+  const nach = (t) => {
     const c = { tac: { f: "4-4-2" }, pl: [{ s: 5, age: 28, fit: 60, form: 0 }] };
-    trainiere(c, t, kraft);
+    trainiere(c, t);
     return [c.pl[0].fit, c.pl[0].form];
   };
   assert.deepEqual(nach("lauf"), [69, -0.2]);
-  assert.deepEqual(nach("lauf", 0.5), [64.5, -0.1]);
   assert.deepEqual(nach("erholung"), [65, 0]);
   assert.deepEqual(nach("ball"), [60, 0.3]);
-});
-
-test("In der Pokalwoche wirkt das Training halb, und nichts rostet", () => {
-  const S = neuesSpiel([{ n: "Anna", club: 0 }]),
-    c = S.clubs[0],
-    p = c.pl[5],
-    lerne = (kraft) => {
-      Object.assign(p, { t: "frei", ks: 50, inj: 0, fit: 50, form: 0 });
-      trainiere(c, "standard", kraft);
-      uebeFaehigkeiten(c, "standard", kraft);
-      return [c.std, p.ks - 50];
-    };
-  assert.deepEqual(lerne(1), [1, 10]);
-  assert.deepEqual(lerne(0.5), [0.5, 5]);
-  p.ks = 50;
-  uebeFaehigkeiten(c, "lauf", 0.5);
-  assert.equal(p.ks, 50);
-  uebeFaehigkeiten(c, "lauf");
-  assert.ok(p.ks < 50);
 });
 
 test("Ereignisse können Fähigkeiten geben, nehmen und verändern", () => {
@@ -185,7 +164,7 @@ test("Ereignisse können Fähigkeiten geben, nehmen und verändern", () => {
   assert.deepEqual([...gab].sort(), ["", "knips"]);
 });
 
-test("Büro und Team zeigen, wie ausgeprägt eine Fähigkeit ist und wer mit übt", () => {
+test("„Training“ und „Aufstellung“ zeigen, wie ausgeprägt eine Fähigkeit ist und wer mit übt", () => {
   const S = neuesSpiel([{ n: "Anna", club: 0 }]),
     c = S.clubs[0],
     [a, b] = c.pl.filter((p) => p.pos === "S");
@@ -194,11 +173,11 @@ test("Büro und Team zeigen, wie ausgeprägt eine Fähigkeit ist und wer mit üb
   Object.assign(b, { t: "tod", ks: 20 });
   Object.assign(zustand, { spiel: S, partie: null, markiert: null });
   c.tr = "schuss";
-  assert.match(buero(), /Wird besser:<\/span>.*Knipser.*62 %.*Gewöhnt sich ab:<\/span>.*Chancentod.*20 %/s);
+  assert.match(ansichtTraining(), /Wird besser:<\/span>.*Knipser.*62 %.*Gewöhnt sich ab:<\/span>.*Chancentod.*20 %/s);
   c.tr = "lauf";
-  assert.doesNotMatch(buero(), /Wird besser|Gewöhnt sich ab/);
+  assert.doesNotMatch(ansichtTraining(), /Wird besser|Gewöhnt sich ab/);
   zustand.markiert = a.id;
-  assert.match(team(), /Knipser: .*Torschuss.*macht ihn besser/s);
+  assert.match(ansichtAufstellung(), /Knipser: .*Torschuss.*macht ihn besser/s);
   zustand.markiert = null;
   assert.equal(lerneFaehigkeit(a, "frei"), "", "Wer schon etwas kann, lernt nichts dazu");
   assert.deepEqual(aendereUebung(spieler("diva"), -50), []);

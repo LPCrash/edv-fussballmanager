@@ -36,12 +36,12 @@
       "Halb so wild: {n} hat {p} mit Eis und gutem Zureden sofort wieder hinbekommen."
     ],
     "gelindert": [
-      "{n} war schnell zur Stelle: {p} fehlt eine Woche kürzer als befürchtet.",
-      "Schreck in der Arztpraxis: Dank {n} braucht {p} eine Woche weniger."
+      "{n} war schnell zur Stelle: {p} fehlt kürzer als befürchtet.",
+      "Schreck in der Arztpraxis: Dank {n} ist {p} bald wieder da."
     ],
     "frueher": [
-      "{n} hat Wunder gewirkt: {p} ist eine Woche früher fit.",
-      "{p} wirft die Krücken weg, eine Woche zu früh. {n} nickt zufrieden."
+      "{n} hat Wunder gewirkt: {p} ist früher fit als gedacht.",
+      "{p} wirft die Krücken weg, viel zu früh. {n} nickt zufrieden."
     ]
   },
   "personen": [

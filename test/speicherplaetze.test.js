@@ -18,7 +18,7 @@ let antwort;
 globalThis.claude = { use: async () => ({ save: async (d) => antwort(d) }) };
 const { SPEICHERNAMEN, UNLESBAR, speicher, standname, zustand } = await import("../src/oberflaeche/zustand.js"),
   { aktionen, ansicht } = await import("../src/bereiche/start.js"),
-  { aktionen: bueroaktionen, ansicht: buero } = await import("../src/bereiche/buero.js"),
+  { aktionen: bueroaktionen, ansicht: buero, ansichtManager } = await import("../src/bereiche/buero.js"),
   { neuesSpiel } = await import("../src/kern/liga.js");
 
 function beginne(name, manager) {
@@ -35,7 +35,7 @@ test("Drei benannte Spielstände nebeneinander, der alte bleibt erhalten", () =>
 
   beginne(" Mit <Freunden> ", "Bernd");
   assert.equal(zustand.platz, 1);
-  assert.match(buero(), /Spielstand: Mit &#60;Freunden&#62;/);
+  assert.match(ansichtManager(), /Spielstand: Mit &#60;Freunden&#62;/);
   zustand.spiel.season = 4;
   aktionen.menue();
   assert.equal(zustand.spiel, null);

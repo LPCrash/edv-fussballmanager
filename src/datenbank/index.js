@@ -2,6 +2,7 @@
    Die Inhalte stehen in den JSON-Dateien daneben. */
 import AUSLOSUNG from "./auslosung.json" with { type: "json" };
 import BANDEN from "./banden.json" with { type: "json" };
+import BERICHTE from "./berichte.json" with { type: "json" };
 import DORFPLATZ from "./dorfplatz.json" with { type: "json" };
 import EIGENSCHAFTEN from "./eigenschaften.json" with { type: "json" };
 import EREIGNISSE from "./ereignisse.json" with { type: "json" };
@@ -45,6 +46,7 @@ import ZUSCHAUER from "./zuschauer.json" with { type: "json" };
 export {
   AUSLOSUNG,
   BANDEN,
+  BERICHTE,
   DORFPLATZ,
   EIGENSCHAFTEN,
   EREIGNISSE,

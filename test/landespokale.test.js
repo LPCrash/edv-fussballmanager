@@ -76,10 +76,10 @@ test("Alte Spielstände holen vergangene Runden nach, ein fertiger Pokal von dam
   assert.deepEqual(landessieger(fertig).en, [60, 61]);
 });
 
-test("Stats: Der Knopf „Pokal“ zeigt Runden, im Archiv auch ohne Runden den Sieger", () => {
+test("Stats: Ein Landespokal zeigt Runden, im Archiv auch ohne Runden den Sieger", () => {
   const S = spiel(),
     zeige = (saison) => {
-      Object.assign(zustand, { spiel: S, partie: null, wettbewerb: "en", tabellenteil: "pokal", saison, runden: {} });
+      Object.assign(zustand, { spiel: S, partie: null, wettbewerb: "pokal-en", saison, runden: {} });
       return ansicht().replace(/<[^>]+>/g, " ");
     };
   assert.match(zeige(null), /Kugeln/);
@@ -91,5 +91,5 @@ test("Stats: Der Knopf „Pokal“ zeigt Runden, im Archiv auch ohne Runden den 
   assert.match(zeige(0), /Sieger:[^]*Finale/);
   S.archiv[0] = komprimiere({ ...entpacke(S.archiv[0].z), land: undefined });
   assert.match(zeige(0), /Pokalsieger:[^]*nicht erhalten/);
-  Object.assign(zustand, { wettbewerb: null, tabellenteil: "tabelle", saison: null });
+  Object.assign(zustand, { wettbewerb: null, saison: null });
 });

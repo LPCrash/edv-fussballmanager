@@ -98,6 +98,11 @@ async function festerAblauf() {
       await seite.locator(knopf(a, v)).first().click();
       return lies();
     },
+    /** Öffnet einen Unterreiter über seinen Hauptreiter. */
+    gehe = async (ziel) => {
+      await druecke("tab", ziel.split("/")[0]);
+      await druecke("tab", ziel);
+    },
     steht = async (text) => (await seite.locator("#app").innerText()).includes(text),
     ich = (S) => S.hum[S.turn],
     verein = (S) => S.clubs[ich(S).club],
@@ -125,39 +130,45 @@ async function festerAblauf() {
   });
 
   await abschnitt("Büro", async () => {
-    pruefe(verein(await druecke("spon", 1)).sp, "Sponsor wählen wirkt nicht");
+    await gehe("team/training");
     for (const t of ["lauf", "ball"]) pruefe(verein(await druecke("train", t)).tr === t, `Training „${t}“ wirkt nicht`);
+    await gehe("buero/personal");
     await druecke("posten", "scout");
     const vorher = JSON.stringify(ich(await lies()));
     pruefe(JSON.stringify(ich(await druecke("einstellen"))) !== vorher, "Mitarbeiter einstellen wirkt nicht");
     pruefe(await da("entlassen"), "Eingestellter Mitarbeiter lässt sich nicht entlassen");
+    await gehe("buero/manager");
     pruefe(ich(await druecke("bankseite", "links")).bankseite === "links", "Seite der Trainerbank wirkt nicht");
     pruefe(ich(await druecke("farbe", 5)).farbe === 5, "Managerfarbe wirkt nicht");
   });
 
   await abschnitt("Team", async () => {
-    await druecke("tab", "team");
+    await gehe("team/aufstellung");
     pruefe(verein(await druecke("form", "4-3-3")).tac.f === "4-3-3", "Spielsystem wirkt nicht");
+    const { xi } = verein(await lies());
+    await druecke("pl", xi[9]);
+    pruefe(verein(await druecke("pl", xi[10])).xi[9] === xi[10], "Zwei Spieler tauschen wirkt nicht");
+    await gehe("team/taktik");
     for (const [a, name] of [["aus", "Ausrichtung"], ["ein", "Einsatz"], ["sw", "Spielweise"]]) {
       const alt = verein(await lies()).tac[a],
         wahl = await seite.locator(knopf(a)).evaluateAll((l) => l.map((e) => e.dataset.v)),
         neu = wahl.find((v) => v !== String(alt));
       pruefe(String(verein(await druecke(a, neu)).tac[a]) === neu, `${name} wirkt nicht`);
     }
-    const { xi } = verein(await lies());
-    await druecke("pl", xi[9]);
-    pruefe(verein(await druecke("pl", xi[10])).xi[9] === xi[10], "Zwei Spieler tauschen wirkt nicht");
     await druecke("std");
     pruefe(verein(await druecke("stdwer")).standards, "Schützen wählen wirkt nicht");
   });
 
-  await abschnitt("Geld", async () => {
-    await druecke("tab", "geld");
+  await abschnitt("Verein", async () => {
+    /* Der Kontostand in der Kopfzeile führt zum Geld */
+    await seite.locator(".konto").click();
+    pruefe(verein(await druecke("spon", 1)).sp, "Sponsor wählen wirkt nicht");
+    pruefe(verein(await druecke("bande")).bande, "Bandenwerbung wirkt nicht");
+    await gehe("verein/stadion");
     const vorher = verein(await lies()),
       nachher = verein(await druecke("bau"));
     pruefe(nachher.cap === vorher.cap + 1000, "Stadionausbau bringt keine Plätze");
     pruefe(nachher.cash < vorher.cash, "Stadionausbau kostet nichts");
-    pruefe(verein(await druecke("bande")).bande, "Bandenwerbung wirkt nicht");
     await seite.locator("#price").fill("22");
     pruefe(verein(await lies()).price === 22, "Eintrittspreis wirkt nicht");
   });
@@ -186,16 +197,20 @@ async function festerAblauf() {
 
   await abschnitt("Stats", async () => {
     await druecke("tab", "tab");
-    for (const g of ["liga", "pokale", "ausland", "ehre", "spiele"]) {
+    for (const g of ["ligen", "pokale", "ehre", "spiele"]) {
       await druecke("gruppe", g);
       pruefe(await seite.locator(`${knopf("gruppe", g)}[aria-selected="true"]`).count(), `Stats: „${g}“ öffnet nicht`);
     }
-    await druecke("gruppe", "liga");
+    await druecke("gruppe", "pokale");
+    await seite.selectOption('[data-wahl="wb"]', "pokal-fr");
+    pruefe(await steht("Frankreich"), "Stats: Die Auswahlliste öffnet keinen Landespokal");
+    await druecke("gruppe", "ligen");
     await seite.selectOption('[data-wahl="saisonwahl"]', "0");
     pruefe(await steht("Saison 0") && (await seite.locator("#app table tbody tr").count()) === 18, "Stats: Die Tabelle von Saison 0 fehlt");
   });
 
   await abschnitt("Übergabe an den zweiten Manager", async () => {
+    await gehe("team/training");
     pruefe((await druecke("done")).turn === 1, "Der zweite Manager wird übersprungen");
     pruefe(await steht("Bert ist dran"), "Bert wird nicht aufgerufen");
     await druecke("ready");
@@ -207,6 +222,7 @@ async function festerAblauf() {
       bert = S.hum[1].club;
     pruefe(mehr === 1 && weniger === -1, "„Gebot annehmen“ bewegt keinen Spieler");
     pruefe(S.clubs[bert].cash > vorher.clubs[bert].cash, "„Gebot annehmen“ bringt kein Geld");
+    await gehe("team/training");
     await druecke("done");
     pruefe((await lies()).phase === "test", "Nach beiden Managern beginnt keine Testspielwoche");
   });
@@ -215,19 +231,21 @@ async function festerAblauf() {
     let trainiert = false;
     /* Weiter bis zum ersten Pflichtspiel */
     for (let i = 0; i < 80 && !(await da("skip")); i++)
-      for (const a of ["ready", "vorb", "losalles", "losfertig", "week", "trainieren", "done"])
+      for (const a of ["ready", "vorb", "losalles", "losfertig", "week", "trainieren", "done", "tab"])
         if (await da(a)) {
-          const S = await druecke(a);
+          /* Der große Knopf führt in der Vorbereitung zum Training, am Spieltag zur Aufstellung */
+          const S = await druecke(a, a === "tab" ? (ich(await lies()).trainiert ? "team/aufstellung" : "team/training") : undefined);
           if (a !== "trainieren") break;
           if (!trainiert) {
             trainiert = !!ich(S).trainiert;
-            pruefe(await steht("Nach dem Training"), "Nach „Trainieren“ fehlt das Ergebnis unter „Team“");
-            await druecke("tab", "buero");
-            pruefe(!(await da("train")), "Nach „Trainieren“ lässt sich das Training noch ändern");
+            pruefe(await steht("Aus der Kabine"), "Nach „Woche starten“ fehlt das Büro");
+            await gehe("team/training");
+            pruefe(await steht("Bericht vom Training"), "Nach „Woche starten“ fehlt der Bericht vom Training");
+            pruefe(!(await da("train")), "Nach „Woche starten“ lässt sich das Training noch ändern");
             await seite.reload();
             await druecke("load", 0);
             if (await da("ready")) await druecke("ready");
-            pruefe((await da("done")) && (await steht("Nach dem Training")), "Nach dem Neuladen ist das Training vergessen");
+            pruefe(await steht("Zur Aufstellung"), "Nach dem Neuladen ist das Training vergessen");
           }
           break;
         }
@@ -253,6 +271,8 @@ async function festerAblauf() {
 
   await abschnitt("Spielstände", async () => {
     for (const a of ["losalles", "losfertig", "losalles", "losfertig"]) if (await da(a)) await druecke(a);
+    if (await da("ready")) await druecke("ready");
+    await gehe("buero/manager");
     await druecke("menue");
     await seite.evaluate((k) => localStorage.setItem(k, "kaputt"), SPEICHERNAMEN[1]);
     await seite.reload();
@@ -267,6 +287,8 @@ async function festerAblauf() {
     await druecke("start");
     const kaputt = () => seite.evaluate((k) => localStorage.getItem(k), SPEICHERNAMEN[1]);
     pruefe((await kaputt()) === "kaputt", "Ein neues Spiel überschreibt einen beschädigten Spielstand");
+    if (await da("ready")) await druecke("ready");
+    await gehe("buero/manager");
     await druecke("menue");
     await druecke("sfrag", 1);
     await druecke("szu");

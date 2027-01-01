@@ -3,6 +3,7 @@ import { EIGENSCHAFTEN, EINGESPIELT, FORMATIONEN, SPIELWEISEN, SYSTEME, TRAINING
 import { bericht } from "../kern/beobachtung.js";
 import { beschreibeTaktik } from "../kern/spielweise.js";
 import { eingespieltstufe } from "../kern/eingespieltheit.js";
+import { MUEDE } from "../kern/kabine.js";
 import { hoertAuf } from "../kern/woche.js";
 import { istLuecke, kennungAnPlatz, platzVon, tauschPasst } from "../kern/aufstellung.js";
 import {
@@ -90,13 +91,14 @@ export const alsMark = (v) => (v < 0 ? "−" : "") + Math.abs(Math.round(v)).toL
 export const formpfeil = (f) => (f >= 1 ? '<i class="g">▲</i>' : f <= -1 ? '<i class="r">▼</i>' : "<i>–</i>");
 
 const pfeile = (v) => (v > 0 ? "▲" : "▼").repeat(Math.abs(v) >= 6 ? 3 : Math.abs(v) >= 3 ? 2 : 1);
-const pfeil = (v) =>
+/** Grüne oder rote Pfeile, ein bis drei, je nach Größe von `v`. */
+export const tendenz = (v) =>
   `<span class="fest ${v > 0 ? "g" : "r"}" role="img" aria-label="${v > 0 ? "besser" : "schlechter"}">${pfeile(v)}</span>`;
 
 /** Laune als Stufe statt in Prozent: `nr` von unten gezählt, dahinter die Richtung seit dem letzten Spiel. */
 export function launezeile(titel, stufen, nr, gruende = []) {
   const v = gruende.reduce((s, [, w]) => s + w, 0);
-  return `${titel}: <span class="${["r", "r", "y"][nr] || "g"}">${stufen[nr].name}</span>${Math.abs(v) >= 0.5 ? ` ${pfeil(v)}` : ""}`;
+  return `${titel}: <span class="${["r", "r", "y"][nr] || "g"}">${stufen[nr].name}</span>${Math.abs(v) >= 0.5 ? ` ${tendenz(v)}` : ""}`;
 }
 
 /** Was die Laune seit dem letzten Spiel verändert hat, das Wichtigste zuerst. */
@@ -105,7 +107,7 @@ export function launegruende(gruende = []) {
     .filter(([, v]) => Math.abs(v) >= 0.5)
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
     .slice(0, 3)
-    .map(([grund, v]) => `<li>${pfeil(v)} ${sicher(grund)}</li>`);
+    .map(([grund, v]) => `<li>${tendenz(v)} ${sicher(grund)}</li>`);
   return liste.length ? `<ul class="gruende">${liste.join("")}</ul>` : "";
 }
 
@@ -219,6 +221,7 @@ export function spielerzeile(p, slot, { dis, passt, note } = {}) {
         ? `<span class="passend">kann auch ${POSITIONEN[slot]}</span>`
         : `<span class="falsch">${POSITIONEN[p.pos]} statt ${POSITIONEN[slot]}</span>`
       : "",
+    !zustand.partie && !p.inj && p.fit < MUEDE ? '<span class="r">müde</span>' : "",
     lieblingsmarke(zustand.partie?.bench?.c ?? aktuellerVerein(), p),
     spielerangaben(p, gezeigtesKonto()),
   ]
@@ -227,11 +230,23 @@ export function spielerzeile(p, slot, { dis, passt, note } = {}) {
   /* Während eines Spiels zählt nicht das Talent, sondern die Note */
   const talent = zustand.partie ? notenfeld(note) : talentsterne(p, "co"),
     verwarnt = !!zustand.partie?.bench && gezeigt(zustand.partie.bench).yel.includes(p.id);
-  return `<button class="pl mit ${zustand.partie ? "benotet" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < 65 ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
+  return `<button class="pl mit ${zustand.partie ? "benotet" : ""} ${slot ? "platz-" + slot : ""} ${zustand.markiert === p.id ? "sel" : ""} ${passt ? "passt" : ""}" data-a="pl" data-v="${p.id}" ${dis ? "disabled" : ""}>${kuerzel(p.pos)}<span>${sicher(p.n)}${verwarnt ? GELBE_KARTE : ""} <span class="alter">${p.age} J.${passt ? ' <span class="passend">passt</span>' : ""}</span>${hinweise ? `<small>${hinweise}</small>` : ""}</span>${talent}<i class="y">${alsStaerke(p.s)}</i>${formpfeil(p.form)}<i class="${p.fit < MUEDE ? "r" : ""}">${Math.round(p.fit)}%</i>${faehigkeitszeile(p)}</button>`;
 }
 
 export const listenkopf = (t) =>
   `<div class="pl hd mit ${zustand.partie ? "benotet" : ""}"><span></span><span>${t}</span>${zustand.partie ? '<i class="note" title="Schulnote für dieses Spiel">Note</i>' : '<i title="Talent, geschätzt">Tal</i>'}<i title="Stärke">St</i><i title="Form">Fo</i><i>Fit</i></div>`;
+
+/** Gelber Punkt an einem Reiter: Hier gibt es etwas zu entscheiden. */
+export const PUNKT = '<i class="offen" role="img" aria-label="Hier wartet etwas"></i>';
+
+/** Reiter unter den Hauptreitern; jeder Eintrag ist [Wert, Name, mit Punkt]. */
+export const reiter = (aktion, aktiv, liste, klasse = "") =>
+  `<div class="reiter ${klasse}" role="tablist">${liste
+    .map(
+      ([v, name, punkt]) =>
+        `<button role="tab" data-a="${aktion}" data-v="${v}" aria-selected="${v === aktiv}" class="${v === aktiv ? "on" : ""}">${name}${punkt ? PUNKT : ""}</button>`,
+    )
+    .join("")}</div>`;
 
 /** Knopf „?“, der die Erklärung einer Seite auf- und zuklappt. */
 export const hilfeknopf = () =>

@@ -233,7 +233,7 @@ test("Platzwechsel gelten gegenüber dem Spieltag davor", () => {
   }
 });
 
-/** Durchschnittliche Form und Fitness gleich nach der Rückkehr und die Meldungen in der Zeitung. */
+/** Durchschnittliche Form und Fitness gleich nach der Rückkehr und die Meldungen für den Physio. */
 function rueckkehr(wochen, physio) {
   const S = spiel(),
     [h] = S.hum,
@@ -254,7 +254,7 @@ function rueckkehr(wochen, physio) {
     assert.ok(!p.inj && !("ausfall" in p));
     form += p.form / N;
     fit += p.fit / N;
-    gemeldet += h.news.some((t) => t.startsWith(p.n + " ist wieder fit, "));
+    gemeldet += h.kabine.texte.some((t) => t.startsWith(p.n + " ist wieder fit, "));
   }
   assert.equal(gemeldet, N);
   return { form, fit };

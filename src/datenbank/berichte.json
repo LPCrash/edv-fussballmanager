@@ -1,0 +1,122 @@
+{
+  "co": {
+    "munter": [
+      "Alle munter, einer hat sogar freiwillig die Tore weggetragen.",
+      "Die Beine sind frisch. Die Witze in der Kabine leider nicht.",
+      "Keiner hat gejammert. Ich war kurz in Sorge.",
+      "Von mir aus könnten wir sofort anpfeifen."
+    ],
+    "einer": [
+      "Nur {n} hat Beine aus Blei.",
+      "{n} ist müde und hat im Entmüdungsbecken geschnarcht.",
+      "Bei {n} war schon beim Aufwärmen die Luft raus."
+    ],
+    "mehrere": [
+      "{n} laufen auf Reserve.",
+      "{n} haben schwere Beine und leichte Ausreden.",
+      "{n} wollten nach dem Training getragen werden."
+    ],
+    "viele": [
+      "Die halbe Elf schnauft wie eine Dampflok am Berg.",
+      "So viele müde Beine sieht man sonst nur beim Tanztee.",
+      "Wenn du mich fragst: Die brauchen ein Sofa, keinen Gegner."
+    ],
+    "glanz": [
+      "{n} hat geglänzt, und das war nicht nur der Schweiß.",
+      "{n} hat alle schwindelig gespielt, mich auch.",
+      "{n} war der Beste. Die Torpfosten haben applaudiert."
+    ],
+    "glaenzen": [
+      "{n} haben geglänzt, und das war nicht nur der Schweiß.",
+      "{n} haben alle schwindelig gespielt, mich auch.",
+      "{n} waren die Besten. Ich habe trotzdem gemeckert."
+    ],
+    "training": {
+      "ball": ["Der Ball war heute fast immer rund.", "Viel Ballgefühl, nur die Scheibe vom Vereinsheim war im Weg."],
+      "taktik": ["Die Magnete haften jetzt, die Laufwege hoffentlich auch.", "Alle haben genickt. Verstanden haben es bestimmt auch ein paar."],
+      "schuss": ["Die Netze sind hin, das werte ich als gutes Zeichen.", "Beim Torschuss wurden nur wenige Spaziergänger getroffen."],
+      "standard": ["Die Ecken kommen jetzt sogar auf der richtigen Seite an.", "Beim Freistoß steht die Mauer, notfalls aus Hütchen."],
+      "zwei": ["Im Zweikampf ging es zur Sache. Die Schienbeinschoner sind reif für die Tonne.", "Grätschen können sie jetzt. Der Rasen bittet um Gnade."],
+      "elf": ["Vom Punkt sitzt es. Der Punkt ist allerdings weg.", "Beim Elfmeter zittert nur noch der Platzwart."],
+      "lauf": ["Alle sind aus dem Wald zurück, soweit ich gezählt habe.", "Schöner Waldlauf. Den Förster haben wir überholt."],
+      "erholung": ["Die Mannschaft ist ausgeruht und riecht nach Latschenkiefer.", "Erholt haben sich alle. Das können sie wirklich gut."]
+    }
+  },
+  "zeugwart": {
+    "training": [
+      "Trainiert haben sie. Die Trikots sind jedenfalls dreckig.",
+      "Ich war nur Bälle aufpumpen, aber gelaufen sind sie.",
+      "Keine Ahnung, wie es war. Alle Hütchen sind wieder da.",
+      "Es hat gerumst und gepfiffen. Wird schon gut gewesen sein."
+    ],
+    "verletzt": [
+      "Verletzt: {n}. Mehr weiß ich nicht, ich mache die Wäsche.",
+      "Diese Trikots bleiben sauber: {n}. Fragt mich nicht, was denen fehlt."
+    ],
+    "gesund": ["Alle Trikots werden gebraucht, also fehlt wohl keiner.", "Verletzt ist keiner. Glaube ich. Ich zähle nur Stutzen."],
+    "zurueck": "Wieder da: {n}."
+  },
+  "physio": {
+    "neu": {
+      "kurz": [
+        "{n} hat sich wehgetan. Halb so wild, aber das nächste Ligaspiel ist gestrichen.",
+        "{n} kühlt mit Tiefkühlerbsen. Das wird schnell wieder."
+      ],
+      "mittel": [
+        "{n} hat sich das Knie verdreht, das dauert ein paar Wochen.",
+        "{n} hat einen Muskel gefunden, den er nicht mehr benutzen kann. Ein paar Wochen Pause."
+      ],
+      "lang": [
+        "{n} hat es übel erwischt. Das dauert länger als unser Kabinenumbau.",
+        "{n} fällt lange aus. Ich habe ihm das gute Kissen gegeben."
+      ]
+    },
+    "fehlt": {
+      "kurz": ["{n} fehlt noch, steht aber schon wieder ohne Krücken am Büfett.", "{n} braucht nur noch ein bisschen Geduld und Salbe."],
+      "mittel": ["{n} fehlt weiter, das zieht sich noch.", "{n} liegt noch auf meiner Bank und wünscht sich andere Musik."],
+      "lang": ["{n} fehlt noch lange. Die Blumen sind schon verwelkt.", "Bei {n} reden wir nicht über Termine, nur über Geduld."]
+    },
+    "dazu": "Außerdem im Wartezimmer: {n}.",
+    "zurueck": ["{n} ist zurück, als wäre nichts gewesen.", "{n} ist wieder da und hat die Krücken ordentlich abgegeben."],
+    "zurueckMuehsam": ["{n} läuft wieder, aber noch wie mein Opa.", "{n} ist wieder da, nur die Form wartet noch auf den Bus."],
+    "wackelt": ["Bei {n} würde ich aufpassen, das läuft noch nicht rund.", "{n} wackelt noch. Ich würde ihn in Watte packen."],
+    "gesund": [
+      "Alle gesund, mir ist langweilig.",
+      "Keiner verletzt. Ich massiere jetzt die Eckfahnen.",
+      "Das Wartezimmer ist leer, ich habe die Illustrierten schon zweimal durch.",
+      "Alle heil. Das Eisspray nehme ich mit in den Urlaub."
+    ]
+  },
+  "scout": {
+    "system": ["Die spielen meistens {f}.", "Auf dem Zettel steht {f}, und der Zettel lügt selten.", "Dreimal hingeschaut, dreimal {f}."],
+    "fluegel": ["Außen ist Platz zum Zelten.", "Auf den Flügeln wohnt dort niemand."],
+    "mitte": ["Das Mittelfeld ist löchrig wie ein altes Tornetz.", "In der Mitte steht das Scheunentor offen."],
+    "spitzen": ["Vorn hängt alles an zwei Stürmern, die ungern Gesellschaft haben.", "Ohne ihre beiden Spitzen schießen die kein Tor."],
+    "abwehr": ["Die Abwehr dreht sich wie ein Kreuzfahrtschiff.", "Hinten werden sie nervös, sobald jemand schnell läuft."],
+    "konter": ["Alle rennen nach vorn, zurück geht keiner gern.", "Nach vorn ein Orkan, nach hinten ein Spaziergang."],
+    "zart": ["Die tragen gern saubere Hosen.", "Ein Rempler, und die suchen den Schiri."],
+    "nerven": ["Ohne Gegenwehr werden die leichtsinnig.", "Lässt man sie in Ruhe, ärgern sie sich am liebsten selbst."]
+  },
+  "vorschau": {
+    "liga": {
+      "heim": [
+        "{g} kommt zu Besuch, der Rasen ist gekämmt",
+        "Heute gegen {g}: Die Wurst liegt schon auf dem Grill",
+        "{v} empfängt {g}, und ganz {v} parkt falsch"
+      ],
+      "gast": [
+        "{v} reist zu {g}, der Busfahrer kennt eine Abkürzung",
+        "Auswärts bei {g}: Die Stullen sind geschmiert",
+        "Ab in die Fremde: {v} gastiert bei {g}"
+      ]
+    },
+    "pokal": ["Flutlicht, Pokal, {g}: Heute zählt nur das Weiterkommen", "Pokalabend gegen {g}: Im Abstauber brennt noch Licht", "{v} gegen {g}, und der Pokal hat seine eigenen Gesetzbücher"],
+    "finale": ["Endspiel gegen {g}: {v} bügelt die guten Trikots", "Heute wird ein Pokal vergeben, und {v} ist eingeladen"],
+    "dazu": [
+      "Unsere Redaktion tippt auf Sieg, Unentschieden oder Niederlage.",
+      "Der Experte des Abstaubers erwartet zwei Tore, an jedem Ende eines.",
+      "Wetter: draußen. Stimmung: drinnen auch.",
+      "Mehr wissen wir morgen, dann aber ganz genau."
+    ]
+  }
+}

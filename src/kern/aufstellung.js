@@ -83,17 +83,22 @@ export function ergaenzeElf(c, konto) {
   c.xi = xi;
 }
 
-export const elfStaerke = (c) => {
+/** Durchschnittliche Stärke der aufgestellten Elf. */
+export const staerkeDerElf = (c) => {
   const s = positionenIn(c.tac.f);
   return (
     c.xi.reduce((q, id, i) => {
       const p = spielerVon(c, id);
       return q + (p ? effektiveStaerke(p, s[i]) : 0);
     }, 0) / 11
-  )
-    .toFixed(1)
-    .replace(".", ",");
+  );
 };
+
+/** Dieselbe zum Anzeigen: „6,3“. */
+export const elfStaerke = (c) => staerkeDerElf(c).toFixed(1).replace(".", ",");
+
+/** Plätze der Elf, auf denen niemand steht oder jemand, der im nächsten Spiel (`konto`) ausfällt. */
+export const luecken = (c, konto) => c.xi.filter((id) => !einsatzbereit(spielerVon(c, id), konto));
 
 /** Bringt der Tausch von a (auf Platz s) und b (auf Platz t) jemanden auf seine gelernte Position?
     Ein Platz ist leer, wenn der Spieler auf der Bank sitzt. */

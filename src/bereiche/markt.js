@@ -1,6 +1,6 @@
 /* Markt: Spieler kaufen, verkaufen, mit anderen Managern handeln, Meldungen */
 import { TRANSFERS } from "../datenbank/index.js";
-import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand } from "../oberflaeche/zustand.js";
+import { aktuellerManager, aktuellerVerein, neueMarktseite, zustand, zeigeBereich } from "../oberflaeche/zustand.js";
 import { alsMark, knopfleiste, faehigkeitszeile, kuerzel, lieblingsmarke, sicher, spielerangaben, talentsterne, wirkungstext } from "../oberflaeche/bausteine.js";
 import { KADER_MAX, KADER_MIN, abgangVerboten, marktwert } from "../kern/kader.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
@@ -293,28 +293,13 @@ export function ansicht() {
   return `<div class="tafel"><div class="box"><h2>Transfermarkt</h2><p>${offen ? `<span class="g">Offen</span>, Woche ${marktwoche(S)} von 2.` : '<span class="r">Geschlossen</span>.'} Kader: ${c.pl.length} Spieler.${offen ? ` Neue: ${zugaenge(S, h)} von ${ZUGAENGE_MAX}.` : ""}</p><div class="reiter markt">${teile.map(([k, n]) => `<button data-a="mteil" data-v="${k}" class="${teil === k ? "on" : ""}">${n}${zahl[k] ? ` <span class="zahl">${zahl[k]}</span>` : ""}</button>`).join("")}</div></div>${text ? `<div class="box" role="status"><p class="${text.gut ? "g" : "r"}">${sicher(text.t)}</p></div>` : ""}${TEILE[teil]()}</div>`;
 }
 
-/** Hinweis im Büro, solange der Markt offen ist oder jemand auf Antwort wartet. */
-export function hinweis() {
-  const S = zustand.spiel,
-    { verkaufen: a, kollegen: g } = offeneAntworten();
-  if (!marktOffen(S) && !g) return "";
-  const text = g
-    ? `${g === 1 ? "Ein Gebot" : `${g} Gebote`} von Kollegen ${g === 1 ? "wartet" : "warten"} auf deine Antwort.`
-    : a
-      ? `${a === 1 ? "Ein Verein möchte" : `${a} Angebote:`} ${a === 1 ? "einen deiner Spieler kaufen." : "Man interessiert sich für deine Spieler."}`
-      : marktwoche(S) === 1
-        ? "Zwei Wochen lang wird gefeilscht."
-        : "Letzte Woche, danach ist erst einmal Schluss.";
-  return `<div class="box"><h2>Transfermarkt${marktOffen(S) ? " offen" : ""}</h2><p style="margin-bottom:8px">${text}</p><button data-a="mhin" data-v="${g ? "kollegen" : a ? "verkaufen" : "kaufen"}" style="width:100%">Zum Markt</button></div>`;
-}
-
 /* ---------- Aktionen ---------- */
 
 const gelungen = (t) => Object.assign(zustand.markt, { offen: null, text: { gut: true, t } });
 
 export const aktionen = {
   mhin(v) {
-    zustand.reiter = "markt";
+    zeigeBereich("markt");
     neueMarktseite(v);
   },
   mteil(v) {

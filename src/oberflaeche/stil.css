@@ -1483,6 +1483,60 @@ h2 small {
     font-size: 18px;
   }
 }
+/* Unterreiter direkt unter den Hauptreitern, in jedem Bereich gleich */
+.reiter.unter {
+  margin: 8px 0 0;
+}
+.reiter.unter button {
+  flex: 1 1 0;
+}
+/* Punkt an einem Reiter, auf jeder Reiterfarbe zu sehen */
+.offen[role="img"] {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-left: 5px;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: #fff;
+  vertical-align: 1px;
+}
+/* Der Kontostand in der Kopfzeile führt zum Geld */
+.konto {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.konto.g {
+  color: var(--lime);
+}
+.konto.r {
+  color: #ff8a8a;
+}
+.stimme {
+  margin-top: 8px;
+}
+/* Der Name ist selbst die Auswahlliste, ein Pfeil darunter zeigt es */
+.blatt .waehlbar {
+  position: relative;
+}
+.waehlbar small::after {
+  content: " ▼";
+  color: var(--cyan);
+}
+.waehlbar select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 20px;
+}
+.waehlbar:focus-within {
+  outline: 3px solid var(--cyan);
+}
 .blatt {
   display: flex;
   gap: 4px;

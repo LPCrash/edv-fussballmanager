@@ -192,6 +192,11 @@ export function zieheEreignis(S, h) {
   h.ev = richteEin(S, h, i);
 }
 
+/** Der Tag ist vorbei: Was beantwortet ist, verschwindet vom Schreibtisch. Offenes bleibt liegen. */
+export function raeumeEreignis(h) {
+  if (h.ev?.done) h.ev = null;
+}
+
 /** Nach jedem Liga-Spieltag: erst fällige Spätfolgen, dann vielleicht ein neues Ereignis. */
 export function neueEreigniswoche(S, h) {
   h.ev = null;

@@ -9,7 +9,7 @@ const { LIGEN, POKALE, SAISON, TROPHAEEN } = await import("../src/datenbank/inde
   { schliesseSpieltagAb } = await import("../src/kern/woche.js"),
   { aktionen: feier, zeigeFeier } = await import("../src/bereiche/siegerehrung.js"),
   { ansichtSaisonende, aktionen: ende, bilanz } = await import("../src/bereiche/saisonende.js"),
-  { ansicht: buero, aktionen: aktionenBuero } = await import("../src/bereiche/buero.js"),
+  { ansichtManager, aktionen: aktionenBuero } = await import("../src/bereiche/buero.js"),
   { ansicht: stats } = await import("../src/bereiche/tabelle.js"),
   { uebernimmVerein } = await import("../src/kern/amt.js"),
   { zustand } = await import("../src/oberflaeche/zustand.js");
@@ -164,7 +164,7 @@ test("Entlassene Manager feiern nicht und lesen es auf ihrer Seite", () => {
 
 test("Trophäenschrank: Titel gehören dem Manager und kommen in alten Spielständen aus dem Archiv", () => {
   const S = stand(33, () => 1, [0, 1]);
-  assert.match(text(buero()), /Trophäenschrank[^]*(Erna|gewebt)/);
+  assert.match(text(ansichtManager()), /Trophäenschrank[^]*(Erna|gewebt)/);
   spieltag(S, 3);
   assert.deepEqual(S.hum[0].titel, [["d1", 1, 0]]);
   S.eu.P.sieger = S.hum[1].club;
@@ -182,7 +182,7 @@ test("Trophäenschrank: Titel gehören dem Manager und kommen in alten Spielstä
   uebernimmVerein(S, S.hum[0], 5);
   assert.deepEqual(S.hum[0].titel, [["d1", 1, 0]]);
   aktionenBuero.schrank();
-  const seite = text(buero());
+  const seite = text(ansichtManager());
   assert.match(seite, /Die goldene Festplatte Saison 1, 1. Liga, /);
   assert.match(seite, /Bei den anderen/);
   assert.doesNotMatch(seite, VERBOTEN);
@@ -193,9 +193,8 @@ test("Stats: Das Fragezeichen zeigt die Trophäe jeder Liga und jedes Pokals", (
   stand(0, () => 1);
   zustand.hilfe = true;
   for (const [k, t] of Object.entries(TROPHAEEN)) {
-    zustand.wettbewerb = k.replace("pokal-", "");
-    zustand.tabellenteil = k.startsWith("pokal-") ? "pokal" : "tabelle";
+    zustand.wettbewerb = k;
     assert.ok(stats().includes(`</small>${t.name}</div>`), k);
   }
-  Object.assign(zustand, { hilfe: false, wettbewerb: null, tabellenteil: "tabelle" });
+  Object.assign(zustand, { hilfe: false, wettbewerb: null });
 });

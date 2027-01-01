@@ -16,6 +16,7 @@ import {
   speicher,
   standname,
   zustand,
+  zeigeBereich,
 } from "../oberflaeche/zustand.js";
 import { VERSION } from "../version.js";
 
@@ -102,7 +103,8 @@ export function ansicht() {
 
 /** Ein anderes Spiel beginnt: Nichts von der Anzeige des vorigen bleibt übrig. */
 function beginne() {
-  Object.assign(zustand, { reiter: "buero", posten: null, laune: null, schrank: false, bereit: false, markiert: null, umbau: null, ausgabe: null });
+  Object.assign(zustand, { posten: null, laune: null, befinden: false, schrank: false, bereit: false, markiert: null, umbau: null, ausgabe: null });
+  zeigeBereich("buero");
   neueMarktseite();
   ordneTabellenseite();
 }
@@ -113,7 +115,6 @@ export const aktionen = {
     setzeSpiel(zustand.gespeichert[+v]);
     beginne();
     if (zustand.spiel.phase === "match") zustand.spiel.phase = "office";
-    if (zustand.spiel.hum[zustand.spiel.turn]?.trainiert) zustand.reiter = "team";
   },
   sumb(v) {
     zustand.umbau = { art: "name", platz: +v, name: standname(zustand.gespeichert[+v]) };

@@ -20,7 +20,7 @@ export function uebernimmVerein(S, h, neu) {
   h.buch = neuesKassenbuch(S);
   h.buch.ab++;
   delete h.vorbuch;
-  delete h.geuebt;
+  delete h.kabine;
   delete h.trainiert;
   delete h.chef;
   h.bill = null;

@@ -1,29 +1,25 @@
-/* Training: Es findet in der Woche vor dem Spiel statt und wirkt genau in diesem Spiel */
-import { elfStaerke, ergaenzeElf } from "./aufstellung.js";
+/* Training: einmal je Woche, am Montag. Es wirkt in allen Spielen dieser Woche, auch im Pokal am Mittwoch */
+import { ergaenzeElf, staerkeDerElf } from "./aufstellung.js";
 import { trainingDesComputers, uebeAnDerTafel } from "./eingespieltheit.js";
 import { naechstesKonto, pokalpartien } from "./europa.js";
 import { begrenze, zufall } from "./helfer.js";
 import { deutscheVereine } from "./liga.js";
 import { uebeFaehigkeiten } from "./uebung.js";
 
-/** In Pokalwochen bleibt zwischen zwei Spielen nur Zeit für halbe Sachen. */
-export const POKALWOCHE = 0.5;
-
 /** Trainings, die nebenbei ein wenig Form bringen. */
 const ETWAS_FORM = ["elf", "schuss", "taktik", "standard", "zwei"];
 
-/** Eine Trainingseinheit. `kraft` ist 1 in einer normalen und `POKALWOCHE` in einer Pokalwoche.
-    `pen`, `schuss`, `std` und `zwk` gelten bis zum Abpfiff, siehe `vergissTraining`. */
-export function trainiere(c, t, kraft = 1) {
-  const bonus = (art) => (t === art ? kraft : 0);
+/** Eine Trainingswoche. `pen`, `schuss`, `std` und `zwk` gelten bis zum Ligaspiel, siehe `vergissTraining`. */
+export function trainiere(c, t) {
+  const bonus = (art) => +(t === art);
   Object.assign(c, { pen: bonus("elf"), schuss: bonus("schuss"), std: bonus("standard"), zwk: bonus("zwei") });
-  if (t === "taktik") uebeAnDerTafel(c, c.tac.f, kraft);
+  if (t === "taktik") uebeAnDerTafel(c, c.tac.f);
   for (const p of c.pl) {
     let form = 0,
       fit = 0;
     if (t === "ball") {
       form = 0.3;
-      if (p.age < 24 && zufall() < 0.07 * kraft) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
+      if (p.age < 24 && zufall() < 0.07) p.s = Math.min(9.9, +(p.s + 0.1).toFixed(1));
     }
     if (t === "lauf") {
       fit = 9;
@@ -31,8 +27,8 @@ export function trainiere(c, t, kraft = 1) {
     }
     if (t === "erholung") fit = 5;
     if (ETWAS_FORM.includes(t)) form = 0.12;
-    p.fit = begrenze(p.fit + fit * kraft, 30, 100);
-    p.form = begrenze(p.form + form * kraft, -3, 3);
+    p.fit = begrenze(p.fit + fit, 30, 100);
+    p.form = begrenze(p.form + form, -3, 3);
   }
 }
 
@@ -56,41 +52,35 @@ export function erhole(c, gespielt = null, ausgang = 0) {
   }
 }
 
-/** In Pokalwochen wirkt alles nur halb. */
-const kraftDerWoche = (S) => (S.europawoche ? POKALWOCHE : 1);
-
-/** Was die Spieler eines Managers dabei lernen, steht bis zum Abpfiff in `h.geuebt`. */
-function trainiereManager(S, h) {
-  const c = S.clubs[h.club],
-    kraft = kraftDerWoche(S);
-  trainiere(c, c.tr, kraft);
-  h.geuebt = uebeFaehigkeiten(c, c.tr, kraft);
-}
-
 const fitness = (c) => Math.round(c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length);
 
-/** Der Manager trainiert schon vor der Aufstellung. Bis zum Anpfiff steht in `h.trainiert`, was es gebracht hat:
-    `t` Training, `fit` und `elf` (Elf-Stärke) je vorher und nachher, `besser` die Namen der Spieler mit mehr Stärke.
-    Ein zweites Mal in derselben Woche geht nicht. */
+/** Die Woche eines Managers beginnt: Die Mannschaft trainiert, das reicht bis zum Ligaspiel. So lange steht in
+    `h.trainiert`, was es gebracht hat: `t` Training, `fit` und `elf` (Elf-Stärke) je vorher und nachher, `besser` die
+    Namen der Spieler mit mehr Stärke, `geuebt` Meldungen zu ihren Fähigkeiten, `news` die Zahl der Meldungen, die schon
+    am Montag in der Zeitung standen. Ein zweites Mal in derselben Woche geht nicht. */
 export function trainiereJetzt(S, h) {
   if (h.trainiert || S.vorb) return;
-  const c = S.clubs[h.club];
-  /* Wer ausfällt, wird vorher ersetzt, sonst vergleicht die Elf-Stärke zwei verschiedene Mannschaften */
-  ergaenzeElf(c, naechstesKonto(S, h.club));
+  const c = S.clubs[h.club],
+    /* Wer ausfällt, wird für den Vergleich ersetzt. Die echte Lücke in der Elf füllt der Manager selbst. */
+    probe = { ...c };
+  ergaenzeElf(probe, naechstesKonto(S, h.club));
   const fit = fitness(c),
-    elf = elfStaerke(c),
+    elf = staerkeDerElf(probe),
     staerke = new Map(c.pl.map((p) => [p.id, p.s]));
-  trainiereManager(S, h);
+  trainiere(c, c.tr);
+  const geuebt = uebeFaehigkeiten(c, c.tr);
   h.trainiert = {
     t: c.tr,
     fit: [fit, fitness(c)],
-    elf: [elf, elfStaerke(c)],
+    elf: [elf, staerkeDerElf(probe)],
     besser: c.pl.filter((p) => p.s > staerke.get(p.id)).map((p) => p.n),
+    geuebt,
+    news: h.news?.length || 0,
   };
 }
 
-/** Trainingswoche aller Mannschaften, die jetzt spielen, gleich vor dem Anpfiff. Manager, die schon trainiert
-    haben, kommen nicht noch einmal dran. */
+/** Training aller Mannschaften, die jetzt spielen, gleich vor dem Anpfiff. Wer in dieser Woche schon trainiert hat,
+    kommt nicht noch einmal dran: Manager meist vom Montag, Computervereine (`c.trainiert`) vom Pokalspiel. */
 export function trainiereVorDemSpiel(S) {
   const manager = (i) => S.hum.find((h) => h.club === i),
     dran = S.europawoche
@@ -101,8 +91,19 @@ export function trainiereVorDemSpiel(S) {
   for (const i of dran) {
     const c = S.clubs[i],
       h = manager(i);
-    if (!h) trainiere(c, trainingDesComputers(c, c.tac.f), kraftDerWoche(S));
-    else if (!h.trainiert) trainiereManager(S, h);
+    if (h) trainiereJetzt(S, h);
+    else if (!c.trainiert) {
+      trainiere(c, trainingDesComputers(c, c.tac.f));
+      if (S.europawoche) c.trainiert = 1;
+    }
+  }
+}
+
+/** Eine neue Woche: Alle dürfen wieder trainieren. */
+export function neueTrainingswoche(S) {
+  for (const c of S.clubs) {
+    if (c.pl.length) vergissTraining(c);
+    delete c.trainiert;
   }
   for (const h of S.hum) delete h.trainiert;
 }

@@ -25,7 +25,8 @@ import { neuePartie, spieleMinute } from "./spielberechnung.js";
 import { aendereAlle, aendereStimmung, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { begruesseRueckkehrer, heileEineWoche } from "./verletzung.js";
 import { pendleUebung, uebeFaehigkeiten } from "./uebung.js";
-import { erhole, trainiere, vergissTraining } from "./training.js";
+import { erhole, neueTrainingswoche, trainiere, vergissTraining } from "./training.js";
+import { kabinenzettel } from "./kabine.js";
 
 export const WOCHEN = 2;
 /** Fitness, die im Urlaub verloren geht. */
@@ -44,6 +45,7 @@ const istMensch = (S, i) => S.hum.some((h) => h.club === i);
 
 export function beginneVorbereitung(S) {
   S.vorb = 1;
+  neueTrainingswoche(S);
   for (const i of deutscheVereine(S)) aendereAlle(S.clubs[i], "fit", -SOMMERSPECK);
   verabredeTestspiele(S);
 }
@@ -51,6 +53,7 @@ export function beginneVorbereitung(S) {
 /** Zwei Wochen Winterpause vor der Rückrunde. */
 export function beginneWinter(S) {
   S.vorb = 1;
+  neueTrainingswoche(S);
   for (const i of deutscheVereine(S)) aendereAlle(S.clubs[i], "fit", -WINTERSPECK);
   verabredeTestspiele(S);
   for (const h of S.hum) {
@@ -145,7 +148,7 @@ function wocheEinesManagers(S, h) {
     m = art === "frei" ? null : spieleTest(S, h, art),
     d = m ? m.g[0] - m.g[1] : 0,
     geld = m ? Math.max(5, Math.round((t.geld * ligadaten(ligaVon(S, h.club).id).geld) / 5) * 5) : 0,
-    neuVerletzt = c.pl.filter((p) => p.nu).map((p) => p.n);
+    neuVerletzt = c.pl.filter((p) => p.nu);
   for (let i = 0; i < t.lernen; i++) uebeImSpiel(c, f);
   vergissTraining(c);
   erhole(c);
@@ -156,11 +159,9 @@ function wocheEinesManagers(S, h) {
   delete c.gruende;
   if (m) aendereStimmung(c, "fan", art === "dorf" && d < 0 ? -6 : t.fan, "Testspiel");
   buche(S, h, "sonst", geld);
-  const zurueck = begruesseRueckkehrer(
-    c.pl.filter((p) => !p.nu && p.inj && heileEineWoche(p)),
-    milderung(h),
-    versorgt,
-  );
+  const gesund = c.pl.filter((p) => !p.nu && p.inj && heileEineWoche(p)),
+    zurueck = begruesseRueckkehrer(gesund, milderung(h), versorgt);
+  h.kabine = kabinenzettel(neuVerletzt, gesund, [...versorgt, ...zurueck]);
   for (const p of c.pl) delete p.nu;
   h.ev = null;
   h.testergebnis = {
@@ -168,13 +169,13 @@ function wocheEinesManagers(S, h) {
     g: m ? m.g : null,
     tore: m ? m.sc.filter((t) => t[1] === 0).map(([min, , n]) => [min, n]) : [],
     geld,
-    verletzt: neuVerletzt,
+    verletzt: neuVerletzt.map((p) => p.n),
     f,
     eing: [vor.eing, eingespieltheit(c)].map(Math.round),
     fit: [vor.fit, fitness(c)],
   };
   h.bericht = m && spielbericht(m, "Testspiel");
-  h.news = [schlagzeile(c, h.testergebnis, art, d, istWinter(S)), ...versorgt, ...zurueck, ...geuebt];
+  h.news = [schlagzeile(c, h.testergebnis, art, d, istWinter(S)), ...geuebt];
 }
 
 function schlagzeile(c, e, art, d, winter) {

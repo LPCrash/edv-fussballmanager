@@ -1,5 +1,4 @@
-/* Stats: Ligen, Pokale und Ausland für jede Saison, je Liga Tabelle, Spieltag und Torjäger, dazu die
-   Ehrentafel */
+/* Stats: Spiele, Ligen, Pokale und Ehre für jede Saison. Je Liga Tabelle, Spieltag und in Deutschland Torjäger */
 import { beendeteSaison, ehrentafel, saisons, torjaeger } from "../kern/archiv.js";
 import { AUFSTEIGER, DEUTSCHE_LIGEN, SPIELTAGE, berechneTabelle, ligaVon, ligadaten, platzwechsel } from "../kern/liga.js";
 import { rueckblick, vorjahreserfolge } from "../kern/vorsaison.js";
@@ -10,7 +9,7 @@ import { besuchstext } from "../kern/zuschauer.js";
 import { europafelder, offeneAuslosungen, pokaltermine, rundenname, vorErsterAuslosung } from "../kern/europa.js";
 import { aktuellerManager, zustand } from "../oberflaeche/zustand.js";
 import { managerfarbe, markierer } from "../oberflaeche/markierung.js";
-import { alsNote, kartenzeile, listenname, notenliste, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
+import { alsNote, kartenzeile, listenname, notenliste, reiter, spieluebersicht, sicher, hilfeknopf } from "../oberflaeche/bausteine.js";
 import { landesrunde } from "../kern/landespokale.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
 
@@ -91,23 +90,22 @@ const EHRENTAFEL = Object.fromEntries([
   ]),
 ]);
 
+const AUSLAND = LIGEN.map((l) => l.id).filter((id) => !istDeutsch(id));
+
+/** Landespokale im Ausland heißen hier „pokal-en“ usw., wie ihre Trophäen. */
+const LANDESPOKAL = Object.fromEntries(AUSLAND.map((id) => [`pokal-${id}`, id]));
+
+/** Die Reiter. `teile` gliedert die Auswahlliste, die Reihenfolge gilt auch für die Pfeile. */
 const GRUPPEN = {
-  spiele: { name: "Spiele", ids: ["spiele"] },
-  liga: { name: "Liga", ids: DEUTSCHE_LIGEN },
-  pokale: { name: "Pokale", ids: Object.keys(POKALE) },
-  ausland: { name: "Ausland", ids: LIGEN.map((l) => l.id).filter((id) => !istDeutsch(id)) },
-  ehre: { name: "Ehre", ids: Object.keys(EHRENTAFEL) },
+  spiele: { name: "Spiele", teile: { Spiele: ["spiele"] } },
+  ligen: { name: "Ligen", teile: { Deutschland: DEUTSCHE_LIGEN, Ausland: AUSLAND } },
+  pokale: { name: "Pokale", teile: { Deutschland: ["P"], Europa: ["L", "C", "U"], Ausland: Object.keys(LANDESPOKAL) } },
+  ehre: { name: "Ehre", teile: { Ehrentafel: Object.keys(EHRENTAFEL) } },
 };
 
-const gruppeVon = (k) => Object.keys(GRUPPEN).find((g) => GRUPPEN[g].ids.includes(k));
+const idsVon = (g) => Object.values(GRUPPEN[g].teile).flat();
 
-export const reiter = (aktion, aktiv, liste) =>
-  `<div class="reiter" role="tablist">${liste
-    .map(
-      ([v, name]) =>
-        `<button role="tab" data-a="${aktion}" data-v="${v}" aria-selected="${v === aktiv}" class="${v === aktiv ? "on" : ""}">${name}</button>`,
-    )
-    .join("")}</div>`;
+const gruppeVon = (k) => Object.keys(GRUPPEN).find((g) => idsVon(g).includes(k));
 
 /** Nummer des Managers, dessen Spiele zu sehen sind. */
 const gezeigterManager = () => zustand.spielplan ?? zustand.spiel.turn;
@@ -120,24 +118,45 @@ function titel(k) {
   }
   if (EHRENTAFEL[k]) return [EHRENTAFEL[k].name, "Ehrentafel"];
   if (POKALE[k]) return [POKALE[k].name, k === "P" ? "Deutschland" : "Europa"];
+  if (LANDESPOKAL[k]) {
+    const { land, pokal } = ligadaten(LANDESPOKAL[k]);
+    return [pokal.name, land];
+  }
   const l = ligadaten(k);
-  return istDeutsch(k) ? [l.name, l.land] : [l.land, zustand.tabellenteil === "pokal" ? l.pokal.name : l.name];
+  return istDeutsch(k) ? [l.name, l.land] : [l.land, l.name];
+}
+
+/** Unterreiter von „Stats“, auch auf den Seiten nach dem Spieltag. */
+const gruppenreiter = (k) =>
+  reiter(
+    "gruppe",
+    gruppeVon(k),
+    Object.entries(GRUPPEN).map(([id, { name }]) => [id, name]),
+    "unter",
+  );
+
+/** Alle Ligen oder Pokale zum Aussuchen. Die Liste liegt unsichtbar über dem Namen in der Mitte. */
+function auswahl(k, g) {
+  const teile = Object.entries(GRUPPEN[g].teile),
+    eintrag = (id) => {
+      const [name, zusatz] = titel(id);
+      return `<option value="${id}" ${id === k ? "selected" : ""}>${AUSLAND.includes(id) || LANDESPOKAL[id] ? `${name}, ${zusatz}` : name}</option>`;
+    };
+  return `<select data-wahl="wb" aria-label="${GRUPPEN[g].name}">${
+    teile.length > 1 ? teile.map(([name, ids]) => `<optgroup label="${name}">${ids.map(eintrag).join("")}</optgroup>`).join("") : teile[0][1].map(eintrag).join("")
+  }</select>`;
 }
 
 function kopf(k) {
   const g = gruppeVon(k),
-    { ids } = GRUPPEN[g],
+    ids = idsVon(g),
     i = ids.indexOf(k),
     [name, zusatz] = titel(k),
     pfeil = (d, zeichen) => {
       const ziel = ids.at((i + d) % ids.length);
       return `<button data-a="wb" data-v="${ziel}" aria-label="${titel(ziel)[0]}">${zeichen}</button>`;
     };
-  return `${reiter(
-    "gruppe",
-    g,
-    Object.entries(GRUPPEN).map(([id, { name }]) => [id, name]),
-  )}<div class="blatt">${ids.length > 1 ? pfeil(-1, "&lt;") : ""}<h2>${name}<small>${zusatz}</small></h2>${ids.length > 1 ? pfeil(1, "&gt;") : ""}${g === "ehre" ? "" : hilfeknopf()}</div>`;
+  return `<div class="blatt">${ids.length > 1 ? pfeil(-1, "&lt;") : ""}<h2 class="${ids.length > 1 ? "waehlbar" : ""}">${name}<small>${zusatz}</small>${ids.length > 1 ? auswahl(k, g) : ""}</h2>${ids.length > 1 ? pfeil(1, "&gt;") : ""}${g === "ehre" ? "" : hilfeknopf()}</div>`;
 }
 
 /** Pfeile und Auswahlliste für Saison oder Spieltag. `liste` sind Paare aus Wert und Text. */
@@ -336,11 +355,9 @@ function ansichtLiga(id) {
     liga = blatt.ligen?.find((l) => l.id === id),
     teile = { tabelle: "Tabelle" };
   if (liga) teile.spieltag = "Spieltag";
-  if (!istDeutsch(id)) teile.pokal = "Pokal";
   /* Im Ausland laufen die Spiele ohne einzelne Schützen */
   if (liga && istDeutsch(id)) teile.tore = "Torjäger";
   const teil = teile[zustand.tabellenteil] ? zustand.tabellenteil : "tabelle";
-  if (teil === "pokal") return `${zeitwahl()}${reiter("teil", teil, Object.entries(teile))}${ansichtLandespokal(id)}`;
   const gespielt = liga?.res.length ?? 0,
     /* Eine Tabelle gibt es nur für gespielte Tage, Paarungen für alle */
     tage = !liga || teil === "tore" ? 0 : teil === "spieltag" ? SPIELTAGE : gespielt,
@@ -550,21 +567,13 @@ function ansichtEhrentafel(k) {
 
 const eigeneLiga = () => ligaVon(zustand.spiel, aktuellerManager().club).id;
 
-/** Der Pokal, in dem der Manager gerade spielt, sonst der deutsche Pokal. */
-function eigenerPokal() {
-  const { eu } = zustand.spiel,
-    { club } = aktuellerManager(),
-    dabei = (k) => eu?.[k]?.runden.at(-1).some((p) => p.a === club || p.b === club);
-  return Object.keys(POKALE).find(dabei) || "P";
-}
-
 let gezeigt = null;
 
 /** `wb` gibt den Wettbewerb vor, sonst gilt die Auswahl oder die Liga des Managers. */
 export function ansicht(wb) {
   blatt = gezeigteSaison();
   const k = (gezeigt = zustand.wettbewerb || wb || eigeneLiga());
-  return `<div class="box tafel stats">${kopf(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : ansichtLiga(k)}</div>`;
+  return `${gruppenreiter(k)}<div class="box tafel stats">${kopf(k)}${k === "spiele" ? ansichtSpiele() : EHRENTAFEL[k] ? ansichtEhrentafel(k) : POKALE[k] ? ansichtPokal(k) : LANDESPOKAL[k] ? `${zeitwahl()}${ansichtLandespokal(LANDESPOKAL[k])}` : ansichtLiga(k)}</div>`;
 }
 
 function waehle(k) {
@@ -575,7 +584,7 @@ function waehle(k) {
 export const aktionen = {
   wb: waehle,
   gruppe(v) {
-    waehle({ liga: eigeneLiga, spiele: () => "spiele", pokale: eigenerPokal, ausland: () => GRUPPEN.ausland.ids[0], ehre: () => "ehre-de" }[v]());
+    waehle(v === "ligen" ? eigeneLiga() : idsVon(v)[0]);
   },
   saisonwahl(v) {
     zustand.saison = +v === zustand.spiel.season ? null : +v;
@@ -599,6 +608,6 @@ export const aktionen = {
     zustand.hilfe = !zustand.hilfe;
   },
   runde(v) {
-    zustand.runden[v] = !(zustand.runden[v] ?? +v === (POKALE[gezeigt] ? aktuelleRunde(gezeigt) : letzteRunde(blatt.landespokale[gezeigt])));
+    zustand.runden[v] = !(zustand.runden[v] ?? +v === (POKALE[gezeigt] ? aktuelleRunde(gezeigt) : letzteRunde(blatt.landespokale[LANDESPOKAL[gezeigt]])));
   },
 };

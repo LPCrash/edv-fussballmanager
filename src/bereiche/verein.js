@@ -1,4 +1,4 @@
-/* Geld: Kasse, Verträge, Saisonübersicht, Eintritt, Stadionausbau */
+/* Verein: „Geld“ mit Kasse, Trikotsponsor, Banden, Fernsehen und Saisonübersicht, „Stadion“ mit Eintritt und Ausbau */
 import { BANDEN } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { alsMark, sicher } from "../oberflaeche/bausteine.js";
@@ -8,9 +8,11 @@ import {
   betriebskosten,
   buche,
   fernsehgeld,
+  firmenspruch,
   halbserie,
   vertragstext,
   waehleBande,
+  waehleSponsor,
 } from "../kern/finanzen.js";
 import { tabellenplatz } from "../kern/liga.js";
 import { personalkosten } from "../kern/mitarbeiter.js";
@@ -45,7 +47,16 @@ function vertraege(h, c) {
   const S = zustand.spiel,
     platz = tabellenplatz(S, h.club),
     tv = fernsehgeld(S, h.club, platz);
-  return `<div class="box"><h2>Werbung und Fernsehen</h2><p class="c">Bandenwerbung, ${halbserie(S)}</p>${
+  return `<div class="box"><h2>Werbung und Fernsehen</h2><p class="c">Trikotsponsor</p>${
+    c.sp
+      ? `<p>${sicher(c.sp.name)}: ${sicher(vertragstext(c.sp))}</p>`
+      : `<p class="dim" style="margin-bottom:8px">Gilt für die ganze Saison. Ohne Wahl nimmt der Zeugwart die erste Firma.</p>${(h.angebote || [])
+          .map(
+            (v, i) =>
+              `<button data-a="spon" data-v="${i}" class="angebot"><span class="y">${sicher(v.name)}</span><small>„${sicher(firmenspruch(v))}“</small>${sicher(vertragstext(v))}</button>`,
+          )
+          .join("")}`
+  }<p class="c" style="margin-top:10px">Bandenwerbung, ${halbserie(S)}</p>${
     c.bande
       ? `<p>${sicher(c.bande.namen.join(" und "))}: ${sicher(bandentext(c.bande.art))}</p>`
       : `<p class="dim" style="margin-bottom:8px">Ohne Wahl hängt der Platzwart zum ersten Heimspiel die Firmen aus dem Ort auf.</p>${Object.entries(h.banden || {})
@@ -54,7 +65,7 @@ function vertraege(h, c) {
               `<button data-a="bande" data-v="${k}" class="angebot"><span class="y">${BANDEN.arten[k].name}</span><small>${sicher(namen.join(", "))}</small>${sicher(bandentext(k))}</button>`,
           )
           .join("")}`
-  }<p class="c" style="margin-top:10px">Trikotsponsor</p><p>${c.sp ? `${sicher(c.sp.name)}: ${sicher(vertragstext(c.sp))}` : "Noch keiner, die Angebote liegen im Büro."}</p><p class="c" style="margin-top:10px">Fernsehen</p><p>${tv.toLocaleString("de")} T pro Spieltag auf Platz ${platz}. Weiter oben gibt es mehr, im Pokal extra.</p></div>`;
+  }<p class="c" style="margin-top:10px">Fernsehen</p><p>${tv.toLocaleString("de")} T pro Spieltag auf Platz ${platz}. Weiter oben gibt es mehr, im Pokal extra.</p></div>`;
 }
 
 /** Alle Posten der Saison, daneben die letzte Saison. */
@@ -71,12 +82,16 @@ function uebersicht(h) {
   }${buch.ab > 1 ? `<p class="dim" style="margin-top:8px">Gezählt ab dem ${buch.ab}. Spieltag.</p>` : ""}</div>`;
 }
 
-export function ansicht() {
+export function ansichtGeld() {
   const c = aktuellerVerein(),
     h = aktuellerManager();
-  return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div>
- <div><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab ${MURRPREIS + 1} Mark wird nach jedem Heimspiel gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
- <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div>${uebersicht(h)}</div></div>`;
+  return `<div class="cols"><div>${kasse(h, c)}${vertraege(h, c)}</div><div>${uebersicht(h)}</div></div>`;
+}
+
+export function ansichtStadion() {
+  const c = aktuellerVerein();
+  return `<div class="cols"><div class="box"><h2>Eintrittspreis</h2><label for="price">Stehplatz: <span id="prv" class="y">${c.price} Mark</span></label><input id="price" type="range" min="5" max="35" value="${c.price}"><p class="dim">Teuer bringt Geld, vergrault aber die Kurve. Ab ${MURRPREIS + 1} Mark wird nach jedem Heimspiel gemurrt. Gut gelaunte Fans kaufen mehr Wurst.</p></div>
+ <div class="box"><h2>Stadion: ${c.cap.toLocaleString("de")} Plätze</h2><button data-a="bau" ${c.cash < AUSBAU ? "disabled" : ""} style="width:100%">1.000 Plätze anbauen (${AUSBAU} T)</button><p class="dim" style="margin-top:8px">Betrieb: ${alsMark(betriebskosten(c))} pro Heimspiel, auch für leere Plätze.</p></div></div>`;
 }
 
 export const aktionen = {
@@ -85,6 +100,9 @@ export const aktionen = {
     if (c.cash < AUSBAU) return;
     buche(zustand.spiel, aktuellerManager(), "ausbau", -AUSBAU);
     c.cap += 1000;
+  },
+  spon(v) {
+    waehleSponsor(zustand.spiel, aktuellerManager(), +v);
   },
   bande(v) {
     waehleBande(zustand.spiel, aktuellerManager(), v);

@@ -11,7 +11,7 @@ import { schaetzeTalent } from "../src/kern/talent.js";
 
 globalThis.document ??= { querySelector: () => null };
 const { zustand } = await import("../src/oberflaeche/zustand.js"),
-  { ansicht: team } = await import("../src/bereiche/team.js"),
+  { ansichtAufstellung: team } = await import("../src/bereiche/team.js"),
   { ansicht: buero } = await import("../src/bereiche/buero.js"),
   { ansicht: markt } = await import("../src/bereiche/markt.js");
 

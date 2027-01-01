@@ -12,6 +12,8 @@ export const zustand = {
   /** Spruch der Rückfrage vor dem Abpfiff, null wenn sie zu ist */
   abpfifffrage: null,
   reiter: "buero",
+  /** Unterreiter darin, null für den, mit dem der Bereich beginnt, siehe `BEREICHE` in anzeige.js */
+  unterreiter: null,
   /** Gewählte Tabelle: Liga, Pokal oder "spiele", null für die Startansicht */
   wettbewerb: null,
   /** Gewählte Saison, null für die laufende */
@@ -37,6 +39,8 @@ export const zustand = {
   laune: null,
   /** Trophäenschrank im Büro aufgeklappt */
   schrank: false,
+  /** Namen der Müden, Verletzten und Formschwachen unter „Training“ sichtbar */
+  befinden: false,
   /** Transfermarkt: Teil, Position, aufgeklappte Zeile, Betrag in Arbeit, Rückmeldung */
   markt: null,
   /** Laufende Pokalauslosung, siehe auslosung.js */
@@ -57,6 +61,11 @@ export const zustand = {
   /** Der Browser konnte zuletzt nicht speichern */
   ungesichert: false,
 };
+
+/** Öffnet einen Hauptreiter, mit `unter` einen bestimmten Unterreiter darin. */
+export function zeigeBereich(reiter, unter = null) {
+  Object.assign(zustand, { reiter, unterreiter: unter });
+}
 
 /** Der Transfermarkt beginnt mit zugeklappten Zeilen. */
 export function neueMarktseite(teil = "kaufen") {

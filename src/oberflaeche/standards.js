@@ -10,6 +10,7 @@ import {
   ueberlasseStandards,
   waehleSchuetzen,
 } from "../kern/standards.js";
+import { ergaenzeElf } from "../kern/aufstellung.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { effektiveStaerke, spielerVon } from "../kern/spieler.js";
 import { alsStaerke, faehigkeitszeile, kuerzel, sicher } from "./bausteine.js";
@@ -51,11 +52,15 @@ function kasten(x, h) {
   }</p></div>`;
 }
 
-export function standardsImTeam() {
+/** Als Schütze kommt nur infrage, wer im Wettbewerb `konto` spielen darf. Die Lücke in der Elf selbst bleibt offen, bis
+    der Manager sie unter „Aufstellung“ sieht. */
+export function standardsImTeam(konto) {
   const c = aktuellerVerein(),
-    h = aktuellerManager();
+    h = aktuellerManager(),
+    probe = { ...c };
+  ergaenzeElf(probe, konto);
   planeStandards(zustand.spiel, h);
-  return kasten({ c, xi: c.xi, standards: c.standards, vorschlag: c.vorschlag }, h);
+  return kasten({ c, xi: probe.xi, standards: c.standards, vorschlag: c.vorschlag }, h);
 }
 
 export const standardsAufDerBank = (x, h) => kasten(x, h);

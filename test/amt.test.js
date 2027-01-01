@@ -68,10 +68,10 @@ test("Ein Physio lindert ab und zu frische Verletzungen, ohne ihn heilt frisch n
       Object.assign(p, { inj: 3, nu: 1 });
       schliesseSpieltagAb(S, starteSpieltag(S));
       n += p.inj === 2;
-      gemeldet += h.news.some((t) => t.includes(p.n) && t.includes(MITARBEITER.personen.find((q) => q.id === mit?.physio)?.name));
+      gemeldet += h.kabine.texte.some((t) => t.includes(p.n) && t.includes(MITARBEITER.personen.find((q) => q.id === mit?.physio)?.name));
       assert.ok([2, 3].includes(p.inj) && !p.nu);
     }
-    assert.ok(gemeldet >= n, "Steht in der Zeitung");
+    assert.ok(gemeldet >= n, "Steht im Bericht vom Physio");
     return n / N;
   };
   assert.equal(frischGelindert({}), 0);

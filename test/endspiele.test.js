@@ -62,7 +62,7 @@ test("Jedes Endspiel hat nach dem letzten Spieltag einen eigenen Abend", () => {
   ]);
   assert.deepEqual(tage("P", e).slice(0, 5).map(([t]) => pokaldatum(t).split(", ")[1]), ["21. August", "2. Oktober", "4. Dezember", "5. Februar", "26. März"]);
   assert.deepEqual(tage("L", e).slice(0, 3).flat().map((t) => pokaldatum(t).split(", ")[1]), ["16. Oktober", "30. Oktober", "26. Februar", "12. März", "9. April", "23. April"]);
-  assert.deepEqual([34, 35, 36, 37].map((rd) => heute({ rd, europawoche: true }, 2)), ["Mo., 19. Mai", "Do., 22. Mai", "Mo., 26. Mai", "Do., 29. Mai"]);
+  assert.deepEqual([34, 35, 36, 37].map((rd) => heute({ rd, europawoche: true }, 2)), ["Mo., 19. Mai", "Mo., 19. Mai", "Mo., 26. Mai", "Mo., 26. Mai"]);
   /* Nie zwei Wettbewerbe eines Vereins am selben Abend */
   const deutsch = tage("P", e).flat();
   for (const k of ["L", "C", "U"]) assert.ok(tage(k, e).flat().every((t) => !deutsch.includes(t)), k);

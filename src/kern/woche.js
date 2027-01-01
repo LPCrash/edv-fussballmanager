@@ -22,8 +22,9 @@ import {
 import { letzteSpiele, neueEreigniswoche, zieheEreignis } from "./ereignisse.js";
 import { fehlerbericht } from "./schiri.js";
 import { spielanteile, uebeImSpiel, vergissAndere } from "./eingespieltheit.js";
-import { erhole, vergissTraining } from "./training.js";
-import { begrenze, waehle, zufall } from "./helfer.js";
+import { erhole, neueTrainingswoche } from "./training.js";
+import { kabinenzettel } from "./kabine.js";
+import { begrenze, waehle } from "./helfer.js";
 import { neueMarktwoche } from "./transfers.js";
 import { spielbericht } from "./spielbericht.js";
 import { bewerteLigaspiel, bewertePokal, istBlamage, sprichMitManager } from "./vorstand.js";
@@ -108,6 +109,9 @@ function versorge(S, i, europa) {
   return h ? behandle(h, c, europa) : [];
 }
 
+/** Wer sich bei jedem Manager gerade erst verletzt hat. Muss vor dem Heilen gefragt werden. */
+const frischVerletzte = (S) => new Map(S.hum.map((h) => [h.club, S.clubs[h.club].pl.filter((p) => p.nu)]));
+
 /** Zur Winterpause: Wer im Sommer aufhört. */
 function abschiede(c) {
   const wer = c.pl.filter((p) => p.age >= LETZTE_SAISON).map((p) => p.n);
@@ -153,6 +157,7 @@ export function schliesseSpieltagAb(S, day) {
   for (const m of day) merkeBesuch(S, m);
   const fehlten = fehlendeLieblinge(S);
   for (const h of S.hum) delete S.clubs[h.club].gruende;
+  const frisch = frischVerletzte(S);
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club)]));
   const gesund = new Map(S.clubs.map((c) => [c, heile(c)]));
   for (const c of S.clubs) for (const p of c.pl) verbucheKarten(p, "L");
@@ -165,17 +170,15 @@ export function schliesseSpieltagAb(S, day) {
         anteile = spielanteile(x),
         chef = x.hu && S.hum.find((q) => q.club === x.ci);
       for (const f in anteile) uebeImSpiel(c, f, anteile[f]);
-      vergissTraining(c);
       erhole(c, x.played, Math.sign(d));
       /* Nach der Erholung, damit der Einbruch bis zum nächsten Spiel anhält */
       const zurueck = begruesseRueckkehrer(gesund.get(c), chef && milderung(chef), versorgt.get(x.ci));
       zaehleTorflaute(x);
-      const geuebt = [...(chef?.geuebt || []), ...verarbeiteErlebnisse(x, d, m.g[1 - i])];
+      const geuebt = verarbeiteErlebnisse(x, d, m.g[1 - i]);
       if (!chef) pendleUebung(c);
       vergissAndere(c, anteile, chef ? verlernfaktor(chef) : 1);
       if (!chef) return;
       arbeite(chef, c);
-      delete chef.geuebt;
       const tb = tabellen[m.wb],
         h = chef,
         rk = tb.findIndex((q) => q.i === x.ci) + 1,
@@ -197,7 +200,8 @@ export function schliesseSpieltagAb(S, day) {
       if (rk === 1 && S.rd === SPIELTAGE - 1) stelleInSchrank(S, h, m.wb);
       bewerteLigaspiel(S, x.ci, d, zielErreicht, e);
       h.bericht = spielbericht(m, `${S.rd + 1}. Spieltag · ${i ? "Auswärtsspiel" : "Heimspiel"}`, i);
-      h.news = [schlagzeile(d, c, o, h), ...fehlerbericht(m, i), ...versorgt.get(x.ci), ...zurueck, ...geuebt, ...waehleLiebling(c, S.rd + 1)];
+      h.news = [schlagzeile(d, c, o, h), ...fehlerbericht(m, i), ...geuebt, ...waehleLiebling(c, S.rd + 1)];
+      h.kabine = kabinenzettel(frisch.get(x.ci), gesund.get(c), [...versorgt.get(x.ci), ...zurueck]);
       h.fehler = m.fehler?.length ? (m.fehler.at(-1)[2] === i ? "opfer" : "nutzen") : null;
       const panne = macke(S, h);
       if (panne) h.news.push(panne);
@@ -210,6 +214,7 @@ export function schliesseSpieltagAb(S, day) {
   );
   S.rd++;
   S.turn = 0;
+  neueTrainingswoche(S);
   /* Vor dem Saisonabschluss kommen noch die Endspiele */
   S.phase = S.rd >= SPIELTAGE && !offeneEndspiele(S).length ? "end" : "result";
   if (S.rd >= SPIELTAGE) loseAufsteiger(S);
@@ -242,6 +247,9 @@ export function beginneWoche(S) {
 /** Nach dem letzten Spieltag: Endspiele ohne Manager laufen im Hintergrund, ihre Ergebnisse kommen gemeinsam
     auf eine Seite (`S.endspiele`). Danach geht es zum nächsten Endspiel eines Managers oder zum Abschluss. */
 function beginneFinalwoche(S) {
+  const davor = S.rd,
+    /* Tag 34 und 35 sind Mittwoch und Samstag derselben Woche, ebenso 36 und 37 */
+    woche = (tag) => Math.floor(tag / 2);
   const setzeTermin = (k) => (S.rd = pokaltermine(k, rundennummer(S, k), S.eu[k]).tage[0]);
   S.endspiele = endspieleOhneManager(S);
   for (const k of S.endspiele) {
@@ -251,8 +259,10 @@ function beginneFinalwoche(S) {
   const [naechstes] = offeneEndspiele(S);
   if (naechstes) {
     setzeTermin(naechstes);
+    if (woche(S.rd) !== woche(davor)) neueTrainingswoche(S);
     pruefeEuropawoche(S);
-    for (const h of S.hum) if (istDran(S, h)) zieheEreignis(S, h);
+    /* Neues klopft nur am Montag */
+    for (const h of S.hum) if (istDran(S, h) && !h.trainiert) zieheEreignis(S, h);
   }
   if (S.endspiele.length) S.phase = "finals";
   else nachDenEndspielen(S);
@@ -267,6 +277,7 @@ function nachDenEndspielen(S) {
     planeGegner(S);
   } else {
     S.phase = "end";
+    neueTrainingswoche(S);
     spieleLandespokale(S, Infinity);
     S.rd = SPIELTAGE;
     S.turn = 0;
@@ -288,6 +299,7 @@ export function schliesseEuropawocheAb(S, d) {
     sieger = trageEuropaEin(S, d);
   spieleLandespokale(S);
   for (const x of d.flatMap((m) => m.s)) if (x.hu) delete x.c.gruende;
+  const frisch = frischVerletzte(S);
   const versorgt = new Map(S.hum.map((h) => [h.club, versorge(S, h.club, true)]));
   for (const m of d)
     for (const { c } of m.s) {
@@ -296,7 +308,6 @@ export function schliesseEuropawocheAb(S, d) {
     }
   for (const c of beteiligt) for (const p of c.pl) p.fit = begrenze(p.fit + 8, 30, 100);
   for (const x of d.flatMap((m) => m.s)) {
-    vergissTraining(x.c);
     if (x.tac) for (const [f, anteil] of Object.entries(spielanteile(x))) uebeImSpiel(x.c, f, anteil);
   }
   for (const m of d) {
@@ -320,8 +331,9 @@ export function schliesseEuropawocheAb(S, d) {
         b = [],
         /* Der Sieger muss der Kleinere sein. Im Finale zählt nur der Pokal. */
         sensation = w != null && !finale && istSensation(S, m.wb, m.s[w].ci, m.s[1 - w].ci) && sensationsbericht(S, m, w, h, w === i);
-      geuebt.unshift(...versorgt.get(x.ci), ...(h.geuebt || []));
-      delete h.geuebt;
+      h.kabine = kabinenzettel(frisch.get(x.ci), [], versorgt.get(x.ci));
+      /* Die Zeitung vom Montag ist durch, am Samstag steht dort der Pokal */
+      if (h.trainiert) h.trainiert.news = 0;
       if (m.pokal.neutral) b.push(["Anteil am Finale", 300, "pokal"]);
       else if (!i || national) {
         /* Im deutschen Pokal teilen sich beide Vereine die Einnahmen */

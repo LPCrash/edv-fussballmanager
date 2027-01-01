@@ -56,7 +56,7 @@ export function spielanteile({ zeit, tac }) {
   return summe ? Object.fromEntries(alle.map(([f, n]) => [f, n / summe])) : { [tac.f]: 1 };
 }
 
-export const uebeAnDerTafel = (c, f, kraft = 1) => lerne(c, f, LERNEN_TAFEL * kraft);
+export const uebeAnDerTafel = (c, f) => lerne(c, f, LERNEN_TAFEL);
 
 /** `anteile` siehe `spielanteile`. `faktor` unter 1: Ein Co-Trainer hält die anderen Systeme frisch. */
 export function vergissAndere(c, anteile, faktor = 1) {

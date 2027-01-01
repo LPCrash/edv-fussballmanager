@@ -4,11 +4,12 @@ import { POKALE } from "../datenbank/index.js";
 import { endspieleOhneManager, offeneAuslosungen, offeneEndspiele, pokaltermine, rundennummer, vorErsterAuslosung } from "../kern/europa.js";
 import { pokaldatum } from "../kern/kalender.js";
 import { SPIELTAGE } from "../kern/liga.js";
-import { alsMark, eingespieltzeile, fussleiste, listenname, sicher } from "../oberflaeche/bausteine.js";
+import { alsMark, eingespieltzeile, fussleiste, listenname, sicher, tendenz } from "../oberflaeche/bausteine.js";
+import { fitnessbericht } from "../kern/kabine.js";
 import { beginneWoche } from "../kern/woche.js";
 import { trophaee } from "../oberflaeche/trophaeen.js";
 import { WOCHEN, istWinter, naechsteVorbereitungswoche } from "../kern/vorbereitung.js";
-import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
+import { ordneTabellenseite, zeigeBereich, zustand } from "../oberflaeche/zustand.js";
 
 /** Wohin es nach dem letzten Spieltag oder einem Endspiel weitergeht. */
 function nachSaisonende(S) {
@@ -39,13 +40,12 @@ export function ansichtEndspiele() {
 function testbericht(h) {
   const e = h.testergebnis,
     schuetzen = e.tore.map(([min, n]) => `${sicher(n)} (${min}.)`).join(", "),
-    wert = (name, [vor, nach]) =>
-      `<p>${name}: ${vor} % → <span class="${nach < vor ? "r" : "g"}">${nach} %</span></p>`;
+    fit = fitnessbericht(e.fit);
   return `<div class="box"><h2>${sicher(zustand.spiel.clubs[h.club].n)}</h2>${
     e.g
       ? `<p>Testspiel gegen <span class="c">${sicher(e.gegner)}</span></p><p class="y" style="font-size:52px;line-height:1">${e.g.join(":")}</p>${schuetzen ? `<p>Tore: ${schuetzen}</p>` : ""}`
       : "<p>Kein Testspiel. Die Liegestühle waren gut besetzt.</p>"
-  }<div style="margin-top:10px">${eingespieltzeile(e.f, e.eing[1], e.eing[0])}${wert("Fitness im Schnitt", e.fit)}${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
+  }<div style="margin-top:10px">${eingespieltzeile(e.f, e.eing[1], e.eing[0])}<p>Fitness: ${fit.text}${fit.d ? ` ${tendenz(fit.d * 3)}` : ""}</p>${e.geld ? `<p>Einnahmen: <span class="g">${alsMark(e.geld)}</span></p>` : ""}${e.verletzt.length ? `<p class="r">Verletzt: ${e.verletzt.map(sicher).join(", ")}</p>` : ""}</div></div>`;
 }
 
 export function ansichtTestspiele() {
@@ -56,7 +56,7 @@ export function ansichtTestspiele() {
 
 function insBuero() {
   zustand.bereit = false;
-  zustand.reiter = "buero";
+  zeigeBereich("buero");
   ordneTabellenseite();
 }
 

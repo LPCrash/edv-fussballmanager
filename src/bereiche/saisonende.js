@@ -18,7 +18,7 @@ import { rueckblick } from "../kern/vorsaison.js";
 import { praesident } from "../kern/vorstand.js";
 import { fussleiste, sicher } from "../oberflaeche/bausteine.js";
 import { trophaee, trophaeenname } from "../oberflaeche/trophaeen.js";
-import { ordneTabellenseite, zustand } from "../oberflaeche/zustand.js";
+import { ordneTabellenseite, zustand, zeigeBereich } from "../oberflaeche/zustand.js";
 import { ansicht as tabelle } from "./tabelle.js";
 
 const seitenzahl = (S) => S.hum.length + 2;
@@ -140,7 +140,7 @@ export const aktionen = {
   season() {
     neueSaison(zustand.spiel);
     zustand.bereit = false;
-    zustand.reiter = "buero";
+    zeigeBereich("buero");
     ordneTabellenseite();
   },
 };

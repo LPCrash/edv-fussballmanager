@@ -14,6 +14,7 @@ import {
   mannschaftszeile,
   namensschild,
   raenge,
+  reiter,
   scoutbericht,
   systemwahl,
   sicher,
@@ -43,7 +44,7 @@ import { platzansage } from "../kern/dorfplatz.js";
 import { einlauf } from "../kern/finale.js";
 import { aktionen as ehrung, bild, endspiele, zeigeEhrung } from "./siegerehrung.js";
 import { platzbericht } from "./buero.js";
-import { liveansicht, platzpfeil, reiter } from "./tabelle.js";
+import { liveansicht, platzpfeil } from "./tabelle.js";
 import { beobachte, planeGegner, ratlos } from "../kern/beobachtung.js";
 import { naechstesDatum } from "../kern/kalender.js";
 import { SPIELTAGE, ligadaten, ligaVon } from "../kern/liga.js";

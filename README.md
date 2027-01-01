@@ -6,7 +6,7 @@ Du übernimmst einen Verein, stellst die Elf auf, hältst Vorstand und Kasse bei
 
 ## ▶ [Jetzt im Browser spielen](https://lpcrash.github.io/edv-fussballmanager/)
 
-Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.16.10** (Beta)
+Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuelle Version: **0.2.17** (Beta)
 
 | Start | Büro | Training | Team | Taktik | Trainerbank | Standards | Markt | Auslosung | Spieltag | Live-Tabelle | Stats | Noten | Tabelle | Finale | Feier | Schrank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Geheimes Talent:** Bis zu drei Sterne zeigen, was in einem Spieler steckt. Das ist nur eine Schätzung: Je heller die Sterne, desto besser kennt ihr ihn. Scout, Co-Trainer und Jugendleiter helfen dabei.
 - **Transfermarkt:** Erst mit dem Verein feilschen, dann mit dem Berater. Manager können auch untereinander handeln.
 - **Jugend:** Vor jeder Saison hoffen ein bis zwei Talente auf einen Profivertrag.
-- **Training:** Acht Trainings, darunter Standards und Zweikampf. Erst wird trainiert, dann aufgestellt. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
+- **Training:** Acht Trainings, darunter Standards und Zweikampf. Montags wird trainiert, am Spieltag aufgestellt. Je öfter ihr ein System spielt oder an der Taktiktafel übt, desto besser sitzt es.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
 - **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 224 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
@@ -37,7 +37,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 1. **Anfangen:** Zahl der Manager, Namen, Vereine und Farben wählen, dann „Anpfiff“. Wenige Sterne heißen kleiner Verein, aber auch bescheidenere Ziele.
 2. **Vorbereitung:** Vor der Saison hast du zwei Wochen für Training und Testspiele, in der Winterpause noch einmal.
-3. **Jede Woche:** Im Büro das Training wählen, unter „Geld“ die Kasse im Blick behalten, dann „Trainieren“. Danach siehst du unter „Team“, was es gebracht hat, und legst Elf und Taktik fest. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Dann „Zum Spieltag“. Bei mehreren Managern ist erst der Nächste dran.
+3. **Jede Woche:** Montags unter „Team“ das Training wählen, unter „Verein“ die Kasse im Blick behalten, dann „Woche starten“. Am Spieltag liest du im Büro, was Co-Trainer, Physio und Scout melden, legst unter „Team“ Elf und Taktik fest und gehst „Zum Spieltag“. In der Vorbereitung und in der Winterpause ist außerdem der „Markt“ offen. Bei mehreren Managern ist erst der Nächste dran.
 4. **Im Spiel:** Über „Trainerbank“ änderst du die Taktik und rufst aufs Feld, höchstens dreimal pro Spiel. „Schneller“ und „Abpfiff“ kürzen ab.
 5. **Im Amt bleiben:** Wie es um dich steht, liest du im Büro unter „Stimmung“. Bei „Vollstes Vertrauen“ kann dich der Präsident einbestellen, bei „Koffer gepackt“ kann die nächste Pleite die letzte sein, auch im Pokal. Wer aus der 3. Liga absteigt, ist seinen Job ebenfalls los.
 
@@ -57,7 +57,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 
 ## Spielstände
 
-Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät, auch mitten im Spiel. Es gibt drei Speicherplätze mit eigenem Namen, zum Beispiel einen für dich allein und einen für die Runde mit Freunden. Im Büro ganz unten führt „Spielstand wechseln“ zurück zur Auswahl. Wer die Browserdaten löscht, löscht auch die Saison.
+Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät, auch mitten im Spiel. Es gibt drei Speicherplätze mit eigenem Namen, zum Beispiel einen für dich allein und einen für die Runde mit Freunden. Im Büro unter „Manager“ führt „Spielstand wechseln“ zurück zur Auswahl. Wer die Browserdaten löscht, löscht auch die Saison.
 
 „Herunterladen“ sichert einen Spielstand als Datei, auch einen, den das Spiel nicht öffnen kann. Damit lässt sich eine Karriere auswerten oder ein Fehler melden. Zurück ins Spiel laden kann man die Datei noch nicht.
 
@@ -66,6 +66,20 @@ Das Spiel speichert von selbst, und zwar nur in deinem Browser auf diesem Gerät
 ## Versionen
 
 Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere Fassungen hießen auf dem Startbildschirm noch ohne sie: Aus 2.6 wurde 0.2.6.
+
+<a id="v0.2.17"></a>
+
+### 0.2.17 (1. Januar 2027)
+
+**Büro und Team umgebaut**
+
+- **Die Woche hat Tage:** Montags steht das Training fest, „Woche starten“ bringt dich zum Spieltag. Dort wartet wieder das ganze Büro mit frischen Berichten, dann geht es über die Aufstellung ins Spiel. In Pokalwochen gilt ein Training für Mittwoch und Samstag und wirkt in beiden Spielen voll
+- **Aus der Kabine:** Physio, Co-Trainer und Scout melden sich im Büro zu Wort, kurz und ohne Zahlen. Ausführlich wird es unter „Team“. Wer niemanden eingestellt hat, hört den Zeugwart
+- **Neue Reiter:** Büro mit „Diese Woche“, „Personal“ und „Manager“, Team mit „Training“, „Aufstellung“ und „Taktik“, Verein mit „Geld“ und „Stadion“. Ein Tipp auf den Kontostand führt zum Geld. Ein Punkt am Reiter zeigt, wo du etwas entscheiden kannst
+- **Stats mit vier Reitern:** „Spiele“, „Ligen“, „Pokale“ und „Ehre“. Ein Tipp auf den Namen in der Mitte öffnet die Liste aller Ligen oder Pokale, auch der ausländischen Landespokale
+- **Zeitung:** Steht am Spieltag kein neues Ergebnis an, gibt es eine Vorschau mit gewohnt geringem Nährwert
+
+Laufende Spielstände gehen weiter.
 
 <a id="v0.2.16.10"></a>
 

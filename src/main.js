@@ -1,11 +1,10 @@
 /* Start des Spiels: Klicks und Eingaben annehmen, erste Seite zeichnen */
 import { $, app } from "./oberflaeche/bausteine.js";
-import { aktionen as anzeige, haltSpielImBlick, zeichne } from "./oberflaeche/anzeige.js";
-import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zustand } from "./oberflaeche/zustand.js";
+import { BEREICHE, aktionen as anzeige, haltSpielImBlick, zeichne } from "./oberflaeche/anzeige.js";
+import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zeigeBereich, zustand } from "./oberflaeche/zustand.js";
 import { aktualisiereSpielstand } from "./kern/liga.js";
 import { aktionen as auslosung } from "./bereiche/auslosung.js";
 import { aktionen as buero, passeZeitungskopfAn } from "./bereiche/buero.js";
-import { aktionen as geld } from "./bereiche/geld.js";
 import { aktionen as markt } from "./bereiche/markt.js";
 import { aktionen as saison } from "./bereiche/saison.js";
 import { aktionen as saisonende } from "./bereiche/saisonende.js";
@@ -14,9 +13,10 @@ import { aktionen as standards } from "./oberflaeche/standards.js";
 import { aktionen as start, chefzeile } from "./bereiche/start.js";
 import { aktionen as tabelle } from "./bereiche/tabelle.js";
 import { aktionen as team } from "./bereiche/team.js";
+import { aktionen as verein } from "./bereiche/verein.js";
 
 /** Jeder Knopf trägt data-a="name" und ruft damit die gleichnamige Aktion auf. */
-const AKTIONEN = { ...anzeige, ...start, ...auslosung, ...buero, ...team, ...standards, ...geld, ...markt, ...tabelle, ...spieltag, ...saison, ...saisonende };
+const AKTIONEN = { ...anzeige, ...start, ...auslosung, ...buero, ...team, ...standards, ...verein, ...markt, ...tabelle, ...spieltag, ...saison, ...saisonende };
 
 /** Nach diesen Aktionen bleibt die Seite an ihrer Scrollposition. */
 const OHNE_SPRUNG = [
@@ -59,6 +59,7 @@ const OHNE_SPRUNG = [
   "runde",
   "posten",
   "laune",
+  "befinden",
   "einstellen",
   "entlassen",
   "test",
@@ -157,6 +158,7 @@ hot?.snapshot?.(() => ({
   S: fuerSpeicher(),
   setup: zustand.einrichtung,
   tab: zustand.reiter,
+  teil: zustand.unterreiter,
   ready: zustand.partie ? false : zustand.bereit,
 }));
 const starte = (d) => {
@@ -164,7 +166,7 @@ const starte = (d) => {
     Object.assign(zustand.einrichtung, d.setup);
     setzeSpiel(aktualisiereSpielstand(d.S) || null);
     zustand.platz = d.platz || 0;
-    zustand.reiter = d.tab || "buero";
+    zeigeBereich(BEREICHE[d.tab] ? d.tab : "buero", d.teil);
     zustand.bereit = !!d.ready;
   }
   zeichne();
