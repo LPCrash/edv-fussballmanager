@@ -71,14 +71,32 @@ test("Einstellen, bezahlen, entlassen; niemand arbeitet für zwei Manager", () =
   assert.ok(bewerber(S, "co").includes(p));
 });
 
+test("Jeder Scout irrt sich mal, ein guter seltener", () => {
+  const S = spiel(0),
+    h = S.hum[0];
+  bereiteVor(S);
+  const daneben = ["schlapphut", "fernrohr", "lupe"].map((scout) => {
+    h.mit = { scout };
+    let n = 0;
+    for (let i = 0; i < 1000; i++) {
+      h.geg.r = i / 1000;
+      if (bericht(S, h).kennung === h.geg.irrtum.s) n++;
+    }
+    return n / 1000;
+  });
+  assert.deepEqual(daneben, [0.35, 0.2, 0.08]);
+});
+
 test("Der Scoutbericht stimmt, und die passende Taktik macht stärker", () => {
   const S = spiel(0),
     h = S.hum[0];
   bereiteVor(S);
   assert.equal(bericht(S, h), null, "Ohne Scout kein Bericht");
   h.mit = { scout: "lupe" };
+  h.geg.r = 0.5;
   const b = bericht(S, h);
-  assert.deepEqual([b.kennung, b.sw], [h.geg.meld.s, h.geg.meld.sw], "Drei Sterne irren sich nie");
+  assert.deepEqual([b.kennung, b.sw], [h.geg.meld.s, h.geg.meld.sw]);
+  assert.ok(!("rat" in b.schwach), "Was hilft, findet der Manager selbst heraus");
   const vorher = JSON.stringify(h.geg);
   planeGegner(S);
   assert.equal(JSON.stringify(h.geg), vorher, "Der Plan steht für die ganze Woche fest");

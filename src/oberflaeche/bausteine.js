@@ -378,7 +378,7 @@ export const taktikwahl = (t) =>
 export function scoutbericht(h) {
   const b = bericht(zustand.spiel, h);
   return b
-    ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>`
+    ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text}</p>`
     : "";
 }
 

@@ -29,7 +29,7 @@ const PHYSIO_FRISCH = [0, 0.05, 0.1, 0.2],
 const JUGEND_TALENT = [0, 0.05, 0.08, 0.12],
   JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
 /** Wie oft der Scout nicht danebenliegt. Ob der Gegner dann auch so spielt, weiß selbst der beste nicht. */
-const SCOUT_TREFFER = [0, 0.7, 0.85, 1];
+const SCOUT_TREFFER = [0, 0.65, 0.8, 0.92];
 /** Chance pro Woche und Mitarbeiter, dass eine Macke zuschlägt. Höchstens eine pro Woche. */
 const MACKE = 0.08;
 const ABFINDUNG_WOCHEN = 2;

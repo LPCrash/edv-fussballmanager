@@ -1,7 +1,6 @@
 {
   "fluegel": {
     "text": "Auf den Außenbahnen ist so viel Platz, da könnte man zelten.",
-    "rat": "4-3-3 oder 3-4-3",
     "systeme": [
       "4-3-3",
       "3-4-3"
@@ -9,7 +8,6 @@
   },
   "mitte": {
     "text": "Das Mittelfeld ist löchrig wie ein altes Tornetz.",
-    "rat": "3-5-2 oder 4-5-1",
     "systeme": [
       "3-5-2",
       "4-5-1"
@@ -17,7 +15,6 @@
   },
   "spitzen": {
     "text": "Vorne läuft alles über zwei Stürmer, die ungern Gesellschaft haben.",
-    "rat": "5-3-2 oder 5-4-1",
     "systeme": [
       "5-3-2",
       "5-4-1"
@@ -25,7 +22,6 @@
   },
   "abwehr": {
     "text": "Die Abwehr dreht sich so schnell wie ein Kreuzfahrtschiff.",
-    "rat": "Ausrichtung „Pressing“ oder „Alle vor“",
     "aus": [
       1,
       2
@@ -33,21 +29,18 @@
   },
   "konter": {
     "text": "Alle rennen nach vorn, zurück geht keiner gern.",
-    "rat": "Ausrichtung „Mauern“",
     "aus": [
       -1
     ]
   },
   "zart": {
     "text": "Die Mannschaft ist zart besaitet und trägt gern saubere Hosen.",
-    "rat": "Einsatz „Eisenhart“",
     "ein": [
       1
     ]
   },
   "nerven": {
-    "text": "Ohne Gegenwehr werden sie leichtsinnig und schimpfen nur mit dem Schiri.",
-    "rat": "Einsatz „Brav“ oder „Abgezockt“",
+    "text": "Die regen sich über alles auf, notfalls über das Wetter.",
     "ein": [
       -1,
       2

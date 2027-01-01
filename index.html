@@ -2254,8 +2254,8 @@ button.breit {
       spitzen: ["Vorn hängt alles an zwei Stürmern, die ungern Gesellschaft haben.", "Ohne ihre beiden Spitzen schießen die kein Tor."],
       abwehr: ["Die Abwehr dreht sich wie ein Kreuzfahrtschiff.", "Hinten werden sie nervös, sobald jemand schnell läuft."],
       konter: ["Alle rennen nach vorn, zurück geht keiner gern.", "Nach vorn ein Orkan, nach hinten ein Spaziergang."],
-      zart: ["Die tragen gern saubere Hosen.", "Ein Rempler, und die suchen den Schiri."],
-      nerven: ["Ohne Gegenwehr werden die leichtsinnig.", "Lässt man sie in Ruhe, ärgern sie sich am liebsten selbst."]
+      zart: ["Die tragen gern saubere Hosen.", "Nach dem Abpfiff wird dort erst mal geföhnt."],
+      nerven: ["Bei denen kocht der Kessel schon bei der Platzwahl.", "Die streiten sich sogar beim Aufwärmen."]
     },
     vorschau: {
       liga: {
@@ -5973,7 +5973,7 @@ button.breit {
       },
       scout: {
         name: "Scout",
-        nutzen: "Beobachtet, was der nächste Gegner meistens spielt und wo er schwach ist. Am Spieltag kann der es sich anders überlegen. Schätzt am Markt das Talent fremder Spieler. Je mehr Sterne, desto seltener falsch."
+        nutzen: "Beobachtet, was der nächste Gegner meistens spielt und wo er schwach ist. Was dagegen hilft, musst du selbst herausfinden. Am Spieltag kann der es sich anders überlegen. Schätzt am Markt das Talent fremder Spieler. Je mehr Sterne, desto seltener falsch."
       }
     },
     rueckkehr: {
@@ -6527,7 +6527,6 @@ button.breit {
   var schwachstellen_default = {
     fluegel: {
       text: "Auf den Außenbahnen ist so viel Platz, da könnte man zelten.",
-      rat: "4-3-3 oder 3-4-3",
       systeme: [
         "4-3-3",
         "3-4-3"
@@ -6535,7 +6534,6 @@ button.breit {
     },
     mitte: {
       text: "Das Mittelfeld ist löchrig wie ein altes Tornetz.",
-      rat: "3-5-2 oder 4-5-1",
       systeme: [
         "3-5-2",
         "4-5-1"
@@ -6543,7 +6541,6 @@ button.breit {
     },
     spitzen: {
       text: "Vorne läuft alles über zwei Stürmer, die ungern Gesellschaft haben.",
-      rat: "5-3-2 oder 5-4-1",
       systeme: [
         "5-3-2",
         "5-4-1"
@@ -6551,7 +6548,6 @@ button.breit {
     },
     abwehr: {
       text: "Die Abwehr dreht sich so schnell wie ein Kreuzfahrtschiff.",
-      rat: "Ausrichtung „Pressing“ oder „Alle vor“",
       aus: [
         1,
         2
@@ -6559,21 +6555,18 @@ button.breit {
     },
     konter: {
       text: "Alle rennen nach vorn, zurück geht keiner gern.",
-      rat: "Ausrichtung „Mauern“",
       aus: [
         -1
       ]
     },
     zart: {
       text: "Die Mannschaft ist zart besaitet und trägt gern saubere Hosen.",
-      rat: "Einsatz „Eisenhart“",
       ein: [
         1
       ]
     },
     nerven: {
-      text: "Ohne Gegenwehr werden sie leichtsinnig und schimpfen nur mit dem Schiri.",
-      rat: "Einsatz „Brav“ oder „Abgezockt“",
+      text: "Die regen sich über alles auf, notfalls über das Wetter.",
       ein: [
         -1,
         2
@@ -14297,7 +14290,7 @@ button.breit {
   var PHYSIO_MILDERT = [0, 0.15, 0.25, 0.35];
   var JUGEND_TALENT = [0, 0.05, 0.08, 0.12];
   var JUGEND_NACHWUCHS = [0, 0.3, 0.6, 0.9];
-  var SCOUT_TREFFER = [0, 0.7, 0.85, 1];
+  var SCOUT_TREFFER = [0, 0.65, 0.8, 0.92];
   var MACKE = 0.08;
   var ABFINDUNG_WOCHEN = 2;
   var ANGEBOTE2 = 3;
@@ -19452,7 +19445,7 @@ button.breit {
   ])}${erklaerung(EINSATZ2[t.ein])}</div>`;
   function scoutbericht(h) {
     const b = bericht(zustand.spiel, h);
-    return b ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text} <span class="y">Dagegen hilft: ${b.schwach.rat}.</span></p>` : "";
+    return b ? `<p class="c">Scout: Gegner spielt meistens <span style="white-space:nowrap">${b.system}</span>${b.sw ? ` ${beschreibeTaktik(b)}` : ""}.</p><p>${b.schwach.text}</p>` : "";
   }
   function ergebnisliste(zeilen, eigene2) {
     const marke = markierer(eigene2), liga3 = (i2) => {
@@ -21468,7 +21461,7 @@ __(_)______(_)___(_)_(_)__
       fflate: "^0.8.4",
       "playwright-core": "^1.63.0"
     },
-    version: "0.2.17"
+    version: "0.2.17.1"
   };
 
   // src/version.js

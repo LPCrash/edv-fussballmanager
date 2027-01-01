@@ -177,7 +177,7 @@ export function physioBericht(S, h) {
 
 /* ---------- Scout und Zeitung ---------- */
 
-/** System und Schwachstelle des nächsten Gegners: { wer, text }, null ohne Scout. Der Rat steht unter „Taktik“. */
+/** System und Schwachstelle des nächsten Gegners: { wer, text }, null ohne Scout. */
 export function scoutKurz(S, h) {
   const b = bericht(S, h);
   return (
