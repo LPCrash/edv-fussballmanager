@@ -52,7 +52,7 @@
       "{n} waren die Besten. Ich habe trotzdem gemeckert."
     ],
     "training": {
-      "ball": ["Der Ball war heute fast immer rund.", "Viel Ballgefühl, nur die Scheibe vom Vereinsheim war im Weg."],
+      "ball": ["Der Ball war fast immer rund.", "Viel Ballgefühl, nur die Scheibe vom Vereinsheim war im Weg."],
       "taktik": ["Die Magnete haften jetzt, die Laufwege hoffentlich auch.", "Alle haben genickt. Verstanden haben es bestimmt auch ein paar."],
       "schuss": ["Die Netze sind hin, das werte ich als gutes Zeichen.", "Beim Torschuss wurden nur wenige Spaziergänger getroffen."],
       "standard": ["Die Ecken kommen jetzt sogar auf der richtigen Seite an.", "Beim Freistoß steht die Mauer, notfalls aus Hütchen."],
@@ -79,7 +79,7 @@
   "physio": {
     "neu": {
       "kurz": [
-        "{n} hat sich wehgetan. Halb so wild, aber das nächste Ligaspiel ist gestrichen.",
+        "{n} hat sich wehgetan. Halb so wild, aber fürs Ligaspiel reicht es nicht.",
         "{n} kühlt mit Tiefkühlerbsen. Das wird schnell wieder."
       ],
       "mittel": [

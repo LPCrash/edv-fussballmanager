@@ -1,9 +1,10 @@
 /* Prüft den Ablauf der Woche: montags trainieren, am Spieltag aufstellen, dazu die Berichte und die Reiter */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BERICHTE, MITARBEITER } from "../src/datenbank/index.js";
+import { BERICHTE, EREIGNISSE, MITARBEITER } from "../src/datenbank/index.js";
 import { planeGegner } from "../src/kern/beobachtung.js";
-import { hatMontag, spieleDurch, starteEuropa } from "../src/kern/europa.js";
+import { ereignistexte } from "../src/kern/ereignisse.js";
+import { hatMontag, istImPokal, spieleDurch, starteEuropa } from "../src/kern/europa.js";
 import { physioBericht, physioKurz, scoutKurz, trainingKurz, trainingsbericht, zeitung } from "../src/kern/kabine.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
 import { spieleMinute, starteSpieltag } from "../src/kern/spielberechnung.js";
@@ -252,6 +253,23 @@ test("Nach dem Spiel sagt der Co-Trainer, ob der Plan gesessen hat, vor dem näc
   anna.kabine.plan = "nein";
   anna.trainiert.news = 0;
   assert.ok(BERICHTE.co.plan.nein.some((t) => trainingKurz(S, anna).text.startsWith(t)));
+});
+
+test("Am Spieltag heißt es „heute“, im Büro und wenn es klopft", () => {
+  const S = spiel("Anna"),
+    [h] = S.hum,
+    i = EREIGNISSE.findIndex((e) => e.text.includes("am Samstag") && !e.wenn);
+  planeGegner(S);
+  h.ev = { i, n: {} };
+  assert.match(bild(), /<h2>Nächstes Spiel</);
+  assert.match(ereignistexte(S, h).text, /am Samstag/);
+  trainiereJetzt(S, h);
+  assert.match(bild(), /<h2>Heutiges Spiel</);
+  assert.match(ereignistexte(S, h).text, /braucht heute/);
+  /* Am Pokalmittwoch liegt der Samstag noch vor uns */
+  pokalwoche(S, h.club);
+  assert.ok(istImPokal(S, h.club));
+  assert.match(ereignistexte(S, h).text, /am Samstag/);
 });
 
 test("Berichte nennen keine Zahlen, nur Spielsysteme, und kommen ohne Mitarbeiter vom Zeugwart", () => {

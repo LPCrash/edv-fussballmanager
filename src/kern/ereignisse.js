@@ -4,7 +4,7 @@ import { EREIGNISSE, FORMATIONEN } from "../datenbank/index.js";
 import { beschreibeTaktik } from "./spielweise.js";
 import { irgendeinSchiri, schiriname } from "./schiri.js";
 import { buche } from "./finanzen.js";
-import { istFinalwoche, naechstesKonto } from "./europa.js";
+import { istFinalwoche, istImPokal, naechstesKonto } from "./europa.js";
 import { sperre } from "./karten.js";
 import { begrenze, waehle, zufall, zufallszahl } from "./helfer.js";
 import { SPIELTAGE, ligadaten, ligaVon, tabellenplatz } from "./liga.js";
@@ -245,6 +245,10 @@ const fuelle = (S, h, text, n, wirkung) =>
     k === "geld" ? `${Math.abs(betrag(S, h, wirkung?.geld))} T` : (n[k] ?? "?"),
   );
 
+/** Ereignisse reden vom Ligaspiel „am Samstag“. Bleiben sie bis dahin liegen, heißt es „heute“. */
+const wannGenau = (S, h, text) =>
+  h.trainiert && !istImPokal(S, h.club) ? text.replaceAll("Am Samstag", "Heute").replaceAll("am Samstag", "heute") : text;
+
 /** Alles, was das Büro vom laufenden Ereignis zeigt. `ergebnis` fehlt, solange niemand geantwortet hat. */
 export function ereignistexte(S, h) {
   const { i, p, n, done, aus } = h.ev,
@@ -255,12 +259,12 @@ export function ereignistexte(S, h) {
     a = done && e.antworten[done - 1],
     fall = a?.faelle?.[aus ?? 0];
   return {
-    text: fuelle(S, h, e.text, namen),
+    text: wannGenau(S, h, fuelle(S, h, e.text, namen)),
     antworten: e.antworten.map((x) => ({
       knopf: fuelle(S, h, x.knopf, namen),
       geld: betrag(S, h, x.wirkung.geld),
     })),
-    ergebnis: a ? fuelle(S, h, fall?.ergebnis ?? a.ergebnis, namen, fall?.wirkung) : null,
+    ergebnis: a ? wannGenau(S, h, fuelle(S, h, fall?.ergebnis ?? a.ergebnis, namen, fall?.wirkung)) : null,
   };
 }
 

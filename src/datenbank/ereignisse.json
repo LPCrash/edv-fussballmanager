@@ -386,7 +386,7 @@
 {"wenn":{"spieler":{"ab":32}},"text":"{p} hat zum Training ein Sitzkissen mitgebracht. „In meinem Alter, Trainer …“ Er ist {alter}.","antworten":[
 {"knopf":"Schonprogramm","wirkung":{"p":{"fit":9},"form":-0.2},"ergebnis":"{p} trainiert jetzt im Liegen. Die Jüngeren gucken neidisch."},
 {"knopf":"Die Jungen lernen von dir","wirkung":{"form":0.3,"p":{"fit":-6}},"ergebnis":"{p} erzählt von früher. Beim dritten Mal hört keiner mehr zu, aber alle laufen schneller weg."}]},
-{"wenn":{"spieler":{"bis":21}},"text":"{p} schreibt morgen Mathe und bittet um einen freien Tag.","antworten":[
+{"wenn":{"spieler":{"bis":21}},"text":"{p} muss für eine Mathearbeit lernen und bittet um einen freien Tag.","antworten":[
 {"knopf":"Schule geht vor","wirkung":{"board":3,"p":{"form":1.5,"fit":-3}},"ergebnis":"Eine Zwei minus! {p} rechnet dir jetzt die Tordifferenz aus."},
 {"knopf":"Extraschicht am Ball","wirkung":{"p":{"s":0.1,"form":-1.5}},"ergebnis":"{p} schießt jetzt schärfer. Die Mutter auch, am Telefon."}]},
 {"wenn":{"spieler":{"bis":22}},"text":"Talent {p} hat vom ersten Gehalt einen Sportwagen gekauft. Er passt nicht durch das Stadiontor.","antworten":[

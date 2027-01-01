@@ -252,7 +252,7 @@ const wegweiser = (ziel, text) => `<button data-a="tab" data-v="${ziel}" class="
 const stimme = (titel, { wer, text }) =>
   `<p class="stimme"><span class="c">${sicher(wer)}${titel ? `, ${titel}` : ""}:</span> „${sicher(text)}“</p>`;
 
-/** Das nächste Spiel mit dem kurzen Bericht des Scouts, in der Vorbereitung das Testspiel. */
+/** Das nächste Spiel, am Spieltag das heutige, mit dem kurzen Bericht des Scouts, in der Vorbereitung das Testspiel. */
 function spielkasten(h) {
   const S = zustand.spiel;
   if (S.vorb) {
@@ -260,7 +260,7 @@ function spielkasten(h) {
     return `<div class="box"><h2>Testspiel der Woche</h2><p>${gegner ? `Gegen <span class="c">${sicher(gegner)}</span>, ${TESTSPIELE.arten[h.test.wahl].name}` : "Keines, die Beine liegen hoch"}.</p>${wegweiser("team/training", "Gegner ändern")}</div>`;
   }
   const scout = scoutKurz(S, h);
-  return `<div class="box"><h2>Nächstes Spiel</h2>${naechstesSpiel()}${scout ? stimme("Scout", scout) + wegweiser("team/taktik", "Mehr unter „Taktik“") : ""}</div>`;
+  return `<div class="box"><h2>${h.trainiert ? "Heutiges Spiel" : "Nächstes Spiel"}</h2>${naechstesSpiel()}${scout ? stimme("Scout", scout) + wegweiser("team/taktik", "Mehr unter „Taktik“") : ""}</div>`;
 }
 
 /** „Aus der Kabine“: Physio und Co-Trainer. Vor dem Training steht das Training der Woche dabei. */

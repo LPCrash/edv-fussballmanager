@@ -2212,7 +2212,7 @@ button.breit {
         "{n} waren die Besten. Ich habe trotzdem gemeckert."
       ],
       training: {
-        ball: ["Der Ball war heute fast immer rund.", "Viel Ballgefühl, nur die Scheibe vom Vereinsheim war im Weg."],
+        ball: ["Der Ball war fast immer rund.", "Viel Ballgefühl, nur die Scheibe vom Vereinsheim war im Weg."],
         taktik: ["Die Magnete haften jetzt, die Laufwege hoffentlich auch.", "Alle haben genickt. Verstanden haben es bestimmt auch ein paar."],
         schuss: ["Die Netze sind hin, das werte ich als gutes Zeichen.", "Beim Torschuss wurden nur wenige Spaziergänger getroffen."],
         standard: ["Die Ecken kommen jetzt sogar auf der richtigen Seite an.", "Beim Freistoß steht die Mauer, notfalls aus Hütchen."],
@@ -2239,7 +2239,7 @@ button.breit {
     physio: {
       neu: {
         kurz: [
-          "{n} hat sich wehgetan. Halb so wild, aber das nächste Ligaspiel ist gestrichen.",
+          "{n} hat sich wehgetan. Halb so wild, aber fürs Ligaspiel reicht es nicht.",
           "{n} kühlt mit Tiefkühlerbsen. Das wird schnell wieder."
         ],
         mittel: [
@@ -3427,7 +3427,7 @@ button.breit {
       { knopf: "Schonprogramm", wirkung: { p: { fit: 9 }, form: -0.2 }, ergebnis: "{p} trainiert jetzt im Liegen. Die Jüngeren gucken neidisch." },
       { knopf: "Die Jungen lernen von dir", wirkung: { form: 0.3, p: { fit: -6 } }, ergebnis: "{p} erzählt von früher. Beim dritten Mal hört keiner mehr zu, aber alle laufen schneller weg." }
     ] },
-    { wenn: { spieler: { bis: 21 } }, text: "{p} schreibt morgen Mathe und bittet um einen freien Tag.", antworten: [
+    { wenn: { spieler: { bis: 21 } }, text: "{p} muss für eine Mathearbeit lernen und bittet um einen freien Tag.", antworten: [
       { knopf: "Schule geht vor", wirkung: { board: 3, p: { form: 1.5, fit: -3 } }, ergebnis: "Eine Zwei minus! {p} rechnet dir jetzt die Tordifferenz aus." },
       { knopf: "Extraschicht am Ball", wirkung: { p: { s: 0.1, form: -1.5 } }, ergebnis: "{p} schießt jetzt schärfer. Die Mutter auch, am Telefon." }
     ] },
@@ -16826,15 +16826,16 @@ button.breit {
     /{(\w+)}/g,
     (_, k) => k === "geld" ? `${Math.abs(betrag(S, h, wirkung2?.geld))} T` : n[k] ?? "?"
   );
+  var wannGenau = (S, h, text) => h.trainiert && !istImPokal(S, h.club) ? text.replaceAll("Am Samstag", "Heute").replaceAll("am Samstag", "heute") : text;
   function ereignistexte(S, h) {
     const { i: i2, p, n, done, aus } = h.ev, e = ereignisse_default[i2], c = S.clubs[h.club], namen2 = n || { p: (spielerVon(c, p) || c.pl[0]).n }, a = done && e.antworten[done - 1], fall = a?.faelle?.[aus ?? 0];
     return {
-      text: fuelle2(S, h, e.text, namen2),
+      text: wannGenau(S, h, fuelle2(S, h, e.text, namen2)),
       antworten: e.antworten.map((x2) => ({
         knopf: fuelle2(S, h, x2.knopf, namen2),
         geld: betrag(S, h, x2.wirkung.geld)
       })),
-      ergebnis: a ? fuelle2(S, h, fall?.ergebnis ?? a.ergebnis, namen2, fall?.wirkung) : null
+      ergebnis: a ? wannGenau(S, h, fuelle2(S, h, fall?.ergebnis ?? a.ergebnis, namen2, fall?.wirkung)) : null
     };
   }
   var REST = 5;
@@ -20104,7 +20105,7 @@ __(_)______(_)___(_)_(_)__
       return `<div class="box"><h2>Testspiel der Woche</h2><p>${gegner ? `Gegen <span class="c">${sicher(gegner)}</span>, ${testspiele_default.arten[h.test.wahl].name}` : "Keines, die Beine liegen hoch"}.</p>${wegweiser("team/training", "Gegner ändern")}</div>`;
     }
     const scout = scoutKurz(S, h);
-    return `<div class="box"><h2>Nächstes Spiel</h2>${naechstesSpiel()}${scout ? stimme("Scout", scout) + wegweiser("team/taktik", "Mehr unter „Taktik“") : ""}</div>`;
+    return `<div class="box"><h2>${h.trainiert ? "Heutiges Spiel" : "Nächstes Spiel"}</h2>${naechstesSpiel()}${scout ? stimme("Scout", scout) + wegweiser("team/taktik", "Mehr unter „Taktik“") : ""}</div>`;
   }
   function kabine(h, c) {
     const S = zustand.spiel, physio = physioKurz(S, h), co = trainingKurz(S, h), allein = h.trainiert && !mitarbeiterAuf(h, "physio") && !mitarbeiterAuf(h, "co"), stimmen = allein ? stimme("", { wer: co.wer, text: `${co.text} ${physio.text}` }) : stimme(mitarbeiterAuf(h, "physio") ? "Physio" : "", physio) + (co ? stimme(mitarbeiterAuf(h, "co") ? "Co-Trainer" : "", co) : "");
@@ -21503,7 +21504,7 @@ __(_)______(_)___(_)_(_)__
       fflate: "^0.8.4",
       "playwright-core": "^1.63.0"
     },
-    version: "0.2.17.1"
+    version: "0.2.17.2"
   };
 
   // src/version.js
