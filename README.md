@@ -77,7 +77,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 - **Jeder Spieler kann etwas anderes:** Hinter der Stärke stecken jetzt eigene Werte, vom Abschluss bis zur Athletik. Tippt einen Spieler an, dann sagt der Co-Trainer oder der Scout, was er von ihm hält. Zahlen gibt es keine, und je weniger Sterne, desto öfter liegt er daneben
 - **Fremde Positionen:** Dort zählt, was einer wirklich kann. Im Schnitt ist es so teuer wie bisher, aber nicht bei jedem
-- **Training bleibt hängen:** Junge Talente lernen schnell, wer spielt noch schneller, und ab 30 werden die Beine schwer
+- **Training bleibt hängen:** Junge Talente lernen schnell und reifen bis 27 nach, wer spielt noch schneller, und ab 30 werden die Beine schwer
 - **Locker, normal oder hart:** Hart bringt mehr und kostet Kraft, in Pokalwochen erst recht. Wer immer dasselbe trainiert, langweilt alle
 - **Mehr Fragezeichen:** Training, Einzeltraining und Trainingslager haben jetzt je eine eigene Erklärung, auch dazu, was die Werte bedeuten
 - **Einzeltraining:** Bis zu zwei Spieler üben auf dem Nebenplatz extra. Die Liste zeigt Alter, Talent, Stärke, Fitness und was der Co-Trainer für ihre Stärken und Schwächen hält

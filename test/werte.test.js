@@ -67,6 +67,10 @@ test("Junge Talente lernen schneller, Ältere kaum, und Gelerntes bleibt", () =>
   assert.ok(lernt(19, 5) > 2 * lernt(19, 1));
   assert.ok(lernt(19, 3) > lernt(27, 3));
   assert.ok(lernt(33, 3) > 0);
+  /* Kein Knick mit 24: Ein Supertalent wird Jahr für Jahr langsamer, ab 28 zählt Talent nicht mehr */
+  const jahre = [23, 24, 25, 26, 27, 28].map((age) => lernt(age, 5));
+  for (let i = 1; i < jahre.length; i++) assert.ok(jahre[i] < jahre[i - 1] && jahre[i] > 0.6 * jahre[i - 1], jahre.join());
+  assert.ok(Math.abs(lernt(28, 5) - lernt(28, 1)) < 0.03);
 });
 
 test("Ab der dritten Woche wird dasselbe Training langweilig, Erholung nie", () => {

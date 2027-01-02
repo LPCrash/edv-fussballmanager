@@ -1,11 +1,12 @@
 /* Lernen im Training: Welche Werte ein Training verbessert, wie schnell es geht und was Intensität, Eintönigkeit und
    Einzeltraining daran ändern. Was hier gelernt wird, bleibt. Die Werte stehen in werte.js. */
 import { TRAINING } from "../datenbank/index.js";
+import { lernanteil } from "./talent.js";
 import { aendereWert, aendereWerte, neigung, staehle, wertnamen } from "./werte.js";
 
-/** Punkte je Woche auf den geübten Wert: unter 24 je nach Talent, danach langsam. */
+/** Punkte je Woche auf den geübten Wert: bis 23 je nach Talent, dann gleitend bis 28 zum festen Tempo. */
 const TEMPO = [0.012, 0.018, 0.026, 0.034, 0.046],
-  TEMPO_AB_24 = 0.015,
+  TEMPO_REIF = 0.015,
   TEMPO_AB_30 = 0.012;
 /** Wer nie spielt, lernt nur so viel davon, und so viel kommt mit regelmäßigen Einsätzen dazu. */
 const OHNE_EINSATZ = 0.7,
@@ -36,8 +37,11 @@ const ZERRUNG = 0.004;
 const EINTOENIG = [0.65, 0.45, 0.3];
 export const EINTOENIG_AB = 3;
 
-const tempo = (p) =>
-  (p.age < 24 ? TEMPO[(p.tal || 3) - 1] : p.age < 30 ? TEMPO_AB_24 : TEMPO_AB_30) * (OHNE_EINSATZ + MIT_EINSATZ * (p.rh ?? 0.5));
+const grundtempo = (p) => {
+  const jung = lernanteil(p);
+  return jung * TEMPO[(p.tal || 3) - 1] + (1 - jung) * (p.age < 30 ? TEMPO_REIF : TEMPO_AB_30);
+};
+const tempo = (p) => grundtempo(p) * (OHNE_EINSATZ + MIT_EINSATZ * (p.rh ?? 0.5));
 
 const uebeWert = (p, k, kraft) => aendereWert(p, k, (tempo(p) * kraft) / (1 + Math.max(0, neigung(p, k) - EINSEITIG_AB)));
 
@@ -88,7 +92,7 @@ export function lerneImTraining(c, t, kraft) {
 
 /** Computervereine: nur die Jungen, von allem etwas. Im Sommer pendelt sich ihr Kader ohnehin ein. */
 export function lerneNebenbei(c) {
-  for (const p of c.pl) if (p.age < 24 && !p.inj) aendereWerte(p, tempo(p) * COMPUTER);
+  for (const p of c.pl) if (lernanteil(p) && !p.inj) aendereWerte(p, tempo(p) * COMPUTER * lernanteil(p));
 }
 
 /** Ein Lehrgang, zum Beispiel im Trainingslager: Alle lernen `kraft` Wochen von allem etwas oder nur den Wert `k`. */

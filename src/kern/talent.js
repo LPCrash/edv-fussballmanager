@@ -18,9 +18,14 @@ const STREUUNG = 2;
     siehe `kenntnis` in `mitarbeiter.js`). Ganz sicher ist sich nie jemand. */
 const IRRTUM = [2.6, 1.6, 1.1, 0.7, 0.55];
 
-/** Was ein Spieler unter 24 im Sommer dazulernt. */
+/** So viel zählt das Talent beim Lernen noch: bis 23 ganz, dann jedes Jahr ein Fünftel weniger, ab 28 nicht mehr. */
+const REIF_AB = 24,
+  REIFEJAHRE = 5;
+export const lernanteil = (p) => begrenze(1 - (p.age - REIF_AB + 1) / REIFEJAHRE, 0, 1);
+
+/** Was ein Spieler unter 24 im Sommer dazulernt, danach immer weniger davon, siehe `lernanteil`. */
 const WACHSTUM = { 1: [0, 0.05], 2: [0, 0.1], 3: [0, 0.16], 4: [0.02, 0.18], 5: [0.1, 0.26] };
-/** Ab 24 macht Talent nur noch wenig aus: etwas mehr Aufschwung, etwas später alt. */
+/** Bei fertigen Spielern macht Talent nur noch wenig aus: etwas mehr Aufschwung, etwas später alt. */
 const SPAETER = { 1: -0.06, 2: -0.03, 3: -0.01, 4: 0, 5: 0.04 };
 
 const wuerfleTalent = (niveau) =>

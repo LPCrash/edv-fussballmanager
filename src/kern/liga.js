@@ -11,7 +11,7 @@ import { ergaenzeSysteme, neueEingespieltheit, sommerpause } from "./eingespielt
 import { kartenImSommer } from "./karten.js";
 import { neueJugend } from "./jugend.js";
 import { URGESTEIN_AB, neuerSpieler, sommerwachstum } from "./spieler.js";
-import { ausDreiStufen, gibTalent, talentSpaeter } from "./talent.js";
+import { ausDreiStufen, gibTalent, lernanteil, talentSpaeter } from "./talent.js";
 import { stammspielweise } from "./spielweise.js";
 import { auslandVon, neuerVerein, sorgeFuerKader, vereinsstaerke } from "./verein.js";
 import { zieheEreignis } from "./ereignisse.js";
@@ -202,13 +202,22 @@ const ABSCHIEDE = [
 let naechsterAbschied = 0;
 const abschied = () => ABSCHIEDE[naechsterAbschied++ % ABSCHIEDE.length];
 
-/** Was ein Sommer ab 24 im Schnitt kostet: Das holt man im Training wieder herein. Ab 30 geht es an die Substanz,
+/** Was ein Sommer fertige Spieler im Schnitt kostet: Das holt man im Training wieder herein. Ab 30 geht es an die Substanz,
     zuerst in den Beinen. */
 const STILLSTAND = 0.08,
   ABBAU = [
     [32, 0.45],
     [30, 0.14],
   ];
+
+/** Was sich bis 29 über den Sommer tut. Zwischen 24 und 27 geht das Wachsen Jahr für Jahr ins Halten über. */
+function sommer(p, lehrmeister) {
+  const jung = lernanteil(p);
+  return (
+    (jung && jung * sommerwachstum(p, lehrmeister && jung === 1)) +
+    (jung < 1 && (1 - jung) * ((zufall() - 0.5) * 0.5 - STILLSTAND + talentSpaeter(p)))
+  );
+}
 
 /** Talente wachsen, Rentner gehen. Computervereine pendeln sich auf ihre Grundstärke ein,
     damit die Ligen über viele Jahre ihr Niveau behalten. Bei Managern rückt niemand von selbst nach.
@@ -233,7 +242,7 @@ function altereKader(c, manager) {
     if (abbau) altere(p, abbau * (0.5 + zufall()) - talentSpaeter(p));
     else
       p.s = +begrenze(
-        p.s + (p.age < 24 ? sommerwachstum(p, lehrmeister) : (zufall() - 0.5) * 0.5 - STILLSTAND + talentSpaeter(p)),
+        p.s + sommer(p, lehrmeister),
         1.5,
         9.9,
       ).toFixed(1);
