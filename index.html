@@ -12262,7 +12262,7 @@ button.breit {
           "Der Zeugwart nickt. Er hat am Montag gepfiffen …"
         ],
         tor: [
-          "TOR für {v}! {a} trifft. Am Montag war das das 9:8!",
+          "TOR für {v}! {a} trifft. Am Montag hieß es danach 9:8!",
           "TOR für {v}! {b} auf {a}, so oft gespielt wie Mau-Mau!",
           "TOOOR für {v}! {a}! Die Verlierer tragen die Tore weg!"
         ],
@@ -21753,7 +21753,7 @@ button.breit {
     const p = spielerVon(S.clubs[h.club], id);
     return p ? [mit(spruch(S, h, berichte_default.co.tipp[art], id + i2), p.n)] : [];
   });
-  var zustandDerBeine = (fit) => fit >= 90 ? "topfit" : fit >= 80 ? "gut bei Kräften" : fit >= 70 ? "ordentlich auf den Beinen" : fit >= 60 ? "ziemlich müde" : "platt";
+  var zustandDerBeine = (fit) => fit >= 90 ? "topfit" : fit >= 80 ? "gut bei Kräften" : fit >= 65 ? "ordentlich auf den Beinen" : fit >= 50 ? "ziemlich müde" : "platt";
   function richtung([vor, nach], was) {
     const d = nach - vor, n = Math.abs(d) >= DEUTLICH[was] ? 2 : Math.abs(d) >= SPUERBAR[was] ? 1 : 0;
     return d < 0 ? -n : n;

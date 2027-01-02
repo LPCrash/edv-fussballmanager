@@ -78,9 +78,9 @@ const aufgefallen = (S, h) =>
     return p ? [mit(spruch(S, h, BERICHTE.co.tipp[art], id + i), p.n)] : [];
   });
 
-/** Wie es insgesamt um die Beine steht. */
+/** Wie es insgesamt um die Beine steht, mit denselben Grenzen wie die Kästchen in der Liste. */
 const zustandDerBeine = (fit) =>
-  fit >= 90 ? "topfit" : fit >= 80 ? "gut bei Kräften" : fit >= 70 ? "ordentlich auf den Beinen" : fit >= 60 ? "ziemlich müde" : "platt";
+  fit >= 90 ? "topfit" : fit >= 80 ? "gut bei Kräften" : fit >= 65 ? "ordentlich auf den Beinen" : fit >= 50 ? "ziemlich müde" : "platt";
 
 /** Richtung einer Veränderung: −2 bis 2. */
 function richtung([vor, nach], was) {

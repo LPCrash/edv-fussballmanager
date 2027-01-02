@@ -9,8 +9,8 @@ import { lehrgang } from "./lernen.js";
 import { ligadaten, ligaVon } from "./liga.js";
 import { aendereAlle } from "./verein.js";
 
-/** Was ein Schwerpunkt bei einem durchschnittlichen Ziel bringt, zum passenden Training der Woche dazu: Fitness und Wochen Lauftraining, Anteil an der
-    Eingespieltheit, Form. Dazu lernen alle von allem etwas. */
+/** Was ein Schwerpunkt bei einem durchschnittlichen Ziel bringt, zum passenden Training der Woche dazu: Fitness und
+    Wochen Lauftraining, Anteil an der Eingespieltheit, Form. Außerdem lernen alle von allem etwas. */
 const KONDITION = { fit: 11, lernen: 3 },
   SYSTEM = 0.27,
   GEIST = 1.8,
@@ -37,8 +37,8 @@ export function waehleLager(S, h, ziel, punkt = h.lager?.punkt || "kondition") {
   else if (kannZahlen(S, h, ziel)) h.lager = { ziel, punkt };
 }
 
-/** Was das Lager zusätzlich zu `trainingDerWoche` bringt, nach der normalen Erholung, damit die Wirkung bis zum nächsten Spiel reicht. Liefert die Zeile
-    für die Zeitung. */
+/** Was das Lager zusätzlich zu `trainingDerWoche` bringt, nach der normalen Erholung, damit die Wirkung bis zum nächsten
+    Spiel reicht. Liefert die Zeile für die Zeitung. */
 export function fahreInsLager(S, h) {
   const plan = faehrtInsLager(S, h) && h.lager;
   delete h.lager;

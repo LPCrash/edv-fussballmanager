@@ -71,7 +71,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 
 <a id="v0.2.18"></a>
 
-### 0.2.18 (1. Januar 2027)
+### 0.2.18 (2. Januar 2027)
 
 **Das Trainingspaket**
 
@@ -88,7 +88,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Man sieht, was geübt wurde:** Eigene Torszenen und Momente im Ticker zeigen, was unter der Woche los war
 - **Mehr los im Büro:** 101 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
 - **Worte statt Prozente:** Wie gut eine Fähigkeit sitzt, steht jetzt in fünf Stufen da, von „eingerostet“ bis „meisterhaft“. Die Fitness zeigen fünf Kästchen, das Wort dazu kommt beim Antippen
-- **Viel mehr Torszenen:** 24 neue Szenen und sechs neue Wendungen, dazu hunderte neue Sätze. Auch das Mittelfeld mischt jetzt öfter mit, vorn wie hinten
+- **Viel mehr Torszenen:** 31 neue Szenen und sechs neue Wendungen, dazu hunderte neue Sätze. Auch das Mittelfeld mischt jetzt öfter mit, vorn wie hinten
 - **Neue Namen:** In einem neuen Spiel gibt es jeden Nachnamen höchstens zweimal. In laufenden Spielständen behalten alle ihren Namen, nur neue Spieler bekommen neue
 - **Aufgeräumt:** Nach dem Laden hatten Spieler mancher Pokalgegner doppelte Nummern. Das ist behoben
 
