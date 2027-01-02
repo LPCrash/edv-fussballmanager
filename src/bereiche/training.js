@@ -1,7 +1,7 @@
 /* Was unter „Training“ zur Wahl des Trainings dazukommt: Intensität, Einzeltraining, Mentor und das Trainingslager */
 import { BERICHTE, LAGER } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, alsStaerke, fitnessfeld, kachelleiste, knopfleiste, kuerzel, sicher, talentsterne, urteil } from "../oberflaeche/bausteine.js";
+import { alsMark, alsStaerke, fitnessfeld, hilfeknopf, kachelleiste, knopfleiste, kuerzel, sicher, talentsterne, urteil } from "../oberflaeche/bausteine.js";
 import { eindruckFuer } from "../kern/beschreibung.js";
 import { EINTOENIG_AB, EINZEL_MAX, setzeEinzel, wocheInFolge } from "../kern/lernen.js";
 import { mentorenpaar } from "../kern/mentor.js";
@@ -10,18 +10,31 @@ import { spielerVon } from "../kern/spieler.js";
 import { darfInsLager, kannZahlen, lagerkosten, waehleLager } from "../kern/trainingslager.js";
 import { wertnamen } from "../kern/werte.js";
 
-/** So heißen die Übungen auf dem Nebenplatz. */
-const UEBUNGEN = {
-  ab: "Abschluss",
-  te: "Technik",
-  zw: "Zweikampf",
-  ko: "Kopfball",
-  at: "Athletik",
-  re: "Reflexe",
-  st: "Strafraum",
-  he: "Herauslaufen",
-  sp: "Spieleröffnung",
+/** Die Werte, an denen jemand arbeiten kann: Name und wofür man sie braucht. */
+export const UEBUNGEN = {
+  ab: ["Abschluss", "den Ball aufs Tor bringen, am besten hinein"],
+  te: ["Technik", "Ballannahme, Pässe, Flanken und Freistöße"],
+  zw: ["Zweikampf", "Bälle erobern und dem Gegner im Weg stehen"],
+  ko: ["Kopfball", "hohe Bälle, vorne wie hinten, vor allem bei Flanken und Ecken"],
+  at: ["Athletik", "schnell sein, wenn es schnell geht, und lange durchhalten"],
+  re: ["Reflexe", "Schüsse halten"],
+  st: ["Strafraum", "Flanken und Kopfbälle entschärfen"],
+  he: ["Herauslaufen", "den Angreifern bei Kontern entgegenkommen"],
+  sp: ["Spieleröffnung", "Abwürfe und Abschläge, die beim eigenen Mann landen"],
 };
+
+const werteliste = (pos) =>
+  wertnamen({ pos })
+    .map((k) => `<p><span class="y">${UEBUNGEN[k][0]}:</span> ${UEBUNGEN[k][1]}</p>`)
+    .join("");
+
+const hilfeEinzel = () =>
+  `<div class="hilfe"><p>Tippe einen Platz an, dann den Spieler, dann die Übung. Er arbeitet jede Woche zusätzlich zum Mannschaftstraining daran, bis du es änderst.</p><p>Das kostet Kraft. Bei Erholung fällt es aus, und Verletzte pausieren.</p><p class="c ueber">Die Liste</p><p><span class="y">Tal</span>: Talent, geschätzt. Es zählt beim Lernen vor allem bis 23.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Fit</span>: Fitness, je mehr Kästchen, desto frischer.</p><p><span class="g">+</span> kann er gut, <span class="r">−</span> eher nicht. So sieht es der Co-Trainer, und er kann sich irren. Je besser er ist, desto eher stimmt es. Steht nichts da, fällt ihm nichts auf.</p><p class="c ueber">Feldspieler</p>${werteliste("M")}<p class="c ueber">Torhüter</p>${werteliste("T")}<p>Alle Werte zusammen ergeben die Stärke. Je nach Position ist etwas anderes wichtig: Ein Stürmer wird durch Zweikämpfe kaum stärker, ein Verteidiger schon.</p></div>`;
+
+const hilfeLager = () =>
+  `<div class="hilfe"><p>In der ersten Woche der Vorbereitung, im Sommer wie im Winter, kann die Mannschaft verreisen. Bezahlt wird bei der Abfahrt, in höheren Ligen kostet es mehr. Wer zu Hause bleibt, spart das Geld.</p><p><span class="c">Ziel:</span> Im Lager lernen alle etwas dazu. Teure Ziele bringen meist mehr, und jedes hat seine Eigenheit. Die Beschreibung gibt einen Hinweis.</p><p class="c ueber">Schwerpunkt</p>${Object.values(LAGER.punkte)
+    .map((q) => `<p><span class="y">${q.name}:</span> ${q.erklaerung}</p>`)
+    .join("")}</div>`;
 
 const INTENSITAET = [
   [-1, "Locker", "Keiner schwitzt freiwillig, aber danach sind alle noch wach."],
@@ -53,7 +66,7 @@ function uebungszeile(p, gewaehlt) {
     hinweis = p.inj ? '<small><span class="r">verletzt</span></small>' : (p.rh ?? 1) < SELTEN ? "<small>spielt selten</small>" : "",
     marken = Object.keys(MARKEN)
       .filter((k) => sieht[k])
-      .map((k) => `${MARKEN[k]} ${UEBUNGEN[sieht[k]]}`)
+      .map((k) => `${MARKEN[k]} ${UEBUNGEN[sieht[k]][0]}`)
       .join(" ");
   return `<button class="pl ${gewaehlt ? "passt" : ""}" data-a="einzelwer" data-v="${p.id}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span>${hinweis}</span>${talentsterne(p, "co")}<i class="y">${alsStaerke(p.s)}</i>${fitnessfeld(p)}${marken ? `<small class="kann">${marken}</small>` : ""}</button>`;
 }
@@ -63,10 +76,10 @@ function auswahl(c, nr) {
     jetzt = c.einzel?.[nr];
   if (p)
     return `<div class="stdwahl"><p class="y">Woran arbeitet ${sicher(p.n)}?</p>${urteil(p, "co")}<div class="row">${wertnamen(p)
-      .map((k) => `<button data-a="einzelwert" data-v="${k}" class="${jetzt?.[0] === p.id && jetzt[1] === k ? "on" : ""}">${UEBUNGEN[k]}</button>`)
+      .map((k) => `<button data-a="einzelwert" data-v="${k}" class="${jetzt?.[0] === p.id && jetzt[1] === k ? "on" : ""}">${UEBUNGEN[k][0]}</button>`)
       .join("")}</div></div>`;
   const folge = "TAMS";
-  return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><p class="dim">Junge Talente, die oft spielen, lernen am schnellsten. + kann er gut, − eher nicht, soweit dein Trainerstab das sieht.</p><div class="schuetzen ueben"><div class="pl hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>Fit</i></div>${[...c.pl]
+  return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><p class="dim">Junge Talente, die oft spielen, lernen am schnellsten.</p><div class="schuetzen ueben"><div class="pl hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>Fit</i></div>${[...c.pl]
     .filter((q) => !c.einzel?.some(([id], i) => id === q.id && i !== nr))
     .sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos) || a.age - b.age)
     .map((q) => uebungszeile(q, jetzt?.[0] === q.id))
@@ -79,16 +92,16 @@ export function einzeltraining(S, h, c) {
       const [id, k] = c.einzel?.[nr] || [],
         p = id != null && spielerVon(c, id),
         offen = zustand.einzel?.nr === nr;
-      return `<button data-a="einzel" data-v="${nr}" class="${offen ? "on" : ""}" aria-expanded="${offen}">${p ? `${sicher(p.n)}<br><small>${UEBUNGEN[k]}${p.inj ? ", verletzt" : ""}</small>` : `Platz ${nr + 1}<br><small>frei</small>`}</button>`;
+      return `<button data-a="einzel" data-v="${nr}" class="${offen ? "on" : ""}" aria-expanded="${offen}">${p ? `${sicher(p.n)}<br><small>${UEBUNGEN[k][0]}${p.inj ? ", verletzt" : ""}</small>` : `Platz ${nr + 1}<br><small>frei</small>`}</button>`;
     };
-  return `<div class="box standards"><h2>Einzeltraining</h2><p class="dim">Für ${EINZEL_MAX === 2 ? "zwei" : EINZEL_MAX} ist auf dem Nebenplatz Licht. Wer dort übt, bleibt länger als die anderen und kommt müder heim. Das gilt, bis du es änderst.</p><div class="paar">${Array.from({ length: EINZEL_MAX }, (_, i) => platz(i)).join("")}</div>${zustand.einzel ? auswahl(c, zustand.einzel.nr) : ""}${paar ? `<p>${sicher(paar.alt.n)} hat ${sicher(paar.jung.n)} unter seine Fittiche genommen.</p>` : ""}</div>`;
+  return `<div class="box standards"><div class="blatt links"><h2>Einzeltraining</h2>${hilfeknopf("einzel")}</div>${zustand.hilfe === "einzel" ? hilfeEinzel() : ""}<p class="dim">Für ${EINZEL_MAX === 2 ? "zwei" : EINZEL_MAX} ist auf dem Nebenplatz Licht. Wer dort übt, bleibt länger als die anderen und kommt müder heim. Das gilt, bis du es änderst.</p><div class="paar">${Array.from({ length: EINZEL_MAX }, (_, i) => platz(i)).join("")}</div>${zustand.einzel ? auswahl(c, zustand.einzel.nr) : ""}${paar ? `<p>${sicher(paar.alt.n)} hat ${sicher(paar.jung.n)} unter seine Fittiche genommen.</p>` : ""}</div>`;
 }
 
 /** Nur in der ersten Woche der Vorbereitung. */
 export function lagerwahl(S, h) {
   if (!darfInsLager(S)) return "";
   const { ziel, punkt } = h.lager || {};
-  return `<div class="box"><h2>Trainingslager</h2>${kachelleiste("lager", ziel || "", [
+  return `<div class="box"><div class="blatt links"><h2>Trainingslager</h2>${hilfeknopf("lager")}</div>${zustand.hilfe === "lager" ? hilfeLager() : ""}${kachelleiste("lager", ziel || "", [
     ["", "Zu Hause", "kostet nichts"],
     ...Object.entries(LAGER.ziele).map(([k, z]) => [k, z.name, alsMark(lagerkosten(S, h, k)), !kannZahlen(S, h, k)]),
   ])}<p class="dim erklaerung">${ziel ? LAGER.ziele[ziel].text : LAGER.zuhause}</p>${

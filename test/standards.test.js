@@ -18,6 +18,7 @@ import {
   waehleSchuetzen,
 } from "../src/kern/standards.js";
 import { spieleVorbereitungswoche } from "../src/kern/vorbereitung.js";
+import { werteVon } from "../src/kern/werte.js";
 
 globalThis.document ??= { querySelector: () => ({}) };
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
@@ -117,8 +118,11 @@ test("Fähigkeiten zählen am meisten, Stärke ein wenig", () => {
   assert.ok(Math.abs(faktor("frei", "frei") - 3) < 0.01);
   assert.ok(Math.abs(faktor("flanke", "ecke") - 1.3) < 0.01 && Math.abs(faktor("flanke", "flanke") - 1.3) < 0.01);
   assert.ok(faktor("eis", "elf") > 1.1 && faktor("tod", "elf") < 0.8);
-  a.t = "";
-  a.s = b.s + 2;
+  /* Derselbe Spieler, nur zwei Punkte stärker: Sonst entscheiden die Einzelwerte mit */
+  werteVon(b);
+  for (const k of ["pos", "form", "fit", "nv", "age"]) a[k] = b[k];
+  a.t = b.t = "";
+  Object.assign(a, { s: b.s + 2, we: b.we.map((v) => v + 2) });
   for (const art of AUFGABEN) {
     const plus = eignung(x, a, art) / eignung(x, b, art);
     assert.ok(plus > 1 && plus < 1.25, `${art}: ${plus}`);

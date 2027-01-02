@@ -604,8 +604,8 @@ export const aktionen = {
   teil(v) {
     zustand.tabellenteil = v;
   },
-  hilfe() {
-    zustand.hilfe = !zustand.hilfe;
+  hilfe(thema) {
+    zustand.hilfe = zustand.hilfe !== (thema || true) && (thema || true);
   },
   runde(v) {
     zustand.runden[v] = !(zustand.runden[v] ?? +v === (POKALE[gezeigt] ? aktuelleRunde(gezeigt) : letzteRunde(blatt.landespokale[LANDESPOKAL[gezeigt]])));

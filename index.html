@@ -1657,6 +1657,10 @@ h2 small {
 .hilfe p + p {
   margin-top: 4px;
 }
+.hilfe .ueber {
+  margin-top: 14px;
+  font-size: 22px;
+}
 .erklaert {
   margin-bottom: 12px;
 }
@@ -6013,10 +6017,10 @@ button.breit {
       }
     },
     punkte: {
-      kondition: { name: "Kondition", text: "Laufen, bis der Masseur weint." },
-      system: { name: "Spielsystem", text: "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern." },
-      geist: { name: "Teamgeist", text: "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." },
-      nachwuchs: { name: "Nachwuchs", text: "Die Jungen üben, die Alten spielen Skat und erzählen von früher." }
+      kondition: { name: "Kondition", text: "Laufen, bis der Masseur weint.", erklaerung: "frische Beine und mehr Athletik" },
+      system: { name: "Spielsystem", text: "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern.", erklaerung: "das Spielsystem, das unter „Aufstellung“ gewählt ist, sitzt danach besser" },
+      geist: { name: "Teamgeist", text: "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird.", erklaerung: "alle kommen mit besserer Form zurück" },
+      nachwuchs: { name: "Nachwuchs", text: "Die Jungen üben, die Alten spielen Skat und erzählen von früher.", erklaerung: "die Jüngsten lernen besonders viel" }
     },
     zuhause: "Alle schlafen im eigenen Bett. Der Vorstand lächelt, die Mannschaft guckt Urlaubsprospekte.",
     zurueck: {
@@ -14357,12 +14361,12 @@ button.breit {
       name: "Ballarbeit",
       werte: ["te", "sp"],
       wirkung: "Der Ball ist rund und darf heute von allen gestreichelt werden",
-      erklaerung: "Jonglieren, passen, streicheln. Danach haben alle gute Laune, und mancher Ball kommt sogar an. Die Torhüter üben, wohin man ihn abwirft."
+      erklaerung: "Jonglieren, passen, streicheln. Das hebt die Form, und mancher Ball kommt sogar an. Die Torhüter üben, wohin man ihn abwirft."
     },
     taktik: {
       name: "Taktiktafel",
       wirkung: "Kreide, Magnete und der Satz „Ihr müsst das Spiel lesen“",
-      erklaerung: "Alle schauen auf Magnete, bis jeder weiß, wohin er laufen soll. Geübt wird das System, das unter „Aufstellung“ gewählt ist."
+      erklaerung: "Alle schauen auf Magnete, bis jeder weiß, wohin er laufen soll. Je besser das sitzt, desto stärker spielt die Mannschaft. Geübt wird das System, das unter „Aufstellung“ gewählt ist."
     },
     schuss: {
       name: "Torschuss",
@@ -14374,7 +14378,7 @@ button.breit {
       name: "Standards",
       werte: ["ko", "st"],
       wirkung: "Ecken, Freistöße, Elfmeter und die Frage, wer eigentlich wohin läuft",
-      erklaerung: "Ecken, Freistöße und Elfmeter, samt Geheimzeichen mit dem Ohrläppchen. So etwas sitzt nicht nach einer Woche, und vergessen ist es schneller, als man Abseits sagt."
+      erklaerung: "Ecken, Freistöße und Elfmeter, samt Geheimzeichen mit dem Ohrläppchen. Es wird von Mal zu Mal besser, und vergessen ist es schneller, als man Abseits sagt."
     },
     zwei: {
       name: "Zweikampf",
@@ -14386,13 +14390,13 @@ button.breit {
       name: "Trainingsspiel",
       werte: "alle",
       wirkung: "Die mit den Leibchen gegen die ohne",
-      erklaerung: "Elf gegen den Rest. Jeder darf alles einmal probieren, die Laufwege werden vertrauter, und die Verlierer tragen die Tore weg."
+      erklaerung: "Elf gegen den Rest. Jeder darf alles einmal probieren, das gewählte Spielsystem wird vertrauter, es geht aber in die Beine, und die Verlierer tragen die Tore weg."
     },
     lauf: {
       name: "Waldlauf",
       werte: ["at"],
       wirkung: "Zehn Runden, und der Wald wird nicht kleiner",
-      erklaerung: "Laufen, bis das Reh überholt. Gut für die Beine, schlecht für die Laune. Torhüter zählen die Runden."
+      erklaerung: "Laufen, bis das Reh überholt. Das bringt am meisten Fitness, drückt aber auf die Form. Torhüter zählen die Runden."
     },
     erholung: {
       name: "Erholung",
@@ -23291,7 +23295,7 @@ button.breit {
     spielplan: null,
     /** Aufgeklapptes Spiel dort, null wenn alles zu ist */
     spieldetails: null,
-    /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
+    /** Aufgeklappte Erklärung: true oder ihr Thema, wenn es auf der Seite mehrere gibt, siehe `hilfeknopf` */
     hilfe: false,
     /** Von Hand auf- und zugeklappte Pokalrunden */
     runden: {},
@@ -23642,8 +23646,11 @@ button.breit {
   var reiter = (aktion, aktiv, liste, klasse = "") => `<div class="reiter ${klasse}" role="tablist">${liste.map(
     ([v, name, punkt]) => `<button role="tab" data-a="${aktion}" data-v="${v}" aria-selected="${v === aktiv}" class="${v === aktiv ? "on" : ""}">${name}${punkt ? PUNKT : ""}</button>`
   ).join("")}</div>`;
-  var hilfeknopf = () => `<button data-a="hilfe" aria-label="Erklärung" aria-expanded="${zustand.hilfe}" class="${zustand.hilfe ? "on" : ""}">?</button>`;
-  var hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Wie gut das geht, hängt davon ab, was er kann. Ungewohnt ist es immer, und am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}${zustand.partie ? `<p><span class="y">Note</span>: Schulnote für dieses Spiel von 1 bis 6, ab einer Viertelstunde auf dem Platz. Sie kann täuschen: Manchmal ist es nur Pech.</p>` : ""}<p>Die fünf Kästchen ganz rechts zeigen die Fitness: Grün ist fit, bei Gelb werden die Beine schwer, bei Rot braucht er eine Pause.</p><p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was der Co-Trainer von ihm hält und was seine Fähigkeit bewirkt. Je besser der Co-Trainer, desto eher stimmt es.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Die Prozentzahl hinter der Fähigkeit sagt, wie ausgeprägt sie ist: Bei 60 % wirkt sie normal, darüber stärker, darunter schwächer. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p>Fo: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p>Fit: Fitness, unter 65 % <span class="r">rot</span>. Müde Spieler sind schwächer.</p></div>`;
+  var hilfeknopf = (thema) => {
+    const offen = zustand.hilfe === (thema || true);
+    return `<button data-a="hilfe" ${thema ? `data-v="${thema}"` : ""} aria-label="Erklärung" aria-expanded="${offen}" class="${offen ? "on" : ""}">?</button>`;
+  };
+  var hilfeElf = () => `<div class="hilfe"><p>Die Elf ist nach Mannschaftsteilen sortiert. Überschrift und Farbstreifen zeigen, wer dort hingehört: ${kuerzel("T")} Torwart, ${kuerzel("A")} Abwehr, ${kuerzel("M")} Mittelfeld, ${kuerzel("S")} Sturm.</p><p>Das Kürzel vor dem Namen hat der Spieler gelernt, auf dem Platz wie auf der Bank.</p><p><span class="falsch">ST statt AB</span>: Ein Stürmer steht in der Abwehr. Wie gut das geht, hängt davon ab, was er kann. Ungewohnt ist es immer, und am schlimmsten wird es im Tor.</p><p><span class="passend">passt</span>: Dieser Tausch bringt jemanden auf seine gelernte Position. Das erscheint, sobald du einen Spieler antippst.</p><p><span class="r">unbesetzt</span>: Nach einer Roten Karte bleibt ein Platz leer. Tippe die Lücke und einen Mitspieler an, dann tauschen die beiden den Platz. Das kostet keinen Wechsel. Von der Bank darf niemand die Lücke füllen.</p>${zustand.partie ? `<p>${GELBE_KARTE} neben dem Namen: Der Spieler hat in diesem Spiel schon Gelb, bei der nächsten Karte droht Gelb-Rot. Die Zahl unter dem Namen zählt alle Gelben der Saison in diesem Wettbewerb.</p>` : ""}${zustand.partie ? `<p><span class="y">Note</span>: Schulnote für dieses Spiel von 1 bis 6, ab einer Viertelstunde auf dem Platz. Sie kann täuschen: Manchmal ist es nur Pech.</p>` : ""}<p>Neben dem Namen steht das Alter, darunter Verletzung oder Sperre, die Gelben Karten, die Tore und die besondere Fähigkeit. Tippst du einen Spieler an, steht oben, was der Co-Trainer von ihm hält und was seine Fähigkeit bewirkt. Je besser der Co-Trainer, desto eher stimmt es.</p><p>Gelbe Karten zählen je Wettbewerb: Ein Spiel Pause gibt es in der Liga nach der fünften, im DAU-Pokal nach der zweiten, im Europapokal nach der dritten. Droht die Sperre, wird die Zahl <span class="r">rot</span>. Gelb-Rot kostet ein Spiel, die Gelbe davor zählt dann nicht mit. Glatt Rot: Eine Notbremse kostet zwei Spiele, ein grobes Foul drei, eine Tätlichkeit vier. Gesperrt ist man nur in dem Wettbewerb, in dem es passiert ist. Im Sommer verfallen Gelbe Karten, Sperren nach Rot gelten weiter. Hier steht immer der Stand für das nächste Spiel.</p><p>Wer länger verletzt war, kommt außer Form zurück. Training und Einsätze helfen, ein guter Physio mildert den Einbruch.</p><p>Das Wort hinter der Fähigkeit sagt, wie gut sie sitzt, von „eingerostet“ bis „meisterhaft“. Je besser, desto stärker wirkt sie. Passendes Training und gute Aktionen im Spiel helfen. Wer nie übt oder oft patzt, verliert sie irgendwann ganz. Mit etwas Glück lernt jemand eine neue.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Tal</span>: Talent, ein bis drei Sterne, auch halbe. Es sagt, wie viel jemand noch dazulernt, vor allem bis 23. Der Wert ist nur geschätzt. Je heller die Sterne leuchten, desto besser kennt ihr den Spieler und desto öfter stimmt es. Die eigene Mannschaft kennt ihr am besten, ein guter Co-Trainer hilft dabei. Bei fremden Spielern hilft der Scout, bei der Jugend der Jugendleiter.</p><p><span class="y">Fo</span>: Form, <span class="g">▲</span> gut, – normal, <span class="r">▼</span> schlecht.</p><p><span class="y">Fit</span>: Fitness in fünf Kästchen. <span class="g">Grün</span> ist fit, bei <span class="y">Gelb</span> werden die Beine schwer, bei <span class="r">Rot</span> braucht er eine Pause. Müde Spieler sind schwächer.</p></div>`;
   function passendZu(xi, sl, c) {
     const m = zustand.markiert, platz = (k) => sl[platzVon(xi, k)], wer = (k) => istLuecke(k) ? { pos: null } : spielerVon(c, k);
     return (k) => {
@@ -24773,8 +24780,8 @@ __(_)______(_)___(_)_(_)__
     teil(v) {
       zustand.tabellenteil = v;
     },
-    hilfe() {
-      zustand.hilfe = !zustand.hilfe;
+    hilfe(thema) {
+      zustand.hilfe = zustand.hilfe !== (thema || true) && (thema || true);
     },
     runde(v) {
       zustand.runden[v] = !(zustand.runden[v] ?? +v === (pokale_default[gezeigt2] ? aktuelleRunde(gezeigt2) : letzteRunde(blatt.landespokale[LANDESPOKAL[gezeigt2]])));
@@ -25908,16 +25915,19 @@ __(_)______(_)___(_)_(_)__
 
   // src/bereiche/training.js
   var UEBUNGEN = {
-    ab: "Abschluss",
-    te: "Technik",
-    zw: "Zweikampf",
-    ko: "Kopfball",
-    at: "Athletik",
-    re: "Reflexe",
-    st: "Strafraum",
-    he: "Herauslaufen",
-    sp: "Spieleröffnung"
+    ab: ["Abschluss", "den Ball aufs Tor bringen, am besten hinein"],
+    te: ["Technik", "Ballannahme, Pässe, Flanken und Freistöße"],
+    zw: ["Zweikampf", "Bälle erobern und dem Gegner im Weg stehen"],
+    ko: ["Kopfball", "hohe Bälle, vorne wie hinten, vor allem bei Flanken und Ecken"],
+    at: ["Athletik", "schnell sein, wenn es schnell geht, und lange durchhalten"],
+    re: ["Reflexe", "Schüsse halten"],
+    st: ["Strafraum", "Flanken und Kopfbälle entschärfen"],
+    he: ["Herauslaufen", "den Angreifern bei Kontern entgegenkommen"],
+    sp: ["Spieleröffnung", "Abwürfe und Abschläge, die beim eigenen Mann landen"]
   };
+  var werteliste = (pos) => wertnamen({ pos }).map((k) => `<p><span class="y">${UEBUNGEN[k][0]}:</span> ${UEBUNGEN[k][1]}</p>`).join("");
+  var hilfeEinzel = () => `<div class="hilfe"><p>Tippe einen Platz an, dann den Spieler, dann die Übung. Er arbeitet jede Woche zusätzlich zum Mannschaftstraining daran, bis du es änderst.</p><p>Das kostet Kraft. Bei Erholung fällt es aus, und Verletzte pausieren.</p><p class="c ueber">Die Liste</p><p><span class="y">Tal</span>: Talent, geschätzt. Es zählt beim Lernen vor allem bis 23.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Fit</span>: Fitness, je mehr Kästchen, desto frischer.</p><p><span class="g">+</span> kann er gut, <span class="r">−</span> eher nicht. So sieht es der Co-Trainer, und er kann sich irren. Je besser er ist, desto eher stimmt es. Steht nichts da, fällt ihm nichts auf.</p><p class="c ueber">Feldspieler</p>${werteliste("M")}<p class="c ueber">Torhüter</p>${werteliste("T")}<p>Alle Werte zusammen ergeben die Stärke. Je nach Position ist etwas anderes wichtig: Ein Stürmer wird durch Zweikämpfe kaum stärker, ein Verteidiger schon.</p></div>`;
+  var hilfeLager = () => `<div class="hilfe"><p>In der ersten Woche der Vorbereitung, im Sommer wie im Winter, kann die Mannschaft verreisen. Bezahlt wird bei der Abfahrt, in höheren Ligen kostet es mehr. Wer zu Hause bleibt, spart das Geld.</p><p><span class="c">Ziel:</span> Im Lager lernen alle etwas dazu. Teure Ziele bringen meist mehr, und jedes hat seine Eigenheit. Die Beschreibung gibt einen Hinweis.</p><p class="c ueber">Schwerpunkt</p>${Object.values(lager_default.punkte).map((q) => `<p><span class="y">${q.name}:</span> ${q.erklaerung}</p>`).join("")}</div>`;
   var INTENSITAET2 = [
     [-1, "Locker", "Keiner schwitzt freiwillig, aber danach sind alle noch wach."],
     [0, "Normal", "Wie im Lehrbuch, Seite zwölf."],
@@ -25931,27 +25941,27 @@ __(_)______(_)___(_)_(_)__
   var SELTEN = 0.25;
   var MARKEN = { stark: '<span class="g" role="img" aria-label="stark:">+</span>', schwach: '<span class="r" role="img" aria-label="schwach:">−</span>' };
   function uebungszeile(p, gewaehlt) {
-    const sieht = eindruckFuer(aktuellerManager(), p, "co"), hinweis = p.inj ? '<small><span class="r">verletzt</span></small>' : (p.rh ?? 1) < SELTEN ? "<small>spielt selten</small>" : "", marken = Object.keys(MARKEN).filter((k) => sieht[k]).map((k) => `${MARKEN[k]} ${UEBUNGEN[sieht[k]]}`).join(" ");
+    const sieht = eindruckFuer(aktuellerManager(), p, "co"), hinweis = p.inj ? '<small><span class="r">verletzt</span></small>' : (p.rh ?? 1) < SELTEN ? "<small>spielt selten</small>" : "", marken = Object.keys(MARKEN).filter((k) => sieht[k]).map((k) => `${MARKEN[k]} ${UEBUNGEN[sieht[k]][0]}`).join(" ");
     return `<button class="pl ${gewaehlt ? "passt" : ""}" data-a="einzelwer" data-v="${p.id}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span>${hinweis}</span>${talentsterne(p, "co")}<i class="y">${alsStaerke(p.s)}</i>${fitnessfeld(p)}${marken ? `<small class="kann">${marken}</small>` : ""}</button>`;
   }
   function auswahl3(c, nr) {
     const p = spielerVon(c, zustand.einzel.id), jetzt = c.einzel?.[nr];
     if (p)
-      return `<div class="stdwahl"><p class="y">Woran arbeitet ${sicher(p.n)}?</p>${urteil(p, "co")}<div class="row">${wertnamen(p).map((k) => `<button data-a="einzelwert" data-v="${k}" class="${jetzt?.[0] === p.id && jetzt[1] === k ? "on" : ""}">${UEBUNGEN[k]}</button>`).join("")}</div></div>`;
+      return `<div class="stdwahl"><p class="y">Woran arbeitet ${sicher(p.n)}?</p>${urteil(p, "co")}<div class="row">${wertnamen(p).map((k) => `<button data-a="einzelwert" data-v="${k}" class="${jetzt?.[0] === p.id && jetzt[1] === k ? "on" : ""}">${UEBUNGEN[k][0]}</button>`).join("")}</div></div>`;
     const folge = "TAMS";
-    return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><p class="dim">Junge Talente, die oft spielen, lernen am schnellsten. + kann er gut, − eher nicht, soweit dein Trainerstab das sieht.</p><div class="schuetzen ueben"><div class="pl hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>Fit</i></div>${[...c.pl].filter((q) => !c.einzel?.some(([id], i2) => id === q.id && i2 !== nr)).sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos) || a.age - b.age).map((q) => uebungszeile(q, jetzt?.[0] === q.id)).join("")}</div>${jetzt ? '<button data-a="einzelwer" data-v="0" class="breit">Niemand</button>' : ""}</div>`;
+    return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><p class="dim">Junge Talente, die oft spielen, lernen am schnellsten.</p><div class="schuetzen ueben"><div class="pl hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>Fit</i></div>${[...c.pl].filter((q) => !c.einzel?.some(([id], i2) => id === q.id && i2 !== nr)).sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos) || a.age - b.age).map((q) => uebungszeile(q, jetzt?.[0] === q.id)).join("")}</div>${jetzt ? '<button data-a="einzelwer" data-v="0" class="breit">Niemand</button>' : ""}</div>`;
   }
   function einzeltraining(S, h, c) {
     const paar = mentorenpaar(S, h), platz = (nr) => {
       const [id, k] = c.einzel?.[nr] || [], p = id != null && spielerVon(c, id), offen = zustand.einzel?.nr === nr;
-      return `<button data-a="einzel" data-v="${nr}" class="${offen ? "on" : ""}" aria-expanded="${offen}">${p ? `${sicher(p.n)}<br><small>${UEBUNGEN[k]}${p.inj ? ", verletzt" : ""}</small>` : `Platz ${nr + 1}<br><small>frei</small>`}</button>`;
+      return `<button data-a="einzel" data-v="${nr}" class="${offen ? "on" : ""}" aria-expanded="${offen}">${p ? `${sicher(p.n)}<br><small>${UEBUNGEN[k][0]}${p.inj ? ", verletzt" : ""}</small>` : `Platz ${nr + 1}<br><small>frei</small>`}</button>`;
     };
-    return `<div class="box standards"><h2>Einzeltraining</h2><p class="dim">Für ${EINZEL_MAX === 2 ? "zwei" : EINZEL_MAX} ist auf dem Nebenplatz Licht. Wer dort übt, bleibt länger als die anderen und kommt müder heim. Das gilt, bis du es änderst.</p><div class="paar">${Array.from({ length: EINZEL_MAX }, (_, i2) => platz(i2)).join("")}</div>${zustand.einzel ? auswahl3(c, zustand.einzel.nr) : ""}${paar ? `<p>${sicher(paar.alt.n)} hat ${sicher(paar.jung.n)} unter seine Fittiche genommen.</p>` : ""}</div>`;
+    return `<div class="box standards"><div class="blatt links"><h2>Einzeltraining</h2>${hilfeknopf("einzel")}</div>${zustand.hilfe === "einzel" ? hilfeEinzel() : ""}<p class="dim">Für ${EINZEL_MAX === 2 ? "zwei" : EINZEL_MAX} ist auf dem Nebenplatz Licht. Wer dort übt, bleibt länger als die anderen und kommt müder heim. Das gilt, bis du es änderst.</p><div class="paar">${Array.from({ length: EINZEL_MAX }, (_, i2) => platz(i2)).join("")}</div>${zustand.einzel ? auswahl3(c, zustand.einzel.nr) : ""}${paar ? `<p>${sicher(paar.alt.n)} hat ${sicher(paar.jung.n)} unter seine Fittiche genommen.</p>` : ""}</div>`;
   }
   function lagerwahl(S, h) {
     if (!darfInsLager(S)) return "";
     const { ziel, punkt } = h.lager || {};
-    return `<div class="box"><h2>Trainingslager</h2>${kachelleiste("lager", ziel || "", [
+    return `<div class="box"><div class="blatt links"><h2>Trainingslager</h2>${hilfeknopf("lager")}</div>${zustand.hilfe === "lager" ? hilfeLager() : ""}${kachelleiste("lager", ziel || "", [
       ["", "Zu Hause", "kostet nichts"],
       ...Object.entries(lager_default.ziele).map(([k, z]) => [k, z.name, alsMark(lagerkosten(S, h, k)), !kannZahlen(S, h, k)])
     ])}<p class="dim erklaerung">${ziel ? lager_default.ziele[ziel].text : lager_default.zuhause}</p>${ziel ? `<p>Schwerpunkt</p>${kachelleiste("lagerpunkt", punkt, Object.entries(lager_default.punkte).map(([k, q]) => [k, q.name]))}<p class="dim erklaerung">${lager_default.punkte[punkt].text} Los geht es mit dieser Woche, bezahlt wird bei der Abfahrt.</p>` : ""}</div>`;
@@ -25994,12 +26004,18 @@ __(_)______(_)___(_)_(_)__
     const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name}, ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
     return (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") + (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "");
   }
+  function schult({ werte }) {
+    if (!werte) return "";
+    if (werte === "alle") return "von allem etwas";
+    const [feld2, tor] = ["M", "T"].map((pos) => wertnamen({ pos }).filter((k) => werte.includes(k)).map((k) => UEBUNGEN[k][0]));
+    return [...feld2, ...tor.map((n) => `beim Torwart ${n}`)].join(", ");
+  }
   function hilfeTraining() {
     const namen2 = (k, macke2) => Object.values(eigenschaften_default).filter((e) => e.training === k && !!e.macke === macke2).map((e) => `<span class="fest">${e.name}</span>`).join(", ");
-    return `<div class="hilfe">${Object.entries(training_default).map(([k, t]) => {
+    return `<div class="hilfe"><p>Du wählst ein Training für die ganze Woche, in Pokalwochen also für beide Spiele. Trainiert wird am Montag.</p><p>Was ein Spieler dabei lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Verletzte setzen aus. Torschuss, Zweikampf und Standards geben außerdem Schwung bis zum nächsten Ligaspiel.</p><p>Immer dasselbe wird irgendwann langweilig und bringt dann weniger.</p><p><span class="c">Intensität:</span> Locker schont die Beine, dafür bleibt weniger hängen. Hart bringt mehr, kostet aber Kraft, und es verletzt sich eher jemand. In Pokalwochen ist das besonders anstrengend.</p><p class="c ueber">Die Trainings</p>${Object.entries(training_default).map(([k, t]) => {
       const uebt = namen2(k, false), ab = namen2(k, true);
-      return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${uebt ? `<p class="dim"><span class="g">Übt:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
-    }).join("")}<p>Trainiert wird montags für die ganze Woche, in Pokalwochen also für beide Spiele.</p><p>Was ein Spieler im Training lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Immer dasselbe wird irgendwann langweilig.</p><p>Die Stärke eines Spielers setzt sich aus dem zusammen, was er kann. Was das ist, verrät keine Zahl: Tippe ihn unter „Aufstellung“ an, dann sagt der Co-Trainer, was er von ihm hält.</p><p>Fähigkeiten wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue. Abwechslung lohnt sich also.</p></div>`;
+      return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${schult(t) ? `<p class="dim"><span class="c">Schult:</span> ${schult(t)}</p>` : ""}${uebt ? `<p class="dim"><span class="g">Übt die Fähigkeit:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
+    }).join("")}<p class="c ueber">Werte und Fähigkeiten</p><p>Technik, Zweikampf und die anderen Werte ergeben zusammen die Stärke eines Spielers. Was sie bedeuten, steht beim Einzeltraining hinter dem Fragezeichen.</p><p>Besondere Fähigkeiten wie „${eigenschaften_default.kopf.name}“ hat nicht jeder. Sie wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue.</p></div>`;
   }
   function mannschaftszeile2(c) {
     const { muede, verletzt, ausserForm } = befinden(c), teile = [
@@ -26012,7 +26028,7 @@ __(_)______(_)___(_)_(_)__
   }
   function trainingswahl(h, c) {
     const fest = !!h.trainiert;
-    return `<div class="box"><div class="blatt links"><h2>Training der Woche</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
+    return `<div class="box"><div class="blatt links"><h2>Training der Woche</h2>${hilfeknopf("training")}</div>${zustand.hilfe === "training" ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 130px;padding-inline:4px" ${fest ? "disabled" : ""}>${t.name}</button>`
     ).join("")}</div>${fest ? '<p class="g" style="margin-top:8px">Für diese Woche ist trainiert. Die Leibchen hängen schon auf der Leine.</p>' : ""}<p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.</p>${intensitaetswahl(h, c)}${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fest ? "" : geuebte(c)}</div>`;
   }

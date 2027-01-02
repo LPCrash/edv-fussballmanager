@@ -26,7 +26,7 @@ export const zustand = {
   spielplan: null,
   /** Aufgeklapptes Spiel dort, null wenn alles zu ist */
   spieldetails: null,
-  /** Erklärung zur Tabelle oder zur Aufstellung sichtbar */
+  /** Aufgeklappte Erklärung: true oder ihr Thema, wenn es auf der Seite mehrere gibt, siehe `hilfeknopf` */
   hilfe: false,
   /** Von Hand auf- und zugeklappte Pokalrunden */
   runden: {},

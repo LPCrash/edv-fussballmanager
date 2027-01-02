@@ -19,9 +19,10 @@ import { eingespieltheit } from "../kern/eingespieltheit.js";
 import { naechstesKonto } from "../kern/europa.js";
 import { aufzaehlung, befinden, physioBericht, trainingsbericht } from "../kern/kabine.js";
 import { merkeSystemVor } from "../kern/bank.js";
-import { aktionen as trainingsaktionen, einzeltraining, intensitaetswahl, lagerwahl } from "./training.js";
+import { aktionen as trainingsaktionen, UEBUNGEN, einzeltraining, intensitaetswahl, lagerwahl } from "./training.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
 import { besteElf, elfStaerke, ergaenzeElf, positionenIn } from "../kern/aufstellung.js";
+import { wertnamen } from "../kern/werte.js";
 import { testgegner } from "../kern/vorbereitung.js";
 
 /** Wer gesperrt ist, hängt vom Wettbewerb des nächsten Spiels ab. */
@@ -53,6 +54,14 @@ function geuebte(c) {
   );
 }
 
+/** „Technik, beim Torwart Spieleröffnung“: woran ein Training arbeitet. */
+function schult({ werte }) {
+  if (!werte) return "";
+  if (werte === "alle") return "von allem etwas";
+  const [feld, tor] = ["M", "T"].map((pos) => wertnamen({ pos }).filter((k) => werte.includes(k)).map((k) => UEBUNGEN[k][0]));
+  return [...feld, ...tor.map((n) => `beim Torwart ${n}`)].join(", ");
+}
+
 /** Erklärt alle Trainings. Welche Fähigkeiten dazugehören, kommt aus `eigenschaften.json`. */
 function hilfeTraining() {
   const namen = (k, macke) =>
@@ -60,13 +69,13 @@ function hilfeTraining() {
       .filter((e) => e.training === k && !!e.macke === macke)
       .map((e) => `<span class="fest">${e.name}</span>`)
       .join(", ");
-  return `<div class="hilfe">${Object.entries(TRAINING)
+  return `<div class="hilfe"><p>Du wählst ein Training für die ganze Woche, in Pokalwochen also für beide Spiele. Trainiert wird am Montag.</p><p>Was ein Spieler dabei lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Verletzte setzen aus. Torschuss, Zweikampf und Standards geben außerdem Schwung bis zum nächsten Ligaspiel.</p><p>Immer dasselbe wird irgendwann langweilig und bringt dann weniger.</p><p><span class="c">Intensität:</span> Locker schont die Beine, dafür bleibt weniger hängen. Hart bringt mehr, kostet aber Kraft, und es verletzt sich eher jemand. In Pokalwochen ist das besonders anstrengend.</p><p class="c ueber">Die Trainings</p>${Object.entries(TRAINING)
     .map(([k, t]) => {
       const uebt = namen(k, false),
         ab = namen(k, true);
-      return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${uebt ? `<p class="dim"><span class="g">Übt:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
+      return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${schult(t) ? `<p class="dim"><span class="c">Schult:</span> ${schult(t)}</p>` : ""}${uebt ? `<p class="dim"><span class="g">Übt die Fähigkeit:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
     })
-    .join("")}<p>Trainiert wird montags für die ganze Woche, in Pokalwochen also für beide Spiele.</p><p>Was ein Spieler im Training lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Immer dasselbe wird irgendwann langweilig.</p><p>Die Stärke eines Spielers setzt sich aus dem zusammen, was er kann. Was das ist, verrät keine Zahl: Tippe ihn unter „Aufstellung“ an, dann sagt der Co-Trainer, was er von ihm hält.</p><p>Fähigkeiten wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue. Abwechslung lohnt sich also.</p></div>`;
+    .join("")}<p class="c ueber">Werte und Fähigkeiten</p><p>Technik, Zweikampf und die anderen Werte ergeben zusammen die Stärke eines Spielers. Was sie bedeuten, steht beim Einzeltraining hinter dem Fragezeichen.</p><p>Besondere Fähigkeiten wie „${EIGENSCHAFTEN.kopf.name}“ hat nicht jeder. Sie wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue.</p></div>`;
 }
 
 /** „3 müde, 1 verletzt, 2 außer Form“, ein Tipp zeigt die Namen. */
@@ -83,7 +92,7 @@ function mannschaftszeile(c) {
 
 function trainingswahl(h, c) {
   const fest = !!h.trainiert;
-  return `<div class="box"><div class="blatt links"><h2>Training der Woche</h2>${hilfeknopf()}</div>${zustand.hilfe ? hilfeTraining() : ""}<div class="row">${Object.entries(TRAINING)
+  return `<div class="box"><div class="blatt links"><h2>Training der Woche</h2>${hilfeknopf("training")}</div>${zustand.hilfe === "training" ? hilfeTraining() : ""}<div class="row">${Object.entries(TRAINING)
     .map(
       ([k, t]) =>
         `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 130px;padding-inline:4px" ${fest ? "disabled" : ""}>${t.name}</button>`,

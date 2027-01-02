@@ -3,12 +3,12 @@
     "name": "Ballarbeit",
     "werte": ["te", "sp"],
     "wirkung": "Der Ball ist rund und darf heute von allen gestreichelt werden",
-    "erklaerung": "Jonglieren, passen, streicheln. Danach haben alle gute Laune, und mancher Ball kommt sogar an. Die Torhüter üben, wohin man ihn abwirft."
+    "erklaerung": "Jonglieren, passen, streicheln. Das hebt die Form, und mancher Ball kommt sogar an. Die Torhüter üben, wohin man ihn abwirft."
   },
   "taktik": {
     "name": "Taktiktafel",
     "wirkung": "Kreide, Magnete und der Satz „Ihr müsst das Spiel lesen“",
-    "erklaerung": "Alle schauen auf Magnete, bis jeder weiß, wohin er laufen soll. Geübt wird das System, das unter „Aufstellung“ gewählt ist."
+    "erklaerung": "Alle schauen auf Magnete, bis jeder weiß, wohin er laufen soll. Je besser das sitzt, desto stärker spielt die Mannschaft. Geübt wird das System, das unter „Aufstellung“ gewählt ist."
   },
   "schuss": {
     "name": "Torschuss",
@@ -20,7 +20,7 @@
     "name": "Standards",
     "werte": ["ko", "st"],
     "wirkung": "Ecken, Freistöße, Elfmeter und die Frage, wer eigentlich wohin läuft",
-    "erklaerung": "Ecken, Freistöße und Elfmeter, samt Geheimzeichen mit dem Ohrläppchen. So etwas sitzt nicht nach einer Woche, und vergessen ist es schneller, als man Abseits sagt."
+    "erklaerung": "Ecken, Freistöße und Elfmeter, samt Geheimzeichen mit dem Ohrläppchen. Es wird von Mal zu Mal besser, und vergessen ist es schneller, als man Abseits sagt."
   },
   "zwei": {
     "name": "Zweikampf",
@@ -32,13 +32,13 @@
     "name": "Trainingsspiel",
     "werte": "alle",
     "wirkung": "Die mit den Leibchen gegen die ohne",
-    "erklaerung": "Elf gegen den Rest. Jeder darf alles einmal probieren, die Laufwege werden vertrauter, und die Verlierer tragen die Tore weg."
+    "erklaerung": "Elf gegen den Rest. Jeder darf alles einmal probieren, das gewählte Spielsystem wird vertrauter, es geht aber in die Beine, und die Verlierer tragen die Tore weg."
   },
   "lauf": {
     "name": "Waldlauf",
     "werte": ["at"],
     "wirkung": "Zehn Runden, und der Wald wird nicht kleiner",
-    "erklaerung": "Laufen, bis das Reh überholt. Gut für die Beine, schlecht für die Laune. Torhüter zählen die Runden."
+    "erklaerung": "Laufen, bis das Reh überholt. Das bringt am meisten Fitness, drückt aber auf die Form. Torhüter zählen die Runden."
   },
   "erholung": {
     "name": "Erholung",

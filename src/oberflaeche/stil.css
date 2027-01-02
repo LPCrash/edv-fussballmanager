@@ -1651,6 +1651,10 @@ h2 small {
 .hilfe p + p {
   margin-top: 4px;
 }
+.hilfe .ueber {
+  margin-top: 14px;
+  font-size: 22px;
+}
 .erklaert {
   margin-bottom: 12px;
 }

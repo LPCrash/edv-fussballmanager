@@ -37,10 +37,10 @@
     }
   },
   "punkte": {
-    "kondition": { "name": "Kondition", "text": "Laufen, bis der Masseur weint." },
-    "system": { "name": "Spielsystem", "text": "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern." },
-    "geist": { "name": "Teamgeist", "text": "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird." },
-    "nachwuchs": { "name": "Nachwuchs", "text": "Die Jungen üben, die Alten spielen Skat und erzählen von früher." }
+    "kondition": { "name": "Kondition", "text": "Laufen, bis der Masseur weint.", "erklaerung": "frische Beine und mehr Athletik" },
+    "system": { "name": "Spielsystem", "text": "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern.", "erklaerung": "das Spielsystem, das unter „Aufstellung“ gewählt ist, sitzt danach besser" },
+    "geist": { "name": "Teamgeist", "text": "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird.", "erklaerung": "alle kommen mit besserer Form zurück" },
+    "nachwuchs": { "name": "Nachwuchs", "text": "Die Jungen üben, die Alten spielen Skat und erzählen von früher.", "erklaerung": "die Jüngsten lernen besonders viel" }
   },
   "zuhause": "Alle schlafen im eigenen Bett. Der Vorstand lächelt, die Mannschaft guckt Urlaubsprospekte.",
   "zurueck": {
