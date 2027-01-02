@@ -140,8 +140,9 @@ async function festerAblauf() {
       await druecke(a, v);
       return Math.abs((await oben()) - vorher) > 2;
     };
-    for (const [a, v] of [["lager", "harz"], ["lagerpunkt", "geist"], ["int", 1], ["einzel", 0], ["train", "ball"]])
+    for (const [a, v] of [["int", 1], ["train", "ball"], ["lager", "harz"], ["lagerpunkt", "geist"], ["einzel", 0]])
       pruefe((await da(a)) && !(await springt(a, v)), `Die Seite springt bei „${a}“`);
+    pruefe(!(await da("train")) && !(await da("int")), "Im Trainingslager steht noch das normale Training zur Wahl");
     await seite.locator('[data-a="einzelwer"]').last().click();
     const platz = await seite.locator(knopf("einzel", 0)).evaluate((k) => k.getBoundingClientRect().top);
     pruefe(platz >= 0 && platz < HANDY.height, "Nach der Spielerwahl ist das Einzeltraining nicht mehr zu sehen");

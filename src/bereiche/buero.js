@@ -1,5 +1,5 @@
 /* Büro: „Diese Woche“ mit Zeitung, Ereignissen, nächstem Spiel und Berichten, dazu „Personal“ und „Manager“ */
-import { DORFPLATZ, FANS, MITARBEITER, POKALE, SCHRANK, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
+import { DORFPLATZ, FANS, LAGER, MITARBEITER, POKALE, SCHRANK, TESTSPIELE, TRAINING, VORSTAND } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
 import { zuschauertext } from "../kern/zuschauer.js";
 import { $, alsMark, alsNote, alsStaerke, kuerzel, launegruende, launezeile, listenname, sicher, spielstandwahl, talentsterne, urteil, wirkungstext } from "../oberflaeche/bausteine.js";
@@ -26,6 +26,7 @@ import { schickeWeg, uebernimm, urteilUeber } from "../kern/jugend.js";
 import { zugangVerboten } from "../kern/kader.js";
 import { MANNSCHAFTSTEILE, gehaltVon } from "../kern/spieler.js";
 import { hinweise } from "./hinweise.js";
+import { faehrtInsLager } from "../kern/trainingslager.js";
 import { physioKurz, scoutKurz, trainingKurz, zeitung } from "../kern/kabine.js";
 import { testgegner } from "../kern/vorbereitung.js";
 import {
@@ -276,7 +277,7 @@ function kabine(h, c) {
   return `<div class="box"><h2>Aus der Kabine</h2>${stimmen}${
     h.trainiert
       ? wegweiser("team/training", "Mehr unter „Training“")
-      : `<p>Training der Woche: <span class="y">${TRAINING[c.tr].name}</span></p>${wegweiser("team/training", "Training ändern")}`
+      : `<p>${faehrtInsLager(S, h) ? `Trainingslager: <span class="y">${LAGER.ziele[h.lager.ziel].name}, ${LAGER.punkte[h.lager.punkt].name}</span>` : `Training der Woche: <span class="y">${TRAINING[c.tr].name}</span>`}</p>${wegweiser("team/training", "Training ändern")}`
   }</div>`;
 }
 

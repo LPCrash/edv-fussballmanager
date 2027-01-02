@@ -6017,10 +6017,10 @@ button.breit {
       }
     },
     punkte: {
-      kondition: { name: "Kondition", text: "Laufen, bis der Masseur weint.", erklaerung: "frische Beine und mehr Athletik" },
-      system: { name: "Spielsystem", text: "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern.", erklaerung: "das Spielsystem, das unter „Aufstellung“ gewählt ist, sitzt danach besser" },
-      geist: { name: "Teamgeist", text: "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird.", erklaerung: "alle kommen mit besserer Form zurück" },
-      nachwuchs: { name: "Nachwuchs", text: "Die Jungen üben, die Alten spielen Skat und erzählen von früher.", erklaerung: "die Jüngsten lernen besonders viel" }
+      kondition: { name: "Kondition", training: "lauf", text: "Laufen, bis der Masseur weint.", erklaerung: "frische Beine und mehr Athletik" },
+      system: { name: "Spielsystem", training: "taktik", text: "Den ganzen Tag dieselben Laufwege, abends noch mal mit Salzstreuern.", erklaerung: "das Spielsystem, das unter „Aufstellung“ gewählt ist, sitzt danach besser" },
+      geist: { name: "Teamgeist", training: "ball", text: "Lagerfeuer, Tischtennis und ein Lied, das danach keiner mehr los wird.", erklaerung: "alle kommen mit besserer Form zurück" },
+      nachwuchs: { name: "Nachwuchs", training: "spiel", text: "Die Jungen üben, die Alten spielen Skat und erzählen von früher.", erklaerung: "die Jüngsten lernen besonders viel" }
     },
     zuhause: "Alle schlafen im eigenen Bett. Der Vorstand lächelt, die Mannschaft guckt Urlaubsprospekte.",
     zurueck: {
@@ -18989,7 +18989,7 @@ button.breit {
     merke(y, k, (art === "kopf" ? "kopf" : "") + (tor ? "drin" : "gehalten"));
     if (tor) y.xi.forEach((id, j) => y.sl[j] === "A" && merke(y, spielerVon(y.c, id), "gegentor"));
   }
-  var MITTELFELD_HILFT = { sonst: 0.2, fern: 0.5, konter: 0.25, kopf: 0.1 };
+  var MITTELFELD_HILFT = { sonst: 0.1, fern: 0.35, konter: 0.1, kopf: 0.05 };
   function verteidiger(x2, szene2, art, ohne = []) {
     const feld2 = x2.xi.map((id, j) => j && { p: spielerVon(x2.c, id), pos: x2.sl[j] }).filter((q) => q?.p && !ohne.includes(q.p.n)), teil = ausTeil(szene2, "d") === "M" || zufall() < (MITTELFELD_HILFT[szene2] ?? MITTELFELD_HILFT[art] ?? MITTELFELD_HILFT.sonst) ? "MA" : "AM", da = [...teil].map((t) => feld2.filter((q) => q.pos === t)).find((l) => l.length);
     return waehle(da || feld2)?.p;
@@ -21574,24 +21574,26 @@ button.breit {
   }
 
   // src/kern/trainingslager.js
-  var KONDITION = { fit: 9, lernen: 2 };
-  var SYSTEM = 0.22;
-  var GEIST = 1.5;
-  var VON_ALLEM2 = 2;
-  var NACHWUCHS = 20;
+  var KONDITION = { fit: 11, lernen: 3 };
+  var SYSTEM = 0.27;
+  var GEIST = 1.8;
+  var VON_ALLEM2 = 3;
+  var NACHWUCHS = 24;
   var JUNG_BIS = 21;
   var lagerkosten = (S, h, ziel) => Math.round(lager_default.ziele[ziel].geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5;
   var darfInsLager = (S) => S.vorb === 1;
   var kannZahlen = (S, h, ziel) => S.clubs[h.club].cash >= lagerkosten(S, h, ziel);
+  var faehrtInsLager = (S, h) => !!h.lager && darfInsLager(S) && kannZahlen(S, h, h.lager.ziel);
+  var trainingDerWoche = (S, h) => faehrtInsLager(S, h) ? lager_default.punkte[h.lager.punkt].training : S.clubs[h.club].tr;
   function waehleLager(S, h, ziel, punkt = h.lager?.punkt || "kondition") {
     if (!ziel || !darfInsLager(S)) delete h.lager;
     else if (kannZahlen(S, h, ziel)) h.lager = { ziel, punkt };
   }
   function fahreInsLager(S, h) {
-    const plan = h.lager;
+    const plan = faehrtInsLager(S, h) && h.lager;
     delete h.lager;
     delete h.lagerVon;
-    if (!plan || !darfInsLager(S) || !kannZahlen(S, h, plan.ziel)) return [];
+    if (!plan) return [];
     const c = S.clubs[h.club], z = lager_default.ziele[plan.ziel];
     buche(S, h, "sonst", -lagerkosten(S, h, plan.ziel));
     lehrgang(c, VON_ALLEM2 * z.kraft * (z.lernen || 1));
@@ -21632,7 +21634,8 @@ button.breit {
   var TRAININGSSPIEL2 = 0.06;
   var ZERRUNG_MAX = 2;
   function trainiere(c, t, woche) {
-    const i2 = woche ? intensitaet(c, t, woche.pokal) : { bonus: 1, lernen: 1, fit: 0, zerrung: 0, stufe: 0 }, frisch = woche ? zaehleSerie(c, t) : 1, bonus = (art, k = 1) => t === art ? +(k * i2.bonus * frisch).toFixed(2) : 0, verletzt = [];
+    const i2 = woche ? intensitaet(woche.lager ? {} : c, t, woche.pokal) : { bonus: 1, lernen: 1, fit: 0, zerrung: 0, stufe: 0 }, frisch = woche && !woche.lager ? zaehleSerie(c, t) : 1, bonus = (art, k = 1) => t === art ? +(k * i2.bonus * frisch).toFixed(2) : 0, verletzt = [];
+    if (woche?.lager) delete c.serie;
     Object.assign(c, { pen: bonus("standard", ELFMETER5), schuss: bonus("schuss"), std: bonus("standard"), zwk: bonus("zwei") });
     if (t === "taktik") uebeAnDerTafel(c, c.tac.f, woche ? i2.lernen * frisch : 1);
     if (t === "spiel") lerne(c, c.tac.f, TRAININGSSPIEL2 * i2.lernen * frisch);
@@ -21931,7 +21934,7 @@ button.breit {
   }
   var fitness3 = (c) => Math.round(c.pl.reduce((s, p) => s + p.fit, 0) / c.pl.length);
   function wocheEinesManagers(S, h) {
-    const c = S.clubs[h.club], art = h.test.wahl, t = testspiele_default.arten[art], f = c.tac.f, vor = { eing: eingespieltheit(c), fit: fitness3(c) }, gezerrt = trainiere(c, c.tr, {}), geuebt = uebeFaehigkeiten(c, c.tr), m = art === "frei" ? null : spieleTest(S, h, art), d = m ? m.g[0] - m.g[1] : 0, geld = m ? Math.max(5, Math.round(t.geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5) : 0, neuVerletzt = c.pl.filter((p) => p.nu || gezerrt.includes(p));
+    const c = S.clubs[h.club], art = h.test.wahl, t = testspiele_default.arten[art], f = c.tac.f, vor = { eing: eingespieltheit(c), fit: fitness3(c) }, tr = trainingDerWoche(S, h), gezerrt = trainiere(c, tr, { lager: faehrtInsLager(S, h) }), geuebt = uebeFaehigkeiten(c, tr), m = art === "frei" ? null : spieleTest(S, h, art), d = m ? m.g[0] - m.g[1] : 0, geld = m ? Math.max(5, Math.round(t.geld * ligadaten(ligaVon(S, h.club).id).geld / 5) * 5) : 0, neuVerletzt = c.pl.filter((p) => p.nu || gezerrt.includes(p));
     for (const p of gezerrt) p.nu = 1;
     mentorenwoche(S, h);
     for (let i2 = 0; i2 < t.lernen; i2++) uebeImSpiel(c, f);
@@ -21939,7 +21942,7 @@ button.breit {
     erhole(c);
     const lager = fahreInsLager(S, h);
     arbeite(h, c);
-    if (c.tr === "erholung") {
+    if (tr === "erholung") {
       for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
     }
     const versorgt = behandle(h, c);
@@ -24359,7 +24362,7 @@ __(_)______(_)___(_)_(_)__
   }
   function kabine(h, c) {
     const S = zustand.spiel, physio = physioKurz(S, h), co = trainingKurz(S, h), allein = h.trainiert && !mitarbeiterAuf(h, "physio") && !mitarbeiterAuf(h, "co"), stimmen = allein ? stimme("", { wer: co.wer, text: `${co.text} ${physio.text}` }) : stimme(mitarbeiterAuf(h, "physio") ? "Physio" : "", physio) + (co ? stimme(mitarbeiterAuf(h, "co") ? "Co-Trainer" : "", co) : "");
-    return `<div class="box"><h2>Aus der Kabine</h2>${stimmen}${h.trainiert ? wegweiser("team/training", "Mehr unter „Training“") : `<p>Training der Woche: <span class="y">${training_default[c.tr].name}</span></p>${wegweiser("team/training", "Training ändern")}`}</div>`;
+    return `<div class="box"><h2>Aus der Kabine</h2>${stimmen}${h.trainiert ? wegweiser("team/training", "Mehr unter „Training“") : `<p>${faehrtInsLager(S, h) ? `Trainingslager: <span class="y">${lager_default.ziele[h.lager.ziel].name}, ${lager_default.punkte[h.lager.punkt].name}</span>` : `Training der Woche: <span class="y">${training_default[c.tr].name}</span>`}</p>${wegweiser("team/training", "Training ändern")}`}</div>`;
   }
   function hinweiskasten() {
     const liste = hinweise();
@@ -25938,7 +25941,7 @@ __(_)______(_)___(_)_(_)__
   };
   var werteliste = (pos) => wertnamen({ pos }).map((k) => `<p><span class="y">${UEBUNGEN[k][0]}:</span> ${UEBUNGEN[k][1]}</p>`).join("");
   var hilfeEinzel = () => `<div class="hilfe"><p>Tippe einen Platz an, dann den Spieler, dann die Übung. Er arbeitet jede Woche zusätzlich zum Mannschaftstraining daran, bis du es änderst.</p><p>Das kostet Kraft. Bei Erholung fällt es aus, und Verletzte pausieren.</p><p class="c ueber">Die Liste</p><p><span class="y">Tal</span>: Talent, geschätzt. Bis 23 zählt es beim Lernen am meisten, danach jedes Jahr etwas weniger.</p><p><span class="y">St</span>: Stärke, höchstens 10.</p><p><span class="y">Fit</span>: Fitness, je mehr Kästchen, desto frischer.</p><p><span class="g">+</span> kann er gut, <span class="r">−</span> eher nicht. So sieht es der Co-Trainer, und er kann sich irren. Je besser er ist, desto eher stimmt es. Steht nichts da, fällt ihm nichts auf.</p><p class="c ueber">Feldspieler</p>${werteliste("M")}<p class="c ueber">Torhüter</p>${werteliste("T")}<p>Alle Werte zusammen ergeben die Stärke. Je nach Position ist etwas anderes wichtig: Ein Stürmer wird durch Zweikämpfe kaum stärker, ein Verteidiger schon.</p></div>`;
-  var hilfeLager = () => `<div class="hilfe"><p>In der ersten Woche der Vorbereitung, im Sommer wie im Winter, kann die Mannschaft verreisen. Bezahlt wird bei der Abfahrt, in höheren Ligen kostet es mehr. Wer zu Hause bleibt, spart das Geld.</p><p><span class="c">Ziel:</span> Im Lager lernen alle etwas dazu. Teure Ziele bringen meist mehr, und jedes hat seine Eigenheit. Die Beschreibung gibt einen Hinweis.</p><p class="c ueber">Schwerpunkt</p>${Object.values(lager_default.punkte).map((q) => `<p><span class="y">${q.name}:</span> ${q.erklaerung}</p>`).join("")}</div>`;
+  var hilfeLager = () => `<div class="hilfe"><p>In der ersten Woche der Vorbereitung, im Sommer wie im Winter, kann die Mannschaft verreisen. Bezahlt wird bei der Abfahrt, in höheren Ligen kostet es mehr. Wer zu Hause bleibt, spart das Geld und wählt sein Training wie immer.</p><p>Im Lager ersetzt der Schwerpunkt das Training der Woche samt Intensität, und er bringt mehr als eine Woche zu Hause. Das Einzeltraining läuft weiter.</p><p><span class="c">Ziel:</span> Im Lager lernen alle etwas dazu. Teure Ziele bringen meist mehr, und jedes hat seine Eigenheit. Die Beschreibung gibt einen Hinweis.</p><p class="c ueber">Schwerpunkt</p>${Object.values(lager_default.punkte).map((q) => `<p><span class="y">${q.name}:</span> ${q.erklaerung}</p>`).join("")}</div>`;
   var INTENSITAET2 = [
     [-1, "Locker", "Keiner schwitzt freiwillig, aber danach sind alle noch wach."],
     [0, "Normal", "Wie im Lehrbuch, Seite zwölf."],
@@ -26011,8 +26014,8 @@ __(_)______(_)___(_)_(_)__
       ([k, t]) => `<button data-a="test" data-v="${k}" class="kachel ${h.test.wahl === k ? "on" : ""}">${t.name}<small>${sicher(testgegner(zustand.spiel, h, k)) || "Beine hoch"}</small></button>`
     ).join("")}</div><p class="dim" style="margin-top:8px">${testspiele_default.arten[h.test.wahl].wirkung}.</p></div>`;
   }
-  function geuebte(c) {
-    const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === c.tr), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name}, ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
+  function geuebte(c, training) {
+    const wer = c.pl.filter((p) => eigenschaften_default[p.t]?.training === training), liste = (l) => l.map((p) => `<span class="fest">${sicher(p.n)}</span> (${eigenschaften_default[p.t].name}, ${uebungsangabe(p)})`).join(", "), macken = wer.filter((p) => eigenschaften_default[p.t].macke), koenner = wer.filter((p) => !macken.includes(p));
     return (koenner.length ? `<p class="uebt"><span class="g">Wird besser:</span> ${liste(koenner)}</p>` : "") + (macken.length ? `<p class="uebt"><span class="y">Gewöhnt sich ab:</span> ${liste(macken)}</p>` : "");
   }
   function schult({ werte }) {
@@ -26023,7 +26026,7 @@ __(_)______(_)___(_)_(_)__
   }
   function hilfeTraining() {
     const namen2 = (k, macke2) => Object.values(eigenschaften_default).filter((e) => e.training === k && !!e.macke === macke2).map((e) => `<span class="fest">${e.name}</span>`).join(", ");
-    return `<div class="hilfe"><p>Du wählst ein Training für die ganze Woche, in Pokalwochen also für beide Spiele. Trainiert wird am Montag.</p><p>Was ein Spieler dabei lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Verletzte setzen aus. Torschuss, Zweikampf und Standards geben außerdem Schwung bis zum nächsten Ligaspiel.</p><p>Immer dasselbe wird irgendwann langweilig und bringt dann weniger.</p><p><span class="c">Intensität:</span> Locker schont die Beine, dafür bleibt weniger hängen. Hart bringt mehr, kostet aber Kraft, und es verletzt sich eher jemand. In Pokalwochen ist das besonders anstrengend.</p><p class="c ueber">Die Trainings</p>${Object.entries(training_default).map(([k, t]) => {
+    return `<div class="hilfe"><p>Du wählst ein Training für die ganze Woche, in Pokalwochen also für beide Spiele. Trainiert wird am Montag.</p><p>Was ein Spieler dabei lernt, behält er. Junge lernen schneller, Talente am schnellsten, und wer regelmäßig spielt, lernt mehr als einer, der nur zuschaut. Verletzte setzen aus. Torschuss, Zweikampf und Standards geben außerdem Schwung bis zum nächsten Ligaspiel.</p><p>Immer dasselbe wird irgendwann langweilig und bringt dann weniger.</p><p><span class="c">Intensität:</span> Locker schont die Beine, dafür bleibt weniger hängen. Hart bringt mehr, kostet aber Kraft, und es verletzt sich eher jemand. In Pokalwochen ist das besonders anstrengend.</p><p>Fährt die Mannschaft ins Trainingslager, ersetzt dessen Schwerpunkt das Training dieser Woche.</p><p class="c ueber">Die Trainings</p>${Object.entries(training_default).map(([k, t]) => {
       const uebt = namen2(k, false), ab = namen2(k, true);
       return `<div class="erklaert"><p class="y">${t.name}</p><p>${t.erklaerung}</p>${schult(t) ? `<p class="dim"><span class="c">Schult:</span> ${schult(t)}</p>` : ""}${uebt ? `<p class="dim"><span class="g">Übt die Fähigkeit:</span> ${uebt}</p>` : ""}${ab ? `<p class="dim"><span class="y">Gewöhnt ab:</span> ${ab}</p>` : ""}</div>`;
     }).join("")}<p class="c ueber">Werte und Fähigkeiten</p><p>Technik, Zweikampf und die anderen Werte ergeben zusammen die Stärke eines Spielers. Was sie bedeuten, steht beim Einzeltraining hinter dem Fragezeichen.</p><p>Besondere Fähigkeiten wie „${eigenschaften_default.kopf.name}“ hat nicht jeder. Sie wachsen mit dem passenden Training, ohne lassen sie langsam nach. Mit etwas Glück lernt jemand eine neue.</p></div>`;
@@ -26038,10 +26041,12 @@ __(_)______(_)___(_)_(_)__
     return `<button data-a="befinden" aria-expanded="${zustand.befinden}" class="breit">${teile.map(([l, wort]) => `<span class="fest">${l.length} ${wort}</span>`).join(", ")}</button>${zustand.befinden ? `<div class="akte">${teile.map(([l, , titel2]) => `<p><span class="y">${titel2}:</span> ${sicher(aufzaehlung(l.map((p) => p.n)))}</p>`).join("")}</div>` : ""}`;
   }
   function trainingswahl(h, c) {
-    const fest = !!h.trainiert;
+    const fest = !!h.trainiert, S = zustand.spiel;
+    if (faehrtInsLager(S, h))
+      return `<div class="box"><div class="blatt links"><h2>Training der Woche</h2>${hilfeknopf("training")}</div>${zustand.hilfe === "training" ? hilfeTraining() : ""}<p class="g">Diese Woche wird im Trainingslager geschwitzt.</p><p class="dim">Trainiert wird der Schwerpunkt: ${lager_default.punkte[h.lager.punkt].name}. Danach geht es zu Hause mit „${training_default[c.tr].name}“ weiter.</p>${geuebte(c, trainingDerWoche(S, h))}</div>`;
     return `<div class="box"><div class="blatt links"><h2>Training der Woche</h2>${hilfeknopf("training")}</div>${zustand.hilfe === "training" ? hilfeTraining() : ""}<div class="row">${Object.entries(training_default).map(
       ([k, t]) => `<button data-a="train" data-v="${k}" class="${c.tr === k ? "on" : ""}" style="flex:1 1 130px;padding-inline:4px" ${fest ? "disabled" : ""}>${t.name}</button>`
-    ).join("")}</div>${fest ? '<p class="g" style="margin-top:8px">Für diese Woche ist trainiert. Die Leibchen hängen schon auf der Leine.</p>' : ""}<p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.</p>${intensitaetswahl(h, c)}${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fest ? "" : geuebte(c)}</div>`;
+    ).join("")}</div>${fest ? '<p class="g" style="margin-top:8px">Für diese Woche ist trainiert. Die Leibchen hängen schon auf der Leine.</p>' : ""}<p class="dim" style="margin-top:8px">${training_default[c.tr].wirkung}.</p>${intensitaetswahl(h, c)}${c.tr === "taktik" ? eingespieltzeile(c.tac.f, eingespieltheit(c)) : ""}${fest ? "" : geuebte(c, c.tr)}</div>`;
   }
   function berichtVomTraining(h) {
     const zeilen = trainingsbericht(zustand.spiel, h), co = mitarbeiterAuf(h, "co");

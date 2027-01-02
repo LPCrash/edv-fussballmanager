@@ -162,7 +162,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - **Lernen** (`lernen.js`, nur Manager): Jedes Training übt die Werte unter `werte` in `training.json`. Tempo nach Alter, Talent und Einsätzen (`p.rh`). `c.int` ist die Intensität (−1, 0, 1), `c.serie` zählt Wochen mit demselben Training (ab der dritten weniger Wirkung), `c.einzel` ist das Einzeltraining `[[Nummer, Wert], …]`. Computervereine lernen nebenbei. Normales, abwechslungsreiches Training bringt unterm Strich so viel wie in 0.2.17.2: unter 24 rund +0,34 je Saison, ab 30 rund −0,3.
 - **Einstudierte Standards** (`einstudiert.js`, `c.einst`): steigen durch das Training, sinken jede andere Woche, im Sommer stärker.
-- **Trainingslager** (`trainingslager.js`, `lager.json`): nur bei `S.vorb === 1`. Danach gibt es genau ein Ereignis mit `lager`.
+- **Trainingslager** (`trainingslager.js`, `lager.json`): nur bei `S.vorb === 1`. Der Schwerpunkt ersetzt dort das Training der Woche: `training` in `lager.json` nennt das passende, `trainingDerWoche` liefert es, Intensität und Eintönigkeit zählen nicht. `fahreInsLager` bucht, was das Lager zusätzlich bringt. Danach gibt es genau ein Ereignis mit `lager`.
 - **Mentor** (`mentor.js`): entsteht nur durch ein Ereignis mit der Wirkung `mentor`.
 - **Trainingsmomente** (`trainingsmomente.js`, `.json`): höchstens zwei je Spiel, passend zu `c.woche`.
 - **Tipp** (`tagesform.js`): Die Tagesform fürs nächste Spiel steht schon am Montag fest, der Co-Trainer ahnt ein bis zwei Namen und irrt sich je nach Können.

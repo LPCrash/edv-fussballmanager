@@ -292,7 +292,7 @@ function merkeChance(x, y, art, { a, b, k }, tor) {
 }
 
 /** Wie oft sich statt eines Abwehrspielers einer aus dem Mittelfeld in den Weg stellt, sonst und je Szene oder Art. */
-const MITTELFELD_HILFT = { sonst: 0.2, fern: 0.5, konter: 0.25, kopf: 0.1 };
+const MITTELFELD_HILFT = { sonst: 0.1, fern: 0.35, konter: 0.1, kopf: 0.05 };
 
 /** Wer sich in den Weg stellt: meist einer aus der Abwehr, ab und zu einer aus dem Mittelfeld. Es zählt der Platz, auf
     dem er spielt. Zur Not hilft irgendein Feldspieler, aber keiner aus `ohne`. */

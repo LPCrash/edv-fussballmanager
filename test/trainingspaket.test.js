@@ -1,13 +1,13 @@
 /* Prüft Trainingslager, Mentor, einstudierte Standards, Trainingsmomente und den Tipp des Co-Trainers */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EREIGNISSE, LAGER, TRAININGSMOMENTE } from "../src/datenbank/index.js";
+import { EREIGNISSE, LAGER, TRAINING, TRAININGSMOMENTE } from "../src/datenbank/index.js";
 import { einstudiert, standardwirkung, uebeStandards } from "../src/kern/einstudiert.js";
 import { zieheEreignis } from "../src/kern/ereignisse.js";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { beginneMentor, mentorenpaar, mentorenwoche } from "../src/kern/mentor.js";
 import { waehleTipp } from "../src/kern/tagesform.js";
-import { fahreInsLager, lagerkosten, waehleLager } from "../src/kern/trainingslager.js";
+import { fahreInsLager, lagerkosten, trainingDerWoche, waehleLager } from "../src/kern/trainingslager.js";
 import { trainingsmoment } from "../src/kern/trainingsmomente.js";
 import { starteSpieltag } from "../src/kern/spielberechnung.js";
 import { trainiere } from "../src/kern/training.js";
@@ -40,6 +40,32 @@ test("Das Trainingslager gibt es nur in der ersten Vorbereitungswoche, bezahlt w
   c.cash = 0;
   waehleLager(S, h, "harz");
   assert.equal(h.lager, undefined, "ohne Geld kein Bus");
+});
+
+test("Im Lager ersetzt der Schwerpunkt das Training der Woche, Einzeltraining läuft weiter", () => {
+  for (const [punkt, { training }] of Object.entries(LAGER.punkte)) {
+    const [S, h, c] = spiel();
+    S.vorb = 1;
+    Object.assign(c, { tr: "erholung", int: 1, serie: ["erholung", 5] });
+    assert.equal(trainingDerWoche(S, h), "erholung");
+    waehleLager(S, h, "sportheim", punkt);
+    assert.ok(TRAINING[training]);
+    assert.equal(trainingDerWoche(S, h), training);
+    const p = c.pl.find((q) => q.pos === "A");
+    Object.assign(p, { inj: 0, age: 20, tal: 5 });
+    const vorher = werteVon(p)[0];
+    c.einzel = [[p.id, "ab"]];
+    assert.deepEqual(trainiere(c, training, { lager: true }), [], "keine harte Woche, keine Zerrung");
+    assert.ok(werteVon(p)[0] > vorher);
+    assert.equal(c.serie, undefined);
+    assert.equal(c.woche.int, 0);
+  }
+  const [S, h, c] = spiel();
+  S.vorb = 1;
+  c.tr = "ball";
+  waehleLager(S, h, "harz");
+  c.cash = 0;
+  assert.equal(trainingDerWoche(S, h), "ball", "ohne Geld wird zu Hause trainiert");
 });
 
 test("Ein Mentor bringt dem Jungen etwas bei, bis einer von beiden geht", () => {

@@ -18,7 +18,7 @@ import { fehlendeSpieler, frischeIds } from "./kader.js";
 import { DEUTSCHE_LIGEN, deutscheVereine, ligadaten, ligaVon } from "./liga.js";
 import { ignoriere, zieheEreignis } from "./ereignisse.js";
 import { mentorenwoche } from "./mentor.js";
-import { fahreInsLager } from "./trainingslager.js";
+import { faehrtInsLager, fahreInsLager, trainingDerWoche } from "./trainingslager.js";
 import { schliesseJugend } from "./jugend.js";
 import { arbeite, behandle, milderung } from "./mitarbeiter.js";
 import { MANNSCHAFTSTEILE, neuerSpieler, zufallskader } from "./spieler.js";
@@ -146,8 +146,9 @@ function wocheEinesManagers(S, h) {
     t = TESTSPIELE.arten[art],
     f = c.tac.f,
     vor = { eing: eingespieltheit(c), fit: fitness(c) },
-    gezerrt = trainiere(c, c.tr, {}),
-    geuebt = uebeFaehigkeiten(c, c.tr),
+    tr = trainingDerWoche(S, h),
+    gezerrt = trainiere(c, tr, { lager: faehrtInsLager(S, h) }),
+    geuebt = uebeFaehigkeiten(c, tr),
     m = art === "frei" ? null : spieleTest(S, h, art),
     d = m ? m.g[0] - m.g[1] : 0,
     geld = m ? Math.max(5, Math.round((t.geld * ligadaten(ligaVon(S, h.club).id).geld) / 5) * 5) : 0,
@@ -160,7 +161,7 @@ function wocheEinesManagers(S, h) {
   erhole(c);
   const lager = fahreInsLager(S, h);
   arbeite(h, c);
-  if (c.tr === "erholung") for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
+  if (tr === "erholung") for (const p of c.pl) if (p.inj > 1 && !p.nu) p.inj--;
   const versorgt = behandle(h, c);
   if (d) aendereAlle(c, "form", d > 0 ? t.sieg : t.niederlage);
   delete c.gruende;

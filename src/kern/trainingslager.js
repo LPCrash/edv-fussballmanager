@@ -9,14 +9,14 @@ import { lehrgang } from "./lernen.js";
 import { ligadaten, ligaVon } from "./liga.js";
 import { aendereAlle } from "./verein.js";
 
-/** Was ein Schwerpunkt bei einem durchschnittlichen Ziel bringt: Fitness und Wochen Lauftraining, Anteil an der
+/** Was ein Schwerpunkt bei einem durchschnittlichen Ziel bringt, zum passenden Training der Woche dazu: Fitness und Wochen Lauftraining, Anteil an der
     Eingespieltheit, Form. Dazu lernen alle von allem etwas. */
-const KONDITION = { fit: 9, lernen: 2 },
-  SYSTEM = 0.22,
-  GEIST = 1.5,
-  VON_ALLEM = 2,
+const KONDITION = { fit: 11, lernen: 3 },
+  SYSTEM = 0.27,
+  GEIST = 1.8,
+  VON_ALLEM = 3,
   /* Wochen Training von allem etwas, nur für die Jungen */
-  NACHWUCHS = 20,
+  NACHWUCHS = 24,
   JUNG_BIS = 21;
 
 export const lagerkosten = (S, h, ziel) =>
@@ -25,19 +25,25 @@ export const lagerkosten = (S, h, ziel) =>
 export const darfInsLager = (S) => S.vorb === 1;
 export const kannZahlen = (S, h, ziel) => S.clubs[h.club].cash >= lagerkosten(S, h, ziel);
 
+/** Geht es diese Woche ins Lager? */
+export const faehrtInsLager = (S, h) => !!h.lager && darfInsLager(S) && kannZahlen(S, h, h.lager.ziel);
+
+/** Was diese Woche trainiert wird. Im Lager bestimmt das der Schwerpunkt, immer mit normaler Intensität. */
+export const trainingDerWoche = (S, h) => (faehrtInsLager(S, h) ? LAGER.punkte[h.lager.punkt].training : S.clubs[h.club].tr);
+
 /** Bucht oder ändert das Lager, ohne `ziel` bleibt die Mannschaft zu Hause. Bezahlt wird erst bei der Abfahrt. */
 export function waehleLager(S, h, ziel, punkt = h.lager?.punkt || "kondition") {
   if (!ziel || !darfInsLager(S)) delete h.lager;
   else if (kannZahlen(S, h, ziel)) h.lager = { ziel, punkt };
 }
 
-/** Die Woche im Lager, nach der normalen Erholung, damit die Wirkung bis zum nächsten Spiel reicht. Liefert die Zeile
+/** Was das Lager zusätzlich zu `trainingDerWoche` bringt, nach der normalen Erholung, damit die Wirkung bis zum nächsten Spiel reicht. Liefert die Zeile
     für die Zeitung. */
 export function fahreInsLager(S, h) {
-  const plan = h.lager;
+  const plan = faehrtInsLager(S, h) && h.lager;
   delete h.lager;
   delete h.lagerVon;
-  if (!plan || !darfInsLager(S) || !kannZahlen(S, h, plan.ziel)) return [];
+  if (!plan) return [];
   const c = S.clubs[h.club],
     z = LAGER.ziele[plan.ziel];
   buche(S, h, "sonst", -lagerkosten(S, h, plan.ziel));

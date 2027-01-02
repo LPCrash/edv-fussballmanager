@@ -82,7 +82,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Mehr Fragezeichen:** Training, Einzeltraining und Trainingslager haben jetzt je eine eigene Erklärung, auch dazu, was die Werte bedeuten
 - **Einzeltraining:** Bis zu zwei Spieler üben auf dem Nebenplatz extra. Die Liste zeigt Alter, Talent, Stärke, Fitness und was der Co-Trainer für ihre Stärken und Schwächen hält
 - **Trainingsspiel statt Elfmeterschießen:** Elfmeter gehören jetzt zu den Standards. Die sitzen nach ein paar Wochen Übung und rosten ohne
-- **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Fünf Ziele, vier Schwerpunkte, und irgendetwas geht immer schief
+- **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Fünf Ziele, vier Schwerpunkte statt des normalen Trainings, und irgendetwas geht immer schief
 - **Nerven:** Alte Hasen zittern weniger. Große Spiele härten ab, ein verschossener Elfmeter im Endspiel nicht
 - **Duelle:** In jeder Torszene zählt, wer gegen wen antritt, auch wer sich in den Weg stellt. Meist ist das ein Abwehrspieler, manchmal einer aus dem Mittelfeld
 - **Man sieht, was geübt wurde:** Eigene Torszenen und Momente im Ticker zeigen, was unter der Woche los war

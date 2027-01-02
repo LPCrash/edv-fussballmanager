@@ -24,12 +24,13 @@ const ZERRUNG_MAX = 2;
 
 /** Eine Trainingswoche. `pen`, `schuss`, `std` und `zwk` gelten bis zum Ligaspiel, siehe `vergissTraining`. Bei
     Managern zählen dazu Intensität, Eintönigkeit und Einzeltraining: `woche` ist dann { pokal }, ob am Mittwoch gespielt
-    wird. Liefert, wer sich verletzt hat. */
+    wird, oder { lager }: Dort gibt es keine Intensität, und langweilig wird es auch nicht. Liefert, wer sich verletzt hat. */
 export function trainiere(c, t, woche) {
-  const i = woche ? intensitaet(c, t, woche.pokal) : { bonus: 1, lernen: 1, fit: 0, zerrung: 0, stufe: 0 },
-    frisch = woche ? zaehleSerie(c, t) : 1,
+  const i = woche ? intensitaet(woche.lager ? {} : c, t, woche.pokal) : { bonus: 1, lernen: 1, fit: 0, zerrung: 0, stufe: 0 },
+    frisch = woche && !woche.lager ? zaehleSerie(c, t) : 1,
     bonus = (art, k = 1) => (t === art ? +(k * i.bonus * frisch).toFixed(2) : 0),
     verletzt = [];
+  if (woche?.lager) delete c.serie;
   Object.assign(c, { pen: bonus("standard", ELFMETER), schuss: bonus("schuss"), std: bonus("standard"), zwk: bonus("zwei") });
   if (t === "taktik") uebeAnDerTafel(c, c.tac.f, woche ? i.lernen * frisch : 1);
   if (t === "spiel") lerne(c, c.tac.f, TRAININGSSPIEL * i.lernen * frisch);
