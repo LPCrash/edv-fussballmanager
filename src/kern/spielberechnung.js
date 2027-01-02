@@ -31,6 +31,7 @@ import {
 import { fuelle, spieltext, waehleFrisch } from "./spieltexte.js";
 import {
   abwurftext,
+  ausTeil,
   istEigentor,
   kippt,
   lagenVon,
@@ -290,11 +291,16 @@ function merkeChance(x, y, art, { a, b, k }, tor) {
   if (tor) y.xi.forEach((id, j) => y.sl[j] === "A" && merke(y, spielerVon(y.c, id), "gegentor"));
 }
 
-/** Ein Abwehrspieler, der sich in den Weg stellt, zur Not irgendein Feldspieler, aber keiner aus `ohne`. */
-function verteidiger(x, ohne = []) {
+/** Wie oft sich statt eines Abwehrspielers einer aus dem Mittelfeld in den Weg stellt, sonst und je Szene oder Art. */
+const MITTELFELD_HILFT = { sonst: 0.2, fern: 0.5, konter: 0.25, kopf: 0.1 };
+
+/** Wer sich in den Weg stellt: meist einer aus der Abwehr, ab und zu einer aus dem Mittelfeld. Es zählt der Platz, auf
+    dem er spielt. Zur Not hilft irgendein Feldspieler, aber keiner aus `ohne`. */
+function verteidiger(x, szene, art, ohne = []) {
   const feld = x.xi.map((id, j) => j && { p: spielerVon(x.c, id), pos: x.sl[j] }).filter((q) => q?.p && !ohne.includes(q.p.n)),
-    abwehr = feld.filter((q) => q.pos === "A");
-  return waehle(abwehr.length ? abwehr : feld)?.p;
+    teil = ausTeil(szene, "d") === "M" || zufall() < (MITTELFELD_HILFT[szene] ?? MITTELFELD_HILFT[art] ?? MITTELFELD_HILFT.sonst) ? "MA" : "AM",
+    da = [...teil].map((t) => feld.filter((q) => q.pos === t)).find((l) => l.length);
+  return waehle(da || feld)?.p;
 }
 const inWorten = (d) => d?.n || "Der Zeugwart";
 
@@ -373,7 +379,7 @@ export function spieleMinute(S, m, min) {
       if (!b) return false;
       const { szene, mitChance } = waehleScheinangriff(y.tac, anlaesse[1 - i]);
       [a, b] = besetze(y, szene, a, b, pool);
-      const h = inWorten(verteidiger(x, [o.a, o.b])),
+      const h = inWorten(verteidiger(x, szene, "", [o.a, o.b])),
         t = spielerVon(x.c, x.xi[0])?.n || "Der Aushilfstorwart",
         lagen = lagenVon({ x: y, y: x, stand: [m.g[1 - i], m.g[i]], min, ...rahmen(1 - i), a, b, k: spielerVon(x.c, x.xi[0]), szene }),
         zeige = (schritt, ex) =>
@@ -470,12 +476,12 @@ export function spieleMinute(S, m, min) {
       [a, b] = besetze(x, szene, a, b, pool);
       if (getreten && zufall() < AUFGERUECKT) a = besterKoepfer([a, ...mische([...new Set(pool)].filter((p) => p !== a && p !== b)).slice(0, KANDIDATEN - 1)]);
       /* Wer gern auflegt, flankt oder fällt, ist sonst der Mitspieler in der Szene */
-      if (!getreten && ty !== "frei") {
+      if (!getreten && ty !== "frei" && !ausTeil(szene, "b")) {
         const helfer = { kopf: spielerMit(x, "flanke", a), elfer: spielerMit(x, "ohr", a) }[ty];
         if (helfer) b = helfer;
         else if (ty !== "elfer" && zufall() < TOD_LEGT_AUF) b = spielerMit(x, "tod", a) || b;
       }
-      const d = verteidiger(y),
+      const d = verteidiger(y, szene, ty),
         eng = zittert(x, min, m.g[i] - m.g[1 - i]);
       let pg =
         0.223 *
@@ -599,7 +605,7 @@ export function spieleMinute(S, m, min) {
           const o = {
             a: a.n,
             b: b.n,
-            d: inWorten(verteidiger(y)),
+            d: inWorten(verteidiger(y, szene)),
             k: k ? k.n : "Der Aushilfstorwart",
           };
           const lagen = lagenVon({ x, y, stand: [m.g[i], m.g[1 - i]], min, ...rahmen(i), szene }),

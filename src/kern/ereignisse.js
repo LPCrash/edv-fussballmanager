@@ -108,6 +108,7 @@ const BEDINGUNGEN = {
   mentor: (S, h, w) => paareFuer(S, h, w).length > 0,
   /* Aus dem Trainingslager kommt genau ein Ereignis, siehe `zieheEreignis` */
   lager: () => false,
+  punkt: () => false,
 };
 
 const einzelschueler = (c) => c.pl.filter((p) => !p.inj && c.einzel?.some(([id]) => id === p.id));
@@ -151,10 +152,12 @@ const passt = (S, h, e) =>
 
 /* ---------- Auswahl ---------- */
 
+const ausDemLager = (h, lager, wenn) => !!wenn?.lager?.includes(lager) && (!wenn.punkt || wenn.punkt === h.lagerPunkt);
+
 /** Nummer eines passenden Ereignisses. `S.evh` merkt sich für alle Manager, was schon da war. Mit `lager` nur etwas
-    aus diesem Trainingslager. */
+    aus diesem Trainingslager, auch passend zum Schwerpunkt. */
 function waehleEreignis(S, h, lager) {
-  const passend = EREIGNISSE.map((_, i) => i).filter((i) => (lager ? EREIGNISSE[i].wenn?.lager?.includes(lager) : passt(S, h, EREIGNISSE[i]))),
+  const passend = EREIGNISSE.map((_, i) => i).filter((i) => (lager ? ausDemLager(h, lager, EREIGNISSE[i].wenn) : passt(S, h, EREIGNISSE[i]))),
     /* Vor einem Endspiel redet niemand über etwas anderes */
     endspiel = passend.filter((i) => EREIGNISSE[i].wenn?.finale),
     alle = endspiel.length ? endspiel : passend,
@@ -217,6 +220,7 @@ export function zieheEreignis(S, h) {
   S.evh = [...S.evh.filter((x) => x !== i), i];
   h.ev = richteEin(S, h, i);
   delete h.lagerVon;
+  delete h.lagerPunkt;
 }
 
 /** Der Tag ist vorbei: Was beantwortet ist, verschwindet vom Schreibtisch. Offenes bleibt liegen. */

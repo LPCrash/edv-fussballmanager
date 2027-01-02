@@ -110,8 +110,8 @@ export const kannPosition = (p, slot) =>
   slot === p.pos || (p.t === "all" && slot !== "T" && p.pos !== "T");
 
 /** Gläserne Knochen: So viel stärker ist, wer mindestens so fit ist. */
-const EDELTECHNIKER = 1,
-  TOPFIT = 80;
+const EDELTECHNIKER = 1;
+export const TOPFIT = 80;
 
 /** Auf einer fremden Position zählt, was er dort kann, siehe werte.js. Dazu kommt der Abzug, weil sie ungewohnt ist.
     Beides zusammen kostet im Schnitt etwa 1,6 Punkte. */

@@ -1,8 +1,9 @@
 /* Prüft Trainingslager, Mentor, einstudierte Standards, Trainingsmomente und den Tipp des Co-Trainers */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LAGER, TRAININGSMOMENTE } from "../src/datenbank/index.js";
+import { EREIGNISSE, LAGER, TRAININGSMOMENTE } from "../src/datenbank/index.js";
 import { einstudiert, standardwirkung, uebeStandards } from "../src/kern/einstudiert.js";
+import { zieheEreignis } from "../src/kern/ereignisse.js";
 import { neuesSpiel } from "../src/kern/liga.js";
 import { beginneMentor, mentorenpaar, mentorenwoche } from "../src/kern/mentor.js";
 import { waehleTipp } from "../src/kern/tagesform.js";
@@ -115,4 +116,21 @@ test("Ziele und Schwerpunkte füllen das Raster, der Schwerpunkt Nachwuchs hilft
     [jungSonst, altSonst] = fortschritt("geist");
   assert.ok(jung > 2 * jungSonst);
   assert.ok(Math.abs(alt - altSonst) < 0.01);
+});
+
+test("Nach dem Lager passt das Ereignis zu Ziel und Schwerpunkt", () => {
+  const punkte = new Set();
+  for (const punkt of Object.keys(LAGER.punkte))
+    for (let n = 0; n < 40; n++) {
+      const [S, h] = spiel();
+      S.vorb = 1;
+      waehleLager(S, h, "harz", punkt);
+      fahreInsLager(S, h);
+      zieheEreignis(S, h);
+      const { wenn } = EREIGNISSE[h.ev.i];
+      assert.ok(wenn.lager.includes("harz") && (!wenn.punkt || wenn.punkt === punkt));
+      if (wenn.punkt) punkte.add(punkt);
+      assert.equal(h.lagerPunkt, undefined);
+    }
+  assert.equal(punkte.size, Object.keys(LAGER.punkte).length);
 });

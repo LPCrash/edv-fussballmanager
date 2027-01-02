@@ -1,9 +1,9 @@
-/* Duelle: In jeder Torszene zählen die Werte derer, die darin vorkommen. Der Schütze misst sich mit dem Verteidiger, der
-   im Text steht, und mit dem Torwart, der Vorlagengeber hilft mit. Wie stark die Mannschaften insgesamt sind, rechnet
+/* Duelle: In jeder Torszene zählen die Werte derer, die darin vorkommen. Der Schütze misst sich mit dem Mann, der sich
+   im Text in den Weg stellt, und mit dem Torwart, der Vorlagengeber hilft mit. Wie stark die Mannschaften insgesamt sind, rechnet
    schon die Spielberechnung, hier geht es nur um die Unterschiede von Mann zu Mann. */
 import { begrenze } from "./helfer.js";
 import { spielerVon } from "./spieler.js";
-import { neigung, ruhe, vorzug } from "./werte.js";
+import { abwehrwert, neigung, ruhe, vorzug } from "./werte.js";
 
 /** Je Art der Chance: womit der Schütze (`a`) und der Mitspieler (`b`) es versuchen, womit Verteidiger (`d`) und Torwart
     (`k`) dagegenhalten. `mitte` ist, was Schützen im Schnitt mitbringen, damit nicht mehr Tore fallen als ohne Duelle. */
@@ -26,7 +26,7 @@ const NERVEN = 0.07,
 const GRENZE = [0.65, 1.4];
 
 const summe = (p, teile) => Object.entries(teile).reduce((s, [k, g]) => s + g * neigung(p, k), 0);
-const staerkstes = (p, teile) => Object.entries(teile).reduce((s, [k, g]) => s + g * vorzug(p, k), 0);
+const abwehr = (p, teile) => Object.entries(teile).reduce((s, [k, g]) => s + g * abwehrwert(p, k), 0);
 
 /** Anteil des Schützen allein. Danach sucht auch der Co-Trainer die Freistoßschützen aus. */
 export const schuetzenwert = (art, a) => SCHUETZE * (summe(a, DUELL[art].a) - DUELL[art].mitte);
@@ -44,7 +44,7 @@ export function duellfaktor(art, { a, b, d, k }, y, eng) {
   const t = DUELL[art];
   let f = 1 + schuetzenwert(art, a);
   if (t.b && b && b !== a) f += VORLAGE * neigung(b, t.b);
-  if (t.d && d) f -= VERTEIDIGER * (staerkstes(d, t.d) + SCHWACHES_GLIED * (d.s - schnittStaerke(y)));
+  if (t.d && d) f -= VERTEIDIGER * (abwehr(d, t.d) + SCHWACHES_GLIED * (d.s - schnittStaerke(y)));
   if (k?.pos === "T") f -= TORWART * vorzug(k, t.k);
   if (eng) f += NERVEN * (ruhe(a) - (k ? ruhe(k) / 2 : 0));
   return begrenze(f, ...GRENZE);

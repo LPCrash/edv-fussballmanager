@@ -116,6 +116,11 @@ test("Im Duell zählen Schütze, Verteidiger und Nerven", () => {
   y.xi = [2, 3];
   assert.ok(duellfaktor("schuss", { a: gut, d: weich }, y) > duellfaktor("schuss", { a: schlecht, d: weich }, y));
   assert.ok(duellfaktor("schuss", { a: gut, d: weich }, y) > duellfaktor("schuss", { a: gut, d: hart }, y));
+  const mittelfeld = { ...feld("M", [5.4, 6.3, 5.9, 4.7, 6.2]), id: 2 },
+    stuermer = { ...feld("S", [6.5, 5.9, 4.2, 5.6, 5.9]), id: 3 },
+    abwehr = { ...feld("A", [4.1, 5.2, 6.4, 6.2, 5.9]), id: 4 },
+    gegen = (d) => duellfaktor("schuss", { a: gut, d }, y);
+  assert.ok(gegen(abwehr) < gegen(mittelfeld) && gegen(mittelfeld) < gegen(stuermer), "gelernt ist gelernt");
   const ruhig = { ...gut, nv: 9 },
     nervoes = { ...gut, nv: 2 };
   assert.ok(duellfaktor("schuss", { a: ruhig }, y, true) > duellfaktor("schuss", { a: nervoes }, y, true));

@@ -11,12 +11,13 @@ import { begrenze, waehle, zufall } from "./helfer.js";
 import { blickFuerStandards } from "./mitarbeiter.js";
 import { schuetzenwert } from "./duell.js";
 import { effektiveStaerke, spielerVon } from "./spieler.js";
+import { ausTeil } from "./szenen.js";
 import { neigung, ruhe } from "./werte.js";
 
 export const AUFGABEN = Object.keys(STANDARDS);
 
 /** Welche Aufgabe zu welcher Torszene gehört. Einwürfe macht, wer gerade da ist. */
-const AUFGABE = { elfer: "elf", frei: "frei", schauspiel: "frei", freistosstrick: "frei", halbfeld: "flanke", ecke: "ecke", eckentrick: "ecke" };
+const AUFGABE = { elfer: "elf", frei: "frei", schauspiel: "frei", freistosstrick: "frei", flatterball: "frei", untermauer: "frei", halbfeld: "flanke", ecke: "ecke", eckentrick: "ecke" };
 
 /** Freistoßflanke oder Ecke? Dann schlägt der Mitspieler in der Szene den Ball herein. */
 export const istGetreten = (szene) => ["flanke", "ecke"].includes(AUFGABE[szene]);
@@ -90,12 +91,23 @@ export function schuetzeFuer(x, art) {
   return liste[Math.min(x.vorschlag?.fehlgriff[art] ?? 0, liste.length - 1)];
 }
 
+/** Verlangt die Szene jemanden aus dem Mittelfeld, rückt einer nach. */
+function ausDemTeil(x, szene, a, b) {
+  const hole = (rolle, p, anderer) => {
+    const teil = ausTeil(szene, rolle),
+      da = x.xi.map((id, j) => x.sl[j] === teil && spielerVon(x.c, id)).filter((q) => q && q !== anderer && (q.t !== "abr" || rolle === "b"));
+    return !teil || da.includes(p) || !da.length ? p : waehle(da);
+  };
+  a = hole("a", a, b);
+  return [a, hole("b", b, a)];
+}
+
 /** Setzt bei ruhenden Bällen den richtigen Schützen in die Szene ein. `a` schließt ab, `b` ist sein
     Mitspieler, `pool` sind alle, die sonst zum Abschluss kommen. Liefert [a, b]. */
 export function besetze(x, szene, a, b, pool) {
   const art = AUFGABE[szene],
     s = art && schuetzeFuer(x, art);
-  if (!s) return [a, b];
+  if (!s) return ausDemTeil(x, szene, a, b);
   if (art === "elf" || art === "frei") return [s, s === b ? a : b];
   return [s === a ? waehle(pool.filter((p) => p !== s)) || a : a, s];
 }

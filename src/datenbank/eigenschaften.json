@@ -51,7 +51,7 @@
     "positionen": "AMS",
     "training": "erholung",
     "macke": true,
-    "wirkung": "Mit mindestens 80 % Fitness ein Edeltechniker und deutlich stärker. Verletzt sich aber öfter.",
+    "wirkung": "Ab vier Kästchen Fitness ein Edeltechniker und deutlich stärker. Verletzt sich aber öfter.",
     "neu": "{n} hat sich beim Schuhebinden verhoben. Der Arzt murmelt etwas von Gläsernen Knochen.",
     "weg": "{n} ist gegen einen Pfosten gelaufen. Der Pfosten ist kaputt. Keine Gläsernen Knochen mehr!"
   },

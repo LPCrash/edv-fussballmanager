@@ -33,7 +33,7 @@ Kostenlos, ohne Anmeldung und ohne Installation, am Handy wie am Rechner. Aktuel
 - **Jeder kann etwas anderes:** Hinter der Stärke stecken Abschluss, Technik, Zweikampf, Kopfball, Athletik und die Nerven. Zahlen dazu gibt es nicht, nur die Meinung von Co-Trainer und Scout. In den Torszenen entscheidet das die Duelle, und mancher Verteidiger ist ein verhinderter Stürmer.
 - **Trainingslager:** Im Sommer und im Winter geht es ins Sportheim, an die Ostsee, in den Harz, nach Mallorca oder in die Türkei. Lagerkoller inklusive.
 - **Stats:** Alle Spiele deiner Saison mit Datum und Ergebnis, auch die kommenden. Dazu alle Ligen und Pokale zum Durchblättern, Spieltag für Spieltag und Saison für Saison, mit Pfeilen für alle, die geklettert oder gerutscht sind. Jeder Manager wählt seine Farbe und findet seinen Verein sofort. Eine Ehrentafel hält fest, wer wann was gewonnen hat.
-- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 295 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
+- **Büro und Geld:** Der „Abstauber“ meldet jede Woche Ergebnis, Torschützen und Halbwissen. Dazu Trikotsponsoren, Bandenwerbung, Fernsehgeld, Stadionausbau, Mitarbeiter mit Macken und 325 Ereignisse, die niemand bestellt hat. Manche rächen sich erst Wochen später.
 
 ## So geht’s
 
@@ -83,10 +83,12 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Trainingsspiel statt Elfmeterschießen:** Elfmeter gehören jetzt zu den Standards. Die sitzen nach ein paar Wochen Übung und rosten ohne
 - **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Fünf Ziele, vier Schwerpunkte, und irgendetwas geht immer schief
 - **Nerven:** Alte Hasen zittern weniger. Große Spiele härten ab, ein verschossener Elfmeter im Endspiel nicht
-- **Duelle:** In jeder Torszene zählt, wer gegen wen antritt, auch der Verteidiger
-- **Man sieht, was geübt wurde:** Neue Torszenen und Momente im Ticker zeigen, was unter der Woche los war
-- **Mehr los im Büro:** 71 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
-- **Worte statt Prozente:** Wie gut eine Fähigkeit sitzt, steht jetzt in fünf Stufen da, von „eingerostet“ bis „meisterhaft“
+- **Duelle:** In jeder Torszene zählt, wer gegen wen antritt, auch wer sich in den Weg stellt. Meist ist das ein Abwehrspieler, manchmal einer aus dem Mittelfeld
+- **Man sieht, was geübt wurde:** Eigene Torszenen und Momente im Ticker zeigen, was unter der Woche los war
+- **Mehr los im Büro:** 101 neue Ereignisse. Jede Entscheidung hat Folgen, auch das Ignorieren. Was genau, steht nicht mehr vorher da
+- **Worte statt Prozente:** Wie gut eine Fähigkeit sitzt, steht jetzt in fünf Stufen da, von „eingerostet“ bis „meisterhaft“. Die Fitness zeigen fünf Kästchen, das Wort dazu kommt beim Antippen
+- **Viel mehr Torszenen:** 24 neue Szenen und sechs neue Wendungen, dazu hunderte neue Sätze. Auch das Mittelfeld mischt jetzt öfter mit, vorn wie hinten
+- **Neue Namen:** In einem neuen Spiel gibt es jeden Nachnamen höchstens zweimal. In laufenden Spielständen behalten alle ihren Namen, nur neue Spieler bekommen neue
 - **Aufgeräumt:** Nach dem Laden hatten Spieler mancher Pokalgegner doppelte Nummern. Das ist behoben
 
 Laufende Spielstände gehen weiter, auch mitten im Spiel. Jeder Spieler behält seine heutige Stärke.

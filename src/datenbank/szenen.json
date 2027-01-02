@@ -38,7 +38,15 @@
       "Vor den Radios wird es ganz still …",
       "Der Kassenwart rechnet schon die Punkte um …",
       "Das Maskottchen nimmt den Kopf ab, um besser zu sehen …",
-      "{b} hat die Arme schon halb oben …"
+      "{b} hat die Arme schon halb oben …",
+      "Der Trainer von {v} kniet vor der Bank und murmelt etwas …",
+      "Auf der Ehrentribüne bleibt ein Schnittchen in der Luft stehen …",
+      "Der Linienrichter hört kurz auf zu winken …",
+      "{b} ruft schon den Namen, den er gleich bejubeln will …",
+      "Das Flutlicht flackert. Oder ist das die Aufregung? …",
+      "Ein Luftballon platzt. Keiner dreht sich um …",
+      "Der Hausmeister stellt den Besen ab …",
+      "Auf dem Zaun sitzt einer und hält sich am Nachbarn fest …"
     ],
     "tor": [
       "TOR für {v}! {a} trifft!",
@@ -68,7 +76,13 @@
       "TOR für {v}! {a} trifft. {k} holt den Ball heraus und sagt ihm die Meinung.",
       "Der ist drin! TOR für {v}! {a} dreht ab, keiner holt ihn ein.",
       "TOR für {v}! {a} trifft, der Reporter braucht ein neues Mikrofon!",
-      "TOR für {v}! {a} macht es wie im Training. Also, wie im guten Training."
+      "TOR für {v}! {a} macht es wie im Training. Also, wie im guten Training.",
+      "TOR für {v}! {a} trifft, und im Mittelfeld tanzen sie schon Polka!",
+      "TOOOR für {v}! {a} hat ihn gemacht, der Hausmeister wirft den Besen!",
+      "TOR für {v}! {a} trifft. Der Ball will gar nicht mehr raus!",
+      "TOR für {v}! {a} trifft, {k} schreibt eine Beschwerde an die Latte!",
+      "Und drin! TOR für {v}! {a} rutscht auf den Knien bis zur Eckfahne.",
+      "TOR für {v}! {a} trifft, {b} springt ihm auf den Rücken. Beide fallen um."
     ],
     "nix": [
       "{k} fischt das Ding aus dem Winkel!",
@@ -131,7 +145,15 @@
       "Vorbei! {a} sucht die Schuld bei seinem linken Schuh.",
       "{d} blockt mit dem Hintern. Zählt genauso.",
       "Drüber. Der Busfahrer von {g} parkt jetzt lieber um.",
-      "Haarscharf vorbei! {k} tut so, als hätte er das gewusst."
+      "Haarscharf vorbei! {k} tut so, als hätte er das gewusst.",
+      "{d} köpft den Ball aus der Gefahrenzone und sich selbst eine Beule.",
+      "Vorbei! Auf der Anzeigetafel legt einer die Eins wieder weg.",
+      "{k} ist schneller unten als {a} gucken kann.",
+      "Daneben! Das Maskottchen hat den Ball jetzt im Kostüm.",
+      "{a} schießt, {k} hält, {v} seufzt. So geht das schon länger.",
+      "Drüber! Der Ball kommt im Gästeblock an und bleibt dort wohnen.",
+      "{d} schiebt den Hintern dazwischen und ist stolz darauf.",
+      "Haarscharf vorbei! Das Gras am Pfosten wurde mitgemäht."
     ],
     "aus": [
       "Abseits! Die Fahne ist oben.",
@@ -169,7 +191,13 @@
       "{k} ruft „Meiner!“ und behält recht.",
       "{d} schlägt den Ball weg, egal wohin. Es wird das Parkhaus.",
       "{v} spielt zurück, um neu anzufangen. Ganz neu.",
-      "{a} hebt den Arm. Der Schiri hebt die Schultern."
+      "{a} hebt den Arm. Der Schiri hebt die Schultern.",
+      "{b} will passen, {a} will laufen. Nur nicht gleichzeitig.",
+      "Das Mittelfeld von {g} macht dicht. Umleitung.",
+      "{d} nimmt {b} den Ball ab und grüßt freundlich.",
+      "{v} spielt zurück bis zum eigenen Torwart. Der hatte sich gefreut.",
+      "{b} verliert den Ball an eine Rasenkante.",
+      "Der Angriff endet in einer Besprechung an der Seitenlinie."
     ]
   },
   "szenen": {
@@ -184,7 +212,9 @@
         "{b} dreht sich um {d}, {v} rückt nach …",
         "{v} spielt sich frei. Das sieht nach Plan aus …",
         "{v} spielt schnörkellos, {b} macht das Spiel schnell …",
-        "{b} schaut dreimal und passt einmal. {v} ist im Vorwärtsgang …"
+        "{b} schaut dreimal und passt einmal. {v} ist im Vorwärtsgang …",
+        "{v} spielt vom Mittelkreis aus schnell und flach …",
+        "{b} lässt {d} ins Leere laufen, {v} rollt an …"
       ],
       "chance": [
         "{b} steckt durch auf {a} …",
@@ -196,26 +226,34 @@
         "Rückpass von der Grundlinie, {a} kommt angerauscht …",
         "{b} schaut nach links und passt nach rechts. Da ist {a} …",
         "{b} spielt den Ball mit dem Außenrist, {a} ist begeistert …",
-        "Ein Zuckerpass von {b}! {a} muss nur noch umrühren …"
+        "Ein Zuckerpass von {b}! {a} muss nur noch umrühren …",
+        "{b} spielt ohne hinzusehen, {a} läuft ohne zu fragen …",
+        "Drei Kontakte, zwei Haken, und {a} steht frei …"
       ],
       "mom": [
         "{k} kommt raus …",
         "{a} zieht durch …",
-        "{a} hat nur noch {k} vor sich …"
+        "{a} hat nur noch {k} vor sich …",
+        "Die Abwehr von {g} schaut in vier Richtungen …",
+        "{d} zeigt auf {a}. Zeigen hilft nur nicht …"
       ],
       "tor": [
         "TOR für {v}! {b} mit Auge, {a} mit Abschluss!",
         "TOOOR für {v}! {a} schiebt ein. Wie am Reißbrett!",
         "TOR für {v}! {a} vollendet, {b} will auch etwas Applaus.",
         "TOR für {v}! {a} legt den Ball an {k} vorbei ins Eck!",
-        "TOR für {v}! {b} deckt den Tisch, {a} isst auf!"
+        "TOR für {v}! {b} deckt den Tisch, {a} isst auf!",
+        "TOR für {v}! {a} trifft, und sogar der Trainer hat den Spielzug erkannt!",
+        "TOR für {v}! {b} sieht {a}, {a} sieht das Tor, alle sehen es zappeln!"
       ],
       "nix": [
         "Zu schön gespielt! {a} schaut dem Pass nach und vergisst den Schuss.",
         "{a} will noch mal querlegen. Da steht aber niemand.",
         "{k} wirft sich {a} vor die Füße. Mutig und erfolgreich!",
         "{a} schiebt den Ball vorbei. {b} schaut in den Himmel.",
-        "{a} schließt ab wie ein Fahrradschloss: umständlich. Vorbei."
+        "{a} schließt ab wie ein Fahrradschloss: umständlich. Vorbei.",
+        "{d} spielt beim Doppelpass einfach mit. Ungefragt, aber wirksam.",
+        "{k} liest den Spielzug mit und blättert im richtigen Moment um."
       ]
     },
     "fern": {
@@ -225,7 +263,8 @@
         "{v} hat Platz im Mittelfeld. Viel Platz …",
         "{d} klärt nur kurz, {v} sammelt den Ball ein …",
         "Keiner greift an, {v} rückt Meter um Meter vor …",
-        "{b} schaut, ob jemand frei ist. {v} ist gerade überall gedeckt …"
+        "{b} schaut, ob jemand frei ist. {v} ist gerade überall gedeckt …",
+        "Das Mittelfeld von {g} macht Pause, {v} nicht …"
       ],
       "chance": [
         "{a} zieht aus 20 Metern ab …",
@@ -235,26 +274,35 @@
         "Der Ball springt {a} vor den Fuß. Der überlegt nicht …",
         "„Schieß!“, ruft die Kurve. {a} hört auf die Kurve …",
         "{a} sieht die Lücke. Sie ist weit weg, aber da …",
-        "{a} holt aus wie ein Holzfäller …"
+        "{a} holt aus wie ein Holzfäller …",
+        "{a} fragt „Darf ich?“ und wartet die Antwort nicht ab …",
+        "{d} geht zwei Schritte zurück. Ein Fehler, {a} zielt schon …",
+        "{a} schießt von dort, wo andere noch die Landkarte lesen …"
       ],
       "mom": [
         "Der Ball flattert wie ein Bettlaken …",
         "{k} sieht den Ball spät …",
-        "Der Ball setzt noch mal auf …"
+        "Der Ball setzt noch mal auf …",
+        "{k} hält die Hand gegen die Sonne …",
+        "Reihe 12 zieht vorsorglich die Köpfe ein …"
       ],
       "tor": [
         "TOR für {v}! {a} trifft aus der zweiten Reihe!",
         "TOOOR für {v}! Was für ein Hammer von {a}!",
         "TOR für {v}! {a} schießt die Spinnweben aus dem Winkel!",
         "TOR für {v}! {a} trifft von so weit weg, dass es Kilometergeld gibt!",
-        "TOR für {v}! {a} trifft aus einer anderen Postleitzahl!"
+        "TOR für {v}! {a} trifft aus einer anderen Postleitzahl!",
+        "TOR für {v}! {a} zieht ab, und das Netz steht waagerecht!",
+        "TOR für {v}! {a} trifft aus der Ferne. Bitte die Postkarte aufheben!"
       ],
       "nix": [
         "Der Schuss von {a} landet auf dem Parkplatz. Es scheppert.",
         "{k} faustet den Strahl weg und schüttelt die Hände aus.",
         "Weit drüber. {a} war früher wohl beim Rugby.",
         "Vorbei! Der Kameramann hinter dem Tor lebt noch.",
-        "{a} trifft den Ball voll. Und ein Fenster im dritten Stock."
+        "{a} trifft den Ball voll. Und ein Fenster im dritten Stock.",
+        "{a} trifft die Uhr. Jetzt ist es für immer Viertel nach.",
+        "Viel Gewalt, wenig Adresse. Der Ball geht zurück an {a}."
       ]
     },
     "solo": {
@@ -264,7 +312,8 @@
         "Zwei Mann gegen {a}. {v} sieht kein Problem …",
         "{v} am Ball, und {a} hat heute Lust …",
         "{a} holt sich den Ball für {v} an der Mittellinie …",
-        "{a} hat den Ball und gibt ihn nicht mehr her. {v} rennt mit …"
+        "{a} hat den Ball und gibt ihn nicht mehr her. {v} rennt mit …",
+        "{a} hat im Mittelfeld genug vom Abspielen. {v} schaut zu …"
       ],
       "chance": [
         "{a} tanzt zwei Gegner aus …",
@@ -273,26 +322,34 @@
         "{a} läuft und läuft. Ein Abspiel ist nicht geplant …",
         "Übersteiger, Haken, {d} sitzt. {a} hat freie Bahn …",
         "{a} nimmt drei Gegner mit auf Stadtrundfahrt …",
-        "{a} lässt {d} aussteigen. An der falschen Haltestelle …"
+        "{a} lässt {d} aussteigen. An der falschen Haltestelle …",
+        "{a} schiebt den Ball links an {d} vorbei und läuft rechts herum …",
+        "{a} umkurvt {d} wie eine Baustelle …"
       ],
       "mom": [
         "{a} schlägt noch einen Haken …",
         "{b} steht frei und winkt. {a} sieht nur das Tor …",
-        "{k} kommt raus …"
+        "{k} kommt raus …",
+        "{a} hat vergessen, dass man auch schießen darf …",
+        "{d} greift nach dem Trikot und hat nur den Ärmel …"
       ],
       "tor": [
         "TOR für {v}! {a} macht es ganz allein!",
         "TOOOR für {v}! {a} umkurvt alle und trifft!",
         "TOR für {v}! {a} trifft, {d} sucht noch die eigenen Beine.",
         "TOR für {v}! Tor des Monats, mindestens! {a} verneigt sich.",
-        "TOR für {v}! {a} nimmt alle aus, auch die Kasse am Eingang!"
+        "TOR für {v}! {a} nimmt alle aus, auch die Kasse am Eingang!",
+        "TOR für {v}! {a} nimmt den Weg durchs ganze Viertel und trifft!",
+        "TOR für {v}! {a} macht es selbst. Die anderen hätten nur gestört!"
       ],
       "nix": [
         "Ein Haken zu viel. {a} hat sich selbst ausgespielt.",
         "{a} wollte es zu schön machen. {k} sagt danke.",
         "{d} grätscht {a} den Ball vom Fuß. Sauber!",
         "Vorbei! {b} stand frei und hält jetzt einen Vortrag darüber.",
-        "{a} will auch noch {k} ausspielen. {k} spielt nicht mit."
+        "{a} will auch noch {k} ausspielen. {k} spielt nicht mit.",
+        "{a} dribbelt so lange, bis die Kurve wieder sitzt.",
+        "{d} wartet einfach, bis {a} fertig ist, und nimmt den Ball."
       ]
     },
     "gewuehl": {
@@ -302,7 +359,8 @@
         "{b} stochert für {v} im Strafraum …",
         "Flipper im Strafraum! {v} bleibt dran …",
         "{v} belagert den Strafraum von {g} …",
-        "Bei {g} brennt es hinten, und {v} hat die Streichhölzer …"
+        "Bei {g} brennt es hinten, und {v} hat die Streichhölzer …",
+        "Kopfball, Schienbein, Hintern. {v} bleibt im Strafraum …"
       ],
       "chance": [
         "Gewühl im Strafraum, {a} kommt zum Schuss …",
@@ -311,26 +369,34 @@
         "Zehn Beine, ein Ball. Das von {a} ist am längsten …",
         "{d} trifft den Ball nicht, {a} steht dahinter …",
         "{b} trifft nur das Schienbein von {d}. Der Ball landet bei {a} …",
-        "Der Ball springt wie eine Erbse in der Rassel, {a} tritt zu …"
+        "Der Ball springt wie eine Erbse in der Rassel, {a} tritt zu …",
+        "{a} stochert nach dem Ball wie nach dem letzten Hering im Glas …",
+        "Der Ball liegt frei! Zwei schauen hin, {a} tritt hin …"
       ],
       "mom": [
         "Keiner weiß genau, wo der Ball ist …",
         "{a} stochert, {k} stochert zurück …",
-        "Alle fallen übereinander …"
+        "Alle fallen übereinander …",
+        "{k} ruft nach dem Ball. Der Ball antwortet nicht …",
+        "Irgendwo darunter liegt auch {d} …"
       ],
       "tor": [
         "TOR für {v}! {a} staubt ab wie eine Putzkolonne!",
         "TOR für {v}! {a} drückt den Ball irgendwie über die Linie!",
         "TOR für {v}! {a} trifft mit dem Knie. Zählt genauso.",
         "TOOOR für {v}! {a} stochert erfolgreich. Schön war es nicht.",
-        "TOR für {v}! {a} war es. Sagt {a}, und keiner kann es widerlegen."
+        "TOR für {v}! {a} war es. Sagt {a}, und keiner kann es widerlegen.",
+        "TOR für {v}! {a} spitzelt ihn zwischen elf Beinen hindurch!",
+        "TOR für {v}! Ein Knäuel, ein Zeh, ein Treffer. Der Zeh gehört {a}!"
       ],
       "nix": [
         "{k} begräbt den Ball unter sich. Und {d} gleich mit.",
         "{d} drischt den Ball aus dem Getümmel. Jemand vermisst einen Schuh.",
         "{a} tritt über den Ball. Der Rasen hat jetzt ein Loch.",
         "Der Ball kullert vorbei. Alle liegen, keiner weiß, warum.",
-        "Jemand liegt auf dem Ball. Es ist {d}, und er steht nicht auf."
+        "Jemand liegt auf dem Ball. Es ist {d}, und er steht nicht auf.",
+        "{d} setzt sich auf den Ball und bleibt sitzen.",
+        "Der Ball kommt nicht raus, {a} nicht rein. Der Schiri hat Mitleid."
       ]
     },
     "patzer": {
@@ -343,7 +409,8 @@
         "{d} am Ball, {v} läuft an …",
         "{v} presst. {g} spielt lieber zurück …",
         "Rückpass bei {g}, {v} riecht etwas …",
-        "{d} spielt sich warm. Leider im eigenen Strafraum. {v} schaut zu …"
+        "{d} spielt sich warm. Leider im eigenen Strafraum. {v} schaut zu …",
+        "{g} spielt hinten herum, {v} wartet auf den Klassiker …"
       ],
       "chance": [
         "Oh nein, {d}! Der Pass landet genau bei {a} …",
@@ -351,26 +418,34 @@
         "{d} und {k} sind sich nicht einig. {a} schon …",
         "Der Rückpass ist zu kurz! {a} spritzt dazwischen …",
         "{d} verstolpert, {a} bedankt sich …",
-        "{d} tritt über den Ball, {a} tritt nicht über den Ball …"
+        "{d} tritt über den Ball, {a} tritt nicht über den Ball …",
+        "{d} will dribbeln. {a} will das auch, und zwar jetzt …",
+        "{k} spielt den Abstoß kurz. Sehr kurz. Zu {a} …"
       ],
       "mom": [
         "{k} schreit {d} an, bleibt aber wach …",
         "{d} hechelt hinterher …",
-        "{k} kommt raus …"
+        "{k} kommt raus …",
+        "{d} tut so, als hätte das ein anderer gemacht …",
+        "Im Block von {g} schlagen sie die Schals vors Gesicht …"
       ],
       "tor": [
         "TOR für {v}! {a} nimmt das Geschenk an!",
         "TOR für {v}! {a} trifft, {d} würde gern umziehen.",
         "TOOOR für {v}! {a} bestraft den Bock von {d}!",
         "TOR für {v}! {a} schickt {d} eine Dankeskarte.",
-        "TOR für {v}! {a} trifft, {d} fragt nach einem Loch im Rasen."
+        "TOR für {v}! {a} trifft, {d} fragt nach einem Loch im Rasen.",
+        "TOR für {v}! {a} nutzt den Schnitzer, es gab ihn ja gratis!",
+        "TOR für {v}! {a} schiebt ein, {d} studiert den Himmel!"
       ],
       "nix": [
         "{a} vergibt! {d} kann wieder atmen.",
         "{k} rettet und hat jetzt eine Frage an {d}.",
         "Geschenk abgelehnt. {a} schießt vorbei.",
         "{d} bügelt den Fehler selbst wieder aus. Mit Dampf.",
-        "{a} staunt so über das Geschenk, dass {k} es wieder einpackt."
+        "{a} staunt so über das Geschenk, dass {k} es wieder einpackt.",
+        "{a} schenkt den Ball zurück. Man will ja nichts schuldig bleiben.",
+        "{k} bügelt alles aus und gibt {d} das Bügeleisen."
       ],
       "aus": [
         "{d} löst es mit einem Tunnel. {g} klatscht erleichtert.",
@@ -385,7 +460,9 @@
         "{b} hat auf außen Platz, {v} rückt auf …",
         "{v} verlagert das Spiel auf den Flügel …",
         "Halbhoher Ball in den Strafraum, {v} steigt ein …",
-        "{v} probiert es über {b} …"
+        "{v} probiert es über {b} …",
+        "{b} schaut in den Strafraum, {v} wartet auf den hohen Ball …",
+        "Der Ball springt auf, {v} lässt ihn nicht mehr landen …"
       ],
       "chance": [
         "Flanke {b}, {a} nimmt den Ball direkt aus der Luft …",
@@ -393,25 +470,33 @@
         "Fallrückzieher?! {a} hebt ab …",
         "Der Ball tropft herunter, {a} holt zum Volley aus …",
         "Seitfallzieher {a}! So steht es zumindest im Lehrbuch …",
-        "Der Ball kommt halbhoch, {a} trifft ihn mitten im Leben …"
+        "Der Ball kommt halbhoch, {a} trifft ihn mitten im Leben …",
+        "{d} köpft weg, {a} nimmt ihn direkt aus der Luft …",
+        "{a} holt weit aus, der Ball kommt von oben …"
       ],
       "mom": [
         "{a} liegt waagerecht in der Luft …",
-        "Die Fotografen drücken ab …"
+        "Die Fotografen drücken ab …",
+        "Entweder Tor des Jahres oder Zerrung …",
+        "{k} sieht nur einen Schuh auf sich zukommen …"
       ],
       "tor": [
         "TOOOR für {v}! {a} trifft volley! Das hängt sich jemand ins Wohnzimmer!",
         "TOR für {v}! {a} trifft artistisch. Der Zirkus ruft schon an.",
         "TOR für {v}! {a} erwischt den Ball perfekt!",
         "TOR für {v}! {a} trifft aus der Luft und landet auf dem Hosenboden.",
-        "TOR für {v}! {a} nimmt den Ball aus der Luft. Die Luft ist beeindruckt."
+        "TOR für {v}! {a} nimmt den Ball aus der Luft. Die Luft ist beeindruckt.",
+        "TOR für {v}! {a} trifft volley, der Ball pfeift dabei!",
+        "TOR für {v}! Direkt genommen! {a} hält die Pose bis zum Anpfiff!"
       ],
       "nix": [
         "{a} trifft die Luft. Die aber sauber.",
         "Der Volley von {a} geht Richtung Flutlichtmast.",
         "{k} hält! Für die Haltungsnote bekommt {a} trotzdem eine Neun.",
         "{a} landet unsanft. Der Ball landet woanders.",
-        "{a} holt aus, trifft das eigene Standbein und fällt um."
+        "{a} holt aus, trifft das eigene Standbein und fällt um.",
+        "{a} trifft ihn mit dem Schienbein. Es wird eine Ecke. Woanders.",
+        "Der Volley geht senkrecht hoch. {k} wartet mit offenen Armen."
       ]
     },
     "lang": {
@@ -420,31 +505,41 @@
         "{v} spart sich das Mittelfeld …",
         "{b} schlägt den Ball für {v} blind nach vorn …",
         "{v} probiert es hoch und weit …",
-        "{b} schaut kurz, schlägt lang. {v} macht sich auf den Weg …"
+        "{b} schaut kurz, schlägt lang. {v} macht sich auf den Weg …",
+        "{k} schaut zu, wie {v} den Ball von ganz hinten nach ganz vorn bolzt …",
+        "{v} überspielt das Mittelfeld. Dort winkt man dem Ball nach …"
       ],
       "chance": [
         "Der Ball fällt vom Himmel, {a} steht drunter …",
         "{b} verlängert, {a} ist auf und davon …",
         "{d} verschätzt sich, {a} hat den Ball …",
         "{a} pflückt den langen Ball mit der Fußspitze herunter …",
-        "60 Meter Luftpost von {b}. Empfänger: {a} …"
+        "60 Meter Luftpost von {b}. Empfänger: {a} …",
+        "{b} drischt ihn nach vorn, {a} nimmt das persönlich …",
+        "Der Ball kommt mit Eis an der Hülle herunter, {a} nimmt ihn an …"
       ],
       "mom": [
         "Der Ball tippt einmal auf …",
         "{k} kommt raus …",
-        "{d} zupft noch am Trikot …"
+        "{d} zupft noch am Trikot …",
+        "{d} läuft rückwärts und bereut es …",
+        "Der Ball springt höher, als allen lieb ist …"
       ],
       "tor": [
         "TOR für {v}! {b} schlägt lang, {a} trifft. Fußball kann so einfach sein.",
         "TOR für {v}! {a} verwandelt die Luftpost von {b}!",
         "TOOOR für {v}! Einmal lang, einmal {a}, einmal drin!",
-        "TOR für {v}! {a} macht aus einem Befreiungsschlag ein Kunstwerk!"
+        "TOR für {v}! {a} macht aus einem Befreiungsschlag ein Kunstwerk!",
+        "TOR für {v}! {a} trifft nach einem Pass über drei Postleitzahlen!",
+        "TOR für {v}! {a} nutzt den langen Hafer. Geschmeckt hat er!"
       ],
       "nix": [
         "{k} ist einen Schritt schneller und drischt den Ball zurück.",
         "{a} trifft nur die Bandenwerbung für Dachziegel.",
         "Der Ball verspringt {a}. Der Rasen bekommt die Schuld.",
-        "{a} nimmt den Ball mit der Brust an. Er landet wieder bei {b}."
+        "{a} nimmt den Ball mit der Brust an. Er landet wieder bei {b}.",
+        "{d} köpft den Ball dorthin, wo er herkam.",
+        "{a} nimmt den Ball an. Der Ball nimmt {a} nicht an."
       ]
     },
     "flanke": {
@@ -455,7 +550,8 @@
         "{b} lässt {d} aussteigen, {v} besetzt den Strafraum …",
         "{v} schickt {b} zur Grundlinie …",
         "{v} doppelt auf dem Flügel. {b} schaut in die Mitte …",
-        "{b} hat außen Vorfahrt, {v} schaltet auf Grün …"
+        "{b} hat außen Vorfahrt, {v} schaltet auf Grün …",
+        "{b} macht auf dem Flügel Meter, {v} macht sich in der Mitte groß …"
       ],
       "chance": [
         "Flanke {b}, {a} steigt hoch …",
@@ -464,26 +560,34 @@
         "{b} flankt aus vollem Lauf, {a} wirft sich in den Ball …",
         "Flugkopfball {a}! Die Flanke kam von {b} …",
         "{a} und {d} steigen gleichzeitig hoch, {a} etwas höher …",
-        "{b} zirkelt den Ball vors Tor, {a} riecht den Braten …"
+        "{b} zirkelt den Ball vors Tor, {a} riecht den Braten …",
+        "{b} flankt mit dem schwachen Fuß. {a} nimmt, was kommt …",
+        "{b} hebt die Flanke auf den Elfmeterpunkt, {a} kommt angeflogen …"
       ],
       "mom": [
         "{a} bekommt den Kopf dran …",
         "{k} zögert auf der Linie …",
-        "Der Ball senkt sich …"
+        "Der Ball senkt sich …",
+        "{d} zieht {a} am Hemd, {a} zieht {d} mit nach oben …",
+        "Zwei Köpfe, ein Ball, das gibt eine Beule …"
       ],
       "tor": [
         "TOR für {v}! {a} nickt ein!",
         "TOOOR für {v}! {a} wuchtet den Ball mit der Stirn ins Netz!",
         "TOR für {v}! Flanke {b}, Kopf {a}, Netz.",
         "TOR für {v}! {a} köpft den Ball ein. Die Frisur hält.",
-        "TOR für {v}! {a} köpft, als wollte er durch die Wand!"
+        "TOR für {v}! {a} köpft, als wollte er durch die Wand!",
+        "TOR für {v}! {a} köpft ein und fragt {d}, wie die Luft da unten ist!",
+        "TOR für {v}! {b} mit Schnitt, {a} mit Schmackes!"
       ],
       "nix": [
         "{a} köpft drüber. Die Frisur sitzt, der Ball nicht.",
         "{k} fängt den Kopfball sicher. Wie eine Melone.",
         "{a} trifft den Ball mit der Schulter. Einwurf.",
         "Kopfball vorbei. {a} hört kurz Vögel singen.",
-        "{a} macht im Kopfball die Augen zu. Man merkt es."
+        "{a} macht im Kopfball die Augen zu. Man merkt es.",
+        "{a} köpft den Ball in den Boden. Der springt drüber. Auch eine Leistung.",
+        "{k} faustet den Ball weg und {a} fast mit."
       ]
     },
     "ecke": {
@@ -497,7 +601,9 @@
         "{d} klärt zur Ecke. {v} schickt die Langen nach vorn …",
         "Ecke {v}. {k} dirigiert, keiner hört zu …",
         "Eckball {v}. {b} hebt den Arm. Was das heißt, weiß nur {b} …",
-        "Ecke für {v}. Der Fotograf hinter dem Tor geht in Deckung …"
+        "Ecke für {v}. Der Fotograf hinter dem Tor geht in Deckung …",
+        "Ecke {v}. Selbst die Innenverteidiger haben sich gekämmt …",
+        "Ecke für {v}. Im Strafraum gilt jetzt das Recht des Stärkeren …"
       ],
       "chance": [
         "Ecke {b}, {a} schraubt sich in den Nachthimmel …",
@@ -505,26 +611,34 @@
         "Kurz ausgeführt, dann Flanke {b}. {a} ist da …",
         "Die Ecke kommt an den ersten Pfosten, {a} hält den Kopf hin …",
         "{b} tritt die Ecke, {d} verliert {a} aus den Augen …",
-        "Die einstudierte Ecke! {b} erinnert sich, {a} zum Glück auch …"
+        "Die einstudierte Ecke! {b} erinnert sich, {a} zum Glück auch …",
+        "{b} schlägt die Ecke auf den Elfmeterpunkt, {a} kommt mit Anlauf …",
+        "Ecke {b}, erst verlängert, dann {a} …"
       ],
       "mom": [
         "{k} segelt durch den Strafraum …",
         "Es wird geschoben, gezogen, gekniffen …",
-        "{a} steht in der Luft …"
+        "{a} steht in der Luft …",
+        "{d} hat zwei Hände voll Trikot, aber nicht das richtige …",
+        "Der Schiri schaut weg. Er hat es nicht leicht …"
       ],
       "tor": [
         "TOR für {v} nach der Ecke! {a} köpft ein!",
         "TOOOR für {v}! {a} steigt am höchsten!",
         "TOR für {v}! {a} trifft nach der Ecke. {d} zeigt auf alle anderen.",
         "TOR für {v}! Ecke {b}, Rübe {a}, fertig!",
-        "TOR für {v}! {a} drückt die Ecke mit der Stirn über die Linie!"
+        "TOR für {v}! {a} drückt die Ecke mit der Stirn über die Linie!",
+        "TOR für {v}! {a} köpft die Ecke rein, der Fotograf fällt um!",
+        "TOR für {v}! {b} tritt, {a} trifft. So steht es im Kleingedruckten!"
       ],
       "nix": [
         "{a} köpft aufs Tornetz. Von oben.",
         "{k} faustet alles weg. Ball, {d}, vielleicht einen Zahn.",
         "{a} köpft {d} an. Der wollte nur zuschauen.",
         "Kopfball drüber. Die nächste Ecke wird bestimmt besser.",
-        "{a} köpft vorbei. Einstudiert war es mit Tor."
+        "{a} köpft vorbei. Einstudiert war es mit Tor.",
+        "{a} köpft auf die Latte, sagt {a}. Es war die Anzeigetafel.",
+        "{k} fängt die Ecke und wirft sich drauf, zur Sicherheit zweimal."
       ],
       "aus": [
         "Die Ecke fliegt an allen vorbei. Einwurf auf der anderen Seite.",
@@ -539,27 +653,37 @@
       "auf": [
         "Freistoß für {v} aus dem Halbfeld …",
         "Freistoß {v} an der Seitenlinie. {b} winkt alle nach vorn …",
-        "{d} foult auf dem Flügel. {v} hat Zeit zum Sortieren …"
+        "{d} foult auf dem Flügel. {v} hat Zeit zum Sortieren …",
+        "Freistoß {v} auf Höhe der Trainerbank. Der Trainer hat Ideen …",
+        "Freistoß für {v}. {b} zählt die Köpfe und findet genug …"
       ],
       "chance": [
         "{b} hebt den Freistoß in die Mitte, {a} setzt sich durch …",
         "Der Freistoß von {b} kommt scharf, {a} hält die Stirn hin …",
         "Freistoß {b} auf den langen Pfosten. {a} kommt aus dem Rückraum …",
-        "{b} zirkelt den Ball vors Tor, {a} läuft {d} davon …"
+        "{b} zirkelt den Ball vors Tor, {a} läuft {d} davon …",
+        "Der Freistoß von {b} dreht sich zum Tor, {a} will noch dran …",
+        "{b} schlägt ihn hoch hinein, {a} hat sich davongeschlichen …"
       ],
       "mom": [
         "{k} bleibt auf halbem Weg stehen …",
-        "Alles springt, {a} am höchsten …"
+        "Alles springt, {a} am höchsten …",
+        "Alle verpassen den Ball. Fast alle …",
+        "Der Linienrichter kneift die Augen zusammen …"
       ],
       "tor": [
         "TOR für {v}! {a} köpft den Freistoß von {b} ein!",
         "TOR für {v}! {a} ist mit dem Kopf zur Stelle!",
-        "TOOOR für {v}! {b} mit Gefühl, {a} mit Stirn!"
+        "TOOOR für {v}! {b} mit Gefühl, {a} mit Stirn!",
+        "TOR für {v}! {a} köpft, {k} schaut, der Ball ist drin!",
+        "TOR für {v}! Ruhender Ball, aufgeweckter {a}!"
       ],
       "nix": [
         "{a} köpft vorbei. Knapp ist auch daneben.",
         "{k} boxt den Ball bis zur Mittellinie.",
-        "{d} ist mit dem Kopf vor {a} am Ball. Es klang hohl."
+        "{d} ist mit dem Kopf vor {a} am Ball. Es klang hohl.",
+        "{a} springt zu früh und ist schon wieder unten. Abstoß.",
+        "{k} pflückt den Freistoß und gibt ihn {b} per Abschlag zurück."
       ],
       "aus": [
         "{b} schlägt den Freistoß direkt in die Arme von {k}.",
@@ -575,26 +699,35 @@
       "auf": [
         "Einwurf für {v}. {b} trocknet den Ball am Trikot …",
         "Einwurf {v}, tief in der Hälfte von {g}. {b} nimmt Anlauf …",
-        "{b} hat Arme wie ein Kran. Einwurf für {v} …"
+        "{b} hat Arme wie ein Kran. Einwurf für {v} …",
+        "Einwurf {v}. {b} geht so weit zurück, dass er kurz weg ist …",
+        "Einwurf für {v}. Die Bank von {g} ruft „Achtung, Katapult!“ …"
       ],
       "chance": [
         "{b} wirft bis in den Fünfmeterraum, {a} kommt mit dem Kopf dran …",
         "Der Einwurf von {b} fliegt wie eine Ecke, {a} steigt hoch …",
-        "{b} schleudert den Ball vors Tor, {d} verlängert, {a} köpft …"
+        "{b} schleudert den Ball vors Tor, {d} verlängert, {a} köpft …",
+        "{b} wirft den Ball auf den kurzen Pfosten, {a} köpft quer durch …",
+        "{b} holt Schwung bis in die Fersen, {a} wartet im Fünfer …"
       ],
       "mom": [
         "{k} hat mit vielem gerechnet, damit nicht …",
-        "Der Ball senkt sich …"
+        "Der Ball senkt sich …",
+        "{d} hat bei Einwürfen noch nie aufgepasst …"
       ],
       "tor": [
         "TOR für {v}! {a} köpft den Einwurf ins Netz!",
         "TOR für {v}! {b} wirft, {a} trifft. Ist das noch Fußball? Egal!",
-        "TOOOR für {v}! {a} köpft ein. Die Handballer sind neidisch."
+        "TOOOR für {v}! {a} köpft ein. Die Handballer sind neidisch.",
+        "TOR für {v}! Einwurf, Kopfball, Feierabend! {a} war es!",
+        "TOR für {v}! {a} köpft ein. {b} spannt die Oberarme an!"
       ],
       "nix": [
         "{a} köpft drüber. {b} sucht schon den nächsten Einwurf.",
         "{k} pflückt den Kopfball herunter. Schluss mit Handball.",
-        "Der Kopfball von {a} ist so schwach, dass {k} gähnt."
+        "Der Kopfball von {a} ist so schwach, dass {k} gähnt.",
+        "{a} köpft den Einwurf zu {b} zurück. Der hat noch Schwung.",
+        "{d} köpft den Ball weg. Mit der Hand hätte er es auch gern gemacht."
       ],
       "aus": [
         "Falscher Einwurf! {b} hatte einen Fuß in der Luft.",
@@ -609,7 +742,8 @@
         "Ecke für {g} abgewehrt, {v} schaltet um …",
         "{v} hat den Ball, und {g} hat hinten niemanden …",
         "Ballgewinn {v}! {b} rennt sofort los …",
-        "{g} hat hinten nur noch einen Mann und viel Hoffnung. {v} kommt …"
+        "{g} hat hinten nur noch einen Mann und viel Hoffnung. {v} kommt …",
+        "{v} gewinnt den Ball im Mittelkreis und dreht auf …"
       ],
       "chance": [
         "Konter! {b} schickt {a} auf die Reise …",
@@ -617,26 +751,34 @@
         "{b} wartet, wartet und legt dann ab für {a} …",
         "Mit drei Pässen übers ganze Feld, der letzte kommt zu {a} …",
         "{b} zieht zwei Mann auf sich, {a} hat freie Bahn …",
-        "{b} läuft, schaut, lächelt. {a} ist mitgelaufen …"
+        "{b} läuft, schaut, lächelt. {a} ist mitgelaufen …",
+        "{b} nimmt Fahrt auf, {a} nimmt die Überholspur …",
+        "{b} spielt in den Lauf, {a} hat den Wind im Rücken …"
       ],
       "mom": [
         "{d} rennt um sein Leben …",
         "{k} kommt raus …",
-        "Halb {g} sprintet zurück …"
+        "Halb {g} sprintet zurück …",
+        "{d} und {a} laufen um die Wette, {k} schaut auf die Uhr …",
+        "Die Trainerbank von {v} rennt an der Linie mit …"
       ],
       "tor": [
         "TOR für {v}! {a} schließt den Konter ab!",
         "TOOOR für {v}! {a} trifft, {g} ist noch auf dem Rückweg!",
         "TOR für {v}! Konter wie aus dem Lehrbuch. {a} unterschreibt.",
         "TOR für {v}! Zack, zack, {a}!",
-        "TOR für {v}! {a} war schneller als die Kameras!"
+        "TOR für {v}! {a} war schneller als die Kameras!",
+        "TOR für {v}! {a} läuft allen weg und dem Jubel entgegen!",
+        "TOR für {v}! Hinten geklärt, vorn gefeiert, dazwischen {a}!"
       ],
       "nix": [
         "{a} bekommt einen Krampf, noch bevor der Schuss kommt.",
         "{d} holt {a} noch ein! Woher kam der denn?",
         "{a} schießt überhastet drüber. Es war doch noch Zeit.",
         "{k} macht das Tor winzig klein. {a} trifft nur ihn.",
-        "{a} ist zu schnell für den Ball. Vorbei an allem."
+        "{a} ist zu schnell für den Ball. Vorbei an allem.",
+        "{a} ist vorn und wundert sich, dass schon Schluss ist. Vorbei!",
+        "{d} grätscht von der Seite. Der Konter endet im Blumenbeet."
       ],
       "aus": [
         "Der Konter war schnell. {b} war es nicht.",
@@ -654,7 +796,8 @@
         "{g} verliert den Ball. {v} ist schon unterwegs …",
         "{v} klärt lang, und vorn lauert noch jemand …",
         "Die Abwehr von {g} steht hoch, {v} hat es gemerkt …",
-        "Fehlpass bei {g}! {v} rennt los …"
+        "Fehlpass bei {g}! {v} rennt los …",
+        "{d} steht zu weit vorn, und {v} spielt den Ball dahinter …"
       ],
       "chance": [
         "Freie Bahn, {a} läuft allein auf {k} zu …",
@@ -662,27 +805,35 @@
         "Steilpass von {b}, {a} hängt {d} ab. Ganz allein …",
         "40 Meter Rasen, {a}, {k} und sonst niemand …",
         "{a} überläuft {d} und hat viel Zeit zum Nachdenken …",
-        "{a} hört nur noch die eigenen Schritte und {k} atmen …"
+        "{a} hört nur noch die eigenen Schritte und {k} atmen …",
+        "{a} ist durch und hört, wie es im Stadion leise wird …",
+        "{a} läuft auf {k} zu. Beide wären jetzt lieber woanders …"
       ],
       "mom": [
         "{k} kommt raus und macht sich breit …",
         "{a} schaut hoch. {k} schaut zurück …",
         "Heber oder flach? {a} überlegt noch …",
-        "Links oder rechts vorbei an {k}? …"
+        "Links oder rechts vorbei an {k}? …",
+        "{k} breitet die Arme aus wie ein Kleiderschrank …",
+        "{a} täuscht einen Schuss an. {k} täuscht Ruhe vor …"
       ],
       "tor": [
         "TOR für {v}! {a} bleibt cool und schiebt ein!",
         "TOOOR für {v}! {a} hebt den Ball über {k}! Frech!",
         "TOR für {v}! {a} umkurvt {k} und trägt den Ball fast ins Tor.",
         "TOR für {v}! {a} gewinnt das Duell mit {k}!",
-        "TOR für {v}! {a} schaut {k} aus und schiebt ein. Eiskalt!"
+        "TOR für {v}! {a} schaut {k} aus und schiebt ein. Eiskalt!",
+        "TOR für {v}! {a} schiebt {k} den Ball durch die Hosenträger!",
+        "TOR für {v}! {a} wartet, bis {k} sitzt, und hebt dann den Hut!"
       ],
       "nix": [
         "{k} gewinnt das Duell! {a} hatte zu viel Zeit zum Denken.",
         "{a} will {k} umkurven und landet an der Eckfahne.",
         "Der Heber von {a} war hoch. Sehr hoch.",
         "{a} schießt {k} an. Der wusste davon nichts.",
-        "{a} wartet, bis {k} liegt. {k} wartet, bis {a} schießt. {k} gewinnt."
+        "{a} wartet, bis {k} liegt. {k} wartet, bis {a} schießt. {k} gewinnt.",
+        "{k} bleibt stehen wie ein Denkmal. {a} schießt es an.",
+        "{a} will es besonders machen. Es wird besonders weit vorbei."
       ],
       "aus": [
         "{k} spielt mit und klärt weit vor dem Tor.",
@@ -702,7 +853,8 @@
         "Freistoß für {v}, gute Position …",
         "{d} legt {b} kurz vor dem Strafraum. Freistoß {v} …",
         "Freistoß {v}. {k} stellt die Mauer, die Mauer stellt sich an …",
-        "Handspiel von {d}! Freistoß für {v} vor dem Strafraum …"
+        "Handspiel von {d}! Freistoß für {v} vor dem Strafraum …",
+        "Freistoß für {v}. Drei diskutieren, {a} hat den Ball in der Hand …"
       ],
       "chance": [
         "Freistoß aus 22 Metern. {a} legt sich den Ball zurecht …",
@@ -711,26 +863,34 @@
         "{b} läuft über den Ball, {a} schießt …",
         "{b} tippt den Ball an, {a} zieht ab …",
         "{a} geht drei Schritte zurück. Dann noch einen …",
-        "{a} misst mit den Augen, {k} misst mit den Knien …"
+        "{a} misst mit den Augen, {k} misst mit den Knien …",
+        "{a} flüstert dem Ball etwas zu und läuft an …",
+        "Der Schiri pfeift, {a} atmet aus …"
       ],
       "mom": [
         "Der Ball fliegt auf die Mauer zu …",
         "Die Mauer springt …",
-        "{k} macht einen Schritt nach links …"
+        "{k} macht einen Schritt nach links …",
+        "Einer in der Mauer dreht sich um. Immer dreht sich einer um …",
+        "{k} ruft „Links!“, die Mauer versteht „Linsen“ …"
       ],
       "tor": [
         "TOR für {v}! {a} zirkelt den Freistoß in den Winkel!",
         "TOOOR für {v}! {a} schießt durch die Mauer! Pfusch am Bau!",
         "TOR für {v}! Freistoß {a}, unhaltbar!",
         "TOR für {v}! {a} trifft per Freistoß. {k} hat nur Mauer gesehen.",
-        "TOR für {v}! {a} schlenzt den Freistoß um die Mauer wie um eine Litfaßsäule!"
+        "TOR für {v}! {a} schlenzt den Freistoß um die Mauer wie um eine Litfaßsäule!",
+        "TOR für {v}! {a} hebt den Freistoß über die Mauer und in die Herzen!",
+        "TOR für {v}! {a} schießt den Freistoß ins Torwarteck. Da war niemand!"
       ],
       "nix": [
         "In die Mauer! Einer hält sich etwas und ist tapfer.",
         "Der Freistoß streicht über die Latte. {a} hat die Pusteblume getroffen.",
         "{k} hat die Ecke geahnt und hält!",
         "Einstudiert war das anders. {a} schießt {b} an.",
-        "{a} schießt den Freistoß drüber. Die Mauer applaudiert höflich."
+        "{a} schießt den Freistoß drüber. Die Mauer applaudiert höflich.",
+        "{k} fischt den Freistoß aus dem Eck und legt ihn behutsam ab.",
+        "{a} trifft genau das Mauerstück, das sich geduckt hatte. Aua."
       ],
       "aus": [
         "Der Freistoß bleibt in der Mauer hängen. Gut gebaut.",
@@ -746,13 +906,17 @@
         "War das die Hand von {d}? Alle bei {v} heben den Arm …",
         "{b} fliegt durch den Strafraum. {v} fordert Elfmeter …",
         "{k} kommt zu spät gegen {b}! {v} schaut zum Schiri …",
-        "{b} spielt den Ball an {d} vorbei und bleibt hängen. {v} schreit auf …"
+        "{b} spielt den Ball an {d} vorbei und bleibt hängen. {v} schreit auf …",
+        "{a} dreht sich im Strafraum um {d} und fällt. {v} ruft im Chor …",
+        "Im Strafraum liegt {b}. {v} zeigt auf {d}, {d} zeigt auf {b} …"
       ],
       "chance": [
         "Pfiff! ELFMETER! {a} schnappt sich den Ball …",
         "Der Schiri zeigt auf den Punkt! ELFMETER! {a} tritt an …",
         "ELFMETER! {d} schimpft, {a} legt sich den Ball hin …",
-        "ELFMETER! Alle schauen weg, nur {a} schaut hin …"
+        "ELFMETER! Alle schauen weg, nur {a} schaut hin …",
+        "Der Schiri nickt. ELFMETER! {a} sucht den Kreidepunkt …",
+        "ELFMETER! {k} redet auf {a} ein, {a} hört nicht hin …"
       ],
       "tor": [
         "TOR für {v}! {a} verwandelt den Elfmeter!",
@@ -760,7 +924,9 @@
         "TOOOR für {v}! {a} hämmert den Elfmeter in die Maschen!",
         "TOR für {v}! {a} schiebt den Elfmeter frech in die Mitte!",
         "TOR für {v}! {k} ahnt die Ecke, aber {a} trifft trotzdem!",
-        "TOR für {v}! {a} schickt {k} in die eine und den Ball in die andere Ecke!"
+        "TOR für {v}! {a} schickt {k} in die eine und den Ball in die andere Ecke!",
+        "TOR für {v}! {a} trifft vom Punkt. Der Punkt war dabei sehr nervös!",
+        "TOR für {v}! {a} läuft an, {k} springt weg, der Ball nicht!"
       ],
       "aus": [
         "Der Schiri winkt ab. Weiterspielen!",
@@ -768,7 +934,9 @@
         "Kein Elfmeter. Der Schiri hat angeblich freie Sicht gehabt.",
         "Der Schiri schüttelt den Kopf. Die Bank von {v} schüttelt alles.",
         "Weiter geht’s, sagt der Schiri. {d} pfeift unschuldig ein Lied.",
-        "Der Schiri legt die Hände auf den Rücken. Kein Elfmeter."
+        "Der Schiri legt die Hände auf den Rücken. Kein Elfmeter.",
+        "Kein Elfmeter! Der Schiri zeigt auf seine Brille. Er hat gar keine.",
+        "Der Schiri gibt Abstoß. Wofür, weiß er auch nicht."
       ]
     },
     "dach": {
@@ -1893,6 +2061,937 @@
         "Alle laufen richtig, nur der Ball war am Montag krank.",
         "{a} bleibt stehen und wartet auf Hütchen."
       ]
+    },
+    "spielmacher": {
+      "art": "schuss",
+      "gewicht": 2,
+      "dabei": {
+        "b": "M"
+      },
+      "auf": [
+        "{b} bekommt im Mittelfeld den Ball, und {v} bekommt Ideen …",
+        "{b} hebt den Kopf. Bei {v} laufen drei gleichzeitig los …",
+        "{v} sucht {b}. {b} sucht den Pass des Tages …",
+        "Im Mittelkreis steht {b} und verteilt Arbeit an {v} …"
+      ],
+      "chance": [
+        "{b} spielt den Pass, den nur {b} gesehen hat. Und {a} …",
+        "{b} schaut weg und passt hin. {a} ist durch …",
+        "Ein Pass durch drei Leute und ein Nasenloch. {a} läuft …",
+        "{b} lupft den Ball über die Abwehr, {a} nimmt ihn mit …"
+      ],
+      "mom": [
+        "{d} schaut immer noch zu {b} …",
+        "{b} bleibt stehen und genießt schon mal …"
+      ],
+      "tor": [
+        "TOR für {v}! {b} malt, {a} setzt den Rahmen drum!",
+        "TOR für {v}! {a} trifft, {b} verbeugt sich im Mittelkreis!",
+        "TOOOR für {v}! Den Pass von {b} kann man rahmen, den Schuss von {a} auch!",
+        "TOR für {v}! {a} vollendet. {b} hatte den Jubel schon angefangen."
+      ],
+      "nix": [
+        "Der Pass war Kunst, der Schuss von {a} eher Handwerk. Vorbei.",
+        "{k} hält! {b} fasst sich an den Kopf, der hatte sich so viel gedacht.",
+        "{a} trifft den Ball nicht. {b} sucht sich einen neuen Empfänger.",
+        "{d} ist noch dran. Kein Sinn für Ästhetik."
+      ],
+      "aus": [
+        "{b} sieht eine Lücke, die es gar nicht gibt.",
+        "Der Pass ist genial. Nur lief leider niemand.",
+        "{b} denkt so lange nach, bis der Ball weg ist."
+      ]
+    },
+    "spaetstarter": {
+      "art": "schuss",
+      "gewicht": 2,
+      "dabei": {
+        "a": "M"
+      },
+      "auf": [
+        "Im Mittelfeld von {v} schleicht sich einer davon. Es ist {a} …",
+        "{v} zieht die Abwehr nach vorn, dahinter trabt {a} an …",
+        "Alle decken die Stürmer von {v}. Um {a} kümmert sich keiner …",
+        "{a} startet aus der Tiefe, und {v} macht Platz …"
+      ],
+      "chance": [
+        "{b} legt zurück, und aus dem Nichts kommt {a} …",
+        "Der Ball rollt an allen vorbei, genau vor die Füße von {a} …",
+        "{a} kommt angerauscht wie ein verspäteter Zug …",
+        "{b} lässt durch. {a} hat 30 Meter Anlauf genommen …"
+      ],
+      "mom": [
+        "Wer ist das denn? Den hatte keiner auf dem Zettel …",
+        "{d} fragt in die Runde, wer für {a} zuständig war …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} kommt spät, aber genau richtig!",
+        "TOR für {v}! {a} trifft aus vollem Lauf und kann kaum bremsen!",
+        "TOOOR für {v}! Aus dem Mittelfeld ins Glück, das ist {a}!",
+        "TOR für {v}! {a} reist zweite Klasse an und trifft erster Klasse!"
+      ],
+      "nix": [
+        "{a} hatte so viel Anlauf, dass der Ball auf dem Oberrang landet.",
+        "{k} hält! {a} joggt den ganzen weiten Weg zurück.",
+        "{a} kommt an. Der Ball war schon wieder abgefahren.",
+        "{d} blockt den Schuss. Irgendwer hatte {a} also doch gesehen."
+      ],
+      "aus": [
+        "{a} ist da. Der Ball kommt nicht.",
+        "{a} läuft sich frei und steht danach sehr frei. Und allein.",
+        "Zu früh gestartet! {a} steht zwei Meter im Abseits."
+      ]
+    },
+    "zweiterball": {
+      "art": "schuss",
+      "gewicht": 2,
+      "dabei": {
+        "a": "M"
+      },
+      "auf": [
+        "{d} köpft den Ball raus, aber {v} wartet schon …",
+        "{v} stellt sich vor den Strafraum und sammelt, was herausfällt …",
+        "Erst abgewehrt, doch {v} bleibt am Drücker …",
+        "Der Ball springt aus dem Strafraum, {v} ist zuerst dran …"
+      ],
+      "chance": [
+        "Der Abpraller kommt zu {a}, 18 Meter, halbhoch …",
+        "{d} klärt genau dahin, wo {a} steht …",
+        "Der Ball fällt {a} auf den Spann, als wäre er bestellt …",
+        "{a} nimmt den zweiten Ball. Der erste war ohnehin nicht gut …"
+      ],
+      "mom": [
+        "Zwölf Mann stehen in der Schussbahn …",
+        "{k} sieht nur Rücken und Hosen …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} schießt durch zwölf Beine hindurch!",
+        "TOR für {v}! {a} nimmt den zweiten Ball und macht das erste Glück!",
+        "TOOOR für {v}! {a} jagt den Abpraller unter die Latte!",
+        "TOR für {v}! {k} sieht den Schuss von {a} erst in der Wiederholung!"
+      ],
+      "nix": [
+        "{a} trifft den eigenen Mann. Der steht da auch wirklich blöd.",
+        "Abgeblockt! Der dritte Ball gehört dann {g}.",
+        "{k} sieht nichts und hält trotzdem. Gute Ohren.",
+        "{a} schießt den Abpraller als Abpraller weiter. Drüber."
+      ],
+      "aus": [
+        "{a} lässt den zweiten Ball durch. Dahinter steht keiner.",
+        "{d} ist auch beim zweiten Ball zuerst da.",
+        "Der Ball prallt ab und rollt ins Aus. Niemand fühlt sich zuständig."
+      ]
+    },
+    "ballraub": {
+      "art": "schuss",
+      "gewicht": 2,
+      "dabei": {
+        "b": "M",
+        "d": "M"
+      },
+      "auf": [
+        "{d} will das Spiel aufbauen. {v} hat etwas dagegen …",
+        "Zweikampf im Mittelfeld! {b} stellt für {v} das Bein hin …",
+        "{b} läuft {d} hinterher wie ein Kontrolleur. {v} lauert …",
+        "{v} macht die Mitte eng, {d} sucht den Ausgang …"
+      ],
+      "chance": [
+        "{b} klaut {d} den Ball und steckt sofort durch zu {a} …",
+        "{d} dreht sich einmal zu oft, {b} sagt danke, {a} läuft …",
+        "{b} hat den Ball, {d} hat nur noch den Schnürsenkel. Pass auf {a} …",
+        "Ballverlust {d}! Zwei Schritte von {b}, dann ist {a} dran …"
+      ],
+      "mom": [
+        "{d} hebt die Arme. Foul war das keins …",
+        "{g} steht völlig falsch sortiert da …"
+      ],
+      "tor": [
+        "TOR für {v}! {b} klaut, {a} verkauft!",
+        "TOR für {v}! {a} trifft, {d} möchte Anzeige erstatten!",
+        "TOOOR für {v}! Aus dem Zweikampf wird ein Treffer, {a} bedankt sich!",
+        "TOR für {v}! {a} schiebt ein. {d} sucht den Ball noch im Mittelkreis."
+      ],
+      "nix": [
+        "{a} vergibt! {d} bekommt den Ball zurück und hält ihn sehr fest.",
+        "{k} rettet. {d} gibt ihm nachher etwas aus.",
+        "Der Ball war heiß, und {a} hat sich die Zehen verbrannt. Vorbei.",
+        "{a} schießt neben das Tor. Geklaut und wieder verloren."
+      ],
+      "aus": [
+        "{d} holt sich den Ball gleich wieder. Quittung inklusive.",
+        "{b} nimmt den Ball und ein Stück Wade. Pfiff.",
+        "{b} gewinnt den Zweikampf und verliert die Orientierung."
+      ]
+    },
+    "rueckwaertsgang": {
+      "art": "schuss",
+      "gewicht": 2,
+      "dabei": {
+        "d": "M"
+      },
+      "auf": [
+        "{v} ist durchs Mittelfeld durch, {d} hängt hinterher …",
+        "{d} muss ganz nach hinten laufen, denn {v} kommt …",
+        "Das Mittelfeld von {g} schnauft, {v} schaltet hoch …",
+        "{v} spielt hinter {d}. Der dreht um wie ein Tanklaster …"
+      ],
+      "chance": [
+        "{a} ist fast durch, aber {d} kommt aus dem Mittelfeld angesprintet …",
+        "{a} zieht nach innen, von hinten hört man {d} keuchen …",
+        "{b} passt auf {a}. {d} ist den ganzen Weg mitgelaufen …",
+        "{a} legt sich den Ball vor, {d} wirft sich aus vollem Lauf hinein …"
+      ],
+      "mom": [
+        "{d} hat noch nie so weit hinten gespielt …",
+        "{d} oder {a}? Das wird eine Sache von Zentimetern …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, {d} ist umsonst gerannt!",
+        "TOR für {v}! {d} kommt an, der Ball von {a} auch. Nur woanders!",
+        "TOOOR für {v}! {a} zieht ab, {d} rutscht bis zur Werbebande weiter!",
+        "TOR für {v}! {a} war schneller. {d} bekommt die Kilometer angerechnet."
+      ],
+      "nix": [
+        "{d} grätscht {a} den Ball vom Fuß! 50 Meter für diese eine Szene!",
+        "{d} stört, {a} verzieht. Das Mittelfeld kann also auch hinten.",
+        "{k} hält und nimmt {d} kurz in den Arm.",
+        "{d} blockt den Schuss und bleibt einfach liegen. Verdient."
+      ],
+      "aus": [
+        "{d} läuft den Ball ab und fragt, wo die Abwehr war.",
+        "{a} bleibt hängen. {d} winkt ab, war doch nichts.",
+        "{d} ist zuerst da und schlägt den Ball bis ins Kassenhäuschen."
+      ]
+    },
+    "seitenwechsel": {
+      "art": "schuss",
+      "gewicht": 1.5,
+      "dabei": {
+        "b": "M"
+      },
+      "auf": [
+        "Links ist alles zu. {v} probiert es mal mit rechts …",
+        "{b} nimmt Maß für den Seitenwechsel, {v} macht sich breit …",
+        "{v} zieht {g} auf eine Seite. Auf der anderen winkt einer …",
+        "Ganz {g} steht links, und {b} merkt das als Erster bei {v} …"
+      ],
+      "chance": [
+        "{b} schlägt den Ball über 50 Meter. Drüben wartet {a} …",
+        "Diagonalpass {b}, {a} pflückt ihn aus der Luft …",
+        "Der Ball fliegt von Stehplatz zu Sitzplatz, {a} nimmt ihn an …",
+        "{b} wechselt die Seite, {a} hat plötzlich einen halben Hektar Platz …"
+      ],
+      "mom": [
+        "{g} verschiebt wie ein Möbelwagen …",
+        "{d} ist auf der falschen Seite und weiß es …"
+      ],
+      "tor": [
+        "TOR für {v}! Von links nach rechts nach drin, {a} trifft!",
+        "TOR für {v}! {b} macht das Spielfeld breit, {a} macht das Tor!",
+        "TOOOR für {v}! {a} hatte so viel Platz, dass er fast gezeltet hätte!",
+        "TOR für {v}! {a} zieht nach innen und trifft ins lange Eck!"
+      ],
+      "nix": [
+        "{a} nimmt den Ball mit und gleich über die Außenlinie.",
+        "{a} hat zu viel Platz und zu viele Ideen. Vorbei.",
+        "{k} war als Einziger pünktlich auf der anderen Seite. Gehalten!",
+        "{d} kommt angerutscht und stellt den Platz wieder zu."
+      ],
+      "aus": [
+        "Der Seitenwechsel gelingt so gut, dass er im Aus landet.",
+        "{d} war schon drüben. Der liest offenbar Zeitung und Spiel.",
+        "{b} wechselt die Seite, der Wind wechselt sie zurück."
+      ]
+    },
+    "nullwinkel": {
+      "art": "schuss",
+      "gewicht": 1.5,
+      "auf": [
+        "{v} ist bis zur Grundlinie durch, aber der Winkel wird eng …",
+        "{a} wird nach außen gedrängt. {v} sucht die Mitte …",
+        "{v} spielt den Ball in die Ecke. Dort ist es gemütlich eng …",
+        "{a} läuft und läuft, gleich ist für {v} der Platz zu Ende …"
+      ],
+      "chance": [
+        "Der Winkel ist spitz wie ein Bleistift. {a} schießt trotzdem …",
+        "Alle erwarten die Flanke, {a} erwartet etwas anderes …",
+        "{a} sieht vom Tor nur den Pfosten. Das genügt ihm …",
+        "{a} steht fast auf der Torauslinie und zieht ab …"
+      ],
+      "mom": [
+        "{k} macht die kurze Ecke zu. Hoffentlich ganz …",
+        "{b} steht in der Mitte und ruft Unfreundliches …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft aus unmöglichem Winkel! Geometrie, setzen!",
+        "TOR für {v}! {a} schießt den Ball zwischen {k} und Pfosten durch!",
+        "TOOOR für {v}! {a} trifft von dort, wo sonst der Fotograf sitzt!",
+        "TOR für {v}! Das war als Flanke gedacht. {a} verrät es keinem."
+      ],
+      "nix": [
+        "{a} trifft das Außennetz. Von da sah es drin aus.",
+        "{k} steht am kurzen Pfosten wie angeschraubt.",
+        "{a} schießt quer durch den Strafraum und hinten wieder raus.",
+        "Der Winkel war nicht das Problem. Der Schuss schon."
+      ],
+      "aus": [
+        "{a} dribbelt über die Grundlinie. Abstoß.",
+        "Der Platz ist alle. {a} schaut die Eckfahne vorwurfsvoll an.",
+        "{d} stellt {a} in der Ecke ab wie einen Regenschirm."
+      ]
+    },
+    "lupfer": {
+      "art": "schuss",
+      "gewicht": 1.5,
+      "auf": [
+        "{k} steht weit vor dem Tor, und {v} sieht das …",
+        "{v} spielt schnell nach vorn. {k} macht einen Ausflug …",
+        "{a} schielt schon zum Tor, {v} gibt ihm den Ball …",
+        "{g} steht hoch, {k} noch höher. {v} riecht etwas …"
+      ],
+      "chance": [
+        "{a} schaut kurz hoch und lupft …",
+        "{a} setzt den Fuß unter den Ball wie einen Pfannenwender …",
+        "{k} steht draußen, {a} probiert es von ganz weit oben …",
+        "{b} legt vor, {a} schaufelt den Ball in die Luft …"
+      ],
+      "mom": [
+        "{k} rennt rückwärts. Das sieht nie gut aus …",
+        "Der Ball steigt und steigt und hat es nicht eilig …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} lupft {k} aus! Sanft wie ein Gutenachtkuss!",
+        "TOR für {v}! Der Ball von {a} fällt ins Tor wie ein Brief in den Kasten!",
+        "TOOOR für {v}! {a} hebt ihn drüber! Und {k} schaut nach oben!",
+        "TOR für {v}! {a} macht es mit Gefühl, {k} macht es mit Gejammer!"
+      ],
+      "nix": [
+        "Der Lupfer landet auf dem Tornetz und macht es sich bequem.",
+        "{k} pflückt den Lupfer mit einer Hand. {a} wird rot.",
+        "{a} lupft den Ball über {k}, das Tor und die Hintertorkurve.",
+        "Der Lupfer ist so lasch, dass {d} ihn mit der Brust annimmt."
+      ],
+      "aus": [
+        "{a} will lupfen und gräbt ein Loch.",
+        "{k} ist rechtzeitig wieder daheim. Schade eigentlich.",
+        "{d} riecht die Frechheit und stellt sich dazwischen."
+      ]
+    },
+    "hacke": {
+      "art": "schuss",
+      "gewicht": 1.5,
+      "auf": [
+        "{v} steht im Strafraum mit dem Rücken zum Tor. Und nun? …",
+        "{v} spielt flach vors Tor, {a} dreht dem Ganzen den Rücken zu …",
+        "Enge Kiste im Strafraum, {v} braucht einen Einfall …",
+        "{b} bringt den Ball für {v} nach innen, leider etwas zu weit hinten …"
+      ],
+      "chance": [
+        "{a} nimmt die Hacke! Wer nimmt denn da die Hacke? …",
+        "{a} steht falsch herum und versucht es genau so …",
+        "{b} passt in den Rücken, {a} macht das Beste daraus …",
+        "{a} sieht das Tor nicht. Die Ferse schon …"
+      ],
+      "mom": [
+        "Der Trainer schlägt die Hände vors Gesicht …",
+        "{k} wartet auf einen Schuss, der von vorn kommt …"
+      ],
+      "tor": [
+        "TOR für {v}! Mit der Hacke! {a} schaut nach, ob es wahr ist!",
+        "TOR für {v}! {a} trifft rückwärts besser als andere vorwärts!",
+        "TOOOR für {v}! Hacke, Spitze, {a}!",
+        "TOR für {v}! {a} trifft mit der Ferse. Der Schuster ist stolz!"
+      ],
+      "nix": [
+        "{a} trifft mit der Hacke nur das eigene andere Bein.",
+        "{k} hält den Hackentrick und schüttelt den Kopf. Lange.",
+        "Der Trainer nimmt die Hände vom Gesicht und legt sie wieder drauf.",
+        "{d} räumt den Zirkus auf. Ball weg, Manege leer."
+      ],
+      "aus": [
+        "{a} will es mit der Hacke machen und setzt sich hin.",
+        "Der Hackentrick gelingt. Er geht nur zu {d}.",
+        "{b} spielt zu weit nach hinten. Da nützt auch keine Hacke."
+      ]
+    },
+    "drehschuss": {
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "{a} bekommt im Strafraum von {v} endlich mal einen Ball …",
+        "{v} spielt {a} mit dem Rücken zum Tor an …",
+        "{d} klebt an {a} wie Kaugummi. {v} passt trotzdem …",
+        "Flacher Pass von {b}, {v} sucht den Mann in der Mitte …"
+      ],
+      "chance": [
+        "{a} dreht sich um {d} herum wie eine Kellertür …",
+        "{a} täuscht links an, dreht rechts ab und schießt …",
+        "Eine halbe Drehung, ein halber Meter, {a} zieht ab …",
+        "{a} spürt {d} im Kreuz und dreht sich einfach weg …"
+      ],
+      "mom": [
+        "{d} umarmt nur noch Luft …",
+        "{k} sieht den Ball erst, als er unterwegs ist …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} dreht sich und der ganze Block gleich mit!",
+        "TOR für {v}! Auf einem Bierdeckel gewendet, {a} trifft!",
+        "TOOOR für {v}! {a} hat Augen im Hinterkopf und Dynamit im Fuß!",
+        "TOR für {v}! {a} trifft aus der Drehung. {d} dreht sich noch."
+      ],
+      "nix": [
+        "{a} dreht sich einmal zu viel und schießt Richtung Mittelkreis.",
+        "{d} dreht sich einfach mit. Zwei Kreisel, kein Tor.",
+        "{k} taucht ab und hat ihn. Die Drehung war trotzdem schön.",
+        "{a} trifft den Ball mit dem Absatz. Drüber und unbequem."
+      ],
+      "aus": [
+        "{d} greift {a} ans Trikot. Und ans Hemd darunter. Kein Pfiff.",
+        "{a} dreht sich um. Der Ball ist nicht mehr da.",
+        "{d} spitzelt den Ball weg, bevor es sich zu drehen beginnt."
+      ]
+    },
+    "hereingabe": {
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "{b} ist außen durch, {v} schickt drei Mann in die Mitte …",
+        "{v} zieht am Flügel vorbei, {b} sucht den Fünfmeterraum …",
+        "{b} gewinnt das Laufduell für {v} und schaut in die Mitte …",
+        "{v} macht es schnell und flach. {b} ist fast an der Grundlinie …"
+      ],
+      "chance": [
+        "Scharf und flach kommt der Ball vors Tor, {a} rutscht hinein …",
+        "{b} zieht den Ball durch den Fünfer, {a} streckt das Bein aus …",
+        "An {k} vorbei, an {d} vorbei, und am langen Pfosten steht {a} …",
+        "{b} spielt den Ball quer, {a} kommt mit langen Schritten …"
+      ],
+      "mom": [
+        "Es fehlt noch eine Schuhgröße …",
+        "Drei Mann rutschen auf einmal. Einer wird ihn kriegen …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} hält den Fuß hin. Mehr braucht es nicht!",
+        "TOR für {v}! {a} rutscht samt Ball ins Netz!",
+        "TOOOR für {v}! {b} serviert, {a} bedient sich!",
+        "TOR für {v}! {a} drückt ihn mit der letzten Stolle über die Linie!"
+      ],
+      "nix": [
+        "{a} kommt eine Schuhgröße zu spät.",
+        "{a} rutscht ins Tor. Der Ball leider nicht.",
+        "{k} wirft sich in die Hereingabe und behält sie.",
+        "{d} klärt auf der eigenen Torlinie und fällt ins Netz."
+      ],
+      "aus": [
+        "Der Ball rollt durch den Fünfer wie ein Tourist. Keiner hilft ihm.",
+        "{d} schlägt die Hereingabe zurück an den Absender.",
+        "{b} trifft nur die Hacken des Linienrichters. Der hebt gleich die Fahne."
+      ]
+    },
+    "missverstaendnis": {
+      "art": "schuss",
+      "gewicht": 1.5,
+      "auf": [
+        "Hoher Ball auf {g}. {d} ruft „Leo“, {v} lauscht …",
+        "{k} und {d} schauen sich an. {v} schaut den Ball an …",
+        "Bei {g} zeigt jeder auf den anderen. {v} rückt näher …",
+        "Der Ball tropft zwischen zwei Mann von {g}, {v} läuft los …"
+      ],
+      "chance": [
+        "{d} lässt ihn für {k}, {k} lässt ihn für {d}. {a} nimmt ihn …",
+        "„Hab ihn!“, ruft {k}. „Hab ihn!“, ruft {d}. {a} ruft nichts …",
+        "{d} und {k} rennen ineinander, {a} bleibt stehen und staunt …",
+        "{d} köpft zurück, {k} ist aber gar nicht dort. {a} schon …"
+      ],
+      "mom": [
+        "Beide schimpfen schon, der Ball rollt noch …",
+        "Das Tor ist leer, aber {d} rappelt sich auf …"
+      ],
+      "tor": [
+        "TOR für {v}! Zwei haben geredet, {a} hat gehandelt!",
+        "TOR für {v}! {a} trifft. {k} und {d} reden heute nicht mehr miteinander!",
+        "TOOOR für {v}! {a} sagt danke an beide!",
+        "TOR für {v}! {a} schiebt ein. Der Streit geht in die Verlängerung!"
+      ],
+      "nix": [
+        "{a} ist so überrascht, dass er den Ball an den Pfosten stolpert.",
+        "{d} holt den Ball im letzten Moment. Die Aussprache folgt.",
+        "{k} krabbelt auf allen vieren hinterher und hat ihn!",
+        "{a} schiebt am leeren Tor vorbei. Jetzt schimpfen drei."
+      ],
+      "aus": [
+        "„Leo!“, ruft {d}. Und diesmal klappt es sogar.",
+        "{k} räumt alle ab, auch den Ball. Missverständnis beendet.",
+        "Am Ende schlägt ihn jemand weg. Keiner will es gewesen sein."
+      ]
+    },
+    "ausrutscher": {
+      "art": "schuss",
+      "gewicht": 1.5,
+      "auf": [
+        "Der Rasen ist seifig. {v} passt auf, {d} passt auf sich auf …",
+        "{d} sucht Halt, {v} sucht den Abschluss …",
+        "{v} spielt auf den Mann mit den falschen Stollen, {d} …",
+        "{v} läuft auf {d} zu. Unter dem wird es rutschig …"
+      ],
+      "chance": [
+        "{d} liegt! Einfach so! {a} hat freie Bahn …",
+        "{d} macht einen Spagat, den keiner bestellt hat. {a} zieht vorbei …",
+        "{d} rutscht weg wie auf einer Bananenschale, {a} übernimmt …",
+        "Ein Haken, und {d} sitzt. {a} schaut sich sogar noch mal um …"
+      ],
+      "mom": [
+        "{d} schlägt im Liegen auf den Rasen ein …",
+        "Jetzt bloß nicht selbst ausrutschen, {a} …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, {d} wechselt die Schuhe!",
+        "TOR für {v}! {a} bleibt stehen, das reicht heute schon!",
+        "TOOOR für {v}! {d} hat einen grünen Hintern und {a} ein Tor!",
+        "TOR für {v}! {a} schiebt ein, der Platzwart schaut unschuldig!"
+      ],
+      "nix": [
+        "Jetzt rutscht auch {a} weg. Gleichstand.",
+        "{k} kommt raus, rutscht und hält genau deswegen.",
+        "{a} schießt im Fallen. Der Ball fällt nicht, der fliegt. Drüber.",
+        "{d} blockt den Schuss im Sitzen. Das war nie so geplant."
+      ],
+      "aus": [
+        "{b} rutscht beim Pass aus und liegt neben {d}. Nett hier.",
+        "{d} rutscht genau in den Ball. Sieht gekonnt aus.",
+        "Der Ball verhungert in einer Pfütze."
+      ]
+    },
+    "schlenzer": {
+      "art": "schuss",
+      "gewicht": 2,
+      "auf": [
+        "{a} zieht vom Flügel nach innen, {v} macht ihm Platz …",
+        "{v} gibt {a} den Ball an der Strafraumkante. Gute Gegend …",
+        "{a} legt sich den Ball auf den starken Fuß. {v} kennt das …",
+        "{b} überläuft außen, {v} lenkt damit alle ab …"
+      ],
+      "chance": [
+        "{a} schlenzt Richtung langes Eck …",
+        "Innenseite, viel Gefühl, {a} schickt den Ball auf Kurvenfahrt …",
+        "{a} zirkelt den Ball um {d} herum wie um eine Laterne …",
+        "{a} zieht nach innen und macht, was er immer macht …"
+      ],
+      "mom": [
+        "Der Ball dreht sich, {k} dreht durch …",
+        "Erst sah er vorbei aus, jetzt nicht mehr …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} schlenzt ihn ins Eck, mit Schleifchen!",
+        "TOR für {v}! Der Ball nimmt die Kurve und {a} den Applaus!",
+        "TOOOR für {v}! {a} trifft in den Winkel, da wohnen sonst Spinnen!",
+        "TOR für {v}! {k} fliegt dorthin, wo der Ball von {a} eben noch war!"
+      ],
+      "nix": [
+        "Der Schlenzer dreht sich am Tor vorbei und fast zurück zu {a}.",
+        "{k} wischt den Ball mit zwei Fingern aus dem Eck!",
+        "Zu viel Gefühl, zu wenig Tempo. {k} hat Zeit für eine Pose.",
+        "{a} schlenzt den Ball gegen die Eckfahne. Die wackelt beleidigt."
+      ],
+      "aus": [
+        "{a} zieht nach innen. Das wusste {d} schon seit Montag.",
+        "Alle warten auf den Schlenzer. Er kommt nicht.",
+        "{a} legt sich den Ball zurecht, bis {d} ihn sich holt."
+      ]
+    },
+    "mittelkreisflanke": {
+      "art": "kopf",
+      "gewicht": 1.5,
+      "dabei": {
+        "b": "M"
+      },
+      "auf": [
+        "{b} schaut aus dem Mittelfeld hoch, {v} schickt alle nach vorn …",
+        "{v} hat Zeit im Halbfeld. {b} sucht einen Kopf …",
+        "Keiner greift {b} an. {v} nimmt das als Einladung …",
+        "{b} holt im Halbfeld aus, bei {v} recken sie schon die Hälse …"
+      ],
+      "chance": [
+        "{b} hebt den Ball aus 40 Metern herein, {a} steht richtig …",
+        "Hoch und weich kommt der Ball von {b}, {a} springt ab …",
+        "{b} schlägt ihn hinter die Abwehr, {a} läuft mit dem Kopf voran …",
+        "{d} schaut dem Ball nach, {a} schaut ihm entgegen …"
+      ],
+      "mom": [
+        "Der Ball ist so lange in der Luft, dass alle nachdenken …",
+        "{k} kommt. Oder bleibt. Oder kommt …"
+      ],
+      "tor": [
+        "TOR für {v}! {b} aus dem Halbfeld, {a} mit dem Scheitel!",
+        "TOR für {v}! {a} köpft ein, {k} steht im Niemandsland!",
+        "TOOOR für {v}! Luftpost von {b}, {a} drückt den Stempel drauf!",
+        "TOR für {v}! {a} nickt, und der Ball versteht ihn sofort!"
+      ],
+      "nix": [
+        "{k} pflückt den Ball vor {a} herunter. Beide hatten die Augen zu.",
+        "{a} köpft den Ball zurück ins Mittelfeld. Da kam er ja her.",
+        "Drüber! Der Ball war schon müde vom langen Flug.",
+        "{d} köpft {a} den Ball von der Stirn. Maßarbeit."
+      ],
+      "aus": [
+        "{b} schlägt den Ball so hoch, dass er mit Schnee zurückkommt.",
+        "{k} fängt ihn im Spaziergang.",
+        "{d} köpft die Flanke zurück zu {b}. Der darf noch mal."
+      ]
+    },
+    "flugkopfball": {
+      "art": "kopf",
+      "gewicht": 1.5,
+      "auf": [
+        "{b} bricht außen durch, {v} stürmt in die Mitte …",
+        "{v} kommt über den Flügel, und {a} kommt von weit hinten …",
+        "{b} hat Platz zum Flanken, {v} hat Lust auf Flugstunden …",
+        "Schneller Angriff über außen, {v} besetzt beide Pfosten …"
+      ],
+      "chance": [
+        "Hüfthohe Flanke von {b}, {a} legt sich in die Luft …",
+        "{a} hebt ab wie ein Storch und streckt den Kopf vor …",
+        "{b} bringt den Ball flach und scharf, {a} hechtet …",
+        "Für den Fuß zu hoch, für den Kopf zu tief. {a} nimmt den Kopf …"
+      ],
+      "mom": [
+        "{d} zieht den Fuß gerade noch weg …",
+        "{a} fliegt einen Meter über der Grasnarbe …"
+      ],
+      "tor": [
+        "TOR für {v}! Flugkopfball {a}! Die Landung war zweitrangig!",
+        "TOR für {v}! {a} fliegt, der Ball fliegt, beide kommen an!",
+        "TOOOR für {v}! {a} hechtet ihn rein und hat Gras zwischen den Zähnen!",
+        "TOR für {v}! {a} köpft in Kniehöhe ein. Mutig oder verrückt!"
+      ],
+      "nix": [
+        "{a} fliegt am Ball vorbei und landet im Tor. Ohne Ball.",
+        "{k} wirft sich dagegen. Zwei Flieger, ein Ball, kein Tor.",
+        "{a} köpft daneben und pflügt eine Furche bis zur Linie.",
+        "{d} stellt den Fuß dazwischen. {a} merkt das als Letzter."
+      ],
+      "aus": [
+        "Die Hereingabe ist weg, bevor jemand abheben kann.",
+        "{a} hebt ab. Der Ball war noch gar nicht gespielt.",
+        "{d} klärt vor {a}. Flugverbot im Strafraum."
+      ]
+    },
+    "verlaengert": {
+      "art": "kopf",
+      "gewicht": 1.5,
+      "auf": [
+        "{v} spielt hoch auf {b}. Der kann Kopfball auch ohne hinzusehen …",
+        "Hoher Ball in den Strafraum, {v} hat dort zwei Lange stehen …",
+        "{v} schlägt weit, {b} macht sich groß …",
+        "Ein Ball wie ein Kirchturm. {b} von {v} steht drunter …"
+      ],
+      "chance": [
+        "{b} verlängert mit dem Hinterkopf, dahinter lauert {a} …",
+        "{b} köpft quer, {a} köpft weiter …",
+        "{b} legt mit der Stirn ab, {a} nimmt gleich wieder den Kopf …",
+        "Kopf {b}, Kopf {d}, und jetzt der Kopf von {a} …"
+      ],
+      "mom": [
+        "Der Ball hat seit Stunden keinen Fuß gesehen …",
+        "{k} schaut hin und her wie beim Tennis …"
+      ],
+      "tor": [
+        "TOR für {v}! {b} auf {a}, alles mit Köpfchen!",
+        "TOR für {v}! {a} köpft ein, die Füße hatten heute frei!",
+        "TOOOR für {v}! Kopfballtennis, und {a} macht den Matchball!",
+        "TOR für {v}! {b} verlängert, {a} vollendet, {d} versteht nichts!"
+      ],
+      "nix": [
+        "{a} und {b} köpfen sich gegenseitig. Der Ball bleibt verschont.",
+        "{k} schnappt sich den Ball nach dem dritten Kopfball. Ende der Partie.",
+        "{a} köpft in die Wolken. Kopfballtennis, aus.",
+        "{d} köpft am höchsten und am längsten. Gefahr vorbei."
+      ],
+      "aus": [
+        "{b} verlängert ins Leere. Da hätte mal jemand stehen können.",
+        "{d} ist größer als {b}. Das war vorher schon zu sehen.",
+        "{b} köpft den Ball senkrecht nach oben und verliert ihn in der Sonne."
+      ]
+    },
+    "zweiterpfosten": {
+      "art": "kopf",
+      "gewicht": 1.5,
+      "auf": [
+        "{b} schaut in die Mitte. Bei {v} schleicht einer ganz nach hinten …",
+        "{v} flankt gleich, und {d} zählt nach. Einer fehlt …",
+        "{b} bekommt außen den Ball, {v} zieht die Abwehr zum kurzen Pfosten …",
+        "Alle von {g} schauen auf den Ball, keiner auf {a} von {v} …"
+      ],
+      "chance": [
+        "Die Flanke von {b} wird lang und länger. Hinten steht {a} …",
+        "Über {d} hinweg, über {k} hinweg, {a} muss nur noch köpfen …",
+        "Am kurzen Pfosten fallen drei um, am langen wartet {a} …",
+        "{b} flankt auf den zweiten Pfosten. {a} hat dort schon Miete gezahlt …"
+      ],
+      "mom": [
+        "Ein Meter vor dem Tor, und der Kopf wird trotzdem schwer …",
+        "{k} rudert von einem Pfosten zum anderen …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} köpft aus einem Meter. Auch das muss man können!",
+        "TOR für {v}! {a} stand so frei, dass er hätte frühstücken können!",
+        "TOOOR für {v}! Am langen Pfosten wacht {a} auf und trifft!",
+        "TOR für {v}! {a} nickt die Flanke von {b} über die Linie!"
+      ],
+      "nix": [
+        "Aus einem Meter! {a} köpft drüber. Das zeigen sie noch in Jahren.",
+        "{k} wirft sich quer durchs Tor und hat die Hand dran!",
+        "{a} köpft an den Pfosten, an dem er die ganze Zeit gewartet hat.",
+        "{d} merkt es doch noch und springt {a} in die Flugbahn."
+      ],
+      "aus": [
+        "Die Flanke wird zu lang, sogar für den ganz langen Pfosten.",
+        "{a} winkt so lange, bis {d} ihn auch bemerkt.",
+        "{k} pflückt den Ball auf halbem Weg aus der Luft."
+      ]
+    },
+    "kurzeecke": {
+      "art": "kopf",
+      "gewicht": 1.2,
+      "standard": true,
+      "ohne": [
+        "abseits"
+      ],
+      "dabei": {
+        "b": "M"
+      },
+      "auf": [
+        "Ecke {v}, kurz gespielt. {g} ist darauf nicht vorbereitet …",
+        "Eckball für {v}. Zwei stehen an der Fahne und tuscheln …",
+        "Ecke für {v}. {b} bietet sich kurz an, keiner geht mit …",
+        "Ecke {v}. Der Ball geht erst mal zurück ins Mittelfeld …"
+      ],
+      "chance": [
+        "{b} bekommt die Ecke kurz und flankt sofort auf {a} …",
+        "Alle rücken raus, {b} hebt den Ball wieder rein, {a} ist noch da …",
+        "{b} zieht einen Meter nach innen und flankt. {a} löst sich …",
+        "{g} streitet, wer rausgeht. {b} flankt derweil auf {a} …"
+      ],
+      "mom": [
+        "Die halbe Abwehr läuft gerade in die falsche Richtung …",
+        "{k} ruft „Raus!“ und meint „Rein!“ …"
+      ],
+      "tor": [
+        "TOR für {v}! Kurze Ecke, langer Jubel! {a} köpft ein!",
+        "TOR für {v}! {b} flankt, {a} trifft, {g} diskutiert weiter!",
+        "TOOOR für {v}! {a} mit dem Kopf! Kurz getreten, lang gefeiert!",
+        "TOR für {v}! {a} köpft die aufgewärmte Ecke ins Netz!"
+      ],
+      "nix": [
+        "{a} köpft vorbei. Kurz war die Ecke, kurz war die Freude.",
+        "{k} fängt die Flanke und beendet die Diskussion.",
+        "{d} war als Einziger stehen geblieben und köpft den Ball weg.",
+        "{a} trifft den Ball mit dem Ohr. Der Kopf klingelt, das Netz nicht."
+      ],
+      "aus": [
+        "Die kurze Ecke ist zu kurz. {d} bedankt sich.",
+        "{b} steht beim Rückpass im Abseits. An der Eckfahne! Kunststück.",
+        "Sie spielen die Ecke kurz, kürzer und dann ins Aus."
+      ]
+    },
+    "mittelfeldklau": {
+      "art": "konter",
+      "gewicht": 1.5,
+      "dabei": {
+        "b": "M"
+      },
+      "auf": [
+        "{g} spielt quer im Mittelfeld. {b} hat bei {v} etwas bemerkt …",
+        "{b} steht für {v} im Passweg und pfeift ein Lied …",
+        "{v} lauert in der Mitte. {g} spielt den Ball ganz arglos …",
+        "Querpass bei {g}! Das mag {v}, und {b} mag es besonders …"
+      ],
+      "chance": [
+        "{b} fängt den Querpass ab und schickt {a} sofort los …",
+        "{b} spitzelt den Ball weg, {a} rennt schon in den freien Raum …",
+        "Ein Schritt von {b}, ein Pass, und {a} hat nur Wiese vor sich …",
+        "{b} nimmt {g} den Ball ab und trägt ihn persönlich zu {a} …"
+      ],
+      "mom": [
+        "{d} war der letzte Mann. Jetzt ist er der vorletzte …",
+        "Die Bank von {g} brüllt „Hinterher!“ …"
+      ],
+      "tor": [
+        "TOR für {v}! Den Querpass von {g} veredelt {a}!",
+        "TOR für {v}! {b} klaut, {a} rennt, drin!",
+        "TOOOR für {v}! {a} trifft, und {g} spielt nie wieder quer!",
+        "TOR für {v}! {a} schließt ab. Zwölf Sekunden vom Klau bis zum Jubel!"
+      ],
+      "nix": [
+        "{a} rennt so schnell, dass der Ball nicht mitkommt.",
+        "{k} kommt heraus und macht den Raum wieder zu.",
+        "{d} holt auf und drängt {a} bis zur Würstchenbude ab.",
+        "{a} schießt zu früh. Die Wiese war noch lange nicht zu Ende."
+      ],
+      "aus": [
+        "{b} fängt den Ball ab und spielt ihn aus Höflichkeit zurück.",
+        "{d} macht einen Schritt zurück, und der Traum ist aus.",
+        "{b} schickt {a} los. {a} hat gerade die Stutzen hochgezogen."
+      ]
+    },
+    "sprintduell": {
+      "art": "konter",
+      "gewicht": 1.5,
+      "dabei": {
+        "d": "M"
+      },
+      "auf": [
+        "{v} köpft den Ball weg, und schon wird gerannt …",
+        "{g} hat nur noch {d} hinten, {v} rechnet kurz nach …",
+        "Ballverlust von {g}, und {v} startet ein Wettrennen …",
+        "{d} sichert für {g} allein ab. {v} klopft an …"
+      ],
+      "chance": [
+        "{a} gegen {d}, 50 Meter bis zum Tor, wer hat mehr Luft? …",
+        "{b} spielt steil, {a} und {d} rennen Schulter an Schulter …",
+        "{a} bekommt zwei Meter Vorsprung, {d} bekommt Seitenstechen …",
+        "{b} legt den Ball in den Lauf, {a} zieht an {d} vorbei …"
+      ],
+      "mom": [
+        "Man hört beide bis zur Tribüne schnaufen …",
+        "{d} überlegt, ob das eine Gelbe wert ist …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} gewinnt das Rennen und das Foto-Finish!",
+        "TOR für {v}! {a} trifft, {d} stützt sich am Pfosten ab!",
+        "TOOOR für {v}! {a} war vorn, der Rest ist Statistik!",
+        "TOR für {v}! {a} schiebt ein. {d} läuft noch aus."
+      ],
+      "nix": [
+        "{d} holt {a} ein! Das Mittelfeld trainiert eben auch.",
+        "{a} ist schneller, aber am Ende fehlt die Puste zum Zielen.",
+        "{k} kommt entgegen und gewinnt das Rennen zu dritt.",
+        "{a} legt sich den Ball zu weit vor. Der war schneller als beide."
+      ],
+      "aus": [
+        "{d} läuft locker mit und nimmt {a} den Ball ab.",
+        "{a} bricht das Rennen ab. Es geht schließlich um nichts. Doch?",
+        "Der Pass war für einen Schnelleren gedacht."
+      ]
+    },
+    "ueberzahl": {
+      "art": "konter",
+      "gewicht": 1.5,
+      "auf": [
+        "{g} hat alles vorn. {v} zählt kurz durch: vier gegen zwei …",
+        "{v} gewinnt den Ball, und plötzlich rennen alle in eine Richtung …",
+        "Befreiungsschlag von {v}. Der wird doch nicht ankommen …",
+        "{g} rutscht kollektiv weg, {v} läuft kollektiv los …"
+      ],
+      "chance": [
+        "Vier gegen zwei! {b} hat die Qual der Wahl und wählt {a} …",
+        "{b} zieht {d} auf sich, {a} läuft frei mit …",
+        "Links einer, rechts einer, in der Mitte {a}. {b} spielt ab …",
+        "{b} legt quer, {a} muss fast bremsen …"
+      ],
+      "mom": [
+        "{d} muss sich entscheiden. Beides ist falsch …",
+        "Jetzt bloß nicht kompliziert werden …"
+      ],
+      "tor": [
+        "TOR für {v}! Vier gegen zwei, {a} macht eins daraus: eins mehr!",
+        "TOR für {v}! {b} gibt ab, {a} gibt an!",
+        "TOOOR für {v}! {a} vollendet, und hinten ist noch immer keiner von {g}!",
+        "TOR für {v}! Überzahl ausgespielt wie auf der Tafel, {a} trifft!"
+      ],
+      "nix": [
+        "Vier gegen zwei, und dann so etwas. {a} schießt {b} an.",
+        "{a} legt noch einmal quer. Und noch einmal. Dann ist {g} wieder da.",
+        "{k} hält gegen vier! Zu Hause glaubt ihm das keiner.",
+        "{d} errät den Pass und rettet {g} ganz allein."
+      ],
+      "aus": [
+        "Vier Mann laufen in dasselbe Loch. Der Ball nicht.",
+        "{b} wählt die fünfte von vier Möglichkeiten: Fehlpass.",
+        "Die Überzahl steht geschlossen im Abseits."
+      ]
+    },
+    "flatterball": {
+      "art": "frei",
+      "gewicht": 0.35,
+      "standard": true,
+      "ohne": [
+        "abseits"
+      ],
+      "auf": [
+        "Freistoß für {v}, 30 Meter. Eigentlich zu weit. Eigentlich …",
+        "Freistoß {v} aus dem Mittelfeld. {g} stellt nur zwei in die Mauer …",
+        "Foul an {b}, weit vor dem Tor. {v} holt trotzdem den Hammer …",
+        "Freistoß für {v}. {k} winkt die Mauer weg, zu weit weg …"
+      ],
+      "chance": [
+        "{a} nimmt so viel Anlauf, dass er fast aus dem Stadion läuft …",
+        "{a} legt den Ball mit dem Ventil nach vorn. Alte Schule …",
+        "{a} zieht voll durch, der Ball fängt an zu flattern …",
+        "30 Meter, zwei Mann Mauer, ein {a} …"
+      ],
+      "mom": [
+        "Der Ball ändert seine Meinung im Flug …",
+        "{k} macht zwei Schritte, beide verkehrt …"
+      ],
+      "tor": [
+        "TOR für {v}! Der Ball von {a} flattert ins Netz wie ein Huhn!",
+        "TOR für {v}! {a} trifft aus 30 Metern! Das Ventil war es!",
+        "TOOOR für {v}! {a} mit einem Strich! {k} war noch beim Winken!",
+        "TOR für {v}! {k} greift nach links, der Ball von {a} biegt rechts ab!"
+      ],
+      "nix": [
+        "Der Ball flattert am Tor vorbei und sucht sich einen Baum.",
+        "{k} boxt den Flatterball mit beiden Fäusten weg. Sicher ist sicher.",
+        "Zu weit, war ja klar. {a} schaut auf das Ventil.",
+        "Die Zwei-Mann-Mauer hält! Beide reiben sich den Bauch."
+      ],
+      "aus": [
+        "{a} nimmt Anlauf, {b} spielt quer. Darüber wird noch zu reden sein.",
+        "Der Freistoß bleibt am Ersten hängen. Der wollte nur gucken.",
+        "Schnell ausgeführt, schnell verloren."
+      ]
+    },
+    "untermauer": {
+      "art": "frei",
+      "gewicht": 0.35,
+      "standard": true,
+      "ohne": [
+        "abseits"
+      ],
+      "auf": [
+        "Freistoß für {v} an der Strafraumkante. Die Mauer zappelt …",
+        "Freistoß {v}. {d} stellt sich in die Mauer und hält sich alles zu …",
+        "Freistoß für {v}, 18 Meter. So nah, dass man Angst bekommt …",
+        "Freistoß {v}. Der Schiri schreitet neun Meter ab, es werden sieben …"
+      ],
+      "chance": [
+        "Die Mauer springt gleich. {a} hat das auch bemerkt …",
+        "{a} schaut in den Winkel und schießt flach …",
+        "{a} tut so, als käme der Ball oben. Er kommt unten …",
+        "Kurzer Anlauf von {a}, die Mauer geht in die Knie …"
+      ],
+      "mom": [
+        "Unter der Mauer ist plötzlich viel Luft …",
+        "{d} schaut nach unten. Zu spät? …"
+      ],
+      "tor": [
+        "TOR für {v}! Unter der Mauer durch! {a} kennt den Kellereingang!",
+        "TOR für {v}! {a} trifft flach. Die Mauer landet und staunt!",
+        "TOOOR für {v}! {a} schiebt ihn drunter durch wie eine Rechnung!",
+        "TOR für {v}! {k} sieht Waden, dann Ball, dann {a} jubeln!"
+      ],
+      "nix": [
+        "Die Mauer bleibt stehen! Einer hat die Zeitung gelesen.",
+        "{d} tritt auf den Ball. Nicht schön, aber abgewehrt.",
+        "Flach genug, aber daneben. {a} misst mit der Hand nach.",
+        "{k} liegt schon unten und wartet auf den Ball. Gehalten!"
+      ],
+      "aus": [
+        "Die Mauer rückt so weit vor, dass sie den Ball gleich mitnimmt.",
+        "{b} tippt den Ball an, {a} war noch beim Bücken.",
+        "Der Schiri lässt dreimal wiederholen und gibt dann Abstoß."
+      ]
     }
   },
   "umschalten": {
@@ -2159,6 +3258,114 @@
         "{d} klärt haarscharf am eigenen Pfosten vorbei! Puh.",
         "{k} rettet gegen {d}! Aus der eigenen Mannschaft!",
         "Fast ein Eigentor! {d} lacht. Sonst lacht bei {g} keiner."
+      ]
+    },
+    "schiri": {
+      "gewicht": 9,
+      "text": [
+        "Der Ball prallt dem Schiri an den Rücken! Was jetzt? …",
+        "Der Schiri steht im Weg! Der Ball springt zur Seite …",
+        "Ball an Schiri! Der pfeift nicht, der reibt sich nur das Knie …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} nutzt die Vorlage vom Schiri!",
+        "TOR für {v}! {a} trifft, der Schiri möchte nicht als Vorbereiter gelten!",
+        "Der Ball springt zurück zu {v}, und drin! TOR durch {a}!"
+      ],
+      "nix": [
+        "Vom Schiri ins Aus! {a} würde ihm gern etwas zeigen.",
+        "Der Schiri klärt für {g}. Auf der Bank von {v} fliegt ein Handtuch.",
+        "{d} bedankt sich beim besten Abwehrspieler des Tages. Er trägt Schwarz."
+      ]
+    },
+    "platzfehler": {
+      "gewicht": 9,
+      "text": [
+        "Der Ball springt auf eine Bodenwelle! Wohin denn jetzt? …",
+        "Ein Grasbüschel! Der Ball hüpft unberechenbar weiter …",
+        "Der Ball setzt auf und macht einen Satz zur Seite …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft mit Hilfe des Platzwarts!",
+        "Über {k} hinweggehüpft! TOR für {v} durch {a}!",
+        "TOR für {v}! {a} trifft, {k} tritt das Grasbüschel platt!"
+      ],
+      "nix": [
+        "Der Ball verspringt am Tor vorbei. {a} sucht den Maulwurf.",
+        "{k} bekommt den Hüpfer an die Brust und hält ihn fest.",
+        "Das Grasbüschel rettet {g}. {d} gießt es heute Abend."
+      ]
+    },
+    "pingpong": {
+      "gewicht": 9,
+      "text": [
+        "Ein Knie, ein Rücken, noch ein Knie. Der Ball lebt …",
+        "Ping, pong, {d}, pong! Wer hat den Ball? …",
+        "Der Ball springt von einem zum anderen wie ein Gerücht …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} war als Letzter dran. Glauben alle!",
+        "Ping, pong, TOR für {v}! {a} beendet das Spiel im Spiel!",
+        "TOR für {v}! {a} trifft. Die Fotos müssen das erst beweisen!"
+      ],
+      "nix": [
+        "Ping, pong, {k}. Der hat ihn jetzt und gibt ihn nicht her.",
+        "{d} macht Schluss mit dem Tischtennis und drischt den Ball weg.",
+        "Nach sechs Abprallern hat der Ball genug und rollt vorbei."
+      ]
+    },
+    "linienretter": {
+      "gewicht": 10,
+      "text": [
+        "{k} ist geschlagen! Aber {d} rennt noch zur Linie …",
+        "{k} liegt schon, doch {d} wirft sich in den Weg …",
+        "Das Tor ist leer! Fast leer, {d} ist noch da …"
+      ],
+      "tor": [
+        "{d} kommt zu spät! TOR für {v} durch {a}!",
+        "TOR für {v}! {a} trifft, {d} fliegt hinterher und landet im Netz!",
+        "{d} ist dran, aber der Ball ist stärker! TOR für {v}! {a} jubelt!"
+      ],
+      "nix": [
+        "{d} kratzt ihn heraus! {k} küsst ihm beide Schuhe.",
+        "{d} köpft den Ball aus dem leeren Tor! {a} sinkt auf die Knie.",
+        "{d} haut ihn weg und hängt dann selbst im Netz. Held des Tages!"
+      ]
+    },
+    "rueckleger": {
+      "gewicht": 9,
+      "text": [
+        "{k} wehrt zur Seite ab, der Ball kommt zu {b} …",
+        "Abgewehrt, aber nur bis zu {b}. Der schaut nach {a} …",
+        "Der Ball springt zu {b}! Und in der Mitte rudert {a} mit den Armen …"
+      ],
+      "tor": [
+        "{b} legt zurück, und jetzt sitzt er! TOR für {v} durch {a}!",
+        "TOR für {v}! {b} behält die Übersicht, {a} behält die Nerven!",
+        "Im zweiten Anlauf! TOR für {v}! {b} auf {a}, {k} ist machtlos."
+      ],
+      "nix": [
+        "{b} schießt selbst und trifft {a}. Der lag im Weg.",
+        "{b} gibt zurück, aber {d} war schneller wach.",
+        "{b} sieht {a} nicht. {a} erklärt es ihm noch den ganzen Rückweg."
+      ]
+    },
+    "windstoss": {
+      "gewicht": 7,
+      "text": [
+        "Eine Böe packt den Ball! Der dreht sich in der Luft …",
+        "Der Ball bleibt in der Luft fast stehen. Kommt er noch? …",
+        "Der Wind dreht, und der Ball dreht mit …"
+      ],
+      "tor": [
+        "TOR für {v}! {a} trifft, Wetterdienst inklusive!",
+        "Der Wind schiebt ihn rein! TOR für {v}! {a} dankt nach oben.",
+        "TOR für {v}! {a} hat den Wind eingerechnet. Sagt er jedenfalls!"
+      ],
+      "nix": [
+        "Der Wind trägt den Ball vorbei, gleich bis zur Bushaltestelle.",
+        "{k} segelt mit dem Wind und hat ihn! Zwei Hände, eine Böe.",
+        "Die Böe bläst den Ball ins Aus und dem Schiri das Toupet vom Kopf."
       ]
     }
   },

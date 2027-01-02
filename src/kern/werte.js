@@ -89,6 +89,10 @@ export function vorzug(p, k) {
   return i < 0 ? 0 : werteVon(p)[i] - p.s - UEBLICH[p.pos][i];
 }
 
+/** Wie gut er in der Abwehr dagegenhält, verglichen mit dem, was dort üblich ist: Ein Mittelfeldspieler tut sich meist
+    etwas schwerer, ein Stürmer erst recht. */
+export const abwehrwert = (p, k) => neigung(p, k) - UEBLICH.A[FELD.indexOf(k)];
+
 /** Derselbe Abstand zur eigenen Stärke, aber ohne Rücksicht auf die Position: Ein Verteidiger schießt schlechter. */
 export function neigung(p, k) {
   const v = wert(p, k);

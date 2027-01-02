@@ -173,7 +173,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **Alte Spielstände** bekommen beim Laden zufällige Werte, die genau zur Stärke passen.
 - **Fremde Position** (`effektiveStaerke`): die eigenen Werte nach den Gewichten der neuen Position, dazu 1 Punkt Abzug. Im Schnitt kostet das rund 1,5 Punkte, mit einer Spanne von etwa 0,75 bis 2,6.
 - **Anzeige** (`beschreibung.js`): nur Worte, nie Zahlen. Der Irrtum hängt am Namen und an der Kenntnis, bleibt also gleich.
-- **Duelle** (`duell.js`): Faktor auf die Trefferquote aus Schütze, Vorlagengeber, genanntem Verteidiger und Torwart. `mitte` gleicht aus, was Schützen im Schnitt mitbringen. Wer Werte ändert, lässt die Balance-Simulation laufen.
+- **Duelle** (`duell.js`): Faktor auf die Trefferquote aus Schütze, Vorlagengeber, genanntem Gegenspieler und Torwart. Der Gegenspieler kommt meist aus der Abwehr, sonst aus dem Mittelfeld (`MITTELFELD_HILFT` in `spielberechnung.js`). Dabei zählt der Platz auf dem Feld, verglichen wird immer mit einem gelernten Abwehrspieler. `mitte` gleicht aus, was Schützen im Schnitt mitbringen. Wer Werte ändert, lässt die Balance-Simulation laufen.
 
 ## Spielweisen, Rufe, Halbzeitansprache
 
@@ -268,7 +268,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 
 - **Ablauf:** Aufbau (`auf`), Chance (`chance`), Moment (`mom`), manchmal eine Wendung, dann Tor (`tor`) oder nicht (`nix`). Angriffe, die im Sande verlaufen, haben nur `auf` und `aus`. Alle Texte stehen in `szenen.json`, die Auswahl in `src/kern/szenen.js`.
 - **Ausgang:** Tore entscheidet allein `spielberechnung.js` nach Chancenart (Schuss, Kopfball, Konter, Freistoß, Elfmeter). Szene und Wendung ändern daran nichts, und kein Text vor dem Ausgang darf ihn verraten. Fehlalarme nutzen denselben Aufbau wie echte Chancen.
-- **`szenen`:** 15 allgemeine Szenenarten, dazu die zu einem Anlass. Wie oft welche vorkommt, hängt von der Spielweise ab (`HAEUFIGKEIT`). `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
+- **`szenen`:** Die 15 ältesten stehen in `HAEUFIGKEIT`, je nach Spielweise verschieden oft. Alle anderen tragen `art` und `gewicht`, die zu einem Anlass dazu `nur`. `dabei` verlangt für eine Rolle (`a`, `b`, `d`) jemanden aus einem Mannschaftsteil, etwa `{ "b": "M" }`. `ohne` schließt unpassende Wendungen aus, `standard` markiert ruhende Bälle.
 - **`umschalten`:** Ein Teil der Konter beginnt als Angriff des Gegners und kippt dann. `{s}` ist der Angreifer, der den Ball verliert, `{t}` und `{h}` sind Torwart und Abwehrspieler der Kontermannschaft. Das passiert öfter mit der Spielweise Konter und gegen „Alle vor“ (`kippt`). Der erste Teil nutzt normale Szenentexte, damit der Wechsel überrascht.
 - **`wendungen`:** `text`, dann der passende Ausgang. `gewicht` steuert die Häufigkeit. Beim Eigentor zählt der Treffer für keinen Spieler. Mit `faelle` bekommt jeder `text` eigene Ausgänge, gemeinsame stehen daneben. `torquote` ist der Richtwert für den Anteil der Tore nach diesem Text in Prozent (`waehleFall`). Er steuert nur, welcher Text kommt, nicht, ob ein Tor fällt. Der Schnitt einer Wendung sollte bei knapp 30 liegen, der Trefferquote aller Chancen, sonst weichen die Anteile stärker ab. `abstauber` heißt: Der Schütze trifft im Nachschuss, beim direkten Freistoß nicht erlaubt.
 - **`lagen`:** Texte zu Minute, Spielstand, Spielweise, Pokal oder Fähigkeit des Schützen. Die Bedingungen stehen in `lagenVon`.
@@ -305,7 +305,7 @@ Namen, Teilnehmerzahl und Prämien stehen in `ligen.json` und `pokale.json`, Ter
 - **`spaeter`:** Folge nach `wochen` Spieltagen, entweder als Meldung in der Zeitung (`faelle`) oder als eigenes Ereignis (`ereignis`, dort `folge`). Fälle mit `wenn` gelten nur, wenn die Bedingung dann zutrifft, zum Beispiel ob die versprochene Offensive kam. Sie tritt immer noch in derselben Saison ein und verfällt bei einer Entlassung.
 - **Platzhalter:** `{p}` und `{q}` Spieler, `{m}` Mitarbeiter, `{r}` anderer Manager, `{v}` Verein, `{sponsor}`, `{platz}`, `{alter}`, `{tore}`, `{gelb}`, `{geld}`, `{f}` ein anderes System, `{s}` Schiri, `{g}` nächster Gegner, `{taktik}`. Namen ohne Genitiv verwenden, bei `{m}` und `{r}` kein „er“ oder „sie“.
 - **Folgen:** Jede Antwort hat eine Wirkung, auch das Ignorieren (`ignoriere`). Ein Test prüft das. Der Text auf dem Knopf verrät sie nicht.
-- **Training:** Bedingungen `training`, `int`, `eintoenig`, `einzel`, `mentor` und `lager`, Wirkungen `lern`, `einst`, `frisch` und `mentor`, bei Spielern `w` (Wert) und `nv` (Nerven).
+- **Training:** Bedingungen `training`, `int`, `eintoenig`, `einzel`, `mentor`, `lager` und `punkt` (Schwerpunkt im Lager), Wirkungen `lern`, `einst`, `frisch` und `mentor`, bei Spielern `w` (Wert) und `nv` (Nerven).
 - **Abwechslung:** `evh` im Spielstand merkt sich für alle Manager, was schon da war. Wiederholt wird erst, wenn nichts Neues mehr passt.
 
 ## Archiv
@@ -368,7 +368,7 @@ Tests prüfen, ob eine Regel stimmt. Die Simulation prüft, ob sich das Spiel no
 
 - **Vereine** (`vereine.json`): Die `id` verbindet den Verein mit seinem Kader in `spieler.json`. `liga` ist eine Liga aus `ligen.json`, `gast` für Pokalgäste aus dem Ausland oder `amateur`, jeweils zu Beginn eines neuen Spiels. `silben` trennt lange Namen für die Anzeigetafel („Schwarz|wald|heim“), Teile samt Trennstrich höchstens zehn Zeichen, damit es auch bei großer Handyschrift passt. Ausländische Vereine brauchen keinen Kader, ihre Spieler entstehen erst für ein Spiel gegen einen Manager.
 - **Spieler** (`spieler.json`): `pos` ist T, A, M oder S (Tor, Abwehr, Mittelfeld, Sturm), `staerke` geht von 1.5 bis 9.9. `eigenschaft` ist leer oder ein Kürzel aus `eigenschaften.json`. Jeder Nachname kommt im Kader nur einmal vor, jeder volle Name im ganzen Spiel nur einmal; Tests melden Dopplungen.
-- **Nachnamen** (`nachnamen.json`): Daraus entstehen Nachwuchs, Amateure und Aushilfen.
+- **Nachnamen** (`nachnamen.json`): Daraus entstehen Nachwuchs, Amateure und Aushilfen. In `spieler.json` kommt jeder höchstens zweimal vor, in einer Liga nur einmal. Anfangsbuchstabe und Nachname sollen keinen echten Fußballer ergeben.
 - **Mitarbeiter** (`mitarbeiter.json`): Spielstände merken sich die `id`, deshalb keine löschen oder umbenennen.
 - Änderungen an Vereinen und Spielern gelten erst für neu begonnene Spiele. Laufende Spielstände behalten ihre Mannschaften.
 - Spielstände merken sich Vereine und Ereignisse nach ihrer Reihenfolge. Einträge nicht umsortieren oder löschen; neue Ereignisse nur am Ende anfügen. Firmen dürfen sich ändern, laufende Verträge stehen im Spielstand. Firmennamen sind erfunden, keine echten Marken.

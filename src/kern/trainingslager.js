@@ -1,5 +1,6 @@
 /* Trainingslager: in der ersten der beiden Vorbereitungswochen, im Sommer wie im Winter. `h.lager` ist { ziel, punkt },
-   solange es gebucht ist. In der zweiten Woche klopft ein Ereignis von dort (`lager` in ereignisse.json), `h.lagerVon` sagt woher. */
+   solange es gebucht ist. In der zweiten Woche klopft ein Ereignis von dort (`lager` in ereignisse.json), `h.lagerVon` sagt
+   woher und `h.lagerPunkt`, woran gearbeitet wurde. */
 import { LAGER } from "../datenbank/index.js";
 import { lerne } from "./eingespieltheit.js";
 import { buche } from "./finanzen.js";
@@ -52,5 +53,6 @@ export function fahreInsLager(S, h) {
   if (z.form) aendereAlle(c, "form", z.form);
   if (z.fit) aendereAlle(c, "fit", z.fit);
   h.lagerVon = plan.ziel;
+  h.lagerPunkt = plan.punkt;
   return [waehle(LAGER.zurueck[plan.ziel])];
 }

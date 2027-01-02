@@ -1437,6 +1437,19 @@ input[type="range"] {
 .kaestchen .voll {
   background: currentColor;
 }
+.pl .fitness {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.fitness b {
+  width: 6px;
+  height: 13px;
+  border: 1px solid currentColor;
+}
+.fitness .voll {
+  background: currentColor;
+}
 .version {
   color: inherit;
   text-underline-offset: 4px;

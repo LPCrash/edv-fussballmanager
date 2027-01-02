@@ -8,7 +8,7 @@ import { EINTOENIG_AB } from "./lernen.js";
 import { mitarbeiterAuf } from "./mitarbeiter.js";
 import { spielerVon } from "./spieler.js";
 
-/** Darunter ist ein Spieler müde, in der Liste steht seine Fitness dann in Rot. */
+/** Darunter ist ein Spieler müde, in der Liste hat er dann höchstens zwei Kästchen. */
 export const MUEDE = 65;
 /** Ab hier zeigt der Pfeil in der Liste nach unten. */
 const AUSSER_FORM = -1;

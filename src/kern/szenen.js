@@ -89,10 +89,10 @@ const SITZT = 60;
 
 export const istInternational = (m) => !!m.pokal && m.wb !== "P" && m.s[0].c.land !== m.s[1].c.land;
 
-/** Wählt zur Chancenart (`schuss`, `kopf`, `konter`, `frei`, `elfer`) eine Szene. Zu besonderen
-    `anlaessen` kommen die Szenen dazu, die in `szenen.json` ein passendes `nur` tragen. */
+/** Wählt zur Chancenart (`schuss`, `kopf`, `konter`, `frei`, `elfer`) eine Szene. Dazu kommen die aus `szenen.json`
+    mit dieser `art`. Tragen sie ein `nur`, dann bloß bei einem passenden Anlass aus `anlaesse`. */
 export function waehleSzene(art, sw, anlaesse = []) {
-  const eigene = Object.entries(SZENEN.szenen).filter(([, s]) => s.art === art && anlaesse.includes(s.nur));
+  const eigene = Object.entries(SZENEN.szenen).filter(([, s]) => s.art === art && (!s.nur || anlaesse.includes(s.nur)));
   return ziehe({
     ...(HAEUFIGKEIT[art][sw] || HAEUFIGKEIT[art].alle),
     ...Object.fromEntries(eigene.map(([k, s]) => [k, s.gewicht])),
@@ -203,6 +203,9 @@ export function waehleFall(wendung, szene, trifft, sichtbar) {
     nix: [...(w.nix || []), ...(fall.nix || [])],
   };
 }
+
+/** Manche Szenen brauchen in einer Rolle (`a`, `b` oder `d`) jemanden aus einem bestimmten Mannschaftsteil. */
+export const ausTeil = (szene, rolle) => SZENEN.szenen[szene]?.dabei?.[rolle];
 
 export const istEigentor = (wendung) => !!SZENEN.wendungen[wendung]?.eigentor;
 

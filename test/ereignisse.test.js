@@ -26,7 +26,7 @@ test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => 
     felder = ["geld", "fan", "board", "form", "fit", "eing", "preis", "p", "q", "system", "schiri", "zettel", "lern", "einst", "frisch", "mentor"],
     spielerfelder = ["form", "fit", "s", "inj", "sus", "gelb", "ks", "neu", "weg", "w", "nv"],
     bedingungen =
-      "rd vorb winter folge platz kasse serie liga pokal finale fan heim preis mehrere sponsor person posten spieler taktik schiri fehler gegner training int eintoenig einzel mentor lager".split(" "),
+      "rd vorb winter folge platz kasse serie liga pokal finale fan heim preis mehrere sponsor person posten spieler taktik schiri fehler gegner training int eintoenig einzel mentor lager punkt".split(" "),
     texte = new Set();
   for (const e of EREIGNISSE) {
     assert.ok(!texte.has(e.text), e.text);
@@ -55,6 +55,7 @@ test("Ereignisse sind vollständig und verwenden nur bekannte Bausteine", () => 
     assert.ok(!alles.includes("{g}") || w.gegner, e.text);
     for (const t of w.training || []) assert.ok(TRAINING[t], t);
     for (const z of w.lager || []) assert.ok(LAGER.ziele[z], z);
+    assert.ok(!w.punkt || (w.lager && LAGER.punkte[w.punkt]), w.punkt);
     for (const a of e.antworten) {
       /* Jede Entscheidung hat Folgen */
       const folgen = [a.wirkung, ...(a.faelle || []).map((f) => f.wirkung)].some((x) => Object.keys(x || {}).length) || !!a.spaeter;
