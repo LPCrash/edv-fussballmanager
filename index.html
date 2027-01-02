@@ -23863,6 +23863,10 @@ __(_)______(_)___(_)_(_)__
     const knopf2 = app.querySelector(`[data-a="spieldetails"][data-v="${name}"]`);
     if (knopf2) scrollBy(0, knopf2.getBoundingClientRect().top - oben);
   }
+  function zeigeEinzeltraining() {
+    const oben = app.querySelector('[data-a="einzel"]')?.getBoundingClientRect().top;
+    if (oben < 0) scrollBy(0, oben - 12);
+  }
   function raeumeTisch() {
     neueMarktseite();
     Object.assign(zustand, {
@@ -23932,6 +23936,13 @@ __(_)______(_)___(_)_(_)__
     "ev",
     "chef",
     "train",
+    "int",
+    "einzel",
+    "einzelwer",
+    "einzelwert",
+    "lager",
+    "lagerpunkt",
+    "schrank",
     "form",
     "aus",
     "ein",
@@ -23989,6 +24000,7 @@ __(_)______(_)___(_)_(_)__
     if (zustand.spiel) speicher.set();
     zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
     if (a === "spieldetails") haltSpielImBlick(knopf2.dataset.v, oben);
+    if (a === "einzelwer") zeigeEinzeltraining();
     if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
   });
   app.addEventListener("input", (e) => {

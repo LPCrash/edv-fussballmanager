@@ -142,6 +142,12 @@ export function haltSpielImBlick(name, oben) {
   if (knopf) scrollBy(0, knopf.getBoundingClientRect().top - oben);
 }
 
+/** Ist die lange Spielerliste zu, steht das Einzeltraining sonst oberhalb des Bildschirms. */
+export function zeigeEinzeltraining() {
+  const oben = app.querySelector('[data-a="einzel"]')?.getBoundingClientRect().top;
+  if (oben < 0) scrollBy(0, oben - 12);
+}
+
 /** Der nächste Manager findet alles zugeklappt vor und wird erst aufgerufen. */
 function raeumeTisch() {
   neueMarktseite();

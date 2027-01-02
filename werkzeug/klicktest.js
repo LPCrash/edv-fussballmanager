@@ -132,6 +132,22 @@ async function festerAblauf() {
   await abschnitt("Büro", async () => {
     await gehe("team/training");
     for (const t of ["lauf", "ball"]) pruefe(verein(await druecke("train", t)).tr === t, `Training „${t}“ wirkt nicht`);
+    /* Was beim Antippen stehen bleibt, darf nicht unter dem Finger wegrutschen */
+    const springt = async (a, v) => {
+      const oben = () => seite.locator(knopf(a, v)).first().evaluate((k) => k.getBoundingClientRect().top);
+      await seite.locator(knopf(a, v)).first().evaluate((k) => k.scrollIntoView({ block: "center" }));
+      const vorher = await oben();
+      await druecke(a, v);
+      return Math.abs((await oben()) - vorher) > 2;
+    };
+    for (const [a, v] of [["lager", "harz"], ["lagerpunkt", "geist"], ["int", 1], ["einzel", 0], ["train", "ball"]])
+      pruefe((await da(a)) && !(await springt(a, v)), `Die Seite springt bei „${a}“`);
+    await seite.locator('[data-a="einzelwer"]').last().click();
+    const platz = await seite.locator(knopf("einzel", 0)).evaluate((k) => k.getBoundingClientRect().top);
+    pruefe(platz >= 0 && platz < HANDY.height, "Nach der Spielerwahl ist das Einzeltraining nicht mehr zu sehen");
+    const wert = await seite.locator('[data-a="einzelwert"]').first().getAttribute("data-v");
+    pruefe(verein(await druecke("einzelwert", wert)).einzel?.length === 1, "Einzeltraining wirkt nicht");
+    pruefe((await seite.evaluate(() => scrollY)) > 0, "Die Seite springt nach der Wahl der Übung");
     await gehe("buero/personal");
     await druecke("posten", "scout");
     const vorher = JSON.stringify(ich(await lies()));

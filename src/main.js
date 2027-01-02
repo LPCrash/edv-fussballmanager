@@ -1,6 +1,6 @@
 /* Start des Spiels: Klicks und Eingaben annehmen, erste Seite zeichnen */
 import { $, app } from "./oberflaeche/bausteine.js";
-import { BEREICHE, aktionen as anzeige, haltSpielImBlick, zeichne } from "./oberflaeche/anzeige.js";
+import { BEREICHE, aktionen as anzeige, haltSpielImBlick, zeigeEinzeltraining, zeichne } from "./oberflaeche/anzeige.js";
 import { aktuellerVerein, fuerSpeicher, setzeSpiel, speicher, zeigeBereich, zustand } from "./oberflaeche/zustand.js";
 import { aktualisiereSpielstand } from "./kern/liga.js";
 import { aktionen as auslosung } from "./bereiche/auslosung.js";
@@ -39,6 +39,13 @@ const OHNE_SPRUNG = [
   "ev",
   "chef",
   "train",
+  "int",
+  "einzel",
+  "einzelwer",
+  "einzelwert",
+  "lager",
+  "lagerpunkt",
+  "schrank",
   "form",
   "aus",
   "ein",
@@ -105,6 +112,7 @@ app.addEventListener("click", (e) => {
   if (zustand.spiel) speicher.set();
   zeichne(OHNE_SPRUNG.includes(a) && !(a === "start" && zustand.spiel));
   if (a === "spieldetails") haltSpielImBlick(knopf.dataset.v, oben);
+  if (a === "einzelwer") zeigeEinzeltraining();
   if (zustand.partie && ["bench", "back", "done"].includes(a)) scrollTo(0, 0);
 });
 
