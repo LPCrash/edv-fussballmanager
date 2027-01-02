@@ -1763,6 +1763,10 @@ tr.me td:first-child {
 .schuetzen .pl {
   grid-template-columns: 28px minmax(0, 1fr) 34px;
 }
+.ueben .pl {
+  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 38px;
+  column-gap: 4px;
+}
 /* Standards: je Aufgabe zwei Plätze, darunter die aufgeklappte Auswahl */
 .paar {
   display: grid;

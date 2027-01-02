@@ -1,7 +1,8 @@
 /* Was unter „Training“ zur Wahl des Trainings dazukommt: Intensität, Einzeltraining, Mentor und das Trainingslager */
 import { BERICHTE, LAGER } from "../datenbank/index.js";
 import { aktuellerManager, aktuellerVerein, zustand } from "../oberflaeche/zustand.js";
-import { alsMark, kachelleiste, knopfleiste, kuerzel, sicher, urteil } from "../oberflaeche/bausteine.js";
+import { alsMark, alsStaerke, fitnessfeld, kachelleiste, knopfleiste, kuerzel, sicher, talentsterne, urteil } from "../oberflaeche/bausteine.js";
+import { eindruckFuer } from "../kern/beschreibung.js";
 import { EINTOENIG_AB, EINZEL_MAX, setzeEinzel, wocheInFolge } from "../kern/lernen.js";
 import { mentorenpaar } from "../kern/mentor.js";
 import { mitarbeiterAuf } from "../kern/mitarbeiter.js";
@@ -40,6 +41,23 @@ export function intensitaetswahl(h, c) {
   }`;
 }
 
+/** Wer zuletzt seltener gespielt hat, lernt spürbar langsamer: So viel steht in `p.rh`. */
+const SELTEN = 0.25;
+
+const MARKEN = { stark: '<span class="g" role="img" aria-label="stark:">+</span>', schwach: '<span class="r" role="img" aria-label="schwach:">−</span>' };
+
+/** Zeile in der Spielerliste: alles, wovon abhängt, ob sich die Extraschicht lohnt. Stärken und Schwächen stehen so da,
+    wie der Co-Trainer sie sieht. */
+function uebungszeile(p, gewaehlt) {
+  const sieht = eindruckFuer(aktuellerManager(), p, "co"),
+    hinweis = p.inj ? '<small><span class="r">verletzt</span></small>' : (p.rh ?? 1) < SELTEN ? "<small>spielt selten</small>" : "",
+    marken = Object.keys(MARKEN)
+      .filter((k) => sieht[k])
+      .map((k) => `${MARKEN[k]} ${UEBUNGEN[sieht[k]]}`)
+      .join(" ");
+  return `<button class="pl ${gewaehlt ? "passt" : ""}" data-a="einzelwer" data-v="${p.id}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span>${hinweis}</span>${talentsterne(p, "co")}<i class="y">${alsStaerke(p.s)}</i>${fitnessfeld(p)}${marken ? `<small class="kann">${marken}</small>` : ""}</button>`;
+}
+
 function auswahl(c, nr) {
   const p = spielerVon(c, zustand.einzel.id),
     jetzt = c.einzel?.[nr];
@@ -48,13 +66,10 @@ function auswahl(c, nr) {
       .map((k) => `<button data-a="einzelwert" data-v="${k}" class="${jetzt?.[0] === p.id && jetzt[1] === k ? "on" : ""}">${UEBUNGEN[k]}</button>`)
       .join("")}</div></div>`;
   const folge = "TAMS";
-  return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><div class="schuetzen">${[...c.pl]
+  return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><p class="dim">Junge Talente, die oft spielen, lernen am schnellsten. + kann er gut, − eher nicht, soweit dein Trainerstab das sieht.</p><div class="schuetzen ueben"><div class="pl hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>Fit</i></div>${[...c.pl]
     .filter((q) => !c.einzel?.some(([id], i) => id === q.id && i !== nr))
     .sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos) || a.age - b.age)
-    .map(
-      (q) =>
-        `<button class="pl ${jetzt?.[0] === q.id ? "passt" : ""}" data-a="einzelwer" data-v="${q.id}"><b></b><span>${kuerzel(q.pos)} ${sicher(q.n)} <span class="alter">${q.age} J.</span></span><i></i></button>`,
-    )
+    .map((q) => uebungszeile(q, jetzt?.[0] === q.id))
     .join("")}</div>${jetzt ? '<button data-a="einzelwer" data-v="0" class="breit">Niemand</button>' : ""}</div>`;
 }
 

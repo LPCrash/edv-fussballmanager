@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { beschreibe } from "../src/kern/beschreibung.js";
+import { beschreibe, eindruck } from "../src/kern/beschreibung.js";
 import { duellfaktor } from "../src/kern/duell.js";
 import { EINZEL_MAX, intensitaet, lerneImTraining, setzeEinzel, wocheInFolge, zaehleSerie } from "../src/kern/lernen.js";
 import { aktualisiereSpielstand, neuesSpiel } from "../src/kern/liga.js";
@@ -155,6 +155,25 @@ for (const datei of ["spielstand-v1.json", "spielstand-v2.json"])
       for (const p of c.pl) assert.equal(p.we.length, wertnamen(p).length);
     });
   });
+
+test("Stärken und Schwächen in der Liste sind dieselben wie in der Beschreibung", async () => {
+  const texte = JSON.parse(await readFile(new URL("../src/datenbank/beschreibung.json", import.meta.url), "utf8")).werte;
+  let gelobt = 0;
+  for (let i = 0; i < 200; i++) {
+    const p = neuerSpieler("TAMS"[i % 4], 5),
+      k = i % 5,
+      satz = beschreibe(p, k).toLowerCase(),
+      e = eindruck(p, k);
+    for (const art of ["stark", "schwach"])
+      if (e[art]) {
+        gelobt++;
+        assert.ok(wertnamen(p).includes(e[art]));
+        assert.ok(texte[e[art]][art].some((t) => satz.includes(t.toLowerCase())), satz);
+      }
+    assert.ok(!e.stark || e.stark !== e.schwach);
+  }
+  assert.ok(gelobt > 50);
+});
 
 test("Doppelte Spielernummern verschwinden beim Laden, die eigenen Spieler behalten ihre", () => {
   const S = neuesSpiel([{ n: "A", club: 5 }]),

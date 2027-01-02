@@ -79,7 +79,7 @@ Das Spiel ist noch eine Beta, deshalb beginnt jede Nummer mit einer 0. Frühere 
 - **Fremde Positionen:** Dort zählt, was einer wirklich kann. Im Schnitt ist es so teuer wie bisher, aber nicht bei jedem
 - **Training bleibt hängen:** Junge Talente lernen schnell, wer spielt noch schneller, und ab 30 werden die Beine schwer
 - **Locker, normal oder hart:** Hart bringt mehr und kostet Kraft, in Pokalwochen erst recht. Wer immer dasselbe trainiert, langweilt alle
-- **Einzeltraining:** Bis zu zwei Spieler üben auf dem Nebenplatz extra
+- **Einzeltraining:** Bis zu zwei Spieler üben auf dem Nebenplatz extra. Die Liste zeigt Alter, Talent, Stärke, Fitness und was der Co-Trainer für ihre Stärken und Schwächen hält
 - **Trainingsspiel statt Elfmeterschießen:** Elfmeter gehören jetzt zu den Standards. Die sitzen nach ein paar Wochen Übung und rosten ohne
 - **Trainingslager:** In der ersten Woche der Vorbereitung, im Sommer wie im Winter. Fünf Ziele, vier Schwerpunkte, und irgendetwas geht immer schief
 - **Nerven:** Alte Hasen zittern weniger. Große Spiele härten ab, ein verschossener Elfmeter im Endspiel nicht

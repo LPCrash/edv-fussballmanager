@@ -1769,6 +1769,10 @@ tr.me td:first-child {
 .schuetzen .pl {
   grid-template-columns: 28px minmax(0, 1fr) 34px;
 }
+.ueben .pl {
+  grid-template-columns: 28px minmax(0, 1fr) 42px 26px 38px;
+  column-gap: 4px;
+}
 /* Standards: je Aufgabe zwei Plätze, darunter die aufgeklappte Auswahl */
 .paar {
   display: grid;
@@ -18345,8 +18349,8 @@ button.breit {
   function rohnote(x2, p, d) {
     const dauer2 = x2.dauer?.[p.id] || 0;
     if (dauer2 < ERSTE_NOTE) return null;
-    const [form, eindruck] = x2.tag?.[p.id] || [0, 0], erlebt = erlebnisse(x2).filter(([id]) => id === p.id), szenen = erlebt.reduce((s, [, was]) => s + (WERT[was] || 0), 0), dicht = "TA".includes(p.pos) && !erlebt.some(([, was]) => /drin$|gegentor/.test(was)) ? DICHT * Math.min(90, dauer2) / 90 : 0;
-    return START2 - (0.5 + 0.5 * Math.min(1, dauer2 / SPIELT_SICH_EIN)) * (TAGESFORM * form + EINDRUCK * eindruck) - szenen - dicht + Math.max(0, MUEDE_AB - p.fit) / MUEDE2 - VORSPRUNG * begrenze(d, -3, 3);
+    const [form, eindruck2] = x2.tag?.[p.id] || [0, 0], erlebt = erlebnisse(x2).filter(([id]) => id === p.id), szenen = erlebt.reduce((s, [, was]) => s + (WERT[was] || 0), 0), dicht = "TA".includes(p.pos) && !erlebt.some(([, was]) => /drin$|gegentor/.test(was)) ? DICHT * Math.min(90, dauer2) / 90 : 0;
+    return START2 - (0.5 + 0.5 * Math.min(1, dauer2 / SPIELT_SICH_EIN)) * (TAGESFORM * form + EINDRUCK * eindruck2) - szenen - dicht + Math.max(0, MUEDE_AB - p.fit) / MUEDE2 - VORSPRUNG * begrenze(d, -3, 3);
   }
   var gerundet = (n) => n == null ? null : begrenze(Math.round(2 * n) / 2, 1, 6);
   var noteVon = (x2, p, d) => gerundet(rohnote(x2, p, d));
@@ -22920,10 +22924,18 @@ button.breit {
     return n % 997 / 997;
   }
   var nimm = (liste, salz) => liste[Math.floor(wuerfel(salz) * liste.length)];
+  var irrtumVon = (p, k) => (was, v = 1) => (wuerfel(p.n + was) * 2 - 1) * IRRTUM2[k] * v;
+  function eindruck(p, k) {
+    const irrtum = irrtumVon(p, k), gesehen = wertnamen(p).map((w) => ({ w, v: vorzug(p, w) + irrtum(w), n: neigung(p, w) + irrtum(w) })), lob = ({ v, n }) => (v + n) / 2, beste = gesehen.reduce((a, b) => lob(b) > lob(a) ? b : a), schwaechste = gesehen.filter((g) => g !== beste).reduce((a, b) => b.v < a.v ? b : a);
+    return {
+      stark: lob(beste) >= AUFFAELLIG3 ? beste.w : void 0,
+      schwach: schwaechste.v <= -AUFFAELLIG3 && schwaechste.n < 0 ? schwaechste.w : void 0
+    };
+  }
   function beschreibe(p, k) {
-    const irrtum = (was, v = 1) => (wuerfel(p.n + was) * 2 - 1) * IRRTUM2[k] * v, gesehen = wertnamen(p).map((w) => ({ w, v: vorzug(p, w) + irrtum(w), n: neigung(p, w) + irrtum(w) })), lob = ({ v, n }) => (v + n) / 2, beste = gesehen.reduce((a, b) => lob(b) > lob(a) ? b : a), schwaechste = gesehen.filter((g) => g !== beste).reduce((a, b) => b.v < a.v ? b : a), T = beschreibung_default, teile = [
-      lob(beste) >= AUFFAELLIG3 && nimm(T.werte[beste.w].stark, p.n + "+"),
-      schwaechste.v <= -AUFFAELLIG3 && schwaechste.n < 0 && nimm(T.werte[schwaechste.w].schwach, p.n + "-")
+    const irrtum = irrtumVon(p, k), { stark, schwach } = eindruck(p, k), T = beschreibung_default, teile = [
+      stark && nimm(T.werte[stark].stark, p.n + "+"),
+      schwach && nimm(T.werte[schwach].schwach, p.n + "-")
     ].filter(Boolean), satz2 = (teile.length ? teile : [nimm(T.mittel, p.n)]).join(", "), nerv = begrenze(ruhe(p) + irrtum("nv", 0.25), -1, 1), woanders = p.pos !== "T" && p.t !== "all" ? [..."AMS"].filter((s) => s !== p.pos).map((s) => [s, koennenAuf(p, s) - p.s + irrtum(s, 0.3)]).sort((a, b) => b[1] - a[1])[0] : null;
     return [
       satz2[0].toUpperCase() + satz2.slice(1) + ".",
@@ -22931,6 +22943,7 @@ button.breit {
       woanders?.[1] >= -AUSHILFE2 && nimm(T.aushilfe[woanders[0]], p.n)
     ].filter(Boolean).join(" ");
   }
+  var eindruckFuer = (h, p, posten) => eindruck(p, kenntnis(h, posten));
   var beschreibeFuer = (h, p, posten) => beschreibe(p, kenntnis(h, posten));
 
   // src/kern/sensation.js
@@ -25915,14 +25928,18 @@ __(_)______(_)___(_)_(_)__
     const jetzt = c.int || 0, woche = wocheInFolge(c, c.tr);
     return `<p>Intensität</p>${h.trainiert ? `<p class="dim">${INTENSITAET2.find(([v]) => v === jetzt)[1]}</p>` : `${knopfleiste("int", jetzt, INTENSITAET2)}<p class="dim erklaerung">${INTENSITAET2.find(([v]) => v === jetzt)[2]}</p>`}${!h.trainiert && woche >= EINTOENIG_AB && mitarbeiterAuf(h, "co") ? `<p class="y">${sicher(mitarbeiterAuf(h, "co").name)}: „${berichte_default.co.eintoenig[(zustand.spiel.rd + woche) % berichte_default.co.eintoenig.length]}“</p>` : ""}`;
   }
+  var SELTEN = 0.25;
+  var MARKEN = { stark: '<span class="g" role="img" aria-label="stark:">+</span>', schwach: '<span class="r" role="img" aria-label="schwach:">−</span>' };
+  function uebungszeile(p, gewaehlt) {
+    const sieht = eindruckFuer(aktuellerManager(), p, "co"), hinweis = p.inj ? '<small><span class="r">verletzt</span></small>' : (p.rh ?? 1) < SELTEN ? "<small>spielt selten</small>" : "", marken = Object.keys(MARKEN).filter((k) => sieht[k]).map((k) => `${MARKEN[k]} ${UEBUNGEN[sieht[k]]}`).join(" ");
+    return `<button class="pl ${gewaehlt ? "passt" : ""}" data-a="einzelwer" data-v="${p.id}">${kuerzel(p.pos)}<span>${sicher(p.n)} <span class="alter">${p.age} J.</span>${hinweis}</span>${talentsterne(p, "co")}<i class="y">${alsStaerke(p.s)}</i>${fitnessfeld(p)}${marken ? `<small class="kann">${marken}</small>` : ""}</button>`;
+  }
   function auswahl3(c, nr) {
     const p = spielerVon(c, zustand.einzel.id), jetzt = c.einzel?.[nr];
     if (p)
       return `<div class="stdwahl"><p class="y">Woran arbeitet ${sicher(p.n)}?</p>${urteil(p, "co")}<div class="row">${wertnamen(p).map((k) => `<button data-a="einzelwert" data-v="${k}" class="${jetzt?.[0] === p.id && jetzt[1] === k ? "on" : ""}">${UEBUNGEN[k]}</button>`).join("")}</div></div>`;
     const folge = "TAMS";
-    return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><div class="schuetzen">${[...c.pl].filter((q) => !c.einzel?.some(([id], i2) => id === q.id && i2 !== nr)).sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos) || a.age - b.age).map(
-      (q) => `<button class="pl ${jetzt?.[0] === q.id ? "passt" : ""}" data-a="einzelwer" data-v="${q.id}"><b></b><span>${kuerzel(q.pos)} ${sicher(q.n)} <span class="alter">${q.age} J.</span></span><i></i></button>`
-    ).join("")}</div>${jetzt ? '<button data-a="einzelwer" data-v="0" class="breit">Niemand</button>' : ""}</div>`;
+    return `<div class="stdwahl"><p class="y">Wer bleibt länger?</p><p class="dim">Junge Talente, die oft spielen, lernen am schnellsten. + kann er gut, − eher nicht, soweit dein Trainerstab das sieht.</p><div class="schuetzen ueben"><div class="pl hd"><span></span><span></span><i title="Talent, geschätzt">Tal</i><i title="Stärke">St</i><i>Fit</i></div>${[...c.pl].filter((q) => !c.einzel?.some(([id], i2) => id === q.id && i2 !== nr)).sort((a, b) => folge.indexOf(a.pos) - folge.indexOf(b.pos) || a.age - b.age).map((q) => uebungszeile(q, jetzt?.[0] === q.id)).join("")}</div>${jetzt ? '<button data-a="einzelwer" data-v="0" class="breit">Niemand</button>' : ""}</div>`;
   }
   function einzeltraining(S, h, c) {
     const paar = mentorenpaar(S, h), platz = (nr) => {
